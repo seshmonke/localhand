@@ -12,7 +12,8 @@
 - Статус: **ready-for-review**. W2 cart/auth/app/dev-копия в typed `ru.ts`;
   значения, поведение и authz не менялись.
 - Ветка `task/S4-3b-cart-auth-catalog` от `main@61d5868` (brief —
-  `5fe2a99`); PR/SHA — ниже.
+  `5fe2a99`); code-коммит **`5652142`**. Push/PR недоступны в сессии
+  (permission denied) — SHA передан координатору.
 - 95 findings → 0 в семи файлах; keys `cart.*`, `auth.*`, `app.*`, `dev.*`,
   `common.*`; **+90** ключей, typed `t`/`useTranslation`.
 - Baseline: **334 → 239** (−95, 0 added), deadKeys **0**.

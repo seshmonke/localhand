@@ -18,7 +18,9 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3b/handoff.md`. Worktree, ветк�
   `common.goToCatalog`, `common.toCatalog`); reuse `common.state.error`,
   `common.connectionError`, `common.retry`, `cart.item`.
 - Ветка `task/S4-3b-cart-auth-catalog`, база `main@61d5868`, brief
-  `5fe2a99`; code+docs commit — см. `git log`.
+  `5fe2a99`; code-коммит **`5652142`**, docs-коммит — `git log`.
+- Push/PR: недоступны в сессии (permission denied); ветка и SHA остаются
+  в worktree сессии.
 - Baseline: **334 → 239** (−95, 0 added), deadKeys 0.
 - Code+tests: **475** (+352/−123, baseline excluded), split не нужен.
 - Evidence: [evidence/](evidence/).
