@@ -19,8 +19,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3b/handoff.md`. Worktree, ветк�
   `common.connectionError`, `common.retry`, `cart.item`.
 - Ветка `task/S4-3b-cart-auth-catalog`, база `main@61d5868`, brief
   `5fe2a99`; code-коммит **`5652142`**, docs-коммит — `git log`.
-- Push/PR: PR #94 открыт (https://github.com/seshmonke/localhand/pull/94)
-  в worktree сессии.
+- PR #94: https://github.com/seshmonke/localhand/pull/94; review APPROVE.
 - Baseline: **334 → 239** (−95, 0 added), deadKeys 0.
 - Code+tests: **475** (+352/−123, baseline excluded), split не нужен.
 - Evidence: [evidence/](evidence/).
