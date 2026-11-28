@@ -3,6 +3,7 @@ import { Button, cn } from "@localhand/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import {
   Announcer,
@@ -32,7 +33,7 @@ import {
 } from "../lib/api.js";
 import { sellerKeys, useSellerShopQuery } from "../lib/queries.js";
 
-const SLUG_RULES = "Латиница в нижнем регистре, цифры и дефис, 3–40 символов; без дефиса по краям.";
+type Translate = ReturnType<typeof useTranslation>["t"];
 
 type FieldErrors = {
   name?: string;
@@ -44,79 +45,78 @@ type ShopFormProps = {
   onAnnounce: (message: string) => void;
 };
 
-const statusMeta = {
-  draft: {
-    label: "Черновик",
-    dot: "bg-accent-orange",
-    description: "Магазин не виден покупателям. Опубликуйте его, чтобы открыть витрину.",
-  },
-  published: {
-    label: "Опубликован",
-    dot: "bg-accent-green",
-    description: "Магазин виден покупателям и доступен по публичной ссылке.",
-  },
-  blocked: {
-    label: "Заблокирован",
-    dot: "bg-accent-red",
-    description: "Платформа заблокировала магазин: правки и публикация недоступны.",
-  },
+const STATUS_DOTS = {
+  draft: "bg-accent-orange",
+  published: "bg-accent-green",
+  blocked: "bg-accent-red",
 } as const;
 
+function statusLabel(status: SellerShop["status"], t: Translate): string {
+  return status === "draft"
+    ? t("admin.shop.status.draft")
+    : status === "published"
+      ? t("admin.shop.status.published")
+      : t("admin.shop.status.blocked");
+}
+
+function statusDescription(status: SellerShop["status"], t: Translate): string {
+  return status === "draft"
+    ? t("admin.shop.status.draft.description")
+    : status === "published"
+      ? t("admin.shop.status.published.description")
+      : t("admin.shop.status.blocked.description");
+}
+
 function ShopStatusBadge({ status }: { status: SellerShop["status"] }) {
-  const meta = statusMeta[status];
+  const { t } = useTranslation();
   return (
     <span className="inline-flex min-h-9 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]">
-      <span aria-hidden="true" className={cn("size-2.5", meta.dot)} />
-      {meta.label}
+      <span aria-hidden="true" className={cn("size-2.5", STATUS_DOTS[status])} />
+      {statusLabel(status, t)}
     </span>
   );
 }
 
-function shopErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    switch (error.code) {
-      case "slug_taken":
-        return "Этот slug уже занят. Выберите другой.";
-      case "shop_exists":
-        return "У вас уже есть магазин. Обновите страницу, чтобы открыть настройки.";
-      case "shop_blocked":
-        return "Магазин заблокирован платформой: правки и публикация недоступны.";
-      case "invalid_request":
-        return "Проверьте поля: название до 80 символов, slug 3–40, описание до 2000.";
-      case "unauthorized":
-        return "Сессия истекла. Войдите снова.";
-      case "not_found":
-        return "Магазин не найден. Обновите страницу.";
-      case "rate_limited":
-        return "Слишком много запросов. Подождите минуту.";
-      default:
-        return "Не удалось сохранить изменения. Попробуйте ещё раз.";
-    }
-  }
-
-  return "Не удалось сохранить изменения. Проверьте соединение и попробуйте снова.";
+function shopErrorMessage(error: unknown, t: Translate): string {
+  if (!(error instanceof ApiError)) return t("admin.shop.error.saveNetwork");
+  if (error.code === "slug_taken") return t("admin.shop.error.slugTaken");
+  if (error.code === "shop_exists") return t("admin.shop.error.shopExists");
+  if (error.code === "shop_blocked") return t("admin.shop.error.shopBlocked");
+  if (error.code === "invalid_request") return t("admin.shop.error.invalidRequest");
+  if (error.code === "unauthorized") return t("common.sessionExpired.inline");
+  if (error.code === "not_found") return t("admin.shop.error.notFound");
+  if (error.code === "rate_limited") return t("admin.shop.error.rateLimited");
+  return t("admin.shop.error.save");
 }
 
-const DELIVERY_SAVE_ERRORS: Record<string, string> = {
-  invalid_request: "Проверьте город и ПВЗ: сервер не принял данные доставки.",
-  rate_limited: "Слишком много запросов. Подождите минуту и повторите.",
-  delivery_unavailable: "Сервис доставки временно недоступен. Повторите попытку.",
-};
+function deliverySaveErrorMessage(code: string, t: Translate): string | null {
+  if (code === "invalid_request") return t("admin.shop.delivery.error.invalidRequest");
+  if (code === "rate_limited") return t("admin.shop.delivery.error.rateLimited");
+  if (code === "delivery_unavailable") return t("admin.shop.delivery.error.unavailable");
+  return null;
+}
 
-function deliveryLookupErrorMessage(error: unknown, subject: "города" | "ПВЗ"): string {
+function deliveryLookupErrorMessage(
+  error: unknown,
+  subject: "cities" | "points",
+  t: Translate,
+): string {
   if (error instanceof ApiError) {
     if (error.status === 429 || error.code === "rate_limited") {
-      return "Слишком много запросов. Подождите минуту и повторите.";
+      return t("admin.shop.delivery.error.rateLimited");
     }
     if (error.status === 502 || error.code === "delivery_unavailable") {
-      return "Сервис доставки временно недоступен. Повторите попытку.";
+      return t("admin.shop.delivery.error.unavailable");
     }
   }
 
-  return `Не удалось загрузить ${subject}. Проверьте соединение и повторите попытку.`;
+  return subject === "cities"
+    ? t("admin.shop.delivery.lookupError.cities")
+    : t("admin.shop.delivery.lookupError.points");
 }
 
 export function AdminShopPage() {
+  const { t } = useTranslation();
   const shopQuery = useSellerShopQuery();
   const [announcement, setAnnouncement] = useState("");
   const shop = shopQuery.data?.shop ?? null;
@@ -126,12 +126,10 @@ export function AdminShopPage() {
       <Stack gap={6}>
         <PageHeader
           size="admin"
-          eyebrow="Кабинет продавца"
-          title="Ваш магазин"
+          eyebrow={t("admin.shop.eyebrow")}
+          title={t("admin.shop.title")}
           description={
-            shop
-              ? "Обновите данные, опубликуйте магазин и проверьте, как он выглядит на витрине."
-              : "Один магазин на продавца. Заполните три поля, чтобы открыть витрину."
+            shop ? t("admin.shop.description.settings") : t("admin.shop.description.onboarding")
           }
           actions={shop ? <ShopStatusBadge status={shop.status} /> : undefined}
         />
@@ -142,8 +140,8 @@ export function AdminShopPage() {
           {shopQuery.isPending ? (
             <ScreenState
               kind="loading"
-              title="Загружаем магазин"
-              description="Секунду — проверяем данные кабинета."
+              title={t("admin.shop.loading.title")}
+              description={t("admin.shop.loading.description")}
             />
           ) : null}
 
@@ -165,6 +163,7 @@ export function AdminShopPage() {
 }
 
 function ShopLoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const { t } = useTranslation();
   if (error instanceof ApiError && error.status === 401) {
     return <SessionExpiredState next="/admin/shop" />;
   }
@@ -172,14 +171,15 @@ function ShopLoadError({ error, onRetry }: { error: unknown; onRetry: () => void
   return (
     <ScreenState
       kind="error"
-      title="Магазин не загрузился"
-      description="Проверьте соединение и попробуйте снова."
-      action={<Button onClick={onRetry}>Повторить</Button>}
+      title={t("admin.shop.loadError.title")}
+      description={t("common.connectionError")}
+      action={<Button onClick={onRetry}>{t("common.retry")}</Button>}
     />
   );
 }
 
 function ShopOnboarding({ onAnnounce }: ShopFormProps) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -191,14 +191,14 @@ function ShopOnboarding({ onAnnounce }: ShopFormProps) {
     mutationFn: createShop,
     onSuccess: (data) => {
       queryClient.setQueryData(sellerKeys.shop, data);
-      onAnnounce("Магазин создан. Проверьте настройки и опубликуйте его.");
+      onAnnounce(t("admin.shop.announce.created"));
     },
     onError: (error) => {
       if (error instanceof ApiError && error.code === "slug_taken") {
-        setErrors((current) => ({ ...current, slug: shopErrorMessage(error) }));
+        setErrors((current) => ({ ...current, slug: shopErrorMessage(error, t) }));
         return;
       }
-      setFormError(shopErrorMessage(error));
+      setFormError(shopErrorMessage(error, t));
     },
   });
 
@@ -209,17 +209,17 @@ function ShopOnboarding({ onAnnounce }: ShopFormProps) {
     const nextErrors: FieldErrors = {};
 
     if (trimmedName.length === 0) {
-      nextErrors.name = "Введите название магазина.";
+      nextErrors.name = t("admin.shop.validation.nameRequired");
     } else if (trimmedName.length > 80) {
-      nextErrors.name = "Название — до 80 символов.";
+      nextErrors.name = t("admin.shop.validation.nameMax");
     }
 
     if (!isValidShopSlug(trimmedSlug)) {
-      nextErrors.slug = SLUG_RULES;
+      nextErrors.slug = t("admin.shop.slugRules");
     }
 
     if (description.length > 2000) {
-      nextErrors.description = "Описание — до 2000 символов.";
+      nextErrors.description = t("admin.shop.validation.descriptionMax");
     }
 
     setErrors(nextErrors);
@@ -236,22 +236,29 @@ function ShopOnboarding({ onAnnounce }: ShopFormProps) {
     });
   }
 
+  const nameHint = t("admin.shop.field.nameHint");
+  const slugHint = t("admin.shop.field.slugHint", {
+    slug: "your-shop",
+    rules: t("admin.shop.slugRules"),
+  });
+  const descriptionHint = t("admin.shop.field.descriptionHint");
+
   return (
     <Grid>
       <GridColumn span={8}>
         <Card as="form" noValidate onSubmit={handleSubmit} aria-labelledby="onboarding-title">
           <h2 id="onboarding-title" className="font-display text-2xl uppercase">
-            Создать магазин
+            {t("admin.shop.onboarding.title")}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink/70">
-            Название и адрес витрины можно изменить позже.
+            {t("admin.shop.onboarding.description")}
           </p>
 
           <Stack gap={6} className="mt-6">
             <FormField
               id="shop-name"
-              label="Название"
-              hint="Так магазин увидят покупатели. До 80 символов."
+              label={t("admin.shop.field.name")}
+              hint={nameHint}
               error={errors.name}
             >
               <input
@@ -268,19 +275,15 @@ function ShopOnboarding({ onAnnounce }: ShopFormProps) {
                   }
                 }}
                 aria-invalid={errors.name ? true : undefined}
-                aria-describedby={fieldDescribedBy(
-                  "shop-name",
-                  "Так магазин увидят покупатели. До 80 символов.",
-                  errors.name,
-                )}
+                aria-describedby={fieldDescribedBy("shop-name", nameHint, errors.name)}
                 className={fieldControlClass}
               />
             </FormField>
 
             <FormField
               id="shop-slug"
-              label="Slug"
-              hint={`Адрес витрины: /shops/your-shop. ${SLUG_RULES}`}
+              label={t("admin.shop.field.slug")}
+              hint={slugHint}
               error={errors.slug}
             >
               <input
@@ -299,19 +302,15 @@ function ShopOnboarding({ onAnnounce }: ShopFormProps) {
                   }
                 }}
                 aria-invalid={errors.slug ? true : undefined}
-                aria-describedby={fieldDescribedBy(
-                  "shop-slug",
-                  `Адрес витрины: /shops/your-shop. ${SLUG_RULES}`,
-                  errors.slug,
-                )}
+                aria-describedby={fieldDescribedBy("shop-slug", slugHint, errors.slug)}
                 className={cn(fieldControlClass, "font-mono")}
               />
             </FormField>
 
             <FormField
               id="shop-description"
-              label="Описание"
-              hint="Необязательно. До 2000 символов."
+              label={t("admin.shop.field.description")}
+              hint={descriptionHint}
               error={errors.description}
             >
               <textarea
@@ -329,7 +328,7 @@ function ShopOnboarding({ onAnnounce }: ShopFormProps) {
                 aria-invalid={errors.description ? true : undefined}
                 aria-describedby={fieldDescribedBy(
                   "shop-description",
-                  "Необязательно. До 2000 символов.",
+                  descriptionHint,
                   errors.description,
                 )}
                 className={cn(fieldControlClass, "min-h-32 resize-y")}
@@ -344,7 +343,9 @@ function ShopOnboarding({ onAnnounce }: ShopFormProps) {
               className="w-full sm:w-auto"
               disabled={createMutation.isPending}
             >
-              {createMutation.isPending ? "Создаём…" : "Создать магазин"}
+              {createMutation.isPending
+                ? t("admin.shop.onboarding.submitting")
+                : t("admin.shop.onboarding.submit")}
             </Button>
           </Stack>
         </Card>
@@ -353,30 +354,30 @@ function ShopOnboarding({ onAnnounce }: ShopFormProps) {
       <Sidebar>
         <Card tone="inverse">
           <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent-orange">
-            Как это работает
+            {t("admin.shop.onboarding.how.title")}
           </p>
           <ol className="mt-4 flex flex-col gap-4 text-sm leading-relaxed text-inverse-text/85">
             <li className="flex gap-4">
               <span aria-hidden="true" className="font-mono text-accent-green">
                 01
               </span>
-              Заполните название и slug — это адрес витрины.
+              {t("admin.shop.onboarding.how.name")}
             </li>
             <li className="flex gap-4">
               <span aria-hidden="true" className="font-mono text-accent-green">
                 02
               </span>
-              Добавьте описание: что продаёте и чем отличаетесь.
+              {t("admin.shop.onboarding.how.description")}
             </li>
             <li className="flex gap-4">
               <span aria-hidden="true" className="font-mono text-accent-green">
                 03
               </span>
-              Опубликуйте магазин — и он появится на витрине.
+              {t("admin.shop.onboarding.how.publish")}
             </li>
           </ol>
           <p className="mt-6 border-t-[3px] border-inverse-text/30 pt-4 font-mono text-[10px] uppercase leading-relaxed tracking-wide text-inverse-text/60">
-            Slug закрепляется за магазином в публичной ссылке
+            {t("admin.shop.onboarding.how.slug")}
           </p>
         </Card>
       </Sidebar>
@@ -385,6 +386,7 @@ function ShopOnboarding({ onAnnounce }: ShopFormProps) {
 }
 
 function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [name, setName] = useState(shop.name);
   const [slug, setSlug] = useState(shop.slug);
@@ -402,14 +404,14 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
         setSlug(data.shop.slug);
         setDescription(data.shop.description ?? "");
       }
-      onAnnounce("Изменения сохранены.");
+      onAnnounce(t("admin.shop.announce.saved"));
     },
     onError: (error) => {
       if (error instanceof ApiError && error.code === "slug_taken") {
-        setErrors((current) => ({ ...current, slug: shopErrorMessage(error) }));
+        setErrors((current) => ({ ...current, slug: shopErrorMessage(error, t) }));
         return;
       }
-      setFormError(shopErrorMessage(error));
+      setFormError(shopErrorMessage(error, t));
     },
   });
 
@@ -418,10 +420,14 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
     onSuccess: (data, status) => {
       queryClient.setQueryData(sellerKeys.shop, data);
       setStatusError(null);
-      onAnnounce(status === "published" ? "Магазин опубликован." : "Магазин снят с публикации.");
+      onAnnounce(
+        status === "published"
+          ? t("admin.shop.announce.published")
+          : t("admin.shop.announce.unpublished"),
+      );
     },
     onError: (error) => {
-      setStatusError(shopErrorMessage(error));
+      setStatusError(shopErrorMessage(error, t));
     },
   });
 
@@ -489,21 +495,21 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
     nextPoint !== shop.cdekShipmentPoint;
   const cityStatus =
     normalizedCityQuery.length < 2
-      ? "Начните вводить город: минимум два символа."
+      ? t("admin.shop.delivery.cityStatus.hint")
       : citiesQuery.isPending
-        ? "Ищем города…"
+        ? t("admin.shop.delivery.cityStatus.searching")
         : citiesQuery.isError
           ? ""
           : cityResults.length === 0
-            ? "Города не найдены. Уточните запрос."
-            : `Найдено городов: ${cityResults.length}. Выберите город в списке.`;
+            ? t("admin.shop.delivery.cityStatus.empty")
+            : t("admin.shop.delivery.cityStatus.found", { count: cityResults.length });
   const pointsStatus = pointsQuery.isPending
-    ? "Загружаем ПВЗ…"
+    ? t("admin.shop.delivery.pointsLoading")
     : pointsQuery.isError
       ? ""
       : points.length === 0
-        ? "В этом городе нет ПВЗ. Выберите другой город."
-        : `Доступно ПВЗ: ${points.length}.`;
+        ? t("admin.shop.delivery.pointStatus.empty")
+        : t("admin.shop.delivery.pointStatus.found", { count: points.length });
 
   const deliveryMutation = useMutation({
     mutationFn: (input: UpdateShop) => updateShop(input),
@@ -518,12 +524,12 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
         setPointCode(data.shop.cdekShipmentPoint ?? "");
       }
       setDeliveryError(null);
-      onAnnounce("Доставка сохранена.");
+      onAnnounce(t("admin.shop.announce.deliverySaved"));
     },
     onError: (error) => {
       setDeliveryError(
-        (error instanceof ApiError && DELIVERY_SAVE_ERRORS[error.code]) ||
-          "Не удалось сохранить доставку. Проверьте соединение и повторите попытку.",
+        (error instanceof ApiError && deliverySaveErrorMessage(error.code, t)) ||
+          t("admin.shop.delivery.error.saveNetwork"),
       );
     },
   });
@@ -533,7 +539,7 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
     setPointInvalid(false);
 
     if (selectedCity !== null && effectivePointCode.length === 0) {
-      setDeliveryError("Выберите ПВЗ: без него заказы не смогут оформить доставку.");
+      setDeliveryError(t("admin.shop.delivery.pointRequired"));
       setPointInvalid(true);
       document.getElementById("shop-delivery-point")?.focus();
       return;
@@ -557,17 +563,17 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
     const nextErrors: FieldErrors = {};
 
     if (trimmedName.length === 0) {
-      nextErrors.name = "Введите название магазина.";
+      nextErrors.name = t("admin.shop.validation.nameRequired");
     } else if (trimmedName.length > 80) {
-      nextErrors.name = "Название — до 80 символов.";
+      nextErrors.name = t("admin.shop.validation.nameMax");
     }
 
     if (!isValidShopSlug(trimmedSlug)) {
-      nextErrors.slug = SLUG_RULES;
+      nextErrors.slug = t("admin.shop.slugRules");
     }
 
     if (description.length > 2000) {
-      nextErrors.description = "Описание — до 2000 символов.";
+      nextErrors.description = t("admin.shop.validation.descriptionMax");
     }
 
     setErrors(nextErrors);
@@ -584,7 +590,15 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
     });
   }
 
-  const meta = statusMeta[shop.status];
+  const statusCopy = statusDescription(shop.status, t);
+  const nameHint = t("admin.shop.field.nameHint");
+  const slugHint = t("admin.shop.field.slugHint", {
+    slug: shop.slug,
+    rules: t("admin.shop.slugRules"),
+  });
+  const descriptionHint = t("admin.shop.field.descriptionHint");
+  const citySearchHint = t("admin.shop.delivery.citySearchHint");
+  const cityHint = t("admin.shop.delivery.cityHint");
   const busy = saveMutation.isPending || statusMutation.isPending;
   const blocked = shop.status === "blocked";
   const isDirty =
@@ -600,10 +614,10 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
       <GridColumn span={8}>
         <Card as="form" noValidate onSubmit={handleSave} aria-labelledby="shop-settings-title">
           <h2 id="shop-settings-title" className="font-display text-2xl uppercase">
-            Настройки магазина
+            {t("admin.shop.settings.title")}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink/70">
-            Смена slug ломает старые ссылки на витрину.
+            {t("admin.shop.settings.slugWarning")}
           </p>
 
           {blocked ? (
@@ -611,7 +625,7 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
               id="shop-blocked-note"
               className="mt-4 border-l-[3px] border-accent-orange pl-2 text-sm font-semibold leading-relaxed"
             >
-              Платформа заблокировала магазин: изменения недоступны.
+              {t("admin.shop.settings.blocked")}
             </p>
           ) : null}
 
@@ -620,13 +634,13 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
             aria-describedby={blocked ? "shop-blocked-note" : undefined}
             className="mt-6"
           >
-            <legend className="sr-only">Настройки магазина</legend>
+            <legend className="sr-only">{t("admin.shop.settings.title")}</legend>
 
             <Stack gap={6}>
               <FormField
                 id="shop-name"
-                label="Название"
-                hint="Так магазин увидят покупатели. До 80 символов."
+                label={t("admin.shop.field.name")}
+                hint={nameHint}
                 error={errors.name}
               >
                 <input
@@ -643,19 +657,15 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                     }
                   }}
                   aria-invalid={errors.name ? true : undefined}
-                  aria-describedby={fieldDescribedBy(
-                    "shop-name",
-                    "Так магазин увидят покупатели. До 80 символов.",
-                    errors.name,
-                  )}
+                  aria-describedby={fieldDescribedBy("shop-name", nameHint, errors.name)}
                   className={fieldControlClass}
                 />
               </FormField>
 
               <FormField
                 id="shop-slug"
-                label="Slug"
-                hint={`Адрес витрины: /shops/${shop.slug}. ${SLUG_RULES}`}
+                label={t("admin.shop.field.slug")}
+                hint={slugHint}
                 error={errors.slug}
               >
                 <input
@@ -674,19 +684,15 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                     }
                   }}
                   aria-invalid={errors.slug ? true : undefined}
-                  aria-describedby={fieldDescribedBy(
-                    "shop-slug",
-                    `Адрес витрины: /shops/${shop.slug}. ${SLUG_RULES}`,
-                    errors.slug,
-                  )}
+                  aria-describedby={fieldDescribedBy("shop-slug", slugHint, errors.slug)}
                   className={cn(fieldControlClass, "font-mono")}
                 />
               </FormField>
 
               <FormField
                 id="shop-description"
-                label="Описание"
-                hint="Необязательно. До 2000 символов."
+                label={t("admin.shop.field.description")}
+                hint={descriptionHint}
                 error={errors.description}
               >
                 <textarea
@@ -704,7 +710,7 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                   aria-invalid={errors.description ? true : undefined}
                   aria-describedby={fieldDescribedBy(
                     "shop-description",
-                    "Необязательно. До 2000 символов.",
+                    descriptionHint,
                     errors.description,
                   )}
                   className={cn(fieldControlClass, "min-h-36 resize-y")}
@@ -719,7 +725,9 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                 className="w-full sm:w-auto"
                 disabled={busy || blocked}
               >
-                {saveMutation.isPending ? "Сохраняем…" : "Сохранить изменения"}
+                {saveMutation.isPending
+                  ? t("admin.shop.settings.saving")
+                  : t("admin.shop.settings.save")}
               </Button>
             </Stack>
           </fieldset>
@@ -727,29 +735,27 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
 
         <Card as="section" className="mt-6" aria-labelledby="shop-delivery-title">
           <h2 id="shop-delivery-title" className="font-display text-2xl uppercase">
-            Доставка
+            {t("admin.shop.delivery.title")}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink/70">
-            Город и ПВЗ, откуда вы сдаёте посылки СДЭК. От них зависит цена доставки для
-            покупателей.
+            {t("admin.shop.delivery.intro")}
           </p>
 
           {selectedCity ? (
             <p className="mt-4 border-l-[3px] border-accent-green pl-2 text-sm font-semibold">
-              Город сдачи: {selectedCity.name}
+              {t("admin.shop.delivery.citySelected", { city: selectedCity.name })}
             </p>
           ) : (
             <p className="mt-4 border-l-[3px] border-accent-orange pl-2 text-sm font-semibold leading-relaxed">
-              Город сдачи не настроен. Покупатели не смогут оформить доставку, пока вы не выберете
-              город и ПВЗ.
+              {t("admin.shop.delivery.cityMissing")}
             </p>
           )}
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <FormField
               id="shop-delivery-city-search"
-              label="Поиск города"
-              hint="Введите минимум два символа, затем выберите город из списка."
+              label={t("admin.shop.delivery.citySearch")}
+              hint={citySearchHint}
             >
               <input
                 id="shop-delivery-city-search"
@@ -758,10 +764,7 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                 autoComplete="off"
                 value={cityQuery}
                 onChange={(event) => setCityQuery(event.target.value)}
-                aria-describedby={fieldDescribedBy(
-                  "shop-delivery-city-search",
-                  "Введите минимум два символа, затем выберите город из списка.",
-                )}
+                aria-describedby={fieldDescribedBy("shop-delivery-city-search", citySearchHint)}
                 className={fieldControlClass}
                 disabled={blocked}
               />
@@ -769,8 +772,8 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
 
             <FormField
               id="shop-delivery-city"
-              label="Город сдачи"
-              hint="Город, из которого отправляете посылки."
+              label={t("admin.shop.delivery.cityLabel")}
+              hint={cityHint}
             >
               <select
                 id="shop-delivery-city"
@@ -789,16 +792,15 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                   setDeliveryError(null);
                   setPointInvalid(false);
                 }}
-                aria-describedby={fieldDescribedBy(
-                  "shop-delivery-city",
-                  "Город, из которого отправляете посылки.",
-                )}
+                aria-describedby={fieldDescribedBy("shop-delivery-city", cityHint)}
                 className={fieldControlClass}
                 disabled={blocked || (selectedCity === null && cityResults.length === 0)}
               >
                 {selectedCity === null ? (
                   <option value="">
-                    {citiesQuery.isFetching ? "Ищем города…" : "Выберите город"}
+                    {citiesQuery.isFetching
+                      ? t("admin.shop.delivery.cityStatus.searching")
+                      : t("admin.shop.delivery.cityPlaceholder")}
                   </option>
                 ) : null}
                 {selectedCityMissing && selectedCity ? (
@@ -820,14 +822,14 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
           {citiesQuery.isError ? (
             <div role="alert" className="mt-3 border-[3px] border-ink p-3">
               <p className="text-sm font-semibold">
-                {deliveryLookupErrorMessage(citiesQuery.error, "города")}
+                {deliveryLookupErrorMessage(citiesQuery.error, "cities", t)}
               </p>
               <button
                 type="button"
                 onClick={() => void citiesQuery.refetch()}
                 className="mt-2 inline-flex min-h-11 items-center font-mono text-[10px] uppercase underline decoration-[3px] underline-offset-4"
               >
-                Повторить поиск городов
+                {t("admin.shop.delivery.retryCities")}
               </button>
             </div>
           ) : null}
@@ -836,8 +838,8 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
             <div className="mt-6">
               <FormField
                 id="shop-delivery-point"
-                label="Пункт выдачи"
-                hint="ПВЗ, куда вы сдаёте посылки."
+                label={t("admin.shop.delivery.pointLabel")}
+                hint={t("admin.shop.delivery.pointHint")}
               >
                 <select
                   id="shop-delivery-point"
@@ -854,10 +856,14 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                   disabled={blocked || pointsQuery.isPending || pointsQuery.isError}
                 >
                   <option value="">
-                    {pointsQuery.isFetching ? "Загружаем ПВЗ…" : "Выберите ПВЗ"}
+                    {pointsQuery.isFetching
+                      ? t("admin.shop.delivery.pointsLoading")
+                      : t("admin.shop.delivery.pointPlaceholder")}
                   </option>
                   {savedPointFallback ? (
-                    <option value={pointCode}>Сохранённый ПВЗ {pointCode}</option>
+                    <option value={pointCode}>
+                      {t("admin.shop.delivery.savedPoint", { code: pointCode })}
+                    </option>
                   ) : null}
                   {points.map((point) => (
                     <option key={point.code} value={point.code}>
@@ -872,7 +878,7 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                   role="alert"
                   className="mt-3 border-l-[3px] border-accent-orange pl-2 text-sm font-semibold leading-relaxed"
                 >
-                  Сохранённый ПВЗ {pointCode} больше не доступен. Выберите другой пункт выдачи.
+                  {t("admin.shop.delivery.savedPointUnavailable", { code: pointCode })}
                 </p>
               ) : null}
 
@@ -883,14 +889,14 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
               {pointsQuery.isError ? (
                 <div role="alert" className="mt-3 border-[3px] border-ink p-3">
                   <p className="text-sm font-semibold">
-                    {deliveryLookupErrorMessage(pointsQuery.error, "ПВЗ")}
+                    {deliveryLookupErrorMessage(pointsQuery.error, "points", t)}
                   </p>
                   <button
                     type="button"
                     onClick={() => void pointsQuery.refetch()}
                     className="mt-2 inline-flex min-h-11 items-center font-mono text-[10px] uppercase underline decoration-[3px] underline-offset-4"
                   >
-                    Повторить загрузку ПВЗ
+                    {t("admin.shop.delivery.retryPoints")}
                   </button>
                 </div>
               ) : null}
@@ -904,7 +910,9 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
               onClick={handleSaveDelivery}
               disabled={!deliveryDirty || deliveryMutation.isPending || blocked}
             >
-              {deliveryMutation.isPending ? "Сохраняем…" : "Сохранить доставку"}
+              {deliveryMutation.isPending
+                ? t("admin.shop.delivery.saving")
+                : t("admin.shop.delivery.save")}
             </Button>
             {selectedCity ? (
               <Button
@@ -919,7 +927,7 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                 }}
                 disabled={deliveryMutation.isPending || blocked}
               >
-                Убрать город сдачи
+                {t("admin.shop.delivery.removeCity")}
               </Button>
             ) : null}
           </div>
@@ -934,18 +942,18 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
         <Stack gap={4}>
           <Card as="section" aria-labelledby="shop-status-title">
             <h2 id="shop-status-title" className="font-mono text-[10px] uppercase tracking-[0.2em]">
-              Статус
+              {t("admin.shop.status.title")}
             </h2>
             <div className="mt-4">
               <ShopStatusBadge status={shop.status} />
             </div>
-            <p className="mt-4 text-sm leading-relaxed">{meta.description}</p>
+            <p className="mt-4 text-sm leading-relaxed">{statusCopy}</p>
 
             <FormError message={statusError} />
 
             {isDirty && !blocked ? (
               <output className="mt-4 block text-sm font-semibold">
-                Сначала сохраните изменения.
+                {t("admin.shop.status.saveFirst")}
               </output>
             ) : null}
 
@@ -961,7 +969,9 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                   }}
                   disabled={statusLocked}
                 >
-                  {publishPending ? "Публикуем…" : "Опубликовать"}
+                  {publishPending
+                    ? t("admin.shop.status.publishing")
+                    : t("admin.shop.status.publish")}
                 </Button>
               ) : null}
 
@@ -977,7 +987,9 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                   }}
                   disabled={statusLocked}
                 >
-                  {unpublishPending ? "Снимаем…" : "Снять с публикации"}
+                  {unpublishPending
+                    ? t("admin.shop.status.unpublishing")
+                    : t("admin.shop.status.unpublish")}
                 </Button>
               ) : null}
             </div>
@@ -987,7 +999,7 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
 
           <Card as="section" aria-labelledby="shop-public-title">
             <h2 id="shop-public-title" className="font-mono text-[10px] uppercase tracking-[0.2em]">
-              Публичная ссылка
+              {t("admin.shop.public.title")}
             </h2>
             <p className="mt-4 break-all font-mono text-xs">/shops/{shop.slug}</p>
             {shop.status === "published" ? (
@@ -995,12 +1007,12 @@ function ShopSettings({ shop, onAnnounce }: ShopFormProps & { shop: SellerShop }
                 to={`/shops/${shop.slug}`}
                 className="mt-4 inline-flex min-h-11 items-center gap-2 font-mono text-[10px] uppercase underline decoration-[3px] underline-offset-4 hover:text-accent-red-text"
               >
-                Открыть витрину
+                {t("admin.shop.public.open")}
                 <ExternalLink aria-hidden="true" className="size-4" />
               </Link>
             ) : (
               <p className="mt-4 text-sm leading-relaxed text-ink/70">
-                Ссылка станет публичной после публикации магазина.
+                {t("admin.shop.public.hint")}
               </p>
             )}
           </Card>
