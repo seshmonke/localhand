@@ -1,6 +1,7 @@
 import { CART_MAX_ITEMS, type CartItem } from "@localhand/shared";
 import { Button, type ButtonProps } from "@localhand/ui";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useCart } from "./CartContext.js";
 
 type AddToCartButtonProps = {
@@ -10,6 +11,7 @@ type AddToCartButtonProps = {
 };
 
 export function AddToCartButton({ item, size = "md", className }: AddToCartButtonProps) {
+  const { t } = useTranslation();
   const { addItem, hasItem } = useCart();
   const [limitMessage, setLimitMessage] = useState("");
   const inCart = hasItem(item.productId);
@@ -21,15 +23,17 @@ export function AddToCartButton({ item, size = "md", className }: AddToCartButto
         size={size}
         variant={inCart ? "outline" : "default"}
         className={className}
-        aria-label={inCart ? `В корзине: ${item.name}` : `В корзину: ${item.name}`}
+        aria-label={
+          inCart
+            ? t("cart.inCartAria", { name: item.name })
+            : t("cart.addAria", { name: item.name })
+        }
         onClick={() => {
           const status = addItem(item);
-          setLimitMessage(
-            status === "limit" ? `В корзине не может быть больше ${CART_MAX_ITEMS} товаров.` : "",
-          );
+          setLimitMessage(status === "limit" ? t("cart.limit", { max: CART_MAX_ITEMS }) : "");
         }}
       >
-        {inCart ? "В корзине" : "В корзину"}
+        {inCart ? t("cart.inCart") : t("cart.add")}
       </Button>
       {limitMessage ? (
         <span className="mt-2 block text-xs font-semibold text-accent-red-text">

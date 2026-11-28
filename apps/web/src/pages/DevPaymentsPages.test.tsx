@@ -83,6 +83,15 @@ describe("DevPaymentsConnectPage", () => {
       await screen.findByRole("heading", { level: 1, name: /Подключение ЮKassa/ }),
     ).toBeInTheDocument();
     expect(screen.getByText(/тестовый режим/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Это страница тестового провайдера. Реальная ЮKassa здесь не участвует, ключи и деньги не используются.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Вернуться в кабинет" })).toHaveAttribute(
+      "href",
+      "/admin/shop",
+    );
 
     await browser.click(screen.getByRole("button", { name: "Подтвердить подключение" }));
 
@@ -112,6 +121,17 @@ describe("DevPaymentsConnectPage", () => {
       "href",
       "/admin/shop",
     );
+  });
+
+  it("explains a missing state and disables the confirmation", () => {
+    installFetchMock({});
+
+    renderApp(["/dev/payments/connect"]);
+
+    expect(
+      screen.getByText("Нет параметра state. Начните подключение заново из кабинета."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Подтвердить подключение" })).toBeDisabled();
   });
 });
 
@@ -153,6 +173,8 @@ describe("DevPaymentCompletePage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Платёж №5/)).toBeInTheDocument();
     expect(screen.getByText(/Реальные деньги не списываются/)).toBeInTheDocument();
+    expect(screen.getByText("Тестовый режим (fake)")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "К заказам" })).toHaveAttribute("href", "/orders");
 
     await browser.click(screen.getByRole("button", { name: "Оплатить тестовым платежом" }));
 

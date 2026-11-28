@@ -1,5 +1,6 @@
 import { Button, buttonVariants } from "@localhand/ui";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { Card, PageShell, Stack } from "../components/layout/index.js";
 import { ApiError, completeDevPayment, sendPaymentWebhook } from "../lib/api.js";
@@ -11,6 +12,7 @@ import { ApiError, completeDevPayment, sendPaymentWebhook } from "../lib/api.js"
  * production build.
  */
 export function DevPaymentCompletePage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const paymentId = Number(id);
@@ -37,11 +39,11 @@ export function DevPaymentCompletePage() {
       navigate(`/orders/${result.orderId}?payment=return`, { replace: true });
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 404)) {
-        setError("Платёж уже завершён или недоступен.");
+        setError(t("dev.complete.error.finished"));
       } else if (caught instanceof ApiError && caught.status === 401) {
-        setError("Сессия истекла. Войдите снова и откройте заказ.");
+        setError(t("dev.complete.error.session"));
       } else {
-        setError("Не удалось завершить тестовую оплату. Попробуйте ещё раз.");
+        setError(t("dev.complete.error.generic"));
       }
       setPending(false);
     }
@@ -52,21 +54,18 @@ export function DevPaymentCompletePage() {
       <Stack gap={4} className="w-full max-w-xl">
         <Card as="section" aria-labelledby="dev-complete-title">
           <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink/60">
-            Тестовый режим (fake)
+            {t("dev.testMode")}
           </p>
           <h1
             id="dev-complete-title"
             className="mt-2 font-display text-3xl uppercase leading-tight"
           >
-            Тестовая оплата
+            {t("dev.complete.title")}
           </h1>
           <p className="mt-3 font-mono text-xs uppercase tracking-wide text-ink/60">
-            Платёж №{isValidId ? paymentId : "—"}
+            {t("dev.complete.paymentNumber", { number: isValidId ? paymentId : "—" })}
           </p>
-          <p className="mt-4 text-sm leading-relaxed">
-            Реальные деньги не списываются. Нажмите кнопку, чтобы завершить тестовый платёж и
-            отправить вебхук — заказ перейдёт в «Оплачен».
-          </p>
+          <p className="mt-4 text-sm leading-relaxed">{t("dev.complete.description")}</p>
 
           {error ? (
             <div role="alert" className="mt-4 border-[3px] border-ink bg-accent-orange/15 p-3">
@@ -75,7 +74,7 @@ export function DevPaymentCompletePage() {
                 to="/orders"
                 className="mt-2 inline-flex min-h-11 items-center font-mono text-[10px] uppercase underline decoration-[3px] underline-offset-4"
               >
-                Вернуться к заказам
+                {t("dev.complete.backToOrders")}
               </Link>
             </div>
           ) : null}
@@ -83,14 +82,13 @@ export function DevPaymentCompletePage() {
           {webhookFailed && completedOrderId !== null ? (
             <div role="alert" className="mt-4 border-[3px] border-ink bg-accent-orange/15 p-3">
               <p className="text-sm font-semibold leading-relaxed">
-                Платёж проведён, но статус не обновился. Вернитесь в заказ и нажмите «Проверить ещё
-                раз».
+                {t("dev.complete.webhookFailed")}
               </p>
               <Link
                 to={`/orders/${completedOrderId}?payment=return`}
                 className="mt-2 inline-flex min-h-11 items-center font-mono text-[10px] uppercase underline decoration-[3px] underline-offset-4"
               >
-                Вернуться к заказу
+                {t("dev.complete.backToOrder")}
               </Link>
             </div>
           ) : null}
@@ -101,7 +99,7 @@ export function DevPaymentCompletePage() {
               onClick={() => void complete()}
               disabled={pending || !isValidId}
             >
-              {pending ? "Проводим платёж…" : "Оплатить тестовым платежом"}
+              {pending ? t("dev.complete.pending") : t("dev.complete.submit")}
             </Button>
           ) : null}
 
@@ -109,7 +107,7 @@ export function DevPaymentCompletePage() {
             to="/orders"
             className={buttonVariants({ variant: "outline", className: "mt-3 w-full" })}
           >
-            К заказам
+            {t("dev.complete.toOrders")}
           </Link>
         </Card>
       </Stack>

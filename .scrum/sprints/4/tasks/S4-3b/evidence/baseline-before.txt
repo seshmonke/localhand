@@ -1,0 +1,15 @@
+$ pnpm check:i18n
+$ node scripts/check-i18n.mjs
+i18n scan: 125 production files, 90 test files; 346 keys, 341 production usages
+cyrillic: 334 baselined findings / 375 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 334 findings)
+
+$ baseline per file
+apps/web/src/pages/CartPage.tsx 16 findings
+apps/web/src/cart/AddToCartButton.tsx 5 findings
+apps/web/src/cart/CartContext.tsx 5 findings
+apps/web/src/pages/LoginPage.tsx 31 findings
+apps/web/src/App.tsx 14 findings
+apps/web/src/pages/DevPaymentCompletePage.tsx 13 findings
+apps/web/src/pages/DevPaymentsConnectPage.tsx 11 findings
+sum 95 baseline 334 remaining 239 deadKeys 0

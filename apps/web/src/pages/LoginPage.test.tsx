@@ -275,4 +275,42 @@ describe("LoginPage", () => {
     expect(screen.queryByText("Магазин A")).not.toBeInTheDocument();
     expect(client.getQueryData(sellerKeys.shop)).toBeUndefined();
   });
+
+  it("renders the phone hint, code step labels and seller aside", async () => {
+    installFetchMock({
+      "GET /auth/me": { status: 401, body: { error: "unauthorized" } },
+      "POST /auth/request-code": { body: { ok: true, devCode: "123456" } },
+    });
+
+    const browser = userEvent.setup();
+    renderApp(["/login"]);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Вход" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Российский мобильный: 10 цифр после +7. Пароль не нужен."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Код действует 5 минут. Введите его на следующем шаге."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Свой магазин в общей витрине")).toBeInTheDocument();
+    expect(
+      screen.getByText("Один магазин на продавца: имя, адрес и описание."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Товары появятся в следующем обновлении кабинета."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Публикация — в один клик, снять с витрины можно в любой момент."),
+    ).toBeInTheDocument();
+
+    await browser.type(screen.getByLabelText("Телефон"), typedPhone);
+    await browser.click(screen.getByRole("button", { name: "Получить код" }));
+
+    expect(await screen.findByText(/Код из SMS:/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Код из сообщения")).toBeInTheDocument();
+    expect(screen.getByText("Шесть цифр, действуют 5 минут.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Изменить номер" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Отправить код ещё раз" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Войти" })).toBeInTheDocument();
+  });
 });

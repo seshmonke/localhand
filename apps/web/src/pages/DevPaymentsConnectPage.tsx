@@ -1,5 +1,6 @@
 import { Button, buttonVariants } from "@localhand/ui";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Card, PageShell, Stack } from "../components/layout/index.js";
 import { ApiError, completeSellerPaymentConnection } from "../lib/api.js";
@@ -10,6 +11,7 @@ import { ApiError, completeSellerPaymentConnection } from "../lib/api.js";
  * real callback route, so the UI exercises the production connect flow.
  */
 export function DevPaymentsConnectPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const state = searchParams.get("state") ?? "";
@@ -26,14 +28,14 @@ export function DevPaymentsConnectPage() {
     } catch (caught) {
       if (caught instanceof ApiError) {
         if (caught.status === 401) {
-          setError("Сессия истекла. Войдите снова, чтобы подключить приём платежей.");
+          setError(t("dev.connect.error.session"));
         } else if (caught.status === 400 || caught.status === 403) {
-          setError("Ссылка устарела — начните подключение заново из кабинета.");
+          setError(t("dev.connect.error.stale"));
         } else {
-          setError("Не удалось подключить приём платежей. Вернитесь в кабинет и попробуйте снова.");
+          setError(t("dev.connect.error.generic"));
         }
       } else {
-        setError("Не удалось подключить приём платежей. Проверьте соединение и попробуйте снова.");
+        setError(t("dev.connect.error.network"));
       }
       setPending(false);
     }
@@ -44,22 +46,19 @@ export function DevPaymentsConnectPage() {
       <Stack gap={4} className="w-full max-w-xl">
         <Card as="section" aria-labelledby="dev-connect-title">
           <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink/60">
-            Тестовый режим (fake)
+            {t("dev.testMode")}
           </p>
           <h1 id="dev-connect-title" className="mt-2 font-display text-3xl uppercase leading-tight">
-            Подключение ЮKassa
+            {t("dev.connect.title")}
           </h1>
-          <p className="mt-4 text-sm leading-relaxed">
-            Это страница тестового провайдера. Реальная ЮKassa здесь не участвует, ключи и деньги не
-            используются.
-          </p>
+          <p className="mt-4 text-sm leading-relaxed">{t("dev.connect.description")}</p>
 
           {state.length === 0 ? (
             <p
               role="alert"
               className="mt-4 border-[3px] border-ink bg-accent-orange/15 p-3 text-sm"
             >
-              Нет параметра state. Начните подключение заново из кабинета.
+              {t("dev.connect.missingState")}
             </p>
           ) : null}
 
@@ -74,14 +73,14 @@ export function DevPaymentsConnectPage() {
             onClick={() => void confirm()}
             disabled={pending || state.length === 0}
           >
-            {pending ? "Подключаем…" : "Подтвердить подключение"}
+            {pending ? t("dev.connect.pending") : t("dev.connect.submit")}
           </Button>
 
           <Link
             to="/admin/shop"
             className={buttonVariants({ variant: "outline", className: "mt-3 w-full" })}
           >
-            Вернуться в кабинет
+            {t("dev.connect.back")}
           </Link>
         </Card>
       </Stack>

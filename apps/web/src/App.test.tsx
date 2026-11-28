@@ -12,14 +12,14 @@ const card = {
   shop: { slug: "local-hand-demo", name: "Винтаж на районе" },
 };
 
-function renderApp() {
+function renderApp(initialEntries: string[] = ["/"]) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
 
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={initialEntries}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -58,5 +58,47 @@ describe("App", () => {
 
     expect(await screen.findByText("Куртка 90-х")).toBeInTheDocument();
     expect(screen.getByText("Винтаж на районе")).toBeInTheDocument();
+
+    expect(screen.getByRole("link", { name: "Каталог" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Как это работает" })).toHaveAttribute("href", "/#how");
+    expect(screen.getByRole("link", { name: "Продавцам" })).toHaveAttribute("href", "/#sellers");
+    const headerCta = document.querySelector("[data-header-cta]");
+    expect(headerCta).toHaveAttribute("href", "/login");
+    expect(headerCta).toHaveTextContent("Открыть магазин");
+    expect(screen.getByRole("link", { name: "Корзина" })).toHaveAttribute("href", "/cart");
+    expect(screen.getByRole("button", { name: "Поиск" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Меню" })).toBeInTheDocument();
+    expect(screen.getByText("Секонд-хенд · Локальные бренды · Цифровое")).toBeInTheDocument();
+  });
+
+  it("shows the session check while the buyer guard is loading", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => {})),
+    );
+
+    renderApp(["/orders"]);
+
+    expect(screen.getByText("Проверяем сессию…")).toBeInTheDocument();
+  });
+
+  it("shows the buyer guard error with a retry action", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        json: async () => ({ error: "internal_error" }),
+      }),
+    );
+
+    renderApp(["/orders"]);
+
+    expect(
+      await screen.findByRole("heading", { name: "Не удалось проверить сессию" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Ошибка")).toBeInTheDocument();
+    expect(screen.getByText("Проверьте соединение и попробуйте снова.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Повторить" })).toBeInTheDocument();
   });
 });

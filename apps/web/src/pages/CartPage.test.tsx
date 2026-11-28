@@ -166,4 +166,19 @@ describe("CartPage", () => {
     expect(screen.queryByRole("button", { name: "Оформить" })).not.toBeInTheDocument();
     expect(screen.queryByText(/станет доступно/)).not.toBeInTheDocument();
   });
+
+  it("renders the cart summary labels, clear control and checkout note", async () => {
+    seed([jacket]);
+    renderApp(["/cart"]);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Корзина" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Очистить корзину" })).toBeInTheDocument();
+    expect(screen.getByText("Товаров")).toBeInTheDocument();
+    expect(screen.getByText("Итого")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Войдите по телефону и проверьте состав — цену и наличие подтвердит продавец.",
+      ),
+    ).toBeInTheDocument();
+  });
 });
