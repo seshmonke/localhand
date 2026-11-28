@@ -1,0 +1,8 @@
+cyrillic findings: 239 -> 125 (-114)
+cyrillic occurrences: 275 -> 140 (-135)
+new violations: 0
+deadKeys: 0 -> 0
+removed: AdminShopPage 99 findings / 119 occurrences
+removed: AdminShell 10 findings / 10 occurrences
+removed: AdminGuard 5 findings / 6 occurrences
+target total: 114 findings / 135 occurrences

@@ -1,0 +1,4 @@
+S4-3c baseline after prune
+findings 125 occurrences 140 deadKeys 0
+files 11
+target files present 0
