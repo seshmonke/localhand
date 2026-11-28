@@ -19,7 +19,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3b/handoff.md`. Worktree, ветк�
   `common.connectionError`, `common.retry`, `cart.item`.
 - Ветка `task/S4-3b-cart-auth-catalog`, база `main@61d5868`, brief
   `5fe2a99`; code-коммит **`5652142`**, docs-коммит — `git log`.
-- Push/PR: недоступны в сессии (permission denied); ветка и SHA остаются
+- Push/PR: PR #94 открыт (https://github.com/seshmonke/localhand/pull/94)
   в worktree сессии.
 - Baseline: **334 → 239** (−95, 0 added), deadKeys 0.
 - Code+tests: **475** (+352/−123, baseline excluded), split не нужен.
@@ -27,7 +27,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3b/handoff.md`. Worktree, ветк�
 
 ## Осталось
 
-- Следующий шаг: независимый review PR, merge, затем W2 admin-остаток и
+- Следующий шаг: review PR #94, merge, затем W2 admin-остаток и
   S4-4 (shared labels/SMS/`index.html`).
 - Что не делать: не менять значения/поведение этих экранов; не трогать
   storefront/admin/shared/SMS/`index.html` в этом PR.

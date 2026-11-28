@@ -12,7 +12,7 @@
 - Статус: **ready-for-review**. W2 cart/auth/app/dev-копия в typed `ru.ts`;
   значения, поведение и authz не менялись.
 - Ветка `task/S4-3b-cart-auth-catalog` от `main@61d5868` (brief —
-  `5fe2a99`); code-коммит **`5652142`**. Push/PR недоступны в сессии
+  `5fe2a99`); code-коммит **`5652142`**. PR #94 открыт
   (permission denied) — SHA передан координатору.
 - 95 findings → 0 в семи файлах; keys `cart.*`, `auth.*`, `app.*`, `dev.*`,
   `common.*`; **+90** ключей, typed `t`/`useTranslation`.
@@ -117,7 +117,7 @@ gate.
   typecheck нужен `pnpm --filter @localhand/i18n build`; e2e требует
   отдельную БД и fake providers; порты 3000/5173 могут быть заняты.
 - Открытые треды: `#task-4` (merge S4-3b), review.
-- Следующий шаг: независимый review PR, затем merge и S4-3c/S4-4.
+- Следующий шаг: review PR #94, merge, затем S4-3c/S4-4.
 
 ## Блокеры
 
