@@ -1,0 +1,4 @@
+$ node scripts/check-i18n.mjs
+i18n scan: 125 production files, 90 test files; 436 keys, 431 production usages
+cyrillic: 239 baselined findings / 275 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 334 findings)

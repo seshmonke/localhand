@@ -3,6 +3,7 @@ import { Button } from "@localhand/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, KeyRound, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import {
   fieldControlClass,
@@ -13,7 +14,8 @@ import {
 import { ApiError, requestCode, verifyCode } from "../lib/api.js";
 import { authKeys, clearBuyerQueries, clearSellerQueries, useMeQuery } from "../lib/queries.js";
 
-const PHONE_HINT = "Российский мобильный: 10 цифр после +7. Пароль не нужен.";
+type Translate = ReturnType<typeof useTranslation>["t"];
+
 const PHONE_PLACEHOLDER = "+7 ··· ···-··-··";
 
 const SAFE_NEXT_ORIGIN = "http://local";
@@ -65,35 +67,34 @@ function formatPhone(phone: string): string {
   return `+${digits.slice(0, 1)} ${digits.slice(1, 4)} ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
 }
 
-function authErrorMessage(error: unknown, kind: "request" | "verify"): string {
+function authErrorMessage(error: unknown, kind: "request" | "verify", t: Translate): string {
   if (error instanceof ApiError) {
     if (error.status === 429) {
-      return "Слишком много запросов. Подождите минуту и попробуйте снова.";
+      return t("auth.error.rateLimited");
     }
     if (error.status === 400) {
-      return kind === "request"
-        ? "Проверьте номер телефона — нужен российский мобильный."
-        : "Код состоит из шести цифр.";
+      return kind === "request" ? t("auth.error.phoneInvalid") : t("auth.error.codeFormat");
     }
     if (error.status === 401) {
-      return "Код неверный или истёк. Запросите новый код.";
+      return t("auth.error.codeInvalid");
     }
     if (error.status >= 500) {
-      return "Сервис временно недоступен. Попробуйте ещё раз.";
+      return t("auth.error.server");
     }
   }
 
-  return kind === "request"
-    ? "Не удалось отправить код. Проверьте соединение и попробуйте снова."
-    : "Не удалось проверить код. Проверьте соединение и попробуйте снова.";
+  return kind === "request" ? t("auth.error.requestNetwork") : t("auth.error.verifyNetwork");
 }
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const next = safeNext(searchParams.get("next"));
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const me = useMeQuery();
+  const phoneHint = t("auth.phone.hint");
+  const codeHint = t("auth.code.hint");
 
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
@@ -122,7 +123,7 @@ export function LoginPage() {
       setStep("code");
     },
     onError: (error) => {
-      const message = authErrorMessage(error, "request");
+      const message = authErrorMessage(error, "request", t);
       if (error instanceof ApiError && error.status === 400) {
         setPhoneError(message);
         return;
@@ -141,10 +142,10 @@ export function LoginPage() {
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) {
-        setCodeError(authErrorMessage(error, "verify"));
+        setCodeError(authErrorMessage(error, "verify", t));
         return;
       }
-      setFormError(authErrorMessage(error, "verify"));
+      setFormError(authErrorMessage(error, "verify", t));
     },
   });
 
@@ -156,7 +157,7 @@ export function LoginPage() {
     event.preventDefault();
     const normalized = normalizeRussianPhone(phone);
     if (!normalized) {
-      setPhoneError("Введите российский мобильный номер: 10 цифр после +7.");
+      setPhoneError(t("auth.error.phoneEmpty"));
       return;
     }
     setPhoneError(null);
@@ -167,7 +168,7 @@ export function LoginPage() {
   function handleCodeSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!/^\d{6}$/.test(code)) {
-      setCodeError("Введите шесть цифр из сообщения.");
+      setCodeError(t("auth.error.codeEmpty"));
       return;
     }
     setCodeError(null);
@@ -202,7 +203,8 @@ export function LoginPage() {
           to="/"
           className="inline-flex min-h-11 items-center gap-2 font-mono text-[10px] uppercase tracking-wide underline decoration-[3px] underline-offset-4"
         >
-          <ArrowLeft aria-hidden="true" className="size-4" />В каталог
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          {t("common.toCatalog")}
         </Link>
       </header>
 
@@ -212,23 +214,28 @@ export function LoginPage() {
             to="/"
             className="hidden min-h-11 items-center gap-2 font-mono text-[10px] uppercase tracking-wide underline decoration-[3px] underline-offset-4 hover:text-accent-red-text lg:inline-flex"
           >
-            <ArrowLeft aria-hidden="true" className="size-4" />В каталог
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            {t("common.toCatalog")}
           </Link>
 
           <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.24em] text-accent-red-text lg:mt-12">
             Local Hand
           </p>
           <h1 className="mt-3 text-balance font-display text-4xl uppercase leading-[0.95] sm:text-5xl">
-            Вход
+            {t("auth.title")}
           </h1>
           <p className="mt-4 max-w-sm text-pretty text-sm leading-relaxed sm:text-base">
-            Один вход для покупателей и продавцов. Введите номер телефона — пришлём код, пароль не
-            нужен.
+            {t("auth.lead")}
           </p>
 
           {step === "phone" ? (
             <form noValidate onSubmit={handlePhoneSubmit} className="mt-8 space-y-5">
-              <FormField id="login-phone" label="Телефон" hint={PHONE_HINT} error={phoneError}>
+              <FormField
+                id="login-phone"
+                label={t("auth.phone.label")}
+                hint={phoneHint}
+                error={phoneError}
+              >
                 <input
                   id="login-phone"
                   name="phone"
@@ -244,7 +251,7 @@ export function LoginPage() {
                     }
                   }}
                   aria-invalid={phoneError ? true : undefined}
-                  aria-describedby={fieldDescribedBy("login-phone", PHONE_HINT, phoneError)}
+                  aria-describedby={fieldDescribedBy("login-phone", phoneHint, phoneError)}
                   className={fieldControlClass}
                 />
               </FormField>
@@ -252,29 +259,30 @@ export function LoginPage() {
               <FormError message={formError} />
 
               <Button type="submit" size="lg" className="w-full" disabled={requestPending}>
-                {requestPending ? "Отправляем…" : "Получить код"}
+                {requestPending ? t("auth.request.sending") : t("auth.request.submit")}
                 <ArrowRight aria-hidden="true" className="size-5" />
               </Button>
 
               <p className="flex items-start gap-2 border-t-[3px] border-ink pt-4 font-mono text-[10px] uppercase leading-relaxed tracking-wide text-ink/60">
                 <Smartphone aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                Код действует 5 минут. Введите его на следующем шаге.
+                {t("auth.code.validity")}
               </p>
             </form>
           ) : (
             <div className="mt-8">
               <output className="block text-sm leading-relaxed">
-                Код отправлен на{" "}
-                <strong className="font-mono font-semibold">{formatPhone(sentPhone)}</strong>.
+                {t("auth.code.sentPrefix")}{" "}
+                <strong className="font-mono font-semibold">{formatPhone(sentPhone)}</strong>
+                {t("auth.code.sentSuffix")}
               </output>
 
               {devCode ? (
                 <output className="mt-4 block border-[3px] border-ink bg-accent-orange/15 p-3">
                   <span className="block font-mono text-[10px] uppercase tracking-[0.2em]">
-                    Дев-режим
+                    {t("auth.dev.label")}
                   </span>
                   <span className="mt-1 block text-sm">
-                    Код из SMS:{" "}
+                    {t("auth.dev.code")}{" "}
                     <strong className="font-mono text-lg tracking-[0.2em]">{devCode}</strong>
                   </span>
                 </output>
@@ -283,8 +291,8 @@ export function LoginPage() {
               <form noValidate onSubmit={handleCodeSubmit} className="mt-6 space-y-5">
                 <FormField
                   id="login-code"
-                  label="Код из сообщения"
-                  hint="Шесть цифр, действуют 5 минут."
+                  label={t("auth.code.label")}
+                  hint={codeHint}
                   error={codeError}
                 >
                   <input
@@ -304,11 +312,7 @@ export function LoginPage() {
                       }
                     }}
                     aria-invalid={codeError ? true : undefined}
-                    aria-describedby={fieldDescribedBy(
-                      "login-code",
-                      "Шесть цифр, действуют 5 минут.",
-                      codeError,
-                    )}
+                    aria-describedby={fieldDescribedBy("login-code", codeHint, codeError)}
                     className={`${fieldControlClass} font-mono text-lg tracking-[0.3em]`}
                   />
                 </FormField>
@@ -316,7 +320,7 @@ export function LoginPage() {
                 <FormError message={formError} />
 
                 <Button type="submit" size="lg" className="w-full" disabled={verifyPending}>
-                  {verifyPending ? "Проверяем…" : "Войти"}
+                  {verifyPending ? t("auth.verify.pending") : t("auth.verify.submit")}
                   <ArrowRight aria-hidden="true" className="size-5" />
                 </Button>
 
@@ -327,7 +331,7 @@ export function LoginPage() {
                     className="inline-flex min-h-11 items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-wide underline decoration-[3px] underline-offset-4 hover:text-accent-red-text"
                   >
                     <KeyRound aria-hidden="true" className="size-4" />
-                    Изменить номер
+                    {t("auth.changePhone")}
                   </button>
                   <button
                     type="button"
@@ -335,7 +339,7 @@ export function LoginPage() {
                     disabled={requestPending}
                     className="inline-flex min-h-11 items-center justify-center font-mono text-[10px] uppercase tracking-wide underline decoration-[3px] underline-offset-4 hover:text-accent-red-text disabled:opacity-50"
                   >
-                    {requestPending ? "Отправляем…" : "Отправить код ещё раз"}
+                    {requestPending ? t("auth.request.sending") : t("auth.resend")}
                   </button>
                 </div>
               </form>
@@ -350,26 +354,26 @@ export function LoginPage() {
         </p>
         <div>
           <p className="text-balance font-display text-5xl font-extrabold uppercase leading-[0.92] xl:text-6xl">
-            Свой магазин в общей витрине
+            {t("auth.aside.title")}
           </p>
           <ul className="mt-10 space-y-4 border-t-[3px] border-inverse-text/40 pt-6 text-sm leading-relaxed text-inverse-text/85">
             <li className="flex gap-3">
               <span aria-hidden="true" className="font-mono text-accent-green">
                 01
               </span>
-              Один магазин на продавца: имя, адрес и описание.
+              {t("auth.aside.point1")}
             </li>
             <li className="flex gap-3">
               <span aria-hidden="true" className="font-mono text-accent-green">
                 02
               </span>
-              Товары появятся в следующем обновлении кабинета.
+              {t("auth.aside.point2")}
             </li>
             <li className="flex gap-3">
               <span aria-hidden="true" className="font-mono text-accent-green">
                 03
               </span>
-              Публикация — в один клик, снять с витрины можно в любой момент.
+              {t("auth.aside.point3")}
             </li>
           </ul>
         </div>

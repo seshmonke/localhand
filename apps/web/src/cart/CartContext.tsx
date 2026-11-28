@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useTranslation } from "react-i18next";
 import {
   addCartItem,
   cartCount,
@@ -37,6 +38,7 @@ export type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const [cart, setCart] = useState(emptyCartState);
   const [isHydrated, setIsHydrated] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -55,15 +57,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (result.status === "added") {
         setCart(result.state);
         writeCartState(result.state);
-        setAnnouncement(`Товар «${item.name}» добавлен в корзину.`);
+        setAnnouncement(t("cart.announce.added", { name: item.name }));
       } else if (result.status === "duplicate") {
-        setAnnouncement(`Товар «${item.name}» уже в корзине.`);
+        setAnnouncement(t("cart.announce.duplicate", { name: item.name }));
       } else {
-        setAnnouncement(`Корзина заполнена: не больше ${CART_MAX_ITEMS} товаров.`);
+        setAnnouncement(t("cart.announce.limit", { max: CART_MAX_ITEMS }));
       }
       return result.status;
     },
-    [cart],
+    [cart, t],
   );
 
   const removeItem = useCallback(
@@ -75,9 +77,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const next = removeCartItem(cart, productId);
       setCart(next);
       writeCartState(next);
-      setAnnouncement(`Товар «${target.name}» удалён из корзины.`);
+      setAnnouncement(t("cart.announce.removed", { name: target.name }));
     },
-    [cart],
+    [cart, t],
   );
 
   const clear = useCallback(() => {
@@ -87,8 +89,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const next = clearCartState();
     setCart(next);
     writeCartState(next);
-    setAnnouncement("Корзина очищена.");
-  }, [cart]);
+    setAnnouncement(t("cart.announce.cleared"));
+  }, [cart, t]);
 
   const hasItem = useCallback(
     (productId: number) => cart.items.some((item) => item.productId === productId),

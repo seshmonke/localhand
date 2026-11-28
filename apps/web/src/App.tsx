@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button, buttonVariants } from "@localhand/ui";
 import { Menu, Search, ShoppingBag, TriangleAlert } from "lucide-react";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { CartProvider, useCart } from "./cart/CartContext.js";
 import { pluralizeItems } from "./cart/item-count.js";
@@ -55,6 +56,7 @@ function DevPaymentPage({ page }: { page: NonNullable<typeof DevPaymentsConnectP
 }
 
 function Header() {
+  const { t } = useTranslation();
   const { count } = useCart();
 
   return (
@@ -75,26 +77,26 @@ function Header() {
             className="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"
             to="/"
           >
-            Каталог
+            {t("app.nav.catalog")}
           </Link>
           <a
             className="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"
             href="/#how"
           >
-            Как это работает
+            {t("app.nav.howItWorks")}
           </a>
           <a
             className="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"
             href="/#sellers"
           >
-            Продавцам
+            {t("app.nav.sellers")}
           </a>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            aria-label="Поиск"
+            aria-label={t("app.search")}
             data-header-control=""
             className="hidden size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper sm:inline-flex"
           >
@@ -111,12 +113,14 @@ function Header() {
                 className: "h-11",
               })}
             >
-              Открыть магазин
+              {t("app.openShop")}
             </Link>
           </span>
           <Link
             to="/cart"
-            aria-label={count > 0 ? `Корзина, ${pluralizeItems(count)}` : "Корзина"}
+            aria-label={
+              count > 0 ? t("app.cartAria", { items: pluralizeItems(count) }) : t("app.cart")
+            }
             data-header-control=""
             className="relative inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper"
           >
@@ -133,7 +137,7 @@ function Header() {
           </Link>
           <button
             type="button"
-            aria-label="Меню"
+            aria-label={t("app.menu")}
             data-header-control=""
             className="inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper md:hidden"
           >
@@ -146,13 +150,13 @@ function Header() {
 }
 
 function Footer() {
+  const { t } = useTranslation();
+
   return (
     <footer className="border-t-[3px] border-ink bg-paper">
       <PageShell className="flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-display text-lg font-extrabold uppercase">Local Hand</p>
-        <p className="font-mono text-[10px] uppercase tracking-wide">
-          Секонд-хенд · Локальные бренды · Цифровое
-        </p>
+        <p className="font-mono text-[10px] uppercase tracking-wide">{t("app.footer.tagline")}</p>
         <p className="font-mono text-[10px] uppercase tracking-wide">© 2026</p>
       </PageShell>
     </footer>
@@ -182,6 +186,7 @@ function BuyerGuardFrame({ children }: { children: ReactNode }) {
 }
 
 function ExpiredSessionRedirect({ next }: { next: string }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [cleared, setCleared] = useState(false);
 
@@ -203,7 +208,7 @@ function ExpiredSessionRedirect({ next }: { next: string }) {
     return (
       <BuyerGuardFrame>
         <output aria-live="polite" className="block font-mono text-xs uppercase tracking-[0.2em]">
-          Проверяем сессию…
+          {t("app.session.checking")}
         </output>
       </BuyerGuardFrame>
     );
@@ -218,6 +223,7 @@ function ExpiredSessionRedirect({ next }: { next: string }) {
  * first so neither PII nor a stale session can leak into the next login.
  */
 function BuyerGuard() {
+  const { t } = useTranslation();
   const me = useMeQuery();
   const location = useLocation();
 
@@ -225,7 +231,7 @@ function BuyerGuard() {
     return (
       <BuyerGuardFrame>
         <output aria-live="polite" className="block font-mono text-xs uppercase tracking-[0.2em]">
-          Проверяем сессию…
+          {t("app.session.checking")}
         </output>
       </BuyerGuardFrame>
     );
@@ -240,17 +246,17 @@ function BuyerGuard() {
     return (
       <BuyerGuardFrame>
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-red-text">
-          Ошибка
+          {t("common.state.error")}
         </p>
         <h1 className="mt-2 font-display text-2xl uppercase leading-tight">
-          Не удалось проверить сессию
+          {t("app.session.errorTitle")}
         </h1>
         <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed">
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent-red" />
-          Проверьте соединение и попробуйте снова.
+          {t("common.connectionError")}
         </p>
         <Button className="mt-6" onClick={() => void me.refetch()}>
-          Повторить
+          {t("common.retry")}
         </Button>
       </BuyerGuardFrame>
     );

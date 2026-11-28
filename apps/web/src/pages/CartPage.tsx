@@ -1,6 +1,7 @@
 import { formatRubles, kopecks, type CartItem } from "@localhand/shared";
 import { Button, buttonVariants } from "@localhand/ui";
 import { Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useCart } from "../cart/CartContext.js";
 import { pluralizeItems } from "../cart/item-count.js";
@@ -18,6 +19,7 @@ import {
 const tones = ["bg-accent-red", "bg-accent-orange", "bg-accent-green", "bg-ink"];
 
 function CartItemRow({ item, onRemove }: { item: CartItem; onRemove: () => void }) {
+  const { t } = useTranslation();
   const tone = tones[item.productId % tones.length] ?? "bg-ink";
 
   return (
@@ -52,27 +54,28 @@ function CartItemRow({ item, onRemove }: { item: CartItem; onRemove: () => void 
         variant="ghost"
         size="md"
         className="h-11 w-11 shrink-0 px-0 sm:h-12 sm:w-auto sm:px-5"
-        aria-label={`Удалить «${item.name}» из корзины`}
+        aria-label={t("cart.removeAria", { name: item.name })}
         onClick={onRemove}
       >
         <Trash2 aria-hidden="true" className="size-5" />
-        <span className="hidden sm:inline">Удалить</span>
+        <span className="hidden sm:inline">{t("cart.remove")}</span>
       </Button>
     </li>
   );
 }
 
 export function CartPage() {
+  const { t } = useTranslation();
   const { items, count, groups, totalKopecks, isHydrated, removeItem, clear } = useCart();
 
   if (!isHydrated) {
     return (
       <PageShell className="py-10 sm:py-12">
-        <h1 className="sr-only">Корзина</h1>
+        <h1 className="sr-only">{t("cart.title")}</h1>
         <ScreenState
           kind="loading"
-          title="Загружаем корзину"
-          description="Товары восстанавливаются с этого устройства."
+          title={t("cart.loading.title")}
+          description={t("cart.loading.description")}
         />
       </PageShell>
     );
@@ -81,14 +84,14 @@ export function CartPage() {
   if (items.length === 0) {
     return (
       <PageShell className="py-10 sm:py-12">
-        <h1 className="sr-only">Корзина</h1>
+        <h1 className="sr-only">{t("cart.title")}</h1>
         <ScreenState
           kind="empty"
-          title="Корзина пуста"
-          description="Добавьте товары из каталога — корзина сохранится на этом устройстве."
+          title={t("cart.empty.title")}
+          description={t("cart.empty.description")}
           action={
             <Link to="/" className={buttonVariants({ variant: "outline" })}>
-              Перейти в каталог
+              {t("common.goToCatalog")}
             </Link>
           }
         />
@@ -100,13 +103,13 @@ export function CartPage() {
     <PageShell className="py-10 sm:py-12">
       <Stack gap={8}>
         <PageHeader
-          eyebrow="Корзина"
-          title="Корзина"
+          eyebrow={t("cart.title")}
+          title={t("cart.title")}
           description={pluralizeItems(count)}
           descriptionClassName="font-mono text-xs uppercase tracking-wide"
           actions={
             <Button variant="outline" onClick={clear}>
-              Очистить корзину
+              {t("cart.clear")}
             </Button>
           }
         />
@@ -133,7 +136,9 @@ export function CartPage() {
                         </Link>
                       </h2>
                       <p className="font-mono text-xs uppercase tracking-wide">
-                        Итого: {formatRubles(kopecks(group.totalKopecks))}
+                        {t("cart.groupTotal", {
+                          total: formatRubles(kopecks(group.totalKopecks)),
+                        })}
                       </p>
                     </header>
                     <ul className="divide-y-[3px] divide-ink">
@@ -154,15 +159,15 @@ export function CartPage() {
           <Sidebar sticky aria-labelledby="cart-total-title">
             <Card shadow>
               <h2 id="cart-total-title" className="font-display text-2xl uppercase">
-                Итог
+                {t("cart.summary.title")}
               </h2>
               <dl className="mt-4 flex flex-col gap-2 font-mono text-xs uppercase tracking-wide">
                 <div className="flex justify-between gap-4">
-                  <dt>Товаров</dt>
+                  <dt>{t("cart.summary.items")}</dt>
                   <dd>{pluralizeItems(count)}</dd>
                 </div>
                 <div className="flex justify-between gap-4 border-t-[3px] border-ink pt-2 text-base">
-                  <dt>Итого</dt>
+                  <dt>{t("cart.summary.total")}</dt>
                   <dd>{formatRubles(kopecks(totalKopecks))}</dd>
                 </div>
               </dl>
@@ -170,11 +175,9 @@ export function CartPage() {
                 to="/checkout"
                 className={buttonVariants({ size: "lg", className: "mt-6 w-full" })}
               >
-                Оформить
+                {t("cart.submit")}
               </Link>
-              <p className="mt-4 text-xs leading-relaxed">
-                Войдите по телефону и проверьте состав — цену и наличие подтвердит продавец.
-              </p>
+              <p className="mt-4 text-xs leading-relaxed">{t("cart.note")}</p>
             </Card>
           </Sidebar>
         </Grid>
