@@ -30,7 +30,8 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3a/handoff.md`. Ветка
   отдельным брифом.
 - S4-4: shared labels/SMS/statuses и `index.html` meta — отдельным
   брифом; `index.html` — allowlist по ADR 0006.
-- Следующий шаг: merge S4-3a, затем следующий storefront/W2 PR.
+- Следующий шаг: merge PR #93 (review APPROVE), затем S4-3b
+  (cart/auth/app/dev).
 
 ## Что не делать
 
@@ -66,8 +67,9 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3a/handoff.md`. Ветка
 
 ## Открытые треды
 
-- `#task-4`: merge S4-3a → следующий storefront/W2 PR.
-- PR/review — по возврату координатору (PR создаётся после push).
+- `#task-4`: merge PR #93 → S4-3b (cart/auth/app/dev).
+- PR #93: https://github.com/seshmonke/localhand/pull/93; review APPROVE
+  (`.scrum/reviews/93-s4-3a-storefront-catalog.md`).
 
 ## Doc change
 

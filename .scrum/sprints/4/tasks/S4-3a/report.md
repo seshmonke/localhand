@@ -105,7 +105,7 @@ Lab LCP на dev — info (`lab-lcp-over-budget`), не gate.
   `pnpm --filter @localhand/i18n build` (root `pnpm verify` делает это
   сам). E2E требует отдельный API с fake providers и `WEB_ORIGIN`,
   совпадающий с base URL.
-- PR — см. handoff/возврат координатору.
+- PR #93 открыт; review APPROVE (P2.1 — этот статус; P3 — долг).
 
 ## Блокеры
 
