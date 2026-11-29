@@ -1,10 +1,15 @@
 # Sprint 4: i18n runtime copy
 
-> **Context:** `status: active` · `updated: 2026-11-28` · `owner: SM` ·
+> **Context:** `status: done` · `updated: 2026-11-29` · `owner: SM` ·
 > `sprint: 4` · `task: —` · `change: No spec change: i18n refactor` ·
 > links: [plan](../../../docs/tasks/04-i18n.md) ·
 > [ADR 0006](../../../docs/stack/adr/0006-i18n.md) ·
 > [review](review.md) · [retro](retro.md)
+
+## Статус
+
+**CLOSED** 29.11.2026; вердикт **ACCEPT**. PR #87–#100;
+baseline 752 → 0; axe 88/0; preview LCP 544/720/888.
 
 ## Goal
 
@@ -16,11 +21,11 @@ allowlist; W1/W2 copy review с evidence.
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S4-1 i18n foundation | No spec change: i18n refactor | scrum-worker | — | in_progress |
-| S4-2 W1 migration | No spec change: i18n refactor | scrum-worker | — | pending |
-| S4-3 W2 migration + copy | No spec change: i18n refactor | scrum-worker | — | pending |
-| S4-4 shared/SMS/meta + 100% | No spec change: i18n refactor | scrum-worker | — | pending |
-| S4-5 close | — | SM | — | pending |
+| S4-1 i18n foundation | No spec change: i18n refactor | scrum-worker | #87, #88 | done |
+| S4-2 W1 migration | No spec change: i18n refactor | scrum-worker | #89–#92 | done |
+| S4-3 W2 migration + copy | No spec change: i18n refactor | scrum-worker | #93–#97, #99 | done |
+| S4-4 shared/SMS/meta + 100% | No spec change: i18n refactor | scrum-worker | #98 | done |
+| S4-5 close | — | SM | #100 | done |
 
 Tier: S4-1 T1, S4-2 T1, S4-3 T1+T0 copy, S4-4 T1, S4-5 T0.
 

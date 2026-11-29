@@ -1,3 +1,5 @@
+> **Historical:** handoff Sprint 3 (closed). Актуальная карта — [README](README.md), итог — [sprint 4 review](sprints/4/review.md).
+
 > **Context:** `status: done` · `updated: 2026-11-28` · `owner: SM` ·
 > `sprint: 3 (closed)` · `task: —` · `change: —` ·
 > links: [README](README.md) · [state](state.json) · [sprint](sprints/3/sprint.md)
