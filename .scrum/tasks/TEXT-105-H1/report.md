@@ -8,7 +8,7 @@
 ## Итог для координатора (≤ 10 строк)
 
 - Статус: **review**; PR [#106](https://github.com/seshmonke/localhand/pull/106),
-  base `04a0e8d`, head `a919b0c` (на базе `eb3851c`; code `c68ef26` + docs).
+  base `04a0e8d`, head `d252a12` (code `a919b0c`, docs on top).
 - P2-A закрыт: widow-правило AND (`words < 2 || ratio < 0.5`), контроль
   «1 слово / 60 %» падает; 1024@200 — PBI-9 exception, 320/640/768@200 —
   broken-word exceptions; тест assert’ит их явно, не pass.
@@ -104,7 +104,7 @@
 - **Docs changed:** `copy-decisions.md` (PBI-9, broken-word, PBI-10),
   `typography.md` (§3/§5). `No doc change` в PR body убран.
 - **Trace:** base `04a0e8d`; previous PR head `3887412`; current head
-  `a919b0c` (на базе `eb3851c`, code `c68ef26`). Pre-rebase `d79b835`/
+  `d252a12` (code `a919b0c`, docs on top). Pre-rebase `d79b835`/
   `e3f59f5`, «depends #105» удалены. Следующий шаг — review/merge.
 - **Scope ack:** `App.tsx` header/nav, hero CTA/stats — owner
   Frontend/Designer; poster 1024 `p-4`/`text-4xl` — Designer ack
@@ -114,7 +114,7 @@
 
 ## Handoff
 
-- Осталось: push без force (ветка на `eb3851c` + 1 fix + docs) →
+- Осталось: review PR #106 → merge (head `d252a12`) →
   обновить PR body (`Tier: T0`, `Text`, docs changed, scope ack) →
   review-gate/merge.
 - Грабли: AND rule; 1024@200 exception; 320/640/768 broken-word;
