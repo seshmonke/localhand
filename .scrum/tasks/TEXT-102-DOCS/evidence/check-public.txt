@@ -1,0 +1,3 @@
+$ node scripts/check-public-repo.mjs
+Public repo check: 972 tracked files, no secrets/PII patterns found
+exit=0
