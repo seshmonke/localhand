@@ -4,7 +4,7 @@
 > `owner: Architect + DevSecOps` · `sprint: 5` · `task: S5-5` ·
 > `change: 10-ai-agent (proposal)` · `tier: T0 (planning); change T2` ·
 > branch `task/10-ai-agent-plan` · base `main@e3ed0ba` ·
-> head `cf25b18` · PR [#110](https://github.com/seshmonke/localhand/pull/110) ·
+> head: PR #110 · [#110](https://github.com/seshmonke/localhand/pull/110) ·
 > links: [brief](brief.md) · [handoff](handoff.md) ·
 > [synthesis](../../reviews/111-ai-council-synthesis.md) ·
 > [research](../../reviews/110-ai-agent-research.md) ·
