@@ -162,9 +162,7 @@ describe("AdminProductNewPage", () => {
     await browser.type(screen.getByLabelText("Цена, ₽"), "100");
     await browser.click(screen.getByRole("button", { name: "Создать товар" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Сначала создайте магазин: товары хранятся внутри магазина.",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Сначала создайте магазин.");
   });
 
   it("shows the shop CTA when the seller has no shop", async () => {
@@ -178,7 +176,7 @@ describe("AdminProductNewPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Сначала создайте магазин" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Настроить магазин" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Создать магазин" })).toHaveAttribute(
       "href",
       "/admin/shop",
     );
@@ -415,7 +413,7 @@ describe("AdminProductEditPage", () => {
     await browser.click(publishButton);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Магазин не опубликован. Опубликуйте магазин, чтобы публиковать товары.",
+      "Магазин не опубликован. Сначала опубликуйте магазин.",
     );
     expect(screen.getByRole("link", { name: "Открыть настройки магазина" })).toHaveAttribute(
       "href",

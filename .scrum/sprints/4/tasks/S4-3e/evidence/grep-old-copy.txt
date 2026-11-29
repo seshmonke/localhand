@@ -1,0 +1,16 @@
+1) old value still bound to the same key in ru.ts: 0 (expected 0)
+2) old values found in apps/web/src + apps/web/e2e: 13
+- apps/web/src/components/admin/product-errors.test.ts [common.connectionError] "Проверьте соединение и попробуйте снова." -> substring of an unchanged value
+- apps/web/src/components/ScreenState.test.tsx [cart.summary.items] "Товаров" -> substring of an unchanged value
+- apps/web/src/pages/AdminProductsPage.test.tsx [cart.summary.items] "Товаров" -> substring of an unchanged value
+- apps/web/src/components/ScreenState.test.tsx [checkout.summary.items] "Товаров" -> substring of an unchanged value
+- apps/web/src/pages/AdminProductsPage.test.tsx [checkout.summary.items] "Товаров" -> substring of an unchanged value
+- apps/web/src/components/admin/product-errors.test.ts [order.error.description] "Проверьте соединение и попробуйте снова." -> substring of an unchanged value
+- apps/web/src/pages/AdminShopPage.test.tsx [admin.payment.testShop] "Тестовый магазин" -> fictional shop fixture name, not the payment badge
+- apps/web/src/pages/AdminProductFormPage.test.tsx [admin.order.shop.empty.action] "Настроить магазин" -> shared value of an unchanged key
+- apps/web/src/App.test.tsx [marketplace.hero.openShop] "Открыть магазин" -> shared value of an unchanged key
+- apps/web/src/pages/AdminProductFormPage.test.tsx [admin.product.list.shopRequired.action] "Настроить магазин" -> shared value of an unchanged key
+- apps/web/src/pages/AdminProductFormPage.test.tsx [admin.product.form.shopRequired.action] "Настроить магазин" -> shared value of an unchanged key
+- apps/web/src/pages/AdminOrdersPage.test.tsx [admin.product.form.backToList] "К списку" -> substring of an unchanged value
+- apps/web/src/pages/OrderPage.test.tsx [admin.product.form.backToList] "К списку" -> substring of an unchanged value
+3) actionable stale assertions: 0 (expected 0)

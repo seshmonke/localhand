@@ -58,7 +58,7 @@ describe("ShopPage storefront copy", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "В магазине пока нет товаров" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Продавец ещё не опубликовал ни одной вещи.")).toBeInTheDocument();
+    expect(screen.getByText("Продавец ещё не опубликовал ни одного товара.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Смотреть другие магазины" })).toHaveAttribute(
       "href",
       "/",
@@ -103,7 +103,9 @@ describe("ShopPage storefront copy", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Магазин не загрузился" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Проверьте соединение и попробуйте снова.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Попробуйте ещё раз. Если не получится — проверьте соединение."),
+    ).toBeInTheDocument();
 
     failing = false;
     await browser.click(screen.getByRole("button", { name: "Повторить" }));

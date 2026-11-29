@@ -1,0 +1,11 @@
+## slop-check tmp/w2/buyer-values.txt
+OK: slop not found
+exit=0
+
+## slop-check tmp/w2/admin-values.txt
+OK: slop not found
+exit=0
+
+## slop-check tmp/w2/all-values.txt
+OK: slop not found
+exit=0

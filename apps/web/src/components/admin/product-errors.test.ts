@@ -8,10 +8,10 @@ describe("productErrorMessage", () => {
       "Проверьте поля: название, цену, описание и ссылку на изображение.",
     );
     expect(productErrorMessage(new ApiError(409, "shop_required"))).toBe(
-      "Сначала создайте магазин: товары хранятся внутри магазина.",
+      "Сначала создайте магазин.",
     );
     expect(productErrorMessage(new ApiError(409, "shop_not_published"))).toBe(
-      "Магазин ещё не опубликован. Опубликуйте магазин, чтобы публиковать товары.",
+      "Магазин не опубликован. Сначала опубликуйте магазин.",
     );
     expect(productErrorMessage(new ApiError(401, "unauthorized"))).toBe(
       "Сессия истекла. Войдите снова.",
@@ -46,7 +46,7 @@ describe("productErrorMessage", () => {
 describe("productStatusErrorMessage", () => {
   it("adds the shop link only for shop_not_published", () => {
     expect(productStatusErrorMessage(new ApiError(409, "shop_not_published"))).toEqual({
-      message: "Магазин не опубликован. Опубликуйте магазин, чтобы публиковать товары.",
+      message: "Магазин не опубликован. Сначала опубликуйте магазин.",
       shopLink: true,
     });
     expect(productStatusErrorMessage(new ApiError(409, "conflict"))).toEqual({

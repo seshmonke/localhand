@@ -108,7 +108,7 @@ describe("AdminOrdersPage", () => {
       ),
     ).toBeInTheDocument();
 
-    const nav = screen.getByRole("navigation", { name: "Разделы админки" });
+    const nav = screen.getByRole("navigation", { name: "Разделы кабинета" });
     expect(within(nav).getByRole("link", { name: "Заказы" })).toHaveAttribute(
       "href",
       "/admin/orders",
@@ -197,10 +197,8 @@ describe("AdminOrdersPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Сначала создайте магазин" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Заказы приходят в магазин. Настройте магазин, чтобы принимать заказы."),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Настроить магазин" })).toHaveAttribute(
+    expect(screen.getByText("Здесь появятся заказы покупателей.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Создать магазин" })).toHaveAttribute(
       "href",
       "/admin/shop",
     );
@@ -243,7 +241,7 @@ describe("AdminOrdersPage", () => {
     renderApp(["/admin/orders"]);
 
     expect(await screen.findByText("Загружаем магазин")).toBeInTheDocument();
-    expect(screen.getByText("Секунду — проверяем кабинет.")).toBeInTheDocument();
+    expect(screen.getByText("Проверяем кабинет.")).toBeInTheDocument();
 
     resolveShop({ body: { shop: publishedShop } });
     expect(
@@ -265,7 +263,7 @@ describe("AdminOrdersPage", () => {
     renderApp(["/admin/orders"]);
 
     expect(await screen.findByText("Загружаем заказы")).toBeInTheDocument();
-    expect(screen.getByText("Секунду — собираем заказы магазина.")).toBeInTheDocument();
+    expect(screen.getByText("Показываем заказы магазина, новые первыми.")).toBeInTheDocument();
 
     resolveOrders({ body: { orders: [] } });
     expect(
@@ -285,7 +283,9 @@ describe("AdminOrdersPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Заказы не загрузились" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Проверьте соединение и попробуйте снова.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Попробуйте ещё раз. Если не получится — проверьте соединение."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Повторить" })).toBeInTheDocument();
   });
 
@@ -402,7 +402,7 @@ describe("AdminOrderPage", () => {
       "/admin/orders",
     );
     const paymentSection = await screen.findByRole("region", { name: "Оплата" });
-    expect(within(paymentSection).getByText(/Платёж не начат/)).toBeInTheDocument();
+    expect(within(paymentSection).getByText(/Покупатель ещё не оплатил заказ/)).toBeInTheDocument();
     expect(
       within(paymentSection).queryByRole("button", { name: /Оплатить/ }),
     ).not.toBeInTheDocument();
@@ -427,12 +427,10 @@ describe("AdminOrderPage", () => {
     expect(await within(paymentSection).findByText("Требует проверки")).toBeInTheDocument();
     expect(
       within(paymentSection).getByText(
-        "Платёж на ручной проверке. Поддержка разберётся с платежом. Заказ не станет «Оплачен» автоматически.",
+        "Платёж проверит поддержка. Заказ не станет «Оплачен» автоматически.",
       ),
     ).toBeInTheDocument();
-    expect(
-      within(paymentSection).getByText(/поддержка разберётся|ручной проверке/i),
-    ).toBeInTheDocument();
+    expect(within(paymentSection).getByText(/платёж проверит поддержка/i)).toBeInTheDocument();
     expect(within(paymentSection).queryByText(/runbook|ops/i)).not.toBeInTheDocument();
     expect(
       within(paymentSection).queryByRole("button", { name: /Оплатить/ }),
@@ -459,7 +457,9 @@ describe("AdminOrderPage", () => {
     fail = false;
     await browser.click(within(paymentSection).getByRole("button", { name: "Повторить" }));
 
-    expect(await within(paymentSection).findByText(/Платёж не начат/)).toBeInTheDocument();
+    expect(
+      await within(paymentSection).findByText(/Покупатель ещё не оплатил заказ/),
+    ).toBeInTheDocument();
   });
 
   it("shows the paid order status when no payment row exists", async () => {
@@ -476,7 +476,9 @@ describe("AdminOrderPage", () => {
     expect(
       within(paymentSection).getByText("Платёж не найден. Статус взят из заказа."),
     ).toBeInTheDocument();
-    expect(within(paymentSection).queryByText(/Платёж не начат/)).not.toBeInTheDocument();
+    expect(
+      within(paymentSection).queryByText(/Покупатель ещё не оплатил заказ/),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the paid payment amount and date on the seller order", async () => {

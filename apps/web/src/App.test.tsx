@@ -98,7 +98,9 @@ describe("App", () => {
       await screen.findByRole("heading", { name: "Не удалось проверить сессию" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Ошибка")).toBeInTheDocument();
-    expect(screen.getByText("Проверьте соединение и попробуйте снова.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Попробуйте ещё раз. Если не получится — проверьте соединение."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Повторить" })).toBeInTheDocument();
   });
 });
