@@ -17,7 +17,9 @@
       `slop-check` + `motif-check`; ссылка или `No text change: <причина>`
 - [ ] `Typography:` display-заголовки (H1, hero, CTA) проверены на 320/1440
       line-box/скриншотом, light/dark — `Typography: checked 320/1440`; если
-      их нет — `No typography change: <причина>`
+      их нет — `No typography change: <причина>`. Чек-лист —
+      [toolbox](https://github.com/seshmonke/localhand/blob/main/docs/design/typography-toolbox.md),
+      [skill](https://github.com/seshmonke/localhand/blob/main/.opencode/skills/typography/SKILL.md)
 
 ## TDD evidence (T1/T2)
 

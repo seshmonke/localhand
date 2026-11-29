@@ -142,5 +142,5 @@ H2 — до 3. Ручной перенос — только по смыслов�
 Copywriter возвращает задачу; разбивку утверждает Designer. Читать вслух:
 ложная пауза после «и»/«в» — дефект, даже если строки ровные.
 CSS-оптимизатор (`text-wrap`) не отменяет проверку 320/768/1024/1440.
-Механизм — [typography.md](typography.md): шкала, NBSP, `hyphens`,
-`text-wrap`; здесь — смысл и лимиты.
+Механизм — [typography.md](typography.md), [toolbox](typography-toolbox.md):
+шкала, NBSP, `hyphens`, `text-wrap`; здесь — смысл и лимиты.

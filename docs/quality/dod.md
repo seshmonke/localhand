@@ -55,7 +55,9 @@ PBI Done, только если:
 - [ ] Display-заголовки (H1, hero, CTA-заголовки) прошли
       line-box/скриншот 320 и 1440: нет висячих предлогов/союзов, сирот и
       разрыва дефисных слов; light/dark. Пункт действует независимо от
-      Tier — [typography.md](../design/typography.md).
+      Tier — [typography.md](../design/typography.md),
+      [toolbox](../design/typography-toolbox.md),
+      [skill](../../.opencode/skills/typography/SKILL.md).
 - [ ] Тексты: user-facing/публичные тексты прошли Copywriter review,
       `slop-check` и `motif-check`; нет ложных обещаний; глоссарий
       соблюдён; нет слов-подписей из `docs/design/motifs.md`.

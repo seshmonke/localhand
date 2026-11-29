@@ -2,10 +2,10 @@
 
 > **Context:** `status: active` · `updated: 2026-11-29` · `owner: Designer` ·
 > `tier: T0` · `task: TEXT-105-GATE` · `change: No spec change: typography process` ·
-> links: [copywriting §9](copywriting.md) · [content](content.md) · [decisions](copy-decisions.md) ·
-> [H1 design](../../.scrum/reviews/105-hero-linebreak-designer.md) ·
-> [H1 copy](../../.scrum/reviews/105-hero-linebreak-copywriter.md) ·
-> [advice 106](../../.scrum/reviews/106-typographer-role-advice.md)
+> links: [copywriting §9](copywriting.md) · [toolbox](typography-toolbox.md) ·
+> [skill](../../.opencode/skills/typography/SKILL.md) · [content](content.md) ·
+> [decisions](copy-decisions.md) · [H1 design](../../.scrum/reviews/105-hero-linebreak-designer.md) ·
+> [H1 copy](../../.scrum/reviews/105-hero-linebreak-copywriter.md) · [advice 106](../../.scrum/reviews/106-typographer-role-advice.md)
 
 Display — H1, hero, постер, CTA-заголовки. Смысл и границы переносов —
 [copywriting.md](copywriting.md), §9; здесь — шкала, механика и проверка.
@@ -93,7 +93,7 @@ Golos Text Variable 800 (Display S — 700), tracking из таблицы. Upper
   assertions через `Range.getClientRects()`: последняя строка ≥ 50% и ≥ 2
   слов, нет висячих служебных слов, нет фрагмента `СЕКОНД-`, всё внутри бокса.
 - С webfont и fallback; длинные строки из `ru.ts`; границы 639/640,
-  1023/1024, 1279/1280. Storybook short/long/uppercase — с `DisplayHeading`.
+  1023/1024, 1279/1280. Полный чек-лист — [toolbox](typography-toolbox.md).
 - Глазами: левый край, ритм, последняя строка не «хвост»; 320 — 5 строк ок.
 
 ## 7. Границы

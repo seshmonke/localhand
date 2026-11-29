@@ -15,21 +15,24 @@
 ## Статус
 
 Гейт закрыт документами и процессом: без новой роли, без кода и без
-правки `ru.ts`. `typography.md` — 120 строк; §9 и пункт 11 чек-листа —
-в `copywriting.md`; ссылки — в `content.md` и `README.md`; DoD-пункт
-действует независимо от Tier; в PR-шаблоне — маркер `Typography`.
-Memos 105/106 уже в `.scrum/reviews/` (f40d541), правила не дублируются.
+правки `ru.ts`. `typography.md` — 120 строк, `typography-toolbox.md` —
+125, skill `typography` — 87; §9 и пункт 11 чек-листа — в
+`copywriting.md`; ссылки — в `content.md`, `README.md`, `dod.md` и
+PR-шаблоне; DoD-пункт действует независимо от Tier. Memos 105/106 уже в
+`.scrum/reviews/` (f40d541), правила не дублируются.
 
 ## Что сделано
 
-| Файл                               | Изменение                                                                                                                                                                        |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/design/typography.md`        | новый: display-шкала 34/56/60/60, NBSP/`nowrap`/`text-wrap`/`hyphens`/`lang`/`overflow-wrap`, widow/orphan, 320/768/1024/1440, light/dark, 200% zoom, visual QA, RACI; 120 строк |
-| `docs/design/copywriting.md`       | §9 «Переносы в заголовках»: смысловые границы, вето Copywriter, лимиты строк; пункт 11 чек-листа; ссылка на typography                                                           |
-| `docs/design/content.md`           | ссылка на typography в Context и вводном абзаце                                                                                                                                  |
-| `docs/design/README.md`            | ссылка на typography; copywriting и decisions уже были                                                                                                                           |
-| `docs/quality/dod.md`              | T0: исключение для display-типографики; DoD-пункт 320/1440 независимо от Tier                                                                                                    |
-| `.github/pull_request_template.md` | `Typography: checked 320/1440` / `No typography change: <причина>`                                                                                                               |
+| Файл                                   | Изменение                                                                                                                                                                                          |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/design/typography.md`            | display-шкала 34/56/60/60, NBSP/`nowrap`/`text-wrap`/`hyphens`/`lang`/`overflow-wrap`, widow/orphan, 320/768/1024/1440, light/dark, 200% zoom, visual QA, RACI; ссылки на toolbox/skill; 120 строк |
+| `docs/design/typography-toolbox.md`    | новый: термины, правила набора, инструменты, источники, 10 вопросов, P1/P2/P3, evidence, RACI; 125 строк                                                                                           |
+| `.opencode/skills/typography/SKILL.md` | новый standalone read-only skill: frontmatter, триггеры, workflow 320/768/1024/1440, line-box, severity, boundaries; 87 строк                                                                      |
+| `docs/design/copywriting.md`           | §9 «Переносы в заголовках»: смысловые границы, вето Copywriter, лимиты строк; пункт 11 чек-листа; ссылки на typography и toolbox                                                                   |
+| `docs/design/content.md`               | ссылка на typography в Context и вводном абзаце                                                                                                                                                    |
+| `docs/design/README.md`                | ссылки на typography, toolbox и skill; copywriting и decisions уже были                                                                                                                            |
+| `docs/quality/dod.md`                  | T0: исключение для display-типографики; DoD-пункт 320/1440 независимо от Tier; ссылки на typography/toolbox/skill                                                                                  |
+| `.github/pull_request_template.md`     | `Typography: checked 320/1440` / `No typography change`; ссылки на toolbox/skill                                                                                                                   |
 
 ## Решения
 
@@ -54,14 +57,14 @@ Memos 105/106 уже в `.scrum/reviews/` (f40d541), правила не дуб�
 
 ## Проверки
 
-| Команда                                                   | Exit | Результат                                                                       |
-| --------------------------------------------------------- | ---: | ------------------------------------------------------------------------------- |
-| `node scripts/check-public-repo.mjs`                      |    0 | 1030 tracked files, no secrets/PII                                              |
-| `npx prettier --check --ignore-path /dev/null` (8 файлов) |    0 | All matched files use Prettier code style                                       |
-| внешний link-check по 8 файлам                            |    0 | 69 относительных ссылок, 0 битых                                                |
-| `git diff --cached --check`                               |    0 | clean                                                                           |
-| `slop-check.sh` (8 файлов)                                |    0 | OK: slop not found                                                              |
-| `motif-check.sh` (6 файлов)                               |    1 | REPEAT доменных слов (`display`, `text`, `designer`); диагностика docs, не гейт |
+| Команда                                                    | Exit | Результат                                                                       |
+| ---------------------------------------------------------- | ---: | ------------------------------------------------------------------------------- |
+| `node scripts/check-public-repo.mjs`                       |    0 | 1032 tracked files, no secrets/PII                                              |
+| `npx prettier --check --ignore-path /dev/null` (10 файлов) |    0 | All matched files use Prettier code style                                       |
+| внешний link-check по 10 файлам                            |    0 | 93 относительные ссылки, 0 битых                                                |
+| `git diff --cached --check`                                |    0 | clean                                                                           |
+| `slop-check.sh` (10 файлов)                                |    0 | OK: slop not found                                                              |
+| `motif-check.sh` (6 файлов)                                |    1 | REPEAT доменных слов (`display`, `text`, `designer`); диагностика docs, не гейт |
 
 `pnpm verify` не запускался: это T0 docs, зависимости в worktree не
 установлены; гейты brief — ссылки, prettier, check:public, diff-check —
@@ -70,17 +73,20 @@ Memos 105/106 уже в `.scrum/reviews/` (f40d541), правила не дуб�
 
 ## AC
 
-| AC brief                                                                                                               | Итог | Доказательство                    |
-| ---------------------------------------------------------------------------------------------------------------------- | ---- | --------------------------------- |
-| `typography.md` ≤ 120 строк: шкала, переносы, widow/orphan, NBSP/CSS, 320/768/1024/1440, light/dark, 200%, QA, границы | PASS | 120 строк, §1–§7                  |
-| `copywriting.md` §9 + ссылка + пункт чек-листа                                                                         | PASS | §9, пункт 11                      |
-| `content.md` — ссылка на typography                                                                                    | PASS | Context + вводный абзац           |
-| `README.md` — ссылки typography/copywriting/decisions                                                                  | PASS | 3 ссылки                          |
-| DoD — display 320/1440 независимо от Tier                                                                              | PASS | DoD-пункт + T0-исключение         |
-| PR template — `Typography:`                                                                                            | PASS | строка маркера                    |
-| Memos 105/106 в `.scrum/reviews/`                                                                                      | PASS | f40d541, без изменений            |
-| Ссылки/prettier/check:public/diff-check; `ru.ts`/код/state/specs не тронуты                                            | PASS | таблица проверок; diff — 8 файлов |
-| Skill `roles.md`/RACI — отдельным PR                                                                                   | PASS | skill не тронут                   |
+| AC brief                                                                                                               | Итог | Доказательство                   |
+| ---------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------- |
+| `typography.md` ≤ 120 строк: шкала, переносы, widow/orphan, NBSP/CSS, 320/768/1024/1440, light/dark, 200%, QA, границы | PASS | 120 строк, §1–§7                 |
+| `copywriting.md` §9 + ссылка + пункт чек-листа                                                                         | PASS | §9, пункт 11                     |
+| `content.md` — ссылка на typography                                                                                    | PASS | Context + вводный абзац          |
+| `README.md` — ссылки typography/toolbox/skill, copywriting/decisions                                                   | PASS | 5 ссылок                         |
+| DoD — display 320/1440 независимо от Tier                                                                              | PASS | DoD-пункт + T0-исключение        |
+| PR template — `Typography:`                                                                                            | PASS | строка маркера                   |
+| Memos 105/106 в `.scrum/reviews/`                                                                                      | PASS | f40d541, без изменений           |
+| `typography-toolbox.md` ≤ 160 строк: термины, правила, инструменты, источники, 10 вопросов, severity, evidence, RACI   | PASS | 125 строк, §1–§7                 |
+| `.opencode/skills/typography/SKILL.md` ≤ 120 строк: frontmatter, триггеры, workflow, line-box, severity, boundaries    | PASS | 87 строк                         |
+| Ссылки toolbox/skill из typography/README/§9/DoD/PR                                                                    | PASS | 5 мест, link-check 93/0          |
+| Ссылки/prettier/check:public/diff-check; `ru.ts`/код/state/specs не тронуты                                            | PASS | таблица проверок; PR — 10 файлов |
+| Skill `roles.md`/RACI — отдельным PR                                                                                   | PASS | `roles.md` не тронут             |
 
 ## Риски и остатки
 
@@ -91,5 +97,6 @@ Memos 105/106 уже в `.scrum/reviews/` (f40d541), правила не дуб�
   сейчас зафиксировано в `typography.md` и §9, код не менялся.
 - 42 px на 1024 не входит в шкалу: если владельцу нужны 3 строки на 1024,
   это отдельное решение Designer, а не тихая правка.
-- `roles.md` RACI — отдельный skill-PR; здесь только границы в docs.
+- Skill `typography` — read-only: не меняет код/текст и не заменяет
+  `roles.md`. RACI в skill — отдельный PR; здесь только границы в docs.
 - PR не мержить: автор ≠ ревьюер; нужен label `reviewed`.
