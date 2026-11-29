@@ -53,8 +53,8 @@ git worktree add .worktrees/task-42 -b task/42-checkout
   ссылки на brief/report/evidence, что проверено, как откатить.
 - Doc change: правка host-файла или `No doc change: <причина>`;
   drift-чек — `assets/review.md`.
-- < 400 строк; больше — только owner-approved исключение с причиной и
-  сроком.
+- ≤ 1000 строк code+tests (AGENTS.md); больше — только owner-approved
+  исключение с причиной и сроком.
 - Автор не ревьюит себя; ревьюер — другая роль/модель.
 - Ревью смотрит intent (AC, спека), не только диф; читает durable-
   артефакты, а не логи.

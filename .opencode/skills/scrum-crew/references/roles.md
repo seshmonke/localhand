@@ -531,7 +531,7 @@ trunk-based/feature flags, размер PR.
 разработчикам.
 
 **DoD роли.** Риски имеют owner и дату; зависимости видны; release notes
-готовы; PR < 400 строк или owner-approved исключение; неполная фича — за
+готовы; PR ≤ 1000 строк code+tests (AGENTS.md) или owner-approved исключение; неполная фича — за
 флагом.
 
 **Handoff.** Risk register + release plan.
