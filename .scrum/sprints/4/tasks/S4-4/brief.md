@@ -1,6 +1,6 @@
 # Brief: S4-4 — shared labels, SMS, shipment, index meta + strict 100%
 
-> **Context:** `status: active` · `updated: 2026-11-29` · `owner: scrum-worker` ·
+> **Context:** `status: review` · `updated: 2026-11-29` · `owner: scrum-worker` ·
 > `sprint: 4` · `task: S4-4` · `change: No spec change: i18n refactor` ·
 > links: [sprint](../../sprint.md) · [ADR 0006](../../../../../docs/stack/adr/0006-i18n.md) ·
 > [plan](../../../../../docs/tasks/04-i18n.md)

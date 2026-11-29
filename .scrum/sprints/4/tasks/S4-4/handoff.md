@@ -25,16 +25,16 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-4/handoff.md`. Worktree, ветка
     `index.html`.
 - Коммит: **`44a82d8`** (`refactor(i18n): move the last runtime strings to
   ru catalog`); ветка `task/S4-4-shared-sms-meta` от `main@13c5c30`.
-- PR: нет — `git push` отклонён окружением (permission denied).
+- PR #98: https://github.com/seshmonke/localhand/pull/98.
 - Evidence: [evidence/](evidence/).
 
 ## Осталось
 
-- Следующий шаг: push ветки (если доступен) → PR → review → merge; после
+- Следующий шаг: review PR #98 → merge; после
   merge обычный `pnpm verify`.
 - Что не делать: не менять значения/поведение/API-контракты, meta в
   `index.html`, W2-страницы, state/board/specs.
-- Зависимости/блокеры: только отсутствие push-доступа.
+- Зависимости/блокеры: нет.
 
 ## Грабли
 
@@ -67,7 +67,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-4/handoff.md`. Worktree, ветка
 
 - `#task-4`: вопросов нет.
 - `#spec`: не требуется, `No spec change: i18n refactor`.
-- Review: ждёт независимого reviewer (не автор); PR появится после push.
+- Review: PR #98, ждёт независимого reviewer (не автор).
 
 ## Doc change
 

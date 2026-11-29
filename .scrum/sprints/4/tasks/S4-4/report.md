@@ -108,7 +108,7 @@ API :3000 (`SMS_PROVIDER=dev`, fake payments/delivery), web dev :5173; прог�
 
 ## Handoff
 
-- Что осталось: review PR и merge; push локально недоступен, ветка
+- Что осталось: review PR #98 и merge;
   `task/S4-4-shared-sms-meta` на коммите `44a82d8` (+ docs-коммит).
 - Что не делать: не менять значения/поведение, meta, W2-страницы,
   state/board/specs.
@@ -119,5 +119,5 @@ API :3000 (`SMS_PROVIDER=dev`, fake payments/delivery), web dev :5173; прог�
 
 ## Блокеры
 
-- Push/PR: `git push` отклонён окружением (permission denied). Ветка и
+- PR #98 открыт: https://github.com/seshmonke/localhand/pull/98. Ветка и
   коммиты локальные; координатору передан SHA.
