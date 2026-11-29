@@ -1,0 +1,30 @@
+diff --git a/apps/web/index.html b/apps/web/index.html
+index b544e78..818ca58 100644
+--- a/apps/web/index.html
++++ b/apps/web/index.html
+@@ -4,7 +4,7 @@
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <meta name="theme-color" content="#0a0a0a" />
+-    <title>Local Hand — секонд-хенд и локальные бренды</title>
++    <title>Local Hand — секонд-хенд, винтаж и локальные бренды</title>
+     <meta
+       name="description"
+       content="Local Hand — маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин для продавца и общая витрина для покупателя."
+diff --git a/scripts/i18n-allowlist.json b/scripts/i18n-allowlist.json
+index 3dc37f0..aad8498 100644
+--- a/scripts/i18n-allowlist.json
++++ b/scripts/i18n-allowlist.json
+@@ -49,10 +49,11 @@
+     "kinds": ["html-text"],
+     "texts": [
+       "Local Hand — секонд-хенд и локальные бренды",
++      "Local Hand — секонд-хенд, винтаж и локальные бренды",
+       "Local Hand — маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин для продавца и общая витрина для покупателя.",
+       "Маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин и общая витрина."
+     ],
+-    "reason": "static HTML meta/title (3 fragments) in apps/web/index.html; ADR 0006 exception, not runtime JS copy; kept after the strict gate because static HTML cannot call t()"
++    "reason": "static HTML meta/title (4 fragments) in apps/web/index.html; ADR 0006 exception, not runtime JS copy; kept after the strict gate because static HTML cannot call t()"
+   },
+   {
+     "key": "common.greeting",

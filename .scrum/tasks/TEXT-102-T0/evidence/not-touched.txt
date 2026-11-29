@@ -1,0 +1,19 @@
+## P1 untouched
+456:  "marketplace.sellers.cta": "Скоро: стать продавцом",
+
+## og untouched (index.html diff)
+diff --git a/apps/web/index.html b/apps/web/index.html
+index b544e78..818ca58 100644
+--- a/apps/web/index.html
++++ b/apps/web/index.html
+@@ -4,7 +4,7 @@
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <meta name="theme-color" content="#0a0a0a" />
+-    <title>Local Hand — секонд-хенд и локальные бренды</title>
++    <title>Local Hand — секонд-хенд, винтаж и локальные бренды</title>
+     <meta
+       name="description"
+       content="Local Hand — маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин для продавца и общая витрина для покупателя."
+## og:title current
+13:    <meta property="og:title" content="Local Hand — секонд-хенд и локальные бренды" />

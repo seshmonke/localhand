@@ -1,0 +1,26 @@
+diff lines: added 145 deleted 158 total 303
+ M apps/web/e2e/a11y.spec.ts
+ M apps/web/e2e/buyer-flow.spec.ts
+ M apps/web/e2e/delivery-flow.spec.ts
+ M apps/web/e2e/layout.spec.ts
+ M apps/web/e2e/payments-flow.spec.ts
+ M apps/web/index.html
+ M apps/web/src/App.test.tsx
+ M apps/web/src/components/admin/AdminDeliveryCard.test.tsx
+ M apps/web/src/components/admin/PaymentStatusBadge.test.tsx
+ M apps/web/src/components/admin/SellerPaymentsCard.test.tsx
+ M apps/web/src/components/admin/payment-read.test.tsx
+ M apps/web/src/components/orders/DeliverySummaryCard.test.tsx
+ M apps/web/src/pages/AdminOrdersPage.test.tsx
+ M apps/web/src/pages/AdminShopPage.test.tsx
+ M apps/web/src/pages/CartPage.test.tsx
+ M apps/web/src/pages/CheckoutPage.test.tsx
+ M apps/web/src/pages/DevPaymentsPages.test.tsx
+ M apps/web/src/pages/LoginPage.test.tsx
+ M apps/web/src/pages/MarketplacePage.test.tsx
+ M apps/web/src/pages/OrderPage.test.tsx
+ M apps/web/src/pages/OrdersPage.test.tsx
+ M apps/web/src/pages/ShopPage.test.tsx
+ M packages/i18n/src/resources/ru.ts
+ M scripts/i18n-allowlist.json
+?? .scrum/tasks/TEXT-102-T0/evidence/

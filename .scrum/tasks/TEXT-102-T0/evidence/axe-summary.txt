@@ -1,0 +1,8 @@
+axe (e2e JSON artifacts in apps/web/test-results/, 2026-11-29):
+- a11y.spec.ts (buyer pages, 320/1440, light/dark):            32 scans / 0 serious-critical
+- delivery-a11y.spec.ts (checkout/orders/admin delivery):      24 scans / 0 serious-critical
+- layout.spec.ts (admin pages, 320/768/1440, light/dark):      16 scans / 0 serious-critical
+- payments-a11y.spec.ts (payment pages, 320/1440, light/dark): 16 scans / 0 serious-critical
+TOTAL: 88 scans / 0 serious-critical.
+Baseline cited in brief (72/0) = buyer 32 + delivery 24 + admin 16; payments-a11y
+adds 16 scans in the same 13-test tree, also 0. No new violations.

@@ -1,0 +1,68 @@
+CONSIDER admin.product.error.conflict — проверка 409:
+
+$ grep -rn 'version|etag|if-match' apps/api/src/seller-product apps/api/src/seller-shop
+(none)
+
+PATCH /seller/products/:id result type:
+export type UpdateSellerProductResult =
+  { ok: true; product: SellerProduct } | { ok: false; error: "not_found" | "shop_not_published" };
+
+export async function updateSellerProduct(
+  userId: number,
+  productId: number,
+  input: UpdateProduct,
+): Promise<UpdateSellerProductResult> {
+  const db = requireDb();
+
+  const [existing] = await db
+    .select({ id: products.id, status: products.status, shopStatus: shops.status })
+    .from(products)
+    .innerJoin(shops, eq(products.shopId, shops.id))
+    .innerJoin(sellers, eq(shops.sellerId, sellers.id))
+    .where(and(eq(products.id, productId), eq(sellers.userId, userId)))
+    .limit(1);
+
+  if (!existing) {
+    return { ok: false, error: "not_found" };
+  }
+
+  // Publishing is a transition: re-sending `published` for an already
+  // published product must not block unrelated edits while the shop is a draft.
+  if (
+    input.status === "published" &&
+    existing.status !== "published" &&
+    existing.shopStatus !== "published"
+  ) {
+    return { ok: false, error: "shop_not_published" };
+  }
+
+route 409 mapping:
+          409: ApiErrorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const user = getSessionUser(request);
+
+      const result = await updateSellerProduct(user.id, request.params.id, request.body);
+      if (!result.ok) {
+        if (result.error === "not_found") {
+          return reply.code(404).send({ error: "not_found" });
+        }
+        return reply.code(409).send({ error: result.error });
+      }
+
+      return { product: result.product };
+    },
+  );
+
+web mapping:
+    if (error.status === 404) {
+      return t("admin.product.error.notFound");
+    }
+    if (error.status === 409) {
+      return t("admin.product.error.conflict");
+    }
+
+Вывод: 409 у товара — только shop_not_published (обрабатывается отдельной веткой по code);
+оптимистичной версии/ETag нет, поэтому 'товар изменился в другой вкладке' было бы ложью. CONSIDER не применён.
