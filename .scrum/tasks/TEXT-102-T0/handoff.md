@@ -12,7 +12,7 @@
   `8edbec2` brief+audit, `f2a7c6a` copy-правки, docs-коммит с этим
   отчётом).
 - **Push недоступен в песочнице** (`Permission denied: shell` на
-  `git push`), поэтому PR не открыт. Итоговый SHA ветки — в конце файла.
+  `git push` в сессии worker, PR #103 открыт координатором.
   Мержить некому: задача T0, ревьюер — не автор.
 - Правки только значений: `packages/i18n/src/resources/ru.ts` (69
   значений), `apps/web/index.html` (`<title>`), exact allowlist; плюс
@@ -80,8 +80,7 @@ e2e/axe evidence — [e2e.txt](evidence/e2e.txt),
 ## Блокеры
 
 - Нет блокеров по коду/тексту.
-- **Push/PR:** песочница запрещает `git push`; PR не создан. Нужен
-  человек/координатор с доступом, чтобы запушить ветку и открыть PR.
+- **Push/PR:** PR #103 открыт; https://github.com/seshmonke/localhand/pull/103.
 - Не мержить без ревью не-автора; `main` не трогался.
 
 ## SHA
