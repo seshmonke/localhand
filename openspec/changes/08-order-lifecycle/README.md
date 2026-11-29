@@ -13,5 +13,6 @@ Sprint 5, S5-1 spec. Order lifecycle `paid → shipped → delivered` для
 - Brief: [.scrum/sprints/5/tasks/S5-1-spec/brief.md](../../../.scrum/sprints/5/tasks/S5-1-spec/brief.md)
 
 Код не входит в этот change-PR: spec пишет не реализатор. Реализация —
-отдельными PR A–D после review. Cancel/refund/`cancelled` — non-goals и
-открытый вопрос владельцу.
+отдельными PR A–D после review. Full cancel/refund — отдельный change
+[`11-order-cancel-refund`](../11-order-cancel-refund/README.md) по
+решению владельца 30.11.2026; здесь только ссылка и non-goals.

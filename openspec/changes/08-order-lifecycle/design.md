@@ -43,34 +43,39 @@ new ──payment create──> payment_pending ──provider succeeded──> 
   ^                          │
   └────provider canceled─────┘
 
-paid ──seller ship + track──> shipped ──buyer confirm──────────> delivered
+paid ──seller ship + track──> shipped ──buyer confirm (carrier delivered)──> delivered
                                   └───seller confirm (carrier delivered/manual)──> delivered
 ```
 
-| From      | To          | Actor                      | Guard                                                                | Side effects                                |
-| --------- | ----------- | -------------------------- | -------------------------------------------------------------------- | ------------------------------------------- |
-| `paid`    | `shipped`   | seller of the order's shop | есть активный трек/отправление; delivery не `quoted/canceled/failed` | `shipped_at`, событие `paid→shipped`        |
-| `shipped` | `delivered` | buyer of the order         | нет                                                                  | `delivered_at`, событие `shipped→delivered` |
-| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или provider `manual`                           | `delivered_at`, событие `shipped→delivered` |
-| `paid`    | `paid`      | payment webhook            | платёж `payment_pending`                                             | платёжные поля; lifecycle не меняет         |
+| From      | To          | Actor                      | Guard                                                                               | Side effects                                |
+| --------- | ----------- | -------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------- |
+| `paid`    | `shipped`   | seller of the order's shop | есть активный трек/отправление; delivery не `quoted/canceled/failed`                | `shipped_at`, событие `paid→shipped`        |
+| `shipped` | `delivered` | buyer of the order         | delivery provider с трекингом (CDEK/fake) и delivery `delivered`; manual — запрещён | `delivered_at`, событие `shipped→delivered` |
+| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или provider `manual`                                          | `delivered_at`, событие `shipped→delivered` |
+| `paid`    | `paid`      | payment webhook            | платёж `payment_pending`                                                            | платёжные поля; lifecycle не меняет         |
 
 Инварианты:
 
-- `delivered` терминален; `shipped` не может вернуться в `paid`,
-  `delivered` — в `shipped`/`paid`.
+- `delivered` терминален для lifecycle 08; `shipped` не может вернуться
+  в `paid`, `delivered` — в `shipped`/`paid`. Change `11` добавляет
+  `delivered→refund_pending` для возврата, не откатывая fact доставки.
 - Пропуск шага запрещён: `paid → delivered`,
   `new/payment_pending → shipped` отклоняются.
 - Клиент не передаёт статус: переход задаётся действием и проверяется
   сервером под order-lock.
 - Статус доставки — доказательство, а не команда заказу. CDEK
-  `DELIVERED` не переводит заказ в `delivered`; это делает buyer или
-  seller.
+  `DELIVERED` не переводит заказ в `delivered`; buyer confirm доступен
+  только после `DELIVERED`, seller confirm — по evidence/manual.
+- Manual seller deliver — **self-attestation**, не доказательство
+  вручения и не fraud-митигация: нужен `trackNumber`, событие хранит
+  роль/время; спор/возврат после delivered — change `11`. Owner должен
+  решить дополнительный guard (минимальная задержка/доказательство).
 - Если CDEK доставил раньше, чем продавец отметил отправку, заказ
   остаётся `paid`; UI продавца просит сначала отметить отправку, затем
   доставку. Пропуск не делается автоматически.
 - `delivery canceled|failed` не меняет статус заказа в этом change:
-  отмена/возврат — вне скоупа, заказ остаётся `shipped` до ручного
-  разбора.
+  отмена/возврат — `11-order-cancel-refund`; заказ остаётся `shipped`
+  до ручного разбора.
 
 ### API
 
@@ -95,23 +100,30 @@ paid ──seller ship + track──> shipped ──buyer confirm─────
   несуществующий заказ — `404`, не `403`: существование id не
   раскрывается.
 - Rate limit: ship/deliver — 30 действий в минуту на пользователя;
-  buyer confirm — 10 в минуту на покупателя; превышение — `429` без
-  изменения заказа. Ключ — `user.id`, не IP, потому что ручки доступны
-  только с сессией.
+  buyer confirm — 10 в минуту на покупателя; `GET events` — 60 в
+  минуту; превышение — `429` без изменения заказа. Ключ — `user.id`, не
+  IP, потому что ручки доступны только с сессией.
+- Lifecycle не трогает деньги: ship/deliver не меняют `payments`,
+  `orders.total_kopecks`, `delivery_kopecks`; отдельный invariant-тест
+  (задача D1).
+- Self-purchase (продавец покупает у себя) не даёт особых прав: роль
+  определяется endpoint; buyer-ручка требует `buyer_user_id`, seller-
+  ручка — `shop.seller_id`. Тест на обе роли.
 
 ### Errors
 
-| Code                       | HTTP | Когда                                                                      |
-| -------------------------- | ---- | -------------------------------------------------------------------------- |
-| `order_not_paid`           | 409  | ship из `new`/`payment_pending`                                            |
-| `shipment_required`        | 409  | ship из `paid` без трека/отправления или delivery `quoted/canceled/failed` |
-| `order_not_shipped`        | 409  | deliver из `new`/`payment_pending`/`paid`                                  |
-| `delivery_not_delivered`   | 409  | seller deliver из `shipped`, а CDEK ещё не `delivered`                     |
-| `invalid_order_transition` | 409  | обратный/недопустимый переход, гонка после lock                            |
-| `not_found`                | 404  | чужой/неизвестный заказ или история                                        |
-| `unauthorized`             | 401  | нет/истекла сессия                                                         |
-| `invalid_request`          | 400  | невалидный id, непустое/неизвестное тело                                   |
-| `rate_limited`             | 429  | превышен лимит                                                             |
+| Code                        | HTTP | Когда                                                                      |
+| --------------------------- | ---- | -------------------------------------------------------------------------- |
+| `order_not_paid`            | 409  | ship из `new`/`payment_pending`                                            |
+| `shipment_required`         | 409  | ship из `paid` без трека/отправления или delivery `quoted/canceled/failed` |
+| `order_not_shipped`         | 409  | deliver из `new`/`payment_pending`/`paid`                                  |
+| `delivery_not_delivered`    | 409  | buyer/seller deliver из `shipped`, а провайдер ещё не `delivered`          |
+| `buyer_confirm_unavailable` | 409  | buyer confirm для manual/без трекинга; завершает продавец                  |
+| `invalid_order_transition`  | 409  | обратный/недопустимый переход, гонка после lock                            |
+| `not_found`                 | 404  | чужой/неизвестный заказ или история                                        |
+| `unauthorized`              | 401  | нет/истекла сессия                                                         |
+| `invalid_request`           | 400  | невалидный id, непустое/неизвестное тело                                   |
+| `rate_limited`              | 429  | превышен лимит                                                             |
 
 Повтор целевого действия — не ошибка: `ship` при `shipped` и `deliver`
 при `delivered` возвращают `200` с текущим заказом. `ship` при
@@ -142,8 +154,11 @@ paid ──seller ship + track──> shipped ──buyer confirm─────
 5. Проверить допустимость перехода и guard (трек, delivery).
 6. Условный `UPDATE ... WHERE id = ? AND status = <from>`; 0 строк —
    перечитать и вернуть replay `200` или `409 invalid_order_transition`.
-7. Вставить событие в той же транзакции; `ON CONFLICT DO NOTHING` —
-   страховка, а не основной механизм.
+7. Вставить событие в той же транзакции с `RETURNING id`. Если событие
+   не вставилось (unique conflict после rollback/reset) — **abort
+   transaction**, а не молчаливый `ON CONFLICT DO NOTHING`: статус не
+   должен меняться без события. Для replay шаг 4 уже вернул 200, вставки
+   нет.
 8. Commit; ответ — обновлённый заказ.
 
 Почему без `Idempotency-Key`:
@@ -165,7 +180,8 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 - `order_status += 'shipped'`, `'delivered'`.
 - `orders.shipped_at timestamptz null`,
   `orders.delivered_at timestamptz null`.
-- Check `orders_lifecycle_timestamps_check`:
+- Check `orders_lifecycle_timestamps_check` (сравнение через
+  `status::text`, см. ниже):
   - `new|payment_pending|paid` → оба timestamp `null`;
   - `shipped` → `shipped_at not null`, `delivered_at null`;
   - `delivered` → оба `not null`.
@@ -177,19 +193,26 @@ deadlock с payments, который берёт advisory lock и затем `FOR
     `from_status order_status`, `to_status order_status`,
     `actor_role order_actor_role`, `actor_user_id FK users restrict`,
     `occurred_at timestamptz not null default now()`;
-  - check допустимых пар: только `paid→shipped` и `shipped→delivered`;
+  - check допустимых пар через `from_status::text`/`to_status::text`:
+    только `paid→shipped` и `shipped→delivered`;
   - unique `(order_id, to_status)` — не более одного события на целевой
     статус;
   - index `(order_id, occurred_at, id)`.
 - `actor_user_id` хранится для аудита и не отдаётся API; наружу —
-  только `actorRole`.
+  только `actorRole`. FK `users` — `ON DELETE RESTRICT` (пользователи
+  не удаляются); retention событий — как у заказа, отдельного delete API
+  нет; события не содержат PII, поэтому анонимизация заказа их не
+  требует.
 - Backfill нет: старые `paid` заказы остаются `paid` с `null` временами
   и пустой историей. Они могут пройти lifecycle после ручного трека.
-- В миграции нет `INSERT`/`UPDATE`/`DEFAULT` с `shipped`/`delivered`:
-  PostgreSQL не разрешает использовать новое enum-значение как данные
-  до commit, хотя check-констрейнты с ним создаются в той же
-  транзакции. Drizzle применяет миграции одной транзакцией — это
-  учтено.
+- **PG18/Drizzle:** все pending-миграции идут одной транзакцией;
+  `ALTER TYPE ... ADD VALUE` + `CHECK (status = 'shipped')` в ней даёт
+  `unsafe use of new value`. Поэтому все check'и по enum сравнивают
+  `status::text`/`from_status::text`/`to_status::text`, а не enum-
+  литералы; `INSERT`/`UPDATE`/`DEFAULT` с новыми значениями в этой
+  миграции запрещены. Отдельный commit boundary не используем.
+  Обязателен migration test на PG18: существующие заказы + все pending
+  миграции в одной транзакции (задача A2a).
 - Миграция аддитивная; enum-значения PostgreSQL не удаляются. Down SQL
   и порядок отката — `docs/stack/runbooks/order-lifecycle-rollback.md`
   (задача D6).
@@ -224,34 +247,42 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   `canceled` не возвращает заказ в `new`.
 - Reconcile/manual review не меняют lifecycle-статусы. `paid` в
   платёжной спеке означает «деньги получены», а не «заказ завершён».
+- MODIFIED delta `payments` в этом change: формулировка «`paid`
+  терминален» уточняется до «терминален для платежей»; добавлены
+  сценарии `shipped/delivered → 409 order_already_paid` и позднего
+  вебхука. Код-гейты и тесты обновляются, а не только текст.
 - UI: fallback «Оплачен» для `paid|shipped|delivered`, когда платёжной
   строки нет; pay-кнопка только для `new`.
 
 ### UI states
 
-| Статус            | Покупатель                         | Продавец                                                              |
-| ----------------- | ---------------------------------- | --------------------------------------------------------------------- |
-| `new`             | оплата/ожидание                    | оплата, без lifecycle                                                 |
-| `payment_pending` | «Проверяем оплату»                 | платёж, без lifecycle                                                 |
-| `paid`            | оплачен, ждёт отправки             | создать отправление/manual, затем «Отметить отправленным»             |
-| `shipped`         | трек, «Подтвердить получение»      | трек read-only, «Отметить доставленным» если carrier delivered/manual |
-| `delivered`       | «Доставлен», история, без действий | «Доставлен», история, без действий                                    |
+| Статус            | Покупатель                                                     | Продавец                                                              |
+| ----------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `new`             | оплата/ожидание                                                | оплата, без lifecycle                                                 |
+| `payment_pending` | «Проверяем оплату»                                             | платёж, без lifecycle                                                 |
+| `paid`            | оплачен, ждёт отправки                                         | создать отправление/manual, затем «Отметить отправленным»             |
+| `shipped`         | трек; confirm только после `DELIVERED`; manual — ждёт продавца | трек read-only, «Отметить доставленным» если carrier delivered/manual |
+| `delivered`       | «Доставлен», история, без действий                             | «Доставлен», история, без действий                                    |
 
 - Header badge: для `shipped`/`delivered` показывается статус заказа, а
   не платёжный badge; для `new`/`payment_pending`/`paid` — как сейчас.
-- Buyer confirm: inline-подтверждение (два шага, без нового modal-
-  dependency), фокус остаётся на кнопке/сообщении, `aria-live=polite`.
-- Seller ship: кнопка disabled с подсказкой, пока нет трека; API всё
-  равно возвращает `shipment_required`.
-- Seller deliver: кнопка disabled с подсказкой, пока CDEK не
-  `delivered`; manual разрешён.
+- Buyer confirm: только если delivery с трекингом `delivered`; inline-
+  подтверждение (два шага, без нового modal-dependency), фокус остаётся
+  на кнопке/сообщении, `aria-live=polite`. Manual — кнопки нет, видимый
+  hint «Заказ подтверждает продавец».
+- Seller ship: кнопка с `aria-disabled="true"` + `aria-describedby` на
+  видимый hint, пока нет трека; не убирать из tab-порядка, чтобы hint
+  читался; API всё равно возвращает `shipment_required`.
+- Seller deliver: `aria-disabled` + `aria-describedby` hint, пока CDEK
+  не `delivered`; manual с треком разрешён.
 - 409: refetch заказа и истории, показать актуальный статус, не
   показывать технический код. 401 — `SessionExpiredState`; 404 —
   not-found state.
-- История: карточка «История заказа» с ролями и временем; для старого
+- История: `<ol>`/`<time dateTime>` с ролями и временем; для старого
   `paid` без событий — пустое состояние, без выдуманных переходов.
 - Loading/error/retry, клавиатура, контраст, 320/1440 light/dark, axe;
-  display-типографика H2/CTA по `docs/design/typography.md`.
+  display-типографика H2/CTA по `docs/design/typography.md`; a11y-тест
+  на `aria-disabled`/`aria-describedby` и семантику истории.
 - Ключи `order.status.shipped`, `order.status.delivered`,
   `order.lifecycle.*`; точные строки — Copywriter review не-автора,
   `slop-check`, `motif-check` (задача C2). Черновые значения:
@@ -275,11 +306,17 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   `shipped/delivered` никто не читает.
 - После первых переходов: остановить трафик, выгрузить
   `order_status_events` и заказы, по runbook вернуть `shipped/delivered`
-  в `paid` с обнулением временных полей, затем задеплоить предыдущий
-  SHA. Это ops-действие с backup и подтверждением владельца; обычный
-  код назад не откатывает.
+  в `paid` с обнулением временных полей **и удалить lifecycle-события
+  этих заказов после выгрузки**. Иначе unique `(order_id,to_status)` +
+  event insert не даст повторному ship создать событие; приложение
+  должно упасть, а не пропустить аудит. Затем задеплоить предыдущий SHA.
+  Это ops-действие с backup и подтверждением владельца; обычный код
+  назад не откатывает.
 - Down SQL (staging/test): drop `order_status_events`, drop checks/
   columns, enum-значения оставить. Перед drop — выгрузка событий.
+- Обязательный тест: reset `shipped/delivered → paid` + удаление
+  событий → повторный ship создаёт ровно одно новое событие; без
+  удаления событий переход падает и не меняет статус (задача D1).
 - Runbook: `docs/stack/runbooks/order-lifecycle-rollback.md`.
 
 ## Alternatives
@@ -294,8 +331,8 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   статус, размытая authz, нет бизнес-действия и guard.
 - `Idempotency-Key` + таблица ключей — отклонён: нет внешнего side
   effect, монотонный переход идемпотентен по целевому статусу.
-- Cancel/refund в этом change — отклонён: деньги, обратная логистика,
-  юридический контур и UI возврата не решены владельцем.
+- Cancel/refund в этом change — вынесен в `11-order-cancel-refund`
+  решением владельца 30.11.2026; 08 не раздувается деньгами/возвратами.
 - Новый provider/автосоздание отправления — отклонён: доставка уже
   владеет shipment, lifecycle только читает evidence.
 - Outbox/event bus — отклонён для v1: событие в той же транзакции
@@ -303,11 +340,12 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 
 ## Risks
 
-- Спор buyer/seller без cancel/refund: заказ может остаться `shipped`
-  или `delivered`, деньги не возвращаются платформой. Решение — owner-
-  гейт следующего change.
-- Seller может преждевременно подтвердить delivered (manual); аудит и
-  buyer confirm снижают риск, но не устраняют спор.
+- Manual seller deliver — одностороннее self-attestation: продавец может
+  подтвердить delivered с произвольным manual-треком. Это не fraud-
+  митигация; компенсация — dispute/return/refund в `11`, аудит роли и
+  времени. Owner должен решить guard (задержка/доказательство).
+- Спор buyer/seller: заказ может остаться `shipped`/`delivered`;
+  деньги возвращает `11`, не 08. До реализации 11 — ручной разбор.
 - CDEK delivered раньше seller ship: заказ временно `paid`; UI просит
   продавца отметить отправку, автоматического пропуска нет.
 - Расширение enum — breaking для строгих потребителей; web/API

@@ -13,9 +13,11 @@ Tier: **T2** — критические переходы заказов, authz, 
 ## What Changes
 
 - Статусы заказа: `paid → shipped → delivered`; `shipped` ставит только
-  продавец магазина при наличии трека/отправления, `delivered` —
-  покупатель или продавец по правилам. `delivered` терминален для
-  lifecycle; обратные и пропущенные переходы запрещены.
+  продавец магазина при наличии трека/отправления. Покупатель
+  подтверждает `delivered` только после того, как перевозчик (CDEK)
+  подтвердил `DELIVERED`; manual-доставку завершает продавец. `delivered`
+  терминален для lifecycle 08; cancel/refund-переходы добавляет 11;
+  обратные и пропущенные переходы запрещены.
 - API: `POST /seller/orders/:id/ship`,
   `POST /orders/:id/deliver`, `POST /seller/orders/:id/deliver`;
   `GET /orders/:id/events`, `GET /seller/orders/:id/events`.
@@ -33,8 +35,9 @@ Tier: **T2** — критические переходы заказов, authz, 
   `order_already_paid`. CDEK `DELIVERED` меняет только статус доставки,
   но не завершает заказ автоматически.
 
-Отмена, возврат и refund в change не входят: статус `cancelled`,
-денежные возвраты и обратная логистика требуют решения владельца.
+Отмена, возврат и refund в этот change не входят: владелец 30.11.2026
+решил вынести full cancel/refund в отдельный change
+`11-order-cancel-refund`; 08 остаётся lifecycle до `delivered`.
 
 ## Capabilities
 
@@ -47,10 +50,12 @@ Tier: **T2** — критические переходы заказов, authz, 
 
 - `checkout-orders`: закрытый набор статусов заказа и время переходов в
   чтении заказов покупателя и продавца.
+- `payments`: `paid` терминален для платежей, но не для заказа;
+  `paid|shipped|delivered` закрыты для нового платежа, поздний вебхук не
+  меняет lifecycle.
 
-`payments` и `delivery` не меняют требований: платежи по-прежнему
-владеют `new → payment_pending → paid`, доставка — своим статусом и
-треком; lifecycle только читает доставку как доказательство отправки.
+`delivery` не меняет требований: доставка владеет статусом и треком;
+lifecycle читает delivery как evidence отправки/доставки.
 
 ## Impact
 
@@ -67,8 +72,8 @@ Tier: **T2** — критические переходы заказов, authz, 
 
 ## Non-goals
 
-- Отмена неоплаченного/оплаченного заказа, статус `cancelled`,
-  возвраты, refund, споры, обратная логистика.
+- Отмена/возврат/refund, `canceled`/`refunded`, споры, обратная
+  логистика — change `11-order-cancel-refund`.
 - Автоматическое завершение заказа по вебхуку CDEK или созданию
   отправления.
 - Новые перевозчики, новые внешние вызовы, выплаты продавцу.
@@ -80,14 +85,16 @@ Tier: **T2** — критические переходы заказов, authz, 
 
 Покупатель и продавец видят `paid → shipped → delivered`, трек и
 историю; продавец не может отправить заказ без трека или чужой заказ;
-покупатель не может подтвердить чужой заказ; повтор и гонка не создают
-второе событие; обратный переход — 409; PII/трек не в логах;
-`openspec validate 08-order-lifecycle --strict` зелёный; после
-реализации — `pnpm verify`, API/DB и browser e2e зелёные.
+покупатель не может подтвердить чужой заказ и не подтверждает
+`delivered` до `DELIVERED` перевозчика; manual завершает продавец;
+повтор и гонка не создают второе событие; обратный переход — 409;
+PII/трек не в логах; `openspec validate 08-order-lifecycle --strict`
+зелёный; после реализации — `pnpm verify`, API/DB и browser e2e зелёные.
 
 ## References
 
 - `.scrum/sprints/5/tasks/S5-1-spec/brief.md`
+- `openspec/changes/11-order-cancel-refund/` — full cancel/refund
 - `openspec/specs/checkout-orders/spec.md`,
   `openspec/specs/payments/spec.md`, `openspec/specs/delivery/spec.md`
 - `docs/tasks/03-money-path.md` (S3-3), `docs/stack/adr/0003-orders.md`,

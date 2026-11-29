@@ -1,79 +1,87 @@
-# Handoff: S5-1 — 08-order-lifecycle spec
+# Handoff: S5-1 — 08 lifecycle + 11 cancel/refund spec
 
-> **Context:** `status: ready-for-review` · `updated: 2026-11-29` ·
+> **Context:** `status: ready-for-review` · `updated: 2026-11-30` ·
 > `owner: Architect` · `sprint: 5` · `task: S5-1` ·
-> `change: 08-order-lifecycle` ·
+> `change: 08-order-lifecycle + 11-order-cancel-refund` ·
 > links: [brief](brief.md) · [report](report.md) ·
-> [proposal](../../../../../openspec/changes/08-order-lifecycle/proposal.md) ·
-> [design](../../../../../openspec/changes/08-order-lifecycle/design.md) ·
-> [spec](../../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md) ·
-> [tasks](../../../../../openspec/changes/08-order-lifecycle/tasks.md)
+> [08 proposal](../../../../../openspec/changes/08-order-lifecycle/proposal.md) ·
+> [08 design](../../../../../openspec/changes/08-order-lifecycle/design.md) ·
+> [11 proposal](../../../../../openspec/changes/11-order-cancel-refund/proposal.md) ·
+> [11 design](../../../../../openspec/changes/11-order-cancel-refund/design.md) ·
+> [11 spec](../../../../../openspec/changes/11-order-cancel-refund/specs/order-cancel-refund/spec.md) ·
+> [threat model](../../../../../docs/quality/threat-model.md)
 
 ## Состояние
 
-- Ветка: `task/08-order-lifecycle`; база — `main` (brief `8cf7073`).
-- PR: **#112** https://github.com/seshmonke/localhand/pull/112;
-  spec-коммит **`2ae17dd`**; branch head — последний коммит PR.
-- Change: `openspec/changes/08-order-lifecycle/` — proposal, design,
-  specs (`order-lifecycle`, `checkout-orders`), tasks, README.
-- Код не менялся; `openspec/specs/`, state/board, sprint.md не
-  трогались. Threat model обновлён разделом lifecycle.
+- Ветка: `task/08-order-lifecycle`; база — `main`; PR **#112**
+  https://github.com/seshmonke/localhand/pull/112.
+- Spec-коммит 08: `2ae17dd`; revision 30.11.2026 — latest PR commit.
+- 08: revised buyer confirm/manual, payments MODIFIED delta, PG18
+  migration, event/rollback, a11y, security review P1/P2/P3.
+- 11: new change `openspec/changes/11-order-cancel-refund/` —
+  proposal/design/4 specs/tasks/README/.openspec.yaml.
+- Код не менялся; state/board, `openspec/specs/`, sprint.md не трогались.
+- Threat model: 08 L4/L4b/L5/L7 + раздел 11 R1–R16 + security closure.
 
-## Что сделано
+## Порядок реализации
 
-- State machine `paid → shipped → delivered`: seller ship только с
-  треком/отправлением; buyer confirm; seller confirm только при
-  carrier `delivered`/manual; backward/skip/client status — 409/400;
-  `delivered` терминален.
-- Аудит `order_status_events` + API history; роль/время/статусы,
-  `actor_user_id` не наружу; order-lock общий с payments; replay 200
-  no-op; unique event.
-- Payments integration: `paid|shipped|delivered` — оплаченные,
-  новый платёж 409 `order_already_paid`, поздний вебхук не меняет
-  lifecycle.
-- UI states, copy keys, a11y/typography, 401/404/409/429; CDEK
-  `DELIVERED` не завершает заказ автоматически.
-- Threat model L1–L12; rollback runbook/ADR — задачи реализатора.
-- Evidence: validate strict valid, all 10/10, links 7/7, prettier
-  clean, diff-check clean.
+1. **Сначала 08** (PR A–D по `08-order-lifecycle/tasks.md`), review,
+   verify, archive. 11 зависит от его таблиц/статусов.
+2. **Потом 11** (PR A–E по `11-order-cancel-refund/tasks.md`). До
+   реализации 11 закрыть owner questions 0.5; без них auto/manual и
+   деньги не кодировать.
+3. 11 feature flag `ORDER_CANCEL_REFUND_ENABLED=false` по умолчанию;
+   включать после preview smoke и owner acceptance.
 
-## Дальше (реализатор)
+## 08 — фокус
 
-1. Прочитать `proposal.md`, `design.md`, `specs/order-lifecycle/spec.md`,
-   `specs/checkout-orders/spec.md`, `tasks.md`, threat model L1–L12.
-2. PR A: RED contract/state tests → migration `0007` → shared contracts
-   (`OrderStatus`, `PAID_ORDER_STATUSES`, `isPaidOrderStatus`,
-   timestamps, event DTO) → pure state machine → audit helper → аудит
-   всех `status === "paid"` в payments/delivery/web → runbook/down SQL.
-   Учесть: Drizzle применяет миграции одной транзакцией; не писать
-   `shipped/delivered` как data/default в `0007`.
-3. PR B: scoped authz → advisory lock `order:{id}` (тот же, что
-   payments) → `FOR UPDATE` → guard → conditional update → event;
-   routes ship/deliver/events; 400/401/404/409/429, no-store, rate
-   limit; payment integration tests.
-4. PR C: buyer/seller UI, history, actions, paid-or-later fallback в
-   payment/delivery cards, copy review не-автора, axe 320/1440
-   light/dark, typography gate.
-5. PR D: property/concurrency/e2e, browser e2e, threat model evidence,
-   ADR 0007, runbook, OpenSpec archive, preview smoke.
-6. Не реализовывать cancel/refund/`cancelled` до решения владельца.
-7. После merge — повторный `pnpm verify`; OpenSpec archive только
-   после `verify-change`.
+- Buyer confirm только delivery с трекингом `delivered`; manual —
+  `buyer_confirm_unavailable`, завершает seller.
+- Manual seller deliver — self-attestation, не fraud-митигация; track
+  обязателен; компенсация/guard — 11 + owner.
+- Payments MODIFIED delta: `paid|shipped|delivered` закрыты для нового
+  платежа; поздний вебхук не меняет lifecycle; обновить код-гейты, не
+  только текст.
+- Migration `0007`: checks через `status::text`/`from_status::text`; A2a
+  PG18 one-transaction test с существующими строками.
+- Event insert `RETURNING`/abort; rollback export+delete events;
+  reset→re-ship test.
+- A11y: `aria-disabled`+`aria-describedby` hint, `<ol>/<time>`,
+  320/1440 axe.
 
-## Фокус review
+## 11 — фокус
 
-- Нет ли пути `paid → delivered` или `shipped → paid`; нет ли
-  client-supplied status.
-- Один ли order-lock с payments; нет ли deadlock advisory/row.
-- Не может ли чужой seller/buyer пройти authz; 404 без утечки.
-- Не создаётся ли второе событие/`shippedAt` при replay.
-- Не блокируется ли платёж после shipped/delivered.
-- Не завершает ли CDEK webhook заказ автоматически.
-- Нет ли PII/трека/тела в логах и истории; no-store на всех ответах.
-- Не сломаны ли старые paid-заказы и payment/delivery UI.
+- Matrix C1–C20: auto только `new` без платежа, `payment_pending` после
+  terminal payment, `paid` без shipment/handoff, CDEK `created` + delete
+  success. In transit/delivered/manual track/payment pending/manual_review
+  → manual.
+- Order/case/refund state machines; full-only; one active case/refund;
+  `refunded` terminal; `refund_pending` stays on failure/manual review.
+- YooKassa refunds: scopes `checkout:refunds_create/get`, full amount,
+  `Idempotency-Key`, 5xx same key, 4xx/failed/manual, webhook verify,
+  reconcile 60 s/3 fail/15 min manual; no public refund endpoint.
+- CDEK: delete before movement, refusal in transit, clientReturn after
+  delivered; `returning|returned`; manual seller received; reverse payer
+  owner.
+- Race: same `order:{id}` lock; late capture `canceled→refund_pending`;
+  one refund.
+- Schema: cases/refunds/events, return fields, actor roles system/ops;
+  PG18 `::text` checks + migration test.
+- A11y/copy: disabled hints, history semantics, no promise refund date.
+- Ops runbooks: refund manual review, rollback; no PII/token in logs.
 
-## Блокеры
+## Проверки (exit 0)
 
-- Нет. Открытые вопросы владельцу — в report: cancel/refund,
-  auto-delivered, seller-deliver guard, buyer confirm без carrier
-  delivered, actor id, отсутствующий `docs/tasks/05-mvp-foundation.md`.
+- `openspec validate 08-order-lifecycle --strict` — valid.
+- `openspec validate 11-order-cancel-refund --strict` — valid.
+- `openspec validate --all --strict` — latest PR evidence.
+- links/prettier/check:public/diff-check — latest PR evidence.
+- Код/тесты не запускались: code в change нет.
+
+## Блокеры / owner
+
+- Нет технических блокеров.
+- Owner questions 11: auto-cancel SLA, reverse payer, refund term,
+  partial, digital, return-after-delivered, manual-deliver guard.
+- `docs/tasks/05-mvp-foundation.md` отсутствует; подтвердить источник.
+- PR #112 не мержить до review не-автора и owner decisions 11.

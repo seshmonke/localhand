@@ -52,15 +52,31 @@
 ### Requirement: Подтверждение получения покупателем
 
 Система SHALL переводить заказ из `shipped` в `delivered` по
-подтверждению покупателя этого заказа.
+подтверждению покупателя только при доставке с трекингом, у которой
+перевозчик подтвердил `delivered`; manual-заказ завершает продавец.
 
 #### Scenario: Покупатель подтвердил получение
 
 - **WHEN** покупатель своего заказа в `shipped` отправляет
-  `POST /orders/:id/deliver`
+  `POST /orders/:id/deliver`, delivery provider с трекингом (CDEK) и
+  статус `delivered`
 - **THEN** система возвращает 200, ставит `delivered`, заполняет
   `deliveredAt` и сохраняет событие `shipped → delivered` с ролью
   `buyer`
+
+#### Scenario: Перевозчик ещё не доставил
+
+- **WHEN** покупатель подтверждает получение заказа в `shipped`, а
+  delivery с трекингом находится в `created` или `in_transit`
+- **THEN** система возвращает 409 `delivery_not_delivered`, оставляет
+  `shipped` и не создаёт событие
+
+#### Scenario: Manual-доставка
+
+- **WHEN** покупатель подтверждает получение заказа в `shipped`, у
+  которого delivery provider `manual` или статус `manual`
+- **THEN** система возвращает 409 `buyer_confirm_unavailable` и
+  оставляет `shipped`; заказ завершает продавец
 
 #### Scenario: Заказ ещё не отправлен
 
@@ -84,8 +100,16 @@
 #### Scenario: Ручной трек
 
 - **WHEN** продавец подтверждает доставку заказа в `shipped`, у
-  которого delivery provider `manual` или статус `manual`
+  которого delivery provider `manual` или статус `manual` и заполнен
+  `trackNumber`
 - **THEN** система возвращает 200 и ставит `delivered`
+
+#### Scenario: Manual без трека
+
+- **WHEN** продавец подтверждает доставку manual-заказа в `shipped` без
+  `trackNumber`
+- **THEN** система возвращает 409 `shipment_required` и оставляет
+  `shipped`
 
 #### Scenario: Перевозчик ещё не доставил
 
@@ -102,7 +126,8 @@
 ### Requirement: Запрет недопустимых переходов
 
 Система SHALL отклонять переходы, которые пропускают шаг, идут назад
-или выходят из `delivered`, и не принимать статус от клиента.
+или выходят из `delivered` в lifecycle 08, и не принимать статус от
+клиента; cancel/refund-переходы — change `11`.
 
 #### Scenario: Обратный переход
 
@@ -152,7 +177,7 @@
 #### Scenario: Параллельное подтверждение buyer и seller
 
 - **WHEN** buyer и seller одновременно подтверждают доставку одного
-  заказа в `shipped`
+  заказа в `shipped`, а delivery с трекингом уже `delivered`
 - **THEN** оба получают 200, создаётся одно событие с ролью первого
   фактического перехода, а `deliveredAt` не меняется вторым запросом
 
