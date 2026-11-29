@@ -28,7 +28,7 @@
   `openspec validate --all --strict` — **10/10**; links **7/7**;
   prettier — **clean**; `git diff --check` — **clean**.
 - PR: **#112** https://github.com/seshmonke/localhand/pull/112;
-  spec-коммит **`2ae17dd`** (evidence-коммит — после этого отчёта).
+  spec-коммит **`2ae17dd`**; branch head — последний коммит PR.
 - Блокеров нет. Открытые вопросы: cancel/refund/`cancelled`, auto-
   delivered по CDEK, seller-deliver guard, actor id в истории, файл
   `docs/tasks/05-mvp-foundation.md` отсутствует в ветке.
@@ -110,7 +110,8 @@
   потому что проектный `.prettierignore` исключает `openspec`) — exit
   0: `All matched files use Prettier code style`.
 - `git diff --check` — exit 0, вывода нет.
-- `pnpm check:public` — запускается после `git add` (см. handoff).
+- `pnpm check:public` — exit 0: 1085 tracked files, no secrets/PII
+  patterns found.
 - Код/тесты не запускались: в change нет кода. `pnpm verify` — задача
   реализатора после PR A–D.
 
