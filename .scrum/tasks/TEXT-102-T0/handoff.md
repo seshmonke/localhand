@@ -85,10 +85,12 @@ e2e/axe evidence — [e2e.txt](evidence/e2e.txt),
 
 - Нет блокеров по коду/тексту.
 - Нужен повторный review не-автора и merge; `main` не трогался.
-- Push: ветка пушится без force в `origin/task/TEXT-102-t0`, PR #103
-  обновляется.
+- **Push:** `git push origin task/TEXT-102-t0` (без force) и
+  `--dry-run` отклонены песочницей (`Permission denied: shell`).
+  Коммиты `1f890b1` и `06c206a` — локальные; PR #103 обновится после
+  пуша человеком/координатором с доступом.
 
 ## SHA
 
-- Аудит: `f2a7c6a`; review 103: `1f890b1`; head — docs-коммит после
-  записи этого файла (см. `git log -1`).
+- Аудит: `f2a7c6a`; review 103: `1f890b1`; docs: `06c206a`; head —
+  docs-коммит после этой правки (см. `git log -1`).
