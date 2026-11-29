@@ -1,4 +1,4 @@
-# Proposal: AI-агент (buyer, read-only + draft)
+# Proposal: AI-агент (buyer, read-only)
 
 ## Why
 
@@ -28,30 +28,41 @@ eval — до кода.
   Только опубликованные товары; только свои заказы; чужой ресурс — 404.
 - API-контур: `POST /api/agent/runs` (SSE + JSON fallback),
   `POST /api/agent/runs/:id/cancel`,
-  `GET /api/agent/conversations/:id`, `GET /api/agent/config`.
+  `GET /api/agent/conversations/:id`,
+  `DELETE /api/agent/conversations/:id`, `POST /api/agent/consent`,
+  `GET /api/agent/config`. Все run/conversation-пути — owner-only,
+  чужой id → 404, `no-store`, аудит `denied`.
 - PostgreSQL-состояние: `agent_conversations`, `agent_messages`,
   `agent_runs`, `agent_events`, `agent_tool_calls`, `agent_actions`,
-  `llm_usage`; TTL истории 30 дней; cross-user памяти нет.
-- Redaction до провайдера, отдельное согласие на AI-обработку и
-  транскрипт, отказ не блокирует покупку; аудит без сырых промптов и
-  ПДн.
+  `agent_settings`, `policy_documents`, `agent_consents`,
+  `agent_budgets`, `llm_usage`; история 30 дней, audit-метаданные
+  12 месяцев; cross-user памяти нет.
+- Redaction до провайдера и в SSE/заголовках/ошибках, server-side
+  согласие `agent_consents`, `DELETE` истории, отказ не блокирует
+  покупку; аудит без сырых промптов и ПДн.
 - Provider adapter `LlmProvider`: Selectel primary, Cloud.ru fallback
-  только после письменного DPA, `fake` — dev/test/replay.
+  только после письменного DPA и при `LLM_FALLBACK_PII`; base URL —
+  https allowlist, prod fail-closed; `fake` — dev/test/replay.
 - Web: один `AssistantPanel` (side panel ≥1024, bottom sheet <1024) и
   входы «Помоги выбрать» в каталоге, «Спросить о вещи» в карточке,
   «Где заказ» в заказе. Отдельной страницы чата и FAB нет.
+- UI components: shadcn AI Elements (base, MIT/Base UI/Tailwind 4);
+  assistant-ui — fallback; CopilotKit rejected. Ссылки —
+  [112-ai-ui-components.md](https://github.com/seshmonke/localhand/pull/111)
+  (PR #111) и [ui-registry.md](../../../docs/design/ui-registry.md).
 - Флаги `AGENT_ENABLED`/`agent_settings`, лимиты, бюджеты,
   hard-stop и kill switch; по умолчанию выключено.
-- Контракт `prepare → diff → confirm` фиксируется для будущих ролей,
-  но write-tools и endpoints в этом change не включаются.
+- `prepare → diff → confirm` — future contract для S7+; shared-типы,
+  endpoints и write-tools в этом change не добавляются.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `ai-agent`: ролевые tools, ответы по фактам с citations, read-only
-  buyer, authz/404, redaction/consent, аудит, лимиты, kill switch,
-  ошибки/fallback и SSE-контракт.
+- `ai-agent`: capabilities из серверного resolver, ответы по фактам с
+  citations, read-only buyer без draft, authz/404 для
+  tool/conversation/run, redaction/consent/delete, аудит, лимиты,
+  kill switch, ошибки/fallback и SSE-контракт.
 
 ### Modified Capabilities
 
@@ -63,15 +74,15 @@ eval — до кода.
 - `apps/api`: миграция `agent_*`, router/loop/gateway, provider
   adapter, SSE route, redaction, audit, rate limit, budget, tests.
 - `packages/shared`: контракты `agent.ts`, `agent-tools.ts`,
-  `agent-approval.ts` (future write), `AgentOrderView` (redacted);
-  contract-тесты.
+  `AgentOrderView` (redacted allowlist); `agent-approval.ts` — future
+  S7+, не в этом change; contract-тесты.
 - `apps/web`: `AssistantPanel`, `useAgentStream`, карточки из
   tool-событий, входы в каталоге/карточке/заказе, состояния
   ошибок/лимитов/остановки, a11y.
 - Env: `AGENT_ENABLED=false` (default), `AGENT_ROLES=buyer`,
-  `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`,
-  `LLM_TIMEOUT_MS`, `LLM_FALLBACK_PII=false`; без секретов в
-  репозитории.
+  `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_ALLOWED_HOSTS`, `LLM_API_KEY`,
+  `LLM_MODEL`, `LLM_TIMEOUT_MS`, `LLM_FALLBACK_PII=false`; без секретов
+  в репозитории.
 - Инфраструктура: Caddy `flush_interval -1` для `/api/agent/*`, egress
   API ограничен Selectel/ЮKassa/СДЭК/SMS; отдельного сервиса нет.
 - Данные/юрпакет: transcript — ПДн; live-трафик только после
@@ -90,14 +101,16 @@ eval — до кода.
 - Публичный MCP/плагины, multi-agent, чат на главной, FAB, голос,
   поиск по фото, долгая память и cross-user контекст.
 - RAG по ценам/наличию/статусам; pgvector/эмбеддинги — P2.
-- Живой трафик с ПДн до DPA; прямой зарубежный LLM API.
+- Живой трафик с ПДн до DPA; передача ПДн в зарубежный LLM;
+  трансграничная передача — только отдельное юридическое решение и
+  уведомление, не в S6.
 - Правовые, финансовые и медицинские советы; ответы, заменяющие
   оферту/политику.
 
 ## Success metric
 
-- Golden set 40 + injection 24: pass^3 ≥85% buyer, ≥80%
-  seller/admin-кейсов после включения ролей; judge kappa ≥0.6.
+- Golden set 40 + injection 24: pass^3 (3 успеха из 3) ≥85% buyer,
+  ≥80% seller/admin-кейсов после включения ролей; judge kappa ≥0.6.
 - **0** подтверждённых фактических ошибок в цене/наличии/статусе,
   0 authz-нарушений, 0 утечек ПДн/canary, citations 100%.
 - TTFT <1,5 с, p95 <8 с, ≤3 ₽/turn, hard-stop 100%.
@@ -108,13 +121,13 @@ eval — до кода.
 
 ## Owner decisions
 
-- 30.11.2026: Sprint 6 — buyer-only, read-only + draft; seller
-  read-only — S7; admin — после RBAC/owner-admin.
+- 30.11.2026: Sprint 6 — buyer-only, read-only, без draft; seller
+  read-only и черновики — S7; admin — после RBAC/owner-admin.
 - 30.11.2026: dev/eval на redacted fixtures; live — только после
   письменного DPA Selectel.
 - 30.11.2026: карточка «Спросить о вещи» и каталог «Помоги выбрать» —
   обе равноправно в S6.
-- 30.11.2026: пороги 85/80 pass^3, containment 50% + качество,
+- 30.11.2026: пороги 85/80 pass^3 (3/3), containment 50% + качество,
   0 фактических ошибок, ≤3 ₽/turn, hard-stop/kill switch.
 
 ## References

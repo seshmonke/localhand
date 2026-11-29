@@ -1,5 +1,10 @@
 # 111 — AI-агент: Architect + DevSecOps
 
+> **Superseded by** ADR [0007-ai-agent](../../docs/stack/adr/0007-ai-agent.md)
+> и change [10-ai-agent](../../openspec/changes/10-ai-agent/proposal.md).
+> 12 tools и seller/admin — future; S6 = buyer-only, read-only, 5 tools.
+> Memo остаётся историей решения.
+
 Дата: 2026-11-29. Роль: Architect + DevSecOps. Вход: `110-ai-agent-research.md`, product, ADR 0001, `hosting.md`, `threat-model.md`, `legal/context.md`, `docs/stack/llm.md`, код `apps/api`/`packages/shared`. Статус: memo; код, спеки и `.scrum/state.json` не менялись. Sprint 5 не начат — это проект решения, не команда на реализацию.
 
 **Решение.** v1 — один агент + детерминированный router, внутренний tool gateway, 12 tools, `prepare → confirm`, state в PostgreSQL, streaming через SSE. Агент read-only + draft; деньги, возвраты, блокировки и публикация — только человек. Чат — встроенная панель, не отдельная страница и не главная.
@@ -14,20 +19,20 @@
 
 ## 2. Tools (12, закрытый allowlist)
 
-| Tool | Роль | R/W | Authz scope | Вход → выход | Confirm |
-|---|---|---|---|---|---|
-| `catalog_search` | B | R | published only | query, фильтры, limit ≤20 → карточки ≤8, total, checkedAt | — |
-| `catalog_get_product` | B | R | published only | productId → карточка, состояние/дефекты, доставка | — |
-| `cart_propose` | B | UI | published only | productIds ≤10 → канонический payload корзины (цена/наличие проверены) | клик «Добавить», server write нет |
-| `orders_list` | B,S | R | buyer:self / seller:own_shop | status?, limit → summaries без телефона | — |
-| `orders_get` | B,S,A | R | owner order / own shop / platform | orderId → статус, items, delivery, payment; чужой → 404 | — |
-| `delivery_status` | B,S | R | owner order / own shop | orderId → статус, трек, ≤10 событий | — |
-| `policy_search` | all | R | public docs | query → чанки + citations | — |
-| `seller_analytics` | S | R | own shop (session) | period 7/30/90 → просмотры, заказы, выручка, top | — |
-| `seller_product_update` | S | W | own shop | productId, patch → diff + actionId | да |
-| `seller_discount_set` | S | W | own shop + лимиты | productId, % ≤30 → diff + actionId | да |
-| `admin_queue` | A | R | platform | type (shop/product/complaint), status → очередь + возраст | — |
-| `admin_reply_draft` | A | W | platform | complaintId → черновик ответа, не отправка | да, отправляет человек |
+| Tool                    | Роль  | R/W | Authz scope                       | Вход → выход                                                           | Confirm                           |
+| ----------------------- | ----- | --- | --------------------------------- | ---------------------------------------------------------------------- | --------------------------------- |
+| `catalog_search`        | B     | R   | published only                    | query, фильтры, limit ≤20 → карточки ≤8, total, checkedAt              | —                                 |
+| `catalog_get_product`   | B     | R   | published only                    | productId → карточка, состояние/дефекты, доставка                      | —                                 |
+| `cart_propose`          | B     | UI  | published only                    | productIds ≤10 → канонический payload корзины (цена/наличие проверены) | клик «Добавить», server write нет |
+| `orders_list`           | B,S   | R   | buyer:self / seller:own_shop      | status?, limit → summaries без телефона                                | —                                 |
+| `orders_get`            | B,S,A | R   | owner order / own shop / platform | orderId → статус, items, delivery, payment; чужой → 404                | —                                 |
+| `delivery_status`       | B,S   | R   | owner order / own shop            | orderId → статус, трек, ≤10 событий                                    | —                                 |
+| `policy_search`         | all   | R   | public docs                       | query → чанки + citations                                              | —                                 |
+| `seller_analytics`      | S     | R   | own shop (session)                | period 7/30/90 → просмотры, заказы, выручка, top                       | —                                 |
+| `seller_product_update` | S     | W   | own shop                          | productId, patch → diff + actionId                                     | да                                |
+| `seller_discount_set`   | S     | W   | own shop + лимиты                 | productId, % ≤30 → diff + actionId                                     | да                                |
+| `admin_queue`           | A     | R   | platform                          | type (shop/product/complaint), status → очередь + возраст              | —                                 |
+| `admin_reply_draft`     | A     | W   | platform                          | complaintId → черновик ответа, не отправка                             | да, отправляет человек            |
 
 `user_id`, `role`, `shop_id` — из сессии, **не** аргументы модели. Ownership проверяется в сервисе на каждом вызове; чужие ресурсы → 404; deny-by-default. Нет `http_request`, `fetch_url`, `sql`, `shell`, `email`, `sms`, `refund`, `block`. Зависимости: `seller_analytics` требует read-model, которой ещё нет (входит в 10c); `admin_*` — owner-admin поверхности, которой ещё нет, до неё роли выключены флагом.
 
@@ -48,21 +53,22 @@
 
 ## 5. Threat model top-7
 
-| # | Угроза | Митигация | Остаток |
-|---|---|---|---|
-| 1 | Indirect prompt injection (описания, названия, отзывы) → goal hijack/tool misuse | untrusted в delimiter, tool output = данные, allowlist, нет outbound, confirm на write, red-team корпус, canary | утечка system prompt/неверный ответ; `safety_events` + разбор |
-| 2 | IDOR: чужие заказы/магазины через id от модели | id из сессии, ownership в сервисе, 404, property-тесты перебора, admin scope отдельно | ошибка нового tool; обязательный authz-тест |
-| 3 | PII в промпте, БД чата, логах | минимум полей (orderId+status, без адреса и телефона), redaction, RF-провайдер, no prompt logs, TTL 30 д | свободный текст пользователя = ПДн; юргейт + удаление |
-| 4 | Money actions: скидка/цена/возврат | нет refund/payment tools; discount prepare+confirm+лимиты; аудит; admin — человек | продавец обходит лимит вручную в UI; отдельный контроль |
-| 5 | Tool abuse/DoS/cost: циклы, перебор, token burn | caps, timeout, circuit breaker, budgets, rate limits, kill switch, anomaly alert | один процесс: сброс лимитов при рестарте — P3 |
-| 6 | Data residency: Cloud.ru как партнёрский прокси, direct DeepSeek | Selectel primary, письменный DPA/РФ, `LLM_FALLBACK_PII=false`, egress allowlist | юридическое подтверждение — owner-гейт |
-| 7 | Логи/аудит: PII, секреты, избыточный retention | структурные логи только id, `args_redacted`, redaction-тесты, retention 30/90 д | ручной разбор инцидента; доступ owner-only |
+| #   | Угроза                                                                           | Митигация                                                                                                       | Остаток                                                       |
+| --- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 1   | Indirect prompt injection (описания, названия, отзывы) → goal hijack/tool misuse | untrusted в delimiter, tool output = данные, allowlist, нет outbound, confirm на write, red-team корпус, canary | утечка system prompt/неверный ответ; `safety_events` + разбор |
+| 2   | IDOR: чужие заказы/магазины через id от модели                                   | id из сессии, ownership в сервисе, 404, property-тесты перебора, admin scope отдельно                           | ошибка нового tool; обязательный authz-тест                   |
+| 3   | PII в промпте, БД чата, логах                                                    | минимум полей (orderId+status, без адреса и телефона), redaction, RF-провайдер, no prompt logs, TTL 30 д        | свободный текст пользователя = ПДн; юргейт + удаление         |
+| 4   | Money actions: скидка/цена/возврат                                               | нет refund/payment tools; discount prepare+confirm+лимиты; аудит; admin — человек                               | продавец обходит лимит вручную в UI; отдельный контроль       |
+| 5   | Tool abuse/DoS/cost: циклы, перебор, token burn                                  | caps, timeout, circuit breaker, budgets, rate limits, kill switch, anomaly alert                                | один процесс: сброс лимитов при рестарте — P3                 |
+| 6   | Data residency: Cloud.ru как партнёрский прокси, direct DeepSeek                 | Selectel primary, письменный DPA/РФ, `LLM_FALLBACK_PII=false`, egress allowlist                                 | юридическое подтверждение — owner-гейт                        |
+| 7   | Логи/аудит: PII, секреты, избыточный retention                                   | структурные логи только id, `args_redacted`, redaction-тесты, retention 30/90 д                                 | ручной разбор инцидента; доступ owner-only                    |
 
 ## 6. ADR 0007 и OpenSpec `10-ai-agent`
 
 **ADR `0007-ai-agent`:** контекст (product, 110, 152-ФЗ) → решение (один агент, router, gateway, 12 tools, prepare/confirm, Postgres-state, SSE, FTS-RAG, adapter) → альтернативы (multi-agent, публичный MCP, RAG по ценам, direct DeepSeek, чат на главной) → последствия (cost, latency, eval, DPA) → проверка (eval, threat model, red-team) → откат (`AGENT_ENABLED=false`, скрыть entry points, drop `agent_*`).
 
 Слайсы (один change = один PBI; T2 для tools/actions/PII; threat-model раздел в каждом):
+
 1. `10a-ai-agent-knowledge` — `policy_documents`/FTS, citations, версии политик; без LLM.
 2. `10b-ai-agent-chat` — entry points, SSE, history/TTL, rate limits, kill switch, дисклеймер.
 3. `10c-ai-agent-tools` — gateway, 12 tools, authz, аудит, redaction.

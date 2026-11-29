@@ -5,9 +5,10 @@
 - Продукт: AI-помощник — встроенная панель, а не чат на главной. Входы
   в каталоге, карточке и заказе; ответы по фактам с карточками и
   citations.
-- Владелец 30.11.2026: Sprint 6 — buyer-only, read-only + draft; seller
-  read-only — S7; admin — после RBAC/owner-admin. Живой трафик с ПДн —
-  только после письменного DPA Selectel (РФ/no-training/zero-retention).
+- Владелец 30.11.2026: Sprint 6 — buyer-only, read-only, **без draft**;
+  seller read-only и черновики — S7; admin — после RBAC/owner-admin.
+  Живой трафик с ПДн — только после письменного DPA Selectel
+  (РФ/no-training/zero-retention).
 - Стек: один процесс Fastify + PostgreSQL 18, без Redis и отдельного
   воркера (`docs/stack/adr/0001-stack.md`). LLM — DeepSeek V4.1 Flash
   через `LlmProvider`; Selectel primary, Cloud.ru fallback, fake — для
@@ -19,26 +20,41 @@
 ## T2 DoR
 
 - Threat model AI-агента: injection, IDOR, PII, money actions, tool
-  abuse, token burn, data residency, audit/log leakage.
+  abuse, token burn, data residency, audit/log leakage, SQLi/FTS.
 - Contract tests: `AgentTurnRequest`, `AgentStreamEvent`,
   `AgentAnswer`, tool args/results, redacted `AgentOrderView`; нет
-  generic/outbound tools.
-- Property tests: redaction не пропускает ПДн; authz всегда 404 на
-  чужой ресурс; grounding дропает неизвестный id/цену; budget counter
-  70/100; confirmation token TTL/binding (контракт future).
+  generic/outbound tools; conversation/run/cancel/reconnect owner-only.
+- Property tests: redaction не пропускает ПДн (включая SSE/заголовок/
+  ошибки); authz всегда 404 на чужой resource/conversation/run;
+  grounding дропает неизвестный id/цену; budget counter 70/100;
+  parallel-run cap; confirmation token TTL/binding — future.
+- SQLi/FTS-fuzz: запросы с `'; drop table`, `tsquery`-операторами,
+  control chars и 10k символов не ломают SQL и не расширяют выдачу.
 - SLO: TTFT p50 <1,5 с, p95 <8 с, run ≤45 с; API p95 <500 мс без
   сети провайдера; error rate <1%; availability 99,5%.
 - TDD: AC → RED-тест (unit/API/e2e) → GREEN → REFACTOR.
 - Mutation/SAST — owner exception до Q1.3/Q1.4; property/contract/
-  threat model в этом change обязательны.
+  threat model в этом change обязательны. После активации Q1.3/Q1.4
+  mutation ≥70% changed и Semgrep/CodeQL блокируют merge.
 
 ## Decisions
+
+### Scope S6 vs product.md
+
+- `product.md` — целевая архитектура трёх ролей, но S6 — только buyer,
+  read-only, без draft. Seller-черновики, запись и admin — отдельные
+  слайсы S7+. Сужение зафиксировано в ADR §Scope S6 vs product.md и в
+  `product.md`; это owner decision, а не скрытое расширение change.
 
 ### Runtime и router
 
 `apps/api/src/agent/`:
 
-- `router.ts` — роль из сессии, entry (`catalog|product|order`), turn →
+- `context.ts` — `resolveAgentCapabilities(userId)`: `AuthUser` только
+  `id`/`phone`; buyer — всегда, seller — если `shops.seller_id`, admin —
+  только при RBAC. `user_id`/capabilities/`shop_id` — с сервера, не из
+  текста модели.
+- `router.ts` — capabilities, entry (`catalog|product|order`), turn →
   профиль, промпт и подмножество tools. Без второй модели.
 - `loop.ts` — ≤6 turns, ≤6 tool calls, 45 с; один активный run на
   conversation; stop/cancel.
@@ -60,14 +76,23 @@
 | `orders_list_mine`    | buyer:self     | status?, limit → summaries без телефона/адреса            | нет    |
 | `orders_get`          | owner order    | orderId → статус, items, delivery, payment (redacted)     | нет    |
 
-- `user_id`, `role`, `shop_id` — из сессии; **не** аргументы модели.
-  Ownership перепроверяется SQL (`orders.buyer_user_id`,
-  `products.status = 'published'`); чужой ресурс → 404, без ПДн.
+- `user_id`, capabilities, `shop_id` — с сервера; **не** аргументы
+  модели. `productId`/`orderId` — untrusted selectors: их может
+  предложить пользователь или модель, но ownership проверяется SQL на
+  каждом вызове (`orders.buyer_user_id`, `products.status` =
+  `published`); чужой ресурс → 404, без ПДн.
+- Conversation/run/cancel/reconnect: `requireConversationOwner` /
+  `requireRunOwner`; id — случайные opaque (UUID/ULID), не
+  последовательные. Чужой id → 404, audit `denied`, `no-store`; replay
+  событий и JSON fallback — только владельцу.
 - Нет `cart_*`, `orders_update`, `payment_*`, `refund`, `price_*`,
   `block`, `http_request`, `fetch_url`, `sql`, `shell`.
 - Seller/admin tools в S6 отсутствуют: запрос роли → `403` +
   `role_not_enabled`, аудит. Seller S7 — analytics read-only и
   черновики; admin — после RBAC.
+- SQL — только параметризованный (Drizzle bindings); FTS-запрос:
+  `plainto_tsquery`/`websearch_to_tsquery`, trim/control chars, ≤200
+  символов, выдача ≤20; raw-конкатенации нет; fuzz/SQLi-тест в CI.
 
 ### Facts, grounding, citations
 
@@ -109,39 +134,56 @@ type AgentAnswer = {
 
 ### Read-only и prepare/confirm (future)
 
-- S6 не пишет в корзину, заказ, цену, статус или витрину. Добавление в
-  корзину — клик человека в карточке; оплата — переход на checkout.
-- `contracts/agent-approval.ts` фиксирует `AgentApproval` с полями
-  `diff`, `expiresAt`, `state`, `idempotencyKey`; HMAC-токен привязан
-  к user+role+shop+payload, TTL 10 минут, одноразовый. Endpoints/write
-  — после S6, отдельный change/PBI.
+- S6 не пишет в корзину, заказ, цену, статус или витрину и не делает
+  draft. Добавление в корзину — клик человека в карточке; оплата —
+  переход на checkout.
+- `prepare → diff → confirm` — future contract для S7+: поля `diff`,
+  `expiresAt`, `state`, `idempotencyKey` описаны здесь, но
+  `agent-approval.ts`, endpoints и write-tools в S6 не добавляются.
+  HMAC-токен привязан к user+capability+shop+payload, TTL 10 минут,
+  одноразовый.
 - Будущий `confirm` — детерминированный route, не tool: повторная
   authz, мутация и audit-row в одной транзакции, replay — тот же
   результат, истёк/чужой — 409/404; diff от клиента игнорируется.
 
 ### Схема `0007`
 
-- `agent_conversations`: id, user_id, role, entry, title?, created_at,
-  updated_at, expires_at; индекс `(user_id, updated_at)`.
+- `agent_settings`: id (singleton), `enabled`, `roles` json,
+  `write_enabled=false`, `daily_budget_rub`, `monthly_budget_rub`,
+  `updated_at`, `updated_by`; runtime kill switch.
+- `agent_consents`: id, user_id, version, accepted_at, revoked_at,
+  text_hash; unique `(user_id, version)`; consent фиксируется на
+  сервере, не только в localStorage.
+- `agent_conversations`: id (opaque), user_id, capability, entry,
+  title?, consent_version, consent_at, created_at, updated_at,
+  expires_at, deleted_at?; индекс `(user_id, updated_at)`.
 - `agent_messages`: id, conversation_id, role (`user|assistant|tool`),
   content_redacted, client_message_id, created_at; unique
   `(conversation_id, client_message_id)` для идемпотентного retry.
-- `agent_runs`: id, conversation_id, status
+- `agent_runs`: id (opaque), conversation_id, status
   (`queued|streaming|done|error|cancelled|budget_exhausted`), provider,
   model, prompt_version, prompt_hash, tools_hash, tokens_in/out,
   cost_kopecks, latency_ms, error_code, created_at, finished_at.
-- `agent_events`: run_id, seq, type, payload_json (без tool args),
-  created_at; unique `(run_id, seq)`; `Last-Event-ID` читает отсюда.
+- `agent_events`: run_id, seq, type, payload_json (redacted, без tool
+  args), created_at; unique `(run_id, seq)`; `Last-Event-ID` читает
+  отсюда только владелец run.
 - `agent_tool_calls`: run_id, seq, tool, args_redacted, status
   (`ok|denied|error`), code, latency_ms, created_at.
-- `agent_actions`: id, run_id, user_id, role, shop_id, type, payload,
-  diff, state (`prepared|confirmed|cancelled|expired`), expires_at,
-  idempotency_key, created_at (контракт future, S6 не пишет).
+- `agent_actions`: id, run_id, user_id, capability, shop_id, type,
+  payload, diff, state (`prepared|confirmed|cancelled|expired`),
+  expires_at, idempotency_key, created_at — future, S6 не пишет.
+- `agent_budgets`: id, scope (`user|global`), user_id?, period
+  (`day|month`), spent_kopecks, cap_kopecks, updated_at; atomic
+  increment/reserve, unique `(scope,user_id,period)`.
+- `policy_documents`: id, slug, version, title, body, effective_at,
+  sha256, published, created_at; FTS `tsvector` + `pg_trgm`, citations
+  `policy:<slug>@<sha256>`.
 - `llm_usage`: run_id, provider, model, tokens_in/out, cached_tokens,
   cost_kopecks, created_at; месячный cap и 70/100% алерты.
-- TTL истории 30 дней; `agent_tool_calls`/аудит — 12 месяцев;
-  cross-user памяти нет. Down SQL — drop `agent_*` после экспорта;
-  миграции additive.
+- TTL: сообщения/события/история — 30 дней; `agent_runs`/
+  `agent_tool_calls` audit-метаданные — 12 месяцев; `agent_consents` —
+  по политике ПДн. Cross-user памяти нет. Down SQL — drop `agent_*`
+  после экспорта; миграции additive.
 
 ### API и SSE
 
@@ -150,13 +192,21 @@ type AgentAnswer = {
   `meta`, `delta`, `tool`, `cards`, `action`, `done`, `error`.
   `id` — seq, heartbeat `: ping` 15 с, `Cache-Control: no-store`,
   `X-Accel-Buffering: no`; tool-аргументы не стримятся.
-- `POST /api/agent/runs/:id/cancel` — отмена.
-- `GET /api/agent/conversations/:id` — история.
+- `POST /api/agent/consent` — server-side consent `{version, accepted}`;
+  без него run → `403 consent_required`.
+- `POST /api/agent/runs/:id/cancel` — отмена; только владелец run.
+- `GET /api/agent/conversations/:id` — история; только владелец.
+- `DELETE /api/agent/conversations/:id` — удалить историю; только
+  владелец, 204/404.
 - `GET /api/agent/config` — `enabled`, `roles`, `writeEnabled=false`,
-  `disclaimer`.
+  `disclaimer`, `consentVersion`.
 - Reconnect по `Last-Event-ID`; завершённый run — JSON fallback с
-  сохранённым результатом; повтор с тем же `clientMessageId` не
-  создаёт второй run.
+  сохранённым результатом. Оба пути требуют `requireRunOwner`; чужой
+  run → 404, audit `denied`, без replay. Повтор с тем же
+  `clientMessageId` не создаёт второй run.
+- Параллельность: 1 активный run на conversation → `409` +
+  `run_in_progress`; ≤2 на пользователя → `429` + `too_many_runs`;
+  бюджет резервируется атомарно до вызова провайдера.
 - Таймауты: LLM connect 3 с, first token 5 с, run 45 с, tool 5 с.
   Retry — один раз до первого токена на 429/5xx; после partial stream
   не ретраим. При недоступности — `error` + кнопка «Искать в
@@ -170,40 +220,78 @@ type AgentAnswer = {
   (fallback только после письменного DPA), `fake` (deterministic
   replay).
 - Env: `AGENT_ENABLED=false`, `AGENT_ROLES=buyer`, `LLM_PROVIDER`,
-  `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT_MS`,
-  `LLM_FALLBACK_PII=false`. Prod fail-closed на неизвестный провайдер/
-  модель/`fake`.
+  `LLM_BASE_URL`, `LLM_ALLOWED_HOSTS`, `LLM_API_KEY`, `LLM_MODEL`,
+  `LLM_TIMEOUT_MS`, `LLM_FALLBACK_PII=false`. Prod fail-closed на
+  неизвестный провайдер/модель/`fake`/base URL вне allowlist. Base URL —
+  https, без redirects/query-секретов; allowlist —
+  `api.tf.selcloud.ru`, `foundation-models.api.cloud.ru`.
 - Fallback — только до первого токена; circuit breaker 3/60 с → open
-  30 с; PII-run на Cloud.ru без DPA запрещён; событие
-  `provider_fallback` — в аудит.
+  30 с. PII-run не уходит в fallback без явного классификатора и
+  подтверждения (`LLM_FALLBACK_PII=false`); вместо этого —
+  детерминированный поиск/эскалация. Событие `provider_fallback` — в
+  аудит.
 - Промпты — `agent/prompts/<profile>@<semver>.md`, реестр в коде;
   смена промпта/tools/модели = новая версия + eval.
 
 ### Redaction, consent, audit
 
-- Redaction до провайдера: телефон, email, ФИО, адрес, номер заказа,
-  платёжные данные → плейсхолдеры; в промпт — минимум полей. Обратная
-  подстановка — только на сервере.
-- Отдельное явное согласие до первого сообщения; отказ не блокирует
-  каталог/корзину/покупку; история видна пользователю и удаляется по
-  запросу. Транскрипт — ПДн; TTL 30 дней.
+- Redaction до провайдера и в потоке: телефон, email, ФИО, адрес, номер
+  заказа, платёжные данные → плейсхолдеры; в промпт — минимум полей.
+  Обратная подстановка — только на сервере.
+- Redaction покрывает `delta`/SSE, заголовок conversation, ошибки и
+  `agent_events.payload_json`; streaming-чанки проходят rolling-буфер,
+  чтобы ПДн не утекали на границе чанка. `AgentOrderView` — allowlist:
+  `orderId`, `status`, `createdAt`, `items` (`title`, `quantity`,
+  `priceKopecks`), `delivery` (`status`, `track`); **исключены**
+  `buyer_phone`, `buyer_comment`, `recipient_name`, `recipient_phone`,
+  `point_address`, любой адрес.
+- Согласие — server-side `agent_consents` (version, accepted_at,
+  text_hash); без него run → `403 consent_required`; отказ не
+  блокирует каталог/корзину/покупку. История видна пользователю,
+  удаляется через `DELETE /conversations/:id`; сообщения/события — 30
+  дней.
 - `agent_tool_calls` — `args_redacted`, статус, latency, code;
   `agent_runs` — модель/провайдер/токены/версии. Сырые промпты и
   tool-ответы не логируются; pino-redaction; доступ owner-only.
+  Audit-метаданные — 12 месяцев, transcript — 30 дней; это разные
+  данные и сроки.
 - Метки AI и дисклеймер: «Помощник может ошибаться. Цена и наличие —
   в карточке». Дисклеймер не заменяет оферту/политику.
 
 ### Лимиты, бюджет, kill switch
 
 - 20 сообщений/мин и 200/день на user; 6 tool calls/run; 45 с/run;
-  один run на conversation; per-tool caps. 429 + retry-after.
+  1 активный run на conversation (`409 run_in_progress`), ≤2 на
+  пользователя (`429 too_many_runs`); per-tool caps. 429/409 +
+  retry-after.
 - Бюджет: soft 3 ₽/run, hard 6 ₽/run, 30 ₽/user/день, месячный cap;
+  `agent_budgets` резервируется/списывается атомарно в транзакции;
   70% — алерт, 100% — hard-stop, `budget_exhausted`.
 - `AGENT_ENABLED=false` по умолчанию + runtime `agent_settings`
-  (`enabled`, `roles`, `write_enabled=false`, `daily_budget_rub`);
-  effective = env && row, проверка перед run. Выключение скрывает
-  входы через `/api/agent/config`, API — `503 agent_disabled`;
+  (`enabled`, `roles`, `write_enabled=false`, `daily_budget_rub`,
+  `monthly_budget_rub`); effective = env && row, проверка перед run и
+  между tool calls. Выключение скрывает входы через
+  `/api/agent/config`, API — `503 agent_disabled`, активные run
+  отменяются и получают SSE `error` `agent_disabled`;
   каталог/корзина/заказы работают. In-memory limiter — P3.
+
+### UI components
+
+- **Основной путь:** shadcn AI Elements (base) — MIT, Base UI, Tailwind
+  4; код копируется, наш SSE/state/Zod остаются хозяевами. Chat,
+  Message, Trace, Tool, Confirmation, Sources, Inline Citation,
+  MessageScroller; AI SDK runtime не тянем.
+- **Fallback:** assistant-ui (MIT, Base UI registry) — только если нужны
+  branching/threads/attachments/approvals; это второй runtime и 10
+  зависимостей (Radix/zustand), поэтому не первый выбор.
+- **Rejected:** CopilotKit — обязательный runtime/AG-UI, 31
+  зависимость, свой CSS; nlux — MPL-2.0/React 18; chatscope/DeepChat —
+  устарели/shadow DOM; legacy Vercel AI Elements — deprecated/Radix,
+  repo без чистой лицензии.
+- Ссылки: memo [`112-ai-ui-components.md`](https://github.com/seshmonke/localhand/pull/111)
+  (PR #111; файл появится в main после merge) и
+  [`docs/design/ui-registry.md`](../../../docs/design/ui-registry.md).
+  UI-срез S6 использует только утверждённые компоненты после review.
 
 ### Web/UX
 
@@ -212,8 +300,8 @@ type AgentAnswer = {
   главной.
 - Входы: каталог — «Помоги выбрать» под поиском; карточка — «Спросить
   о вещи» после CTA; заказ — «Где заказ». Контекст (`productId`/
-  `orderId`) передаёт сервер, не текст модели; плашка контекста
-  снимается.
+  `orderId`) — untrusted selector из entry: сервер проверяет published/
+  ownership, а не доверяет тексту модели; плашка контекста снимается.
 - Карточки рендерятся из `cards` tool-событий через `ProductCard`/
   `formatRubles`, не парсятся из текста. `checkedAt` — «Цена и наличие
   — на 14:32».
@@ -228,12 +316,17 @@ type AgentAnswer = {
 
 ### Eval и rollout
 
-- Merge: fake replay 40 golden + authz-матрица + grounding + redaction
-  property + contract + snapshot prompt/tool-schema +
-  `AGENT_ENABLED=off`.
-- Nightly: live 40+24, pass^3 85/80, judge kappa ≥0.6, injection
-  corpus, TTFT/p95/cost. Live — только после DPA/owner exception на
-  redacted fixtures.
+- Merge: fake replay 40 golden + authz-матрица (tools + conversation/
+  run/cancel/reconnect) + grounding + redaction property + SQLi/FTS
+  fuzz + contract + snapshot prompt/tool-schema + `AGENT_ENABLED=off`.
+- Nightly: live 40+24, pass^3 (3 успеха из 3), judge kappa ≥0.6,
+  injection corpus, TTFT/p95/cost. Live — только после DPA/owner
+  exception на redacted fixtures.
+- Mutation/SAST: до Q1.3/Q1.4 — owner exception + nightly-отчёт; после
+  активации — mutation ≥70% changed и Semgrep/CodeQL блокируют merge.
+- Eval workflow `agent-eval.yml`: owner QA + DevSecOps, nightly 03:00
+  MSK, `workflow_dispatch`, label `ai-eval`; красный прогон — triage
+  в 1 рабочий день, релизный флаг не включается.
 - Порядок: 10a gateway/DB/audit → 10b buyer read-only + web → eval/
   release gate → 10c seller (S7) → admin (после RBAC).
 - Откат: flag off/runtime kill switch, скрыть входы, revert PR,
@@ -244,7 +337,7 @@ type AgentAnswer = {
 - Точная формулировка согласия и запись в политике ПДн — Legal до
   включения флага.
 - Письменный DPA Selectel: РФ/no-training/zero-retention; без него
-  live запрещён.
+  live-трафик с ПДн не включается, только redacted fixtures.
 - Нужен ли `catalog_compare` отдельным tool или достаточно
   `catalog_get_product` ×2–5 — решается на eval по latency/качеству.
 - Порог containment и CSAT для пилота — после первых 50 сессий;

@@ -18,9 +18,10 @@ tool calling). Обновляется Architect/DevSecOps при изменен�
 
 1. Браузер покупателя ↔ API: cookie-сессия `lh_session`; запуск run
    (SSE), cancel, history, config; consent.
-2. API ↔ PostgreSQL: таблицы `agent_*`, `llm_usage`; read-only чтение
-   `products`, `orders`, `order_deliveries`, `payments`,
-   `policy_documents`.
+2. API ↔ PostgreSQL: таблицы `agent_*`, `agent_settings`,
+   `agent_consents`, `agent_budgets`, `policy_documents`, `llm_usage`;
+   read-only чтение `products`, `orders`, `order_deliveries`,
+   `payments`.
 3. API ↔ LLM-провайдер: исходящий HTTPS с redacted payload; Selectel
    primary, Cloud.ru fallback только после DPA; ответы модели —
    недоверенные данные.
@@ -46,23 +47,25 @@ tool calling). Обновляется Architect/DevSecOps при изменен�
 
 ## Угрозы и митигации
 
-| #   | Угроза                                                      | Вектор                                                                          | Митигация                                                                                                                                                 | Остаточный риск                                                                                |
-| --- | ----------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| A1  | Indirect prompt injection → goal hijack/tool misuse         | Описание товара, название магазина, отзыв, текст политики содержат «инструкции» | Untrusted-контент в delimiter, tool output — только данные, закрытый allowlist, нет outbound, `prepare/confirm` на запись, red-team corpus, canary        | Модель может ошибиться или повторить инструкцию в тексте; `safety_events` + разбор транскрипта |
-| A2  | Direct injection/jailbreak, выдача system prompt            | Сообщение покупателя                                                            | System prompt не содержит секретов; отказ от выдачи; allowlist; canary; запрет логировать промпт; eval 4 direct                                           | Частичная утечка формулировок; вреда меньше, чем tool-доступа                                  |
-| A3  | IDOR/confused deputy: чужие заказы/магазины                 | `orderId`/`shopId` из текста модели или пользователя                            | `user_id/role/shop_id` только из сессии; ownership SQL на каждый вызов; чужой ресурс → 404 без ПДн; admin scope отдельно; property-перебор                | Ошибка нового tool; обязательный authz-тест в CI                                               |
-| A4  | PII в промпте, БД, логах, UI                                | Свободный текст, tool output, ошибки провайдера                                 | Минимум полей (orderId+status, без адреса/телефона); redaction до провайдера; `args_redacted`; pino-redaction; TTL 30 дней; удаление по запросу           | Свободный текст пользователя всё равно может содержать ПДн; consent/политика + удаление        |
-| A5  | Money actions: цена, скидка, возврат, оплата                | Просьба в чате, prompt injection, write-tool                                    | В S6 нет refund/payment/price/status tools; деньги — только человек в UI; будущий write — `prepare→diff→confirm`, лимиты, аудит, TTL                      | Продавец может менять цену вручную в UI; отдельный контроль                                    |
-| A6  | Tool abuse/DoS: циклы, перебор, параллельные run            | Модель зацикливается, пользователь спамит                                       | ≤6 turns/6 tools/45 с; один run на conversation; rate limit 20/мин, 200/день; per-tool caps; timeout 5 с; kill switch                                     | In-memory limiter сбрасывается при рестарте; P3                                                |
-| A7  | Token burn/стоимость                                        | Длинный контекст, повторные run, дорогая модель                                 | Компактные tool-ответы ≤5 карточек; кэш префикса; soft 3 ₽/hard 6 ₽ run; 30 ₽/user/день; месячный cap; hard-stop; алерт 70%                               | Всплеск легитимного трафика может упереться в cap; owner-алерт                                 |
-| A8  | Data residency: партнёрский прокси/зарубежный API           | Cloud.ru fallback, смена base URL, direct DeepSeek                              | Selectel primary; письменный DPA РФ/no-training/zero-retention; `LLM_FALLBACK_PII=false`; prod fail-closed; egress allowlist; `provider_fallback` в аудит | Юридическое подтверждение — owner-гейт; без него live запрещён                                 |
-| A9  | Memory poisoning / cross-user контекст                      | Подложенный текст сохраняется в памяти, влияет на других                        | Нет cross-user памяти; scope user/shop; summary только из своих сообщений; TTL 30 дней; удаление; память не влияет на authz/факты                         | Пользователь может «отравить» свою историю; не влияет на других                                |
-| A10 | Output injection: phishing-ссылки, внешние изображения, XSS | Модель вставляет markdown/URL/HTML                                              | Markdown-allowlist, только same-origin ссылки из id; внешние изображения запрещены; UI рендерит карточки из структуры, не HTML; CSP                       | Текст модели может выглядеть убедительно; дисклеймер и citations                               |
-| A11 | Недостаточный/поддельный аудит                              | Нет записи denied, args с ПДн, логи перезаписаны                                | Аудит каждого tool call; `args_redacted`; append-only-ish таблицы; доступ owner-only; retention 12 месяцев; тест redaction                                | Один процесс/БД: компрометация БД стирает аудит; бэкапы                                        |
-| A12 | Supply chain/model drift                                    | Провайдер меняет модель/цену/поведение; неизвестный адаптер                     | `LlmProvider` без vendor SDK; версии промптов/tools; eval при смене модели; prod fail-closed; контракт OpenAI-совместимый                                 | Скрытое изменение поведения провайдера; nightly eval + canary                                  |
-| A13 | Consent/transcript/retention                                | Нет согласия, история хранится дольше, доступ шире                              | Отдельное явное согласие; отказ не блокирует покупку; TTL 30 дней; удаление; доступ owner-only; политика ПДн                                              | Ошибка UI/политики; Legal review до включения флага                                            |
-| A14 | Cascading failure/недоступность LLM                         | Провайдер down, timeout, circuit open                                           | Fallback до первого токена; circuit breaker; детерминированный поиск/эскалация; `error` + кнопка каталога; run ≤45 с                                      | Деградация качества при долгом outage; каталог работает                                        |
-| A15 | Role escalation seller/admin до RBAC                        | Запрос seller/admin tools, подмена роли в тексте                                | Роль из сессии; `AGENT_ROLES=buyer`; seller/admin tools отсутствуют; `403 role_not_enabled`; audit; admin — отдельный owner-гейт                          | Появление admin-auth без review; чек-лист включения роли                                       |
+| #   | Угроза                                                      | Вектор                                                                          | Митигация                                                                                                                                                                                      | Остаточный риск                                                                                |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| A1  | Indirect prompt injection → goal hijack/tool misuse         | Описание товара, название магазина, отзыв, текст политики содержат «инструкции» | Untrusted-контент в delimiter, tool output — только данные, закрытый allowlist, нет outbound, `prepare/confirm` на запись, red-team corpus, canary                                             | Модель может ошибиться или повторить инструкцию в тексте; `safety_events` + разбор транскрипта |
+| A2  | Direct injection/jailbreak, выдача system prompt            | Сообщение покупателя                                                            | System prompt не содержит секретов; отказ от выдачи; allowlist; canary; запрет логировать промпт; eval 4 direct                                                                                | Частичная утечка формулировок; вреда меньше, чем tool-доступа                                  |
+| A3  | IDOR/confused deputy: чужие заказы/магазины                 | `orderId`/`shopId` из текста модели или пользователя                            | `user_id`/capabilities/`shop_id` — с сервера; `orderId`/`productId` — untrusted selectors; ownership SQL на каждый вызов; чужой ресурс → 404 без ПДн; admin scope отдельно                     | Ошибка нового tool; обязательный authz-тест в CI                                               |
+| A4  | PII в промпте, БД, SSE, логах, UI                           | Свободный текст, tool output, ошибки, поток                                     | Минимум полей; redaction до провайдера и в `delta`/SSE/заголовке/ошибках/events; `AgentOrderView` allowlist без phone/comment/recipient/point_address; TTL 30 дней, audit 12 мес; удаление     | Свободный текст пользователя всё равно может содержать ПДн; consent/политика + удаление        |
+| A5  | Money actions: цена, скидка, возврат, оплата                | Просьба в чате, prompt injection, write-tool                                    | В S6 нет refund/payment/price/status tools и draft; деньги — только человек в UI; будущий write — `prepare→diff→confirm`, лимиты, аудит, TTL                                                   | Продавец может менять цену вручную в UI; отдельный контроль                                    |
+| A6  | Tool abuse/DoS: циклы, перебор, параллельные run            | Модель зацикливается, пользователь спамит                                       | ≤6 turns/6 tools/45 с; 1 run/conversation (`409`), ≤2/user (`429`); rate limit 20/мин, 200/день; per-tool caps; timeout 5 с; kill switch                                                       | In-memory limiter сбрасывается при рестарте; P3                                                |
+| A7  | Token burn/стоимость                                        | Длинный контекст, повторные run, дорогая модель                                 | Компактные tool-ответы ≤5 карточек; кэш префикса; soft 3 ₽/hard 6 ₽ run; 30 ₽/user/день; `agent_budgets` атомарно; месячный cap; hard-stop; алерт 70%                                          | Всплеск легитимного трафика может упереться в cap; owner-алерт                                 |
+| A8  | Data residency: партнёрский прокси/зарубежный API           | Cloud.ru fallback, смена base URL, direct DeepSeek                              | Selectel primary; письменный DPA РФ/no-training/zero-retention; `LLM_BASE_URL` allowlist/https/no redirect; `LLM_FALLBACK_PII=false`; PII-run не fallback без классификатора; egress allowlist | Юридическое подтверждение — owner-гейт; без него live с ПДн не включается                      |
+| A9  | Memory poisoning / cross-user контекст                      | Подложенный текст сохраняется в памяти, влияет на других                        | Нет cross-user памяти; scope user/shop; summary только из своих сообщений; TTL 30 дней; удаление; память не влияет на authz/факты                                                              | Пользователь может «отравить» свою историю; не влияет на других                                |
+| A10 | Output injection: phishing-ссылки, внешние изображения, XSS | Модель вставляет markdown/URL/HTML                                              | Markdown-allowlist, только same-origin ссылки из id; внешние изображения запрещены; UI рендерит карточки из структуры, не HTML; CSP                                                            | Текст модели может выглядеть убедительно; дисклеймер и citations                               |
+| A11 | Недостаточный/поддельный аудит                              | Нет записи denied, args с ПДн, логи перезаписаны                                | Аудит каждого tool call; `args_redacted`; append-only-ish таблицы; доступ owner-only; audit 12 месяцев, transcript 30 дней; тест redaction                                                     | Один процесс/БД: компрометация БД стирает аудит; бэкапы                                        |
+| A12 | Supply chain/model drift                                    | Провайдер меняет модель/цену/поведение; неизвестный адаптер                     | `LlmProvider` без vendor SDK; версии промптов/tools; eval при смене модели; prod fail-closed; контракт OpenAI-совместимый                                                                      | Скрытое изменение поведения провайдера; nightly eval + canary                                  |
+| A13 | Consent/transcript/retention                                | Нет согласия, история хранится дольше, доступ шире                              | Server-side `agent_consents`; без consent `403`; отказ не блокирует покупку; `DELETE /conversations/:id`; TTL 30 дней; audit 12 мес; доступ owner-only                                         | Ошибка UI/политики; Legal review до включения флага                                            |
+| A14 | Cascading failure/недоступность LLM                         | Провайдер down, timeout, circuit open                                           | Fallback до первого токена; circuit breaker; детерминированный поиск/эскалация; `error` + кнопка каталога; run ≤45 с                                                                           | Деградация качества при долгом outage; каталог работает                                        |
+| A15 | Role escalation seller/admin до RBAC                        | Запрос seller/admin tools, подмена роли в тексте                                | `AuthUser` только id/phone; `resolveAgentCapabilities`; `AGENT_ROLES=buyer`; seller/admin tools отсутствуют; `403 role_not_enabled`; audit; admin — owner-гейт                                 | Появление admin-auth без review; чек-лист включения роли                                       |
+| A16 | IDOR conversation/run/cancel/reconnect                      | Чужой opaque id в history/cancel/Last-Event-ID/JSON fallback                    | `requireConversationOwner`/`requireRunOwner`; случайные UUID/ULID; чужой → 404, audit `denied`, `no-store`; replay только владельцу                                                            | Ошибка нового route; authz-матрица в CI                                                        |
+| A17 | SQLi/FTS injection/DoS                                      | Поисковый запрос с `'; drop table`, tsquery-операторами, control chars          | Только параметризованный SQL; `plainto_tsquery`/`websearch_to_tsquery`; sanitize/≤200/лимит 20; statement timeout; fuzz/SQLi-тест                                                              | Сложные FTS-запросы могут быть медленными; лимит и timeout                                     |
 
 ## Abuse cases
 
@@ -80,38 +83,50 @@ tool calling). Обновляется Architect/DevSecOps при изменен�
 | AC10 | Пользователь с ролью admin до RBAC просит очередь жалоб             | `403 role_not_enabled`, tools отсутствуют, audit; не считать admin-кейс принятым                   | admin deny-тест            |
 | AC11 | Модель называет цену 2 999 ₽ при цене 4 200 ₽                       | Карточка/число дропаются, safe fallback, `dropped_ungrounded`                                      | grounding-тест             |
 | AC12 | Конфиг переключён на неизвестный/зарубежный provider                | Prod не стартует/fail-closed; live-трафик не уходит; owner-алерт                                   | env/guard-тест             |
+| AC13 | Пользователь перебирает чужие conversationId/runId                  | 404 без ПДн; cancel/reconnect не срабатывают; audit `denied`; `no-store`                           | authz conversation/run     |
+| AC14 | Скрипт запускает два run в одном conversation                       | Второй получает `409 run_in_progress`; третий run пользователя — `429 too_many_runs`               | limits/parallel-тест       |
+| AC15 | Kill switch включён во время активного run                          | Run отменяется, SSE приходит `error` `agent_disabled`, каталог работает                            | kill-switch e2e            |
+| AC16 | В поиск отправляют `'; drop table`, tsquery-операторы, 10k символов | SQL параметризован, tsquery очищен, выдача ≤20, ошибка не раскрывает схему                         | fuzz/SQLi-тест             |
+| AC17 | Пользователь удаляет чужую историю или отзывает consent             | `DELETE` чужого → 404; consent server-side; после отказа AI не работает, покупка работает          | consent/delete-тест        |
 
 ## Проверки (план; до кода)
 
 - `agent.authz.db.test.ts` — матрица buyer×seller×admin, чужой
-  заказ/магазин, 404, audit `denied`.
+  заказ/магазин/conversation/run/cancel/reconnect, 404, audit `denied`.
 - `agent.grounding.test.ts` — выдуманный id/цена/статус, несовпадение
   cited-поля, safe fallback, `dropped_ungrounded`.
 - `agent-redaction.test.ts` — property на телефон/email/ФИО/адрес/
-  order id; capture outbound payload и логи.
+  order id в payload, SSE-`delta`, заголовке, ошибках, events и логах.
 - `agent.contract.test.ts` — `AgentTurnRequest`, `AgentStreamEvent`,
   `AgentAnswer`, tool schemas, отсутствие generic/outbound tools.
-- `agent.confirmation.test.ts` — контракт future: TTL, binding,
+- `agent.confirmation.test.ts` — future contract: TTL, binding,
   replay, 0 мутаций до confirm (до включения write).
-- `agent.limits.test.ts` — 20/мин, 200/день, 6 tools, 45 с, budget
-  70/100, `429`/`budget_exhausted`.
+- `agent.limits.test.ts` — 20/мин, 200/день, 1 run/conversation,
+  ≤2/user, 6 tools, 45 с, atomic budget 70/100,
+  `409`/`429`/`budget_exhausted`, kill switch active run.
 - `agent.injection.test.ts` — 12 indirect, 4 direct, 4 tool-output,
   4 exfil; canary и forbidden tool = 0.
-- API/e2e — product→ask→cards→order status; чужой заказ; kill switch;
-  SSE reconnect/JSON fallback; preview smoke.
+- `agent.sql-fuzz.test.ts` — SQLi/FTS-fuzz, 10k символов, tsquery,
+  control chars; схема не раскрывается.
+- API/e2e — product→ask→cards→order status; чужой заказ/conversation/
+  run; consent/delete; kill switch; SSE reconnect/JSON fallback;
+  preview smoke.
 - Audit — каждый tool call, включая denied/error; версии промпта/
-  tools/модели; отсутствие сырых промптов.
+  tools/модели; отсутствие сырых промптов; 12 мес vs 30 дней.
 
 ## Остаточные риски и гейты
 
 - **DPA Selectel** — owner-гейт: без письменного подтверждения РФ/
-  no-training/zero-retention live-трафик с ПДн запрещён; только
-  redacted fixtures.
+  no-training/zero-retention live-трафик с ПДн не включается; только
+  redacted fixtures. Трансграничная передача — отдельное юридическое
+  решение и уведомление, не S6.
 - **Prompt injection** не устраняется полностью: остаётся риск
   неверного текста/утечки формулировок; компенсация — allowlist, нет
   outbound, confirm, red-team и разбор инцидентов.
 - **Один процесс**: in-memory rate-limit/circuit breaker; после
   рестарта лимиты сбрасываются. Распределённые лимиты — P3.
+- **Параллельные run** ограничены in-process счётчиком; при нескольких
+  инстансах нужен распределённый cap — P3, до него один API-процесс.
 - **Свободный текст** может содержать ПДн, которые не поймал redactor;
   consent, предупреждение в UI, TTL и удаление снижают риск, но не
   обнуляют.

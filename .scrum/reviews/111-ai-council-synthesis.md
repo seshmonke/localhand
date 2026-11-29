@@ -1,6 +1,6 @@
 # Консилиум AI-агента: синтез
 
-> **Context:** `status: draft` · `updated: 2026-11-30` · `owner: SM` ·
+> **Context:** `status: superseded` · `updated: 2026-11-30` · `owner: SM` ·
 > `sprint: 5` · `task: S5-5` · `change: 10-ai-agent (proposal)` ·
 > links: [research](110-ai-agent-research.md) ·
 > [PO](111-ai-council-po.md) · [SM](111-ai-council-sm.md) ·
@@ -8,6 +8,11 @@
 > [Design/Copy](111-ai-council-design-copy.md) ·
 > [QA](111-ai-council-qa.md) · [Backend/Frontend](111-ai-council-backend-frontend.md) ·
 > [Legal/Support](111-ai-council-legal-support.md)
+>
+> **Superseded by** ADR [0007-ai-agent](../../docs/stack/adr/0007-ai-agent.md)
+> и change [10-ai-agent](../../openspec/changes/10-ai-agent/proposal.md).
+> Решения владельца 30.11.2026: S6 — buyer-only, read-only, без draft;
+> seller — S7; admin — после RBAC. Memo остаётся историей консилиума.
 
 ## Вердикт
 
@@ -19,20 +24,20 @@ RBAC/owner-admin. Это сужение `product.md` («один чат на т�
 
 ## Консенсус
 
-| Домен | Решение |
-|---|---|
-| Проблема | «не подойдёт / не то»: по б/у карточке не понять посадку/состояние, слов для поиска нет |
-| Scope S6 | buyer: подбор 3–5 карточек, Q&A о вещи, «где заказ»; read-only+draft |
-| Write | только `prepare → diff → confirm`; корзина — `cart_propose` + клик; оплата — переход на заказ |
-| Запрещено | оплата/возвраты/выплаты, цена/скидки, блокировки, модерация, bulk, admin/seller write |
-| Архитектура | один агент в Fastify, router по роли/входу, tool gateway, SSE, PostgreSQL state, провайдер-адаптер |
-| Tools v0 | `catalog_search`, `catalog_get_product`, `catalog_compare`, `orders_list_mine`, `orders_get` (redacted) |
-| Факты | цена/наличие/статус — SQL + `checkedAt` + citations; нет данных — «не указано» |
-| UX | панель ≥1024 / шторка <1024; входы в каталоге, карточке, заказе; нет `/chat` и чата на главной |
-| Голос | факт первым, 1–3 предложения, один шаг, без обещаний; «AI может ошибаться…» |
-| Безопасность | deny-by-default, authz из сессии, нет outbound, redaction до LLM, audit, лимиты/бюджет |
-| Eval | merge — fake replay/authz/grounding/redaction/confirm; nightly — live 40+24, pass^3 |
-| Legal | DPA Selectel + РФ/no-training/zero-retention; consent/transcript; ответы не оферта; эскалация |
+| Домен        | Решение                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| Проблема     | «не подойдёт / не то»: по б/у карточке не понять посадку/состояние, слов для поиска нет                 |
+| Scope S6     | buyer: подбор 3–5 карточек, Q&A о вещи, «где заказ»; read-only+draft                                    |
+| Write        | только `prepare → diff → confirm`; корзина — `cart_propose` + клик; оплата — переход на заказ           |
+| Запрещено    | оплата/возвраты/выплаты, цена/скидки, блокировки, модерация, bulk, admin/seller write                   |
+| Архитектура  | один агент в Fastify, router по роли/входу, tool gateway, SSE, PostgreSQL state, провайдер-адаптер      |
+| Tools v0     | `catalog_search`, `catalog_get_product`, `catalog_compare`, `orders_list_mine`, `orders_get` (redacted) |
+| Факты        | цена/наличие/статус — SQL + `checkedAt` + citations; нет данных — «не указано»                          |
+| UX           | панель ≥1024 / шторка <1024; входы в каталоге, карточке, заказе; нет `/chat` и чата на главной          |
+| Голос        | факт первым, 1–3 предложения, один шаг, без обещаний; «AI может ошибаться…»                             |
+| Безопасность | deny-by-default, authz из сессии, нет outbound, redaction до LLM, audit, лимиты/бюджет                  |
+| Eval         | merge — fake replay/authz/grounding/redaction/confirm; nightly — live 40+24, pass^3                     |
+| Legal        | DPA Selectel + РФ/no-training/zero-retention; consent/transcript; ответы не оферта; эскалация           |
 
 ## Архитектура
 

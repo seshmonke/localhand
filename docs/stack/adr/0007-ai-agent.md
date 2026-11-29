@@ -19,9 +19,9 @@
 - `product.md` определяет AI-агента v1 как один чат для покупателя,
   продавца и админа с ролевыми tools, подтверждением опасных действий и
   аудитом. Владелец 30.11.2026 сузил первый выпуск: **Sprint 6 —
-  buyer-only, read-only + draft**; seller read-only — S7; admin — только
-  после RBAC/owner-admin. Это архитектура с ролевыми наборами tools, а не
-  обязательство выпустить три UX одновременно.
+  buyer-only, read-only, без draft**; seller read-only и черновики — S7;
+  admin — только после RBAC/owner-admin. Это архитектура с ролевыми
+  наборами tools, а не обязательство выпустить три UX одновременно.
 - Исследование `110-ai-agent-research.md` и консилиум `111-*` дают
   консенсус: один агент + детерминированный router, 8–12 tools,
   structured facts из БД, RAG только для неструктурированного, citations,
@@ -35,26 +35,46 @@
   Cloud.ru. Письменного DPA/подтверждения РФ, no-training и
   zero-retention ещё нет. До него допустим только dev/eval на redacted
   fixtures, без живого трафика с ПДн.
-- 152-ФЗ: промпт с ПДн — обработка; трансграничная передача и прямой
-  зарубежный API для ПДн запрещены. Транскрипт чата — ПДн, нужны
-  основание, минимизация, срок хранения, согласие и удаление.
+- 152-ФЗ: промпт с ПДн — обработка; трансграничная передача допускается
+  только по отдельному юридическому решению и уведомлению, а для ПДн в
+  v1 не используется. Транскрипт чата — ПДн, нужны основание,
+  минимизация, срок хранения, согласие и удаление.
 - Продуктовая проверка — eval и транскрипты, а не A/B: при 10 заказах в
   месяц конверсионный lift статистически недоказуем. Пороги: pass^3
-  ≥85% buyer / ≥80% seller-admin, 0 фактических ошибок в цене/наличии/
-  статусе, containment ≥50% только вместе с качеством, ≤3 ₽/turn,
-  hard-stop и kill switch.
+  (3 успешных прогона из 3) ≥85% buyer / ≥80% seller-admin, 0 фактических
+  ошибок в цене/наличии/статусе, containment ≥50% только вместе с
+  качеством, ≤3 ₽/turn, hard-stop и kill switch.
 
 ## Решение
+
+### Scope S6 vs product.md
+
+- `product.md` описывает агента для трёх ролей и разрешает агенту менять
+  товары/заказы/статусы. Это остаётся целевой архитектурой, но **не**
+  объёмом Sprint 6: владелец 30.11.2026 сузил выпуск до buyer-only,
+  read-only. S6 не содержит draft, write, seller/admin UX и
+  `prepare/confirm` endpoints.
+- S7 добавляет seller read-only и черновики; admin — только после
+  RBAC/owner-admin. Возврат к исходному `product.md` — отдельное решение
+  владельца, а не самопроизвольное расширение change.
+- Сужение не меняет каталог, заказы, оплату и доставку: агент читает их
+  через существующие сервисы и не становится новым source of truth.
 
 ### Один runtime и детерминированный router
 
 - Агент живёт в `apps/api/src/agent/`: `router`, `loop`, `gateway`,
   `llm/`, `grounding`, `audit`, `redaction`. Отдельного сервиса,
   Redis и очереди нет; фоновые задачи — pg-boss в процессе API.
-- Router детерминированный: роль из серверной сессии, точка входа
-  (`catalog`, `product`, `order`), номер turn и доступные роли
-  определяют профиль, системный промпт и подмножество tools. Вторая
-  модель-классификатор в v1 не используется.
+- Router детерминированный: `AgentContext` собирается на сервере
+  (`resolveAgentCapabilities(userId)`), точка входа
+  (`catalog`, `product`, `order`), номер turn и доступные capabilities
+  определяют профиль, системный промпт и подмножество tools. В сессии
+  `AuthUser` только `id` и `phone`; роль — производная capability, а не
+  доверенное поле сессии. Вторая модель-классификатор в v1 не
+  используется.
+- Capability resolver: buyer — всегда; seller — если
+  `shops.seller_id = userId`; admin — только при наличии RBAC/таблицы
+  admin; сейчас admin отсутствует и tools не появляются.
 - Loop: не более 6 turns, 6 tool calls и 45 секунд на run; один
   активный run на conversation. Выход за лимит — безопасная остановка
   с частичным ответом или fallback, не бесконечный spinner.
@@ -65,10 +85,21 @@
   запись закрытого реестра с `allowedRoles`, `scope`, Zod-схемой
   аргументов и результата; неизвестный tool или выход за scope —
   `tool_not_allowed` с аудитом.
-- `user_id`, `role`, `shop_id`, `order_id` контекста собираются на
-  сервере из `lh_session` и сервисов; **не** принимаются из аргументов
-  модели. Ownership перепроверяется SQL на каждом вызове: чужой заказ,
-  магазин или товар → `404`, без утечки существования и ПДн.
+- `user_id`, capabilities, `shop_id` контекста собираются на сервере из
+  `AuthUser` и сервисов; **не** принимаются из аргументов модели.
+  `productId`, `orderId`, `conversationId`, `runId` — untrusted
+  selectors: их может предложить пользователь или модель, но авторизация
+  всегда идёт по владельцу из сессии и SQL. Чужой заказ, магазин,
+  conversation или run → `404`, без утечки существования и ПДн; для
+  публичного товара дополнительно `published`.
+- Authz endpoints: `requireConversationOwner` и `requireRunOwner`
+  проверяют владельца для `GET /conversations/:id`,
+  `POST /runs/:id/cancel`, `Last-Event-ID` и JSON fallback; id —
+  случайные opaque (UUID/ULID), не последовательные. Отказ — `404`,
+  аудит `denied`, `no-store`.
+- SQL только параметризованный (Drizzle/`sql` с bindings); FTS-запрос
+  очищается (`plainto_tsquery`/`websearch_to_tsquery`, ≤200 символов,
+  control chars запрещены), лимит выдачи ≤20; raw SQL-конкатенации нет.
 - Нет generic `http_request`, `fetch_url`, `sql`, `shell`, `email`,
   `sms`, `refund`, `block` и подобных tools. Новый tool — только через
   review, тесты и обновление threat model.
@@ -100,14 +131,14 @@
 ### Read-only, prepare/confirm и границы денег
 
 - Sprint 6 — read-only: агент не пишет в корзину, заказ, цену, статус,
-  скидку, платёж или витрину. Добавление в корзину и оплата остаются
-  действиями человека в существующем UI.
-- Контракт `prepare → diff → confirm` фиксируется в shared-контрактах
-  сейчас, но endpoints и write-tools выключены до отдельного слайса
-  после S6. Будущая запись: diff «было → станет», HMAC-токен с
-  привязкой к user+role+shop+payload, TTL 10 минут, одноразовость,
-  идемпотентность, аудит в одной транзакции с мутацией; diff от клиента
-  игнорируется.
+  скидку, платёж или витрину. Draft в S6 нет; добавление в корзину и
+  оплата остаются действиями человека в существующем UI.
+- `prepare → diff → confirm` — **future contract**, описанный в design
+  для S7+, а не shared-типы S6. Endpoints, `agent-approval.ts` и
+  write-tools добавляются отдельным change после S6. Будущая запись:
+  diff «было → станет», HMAC-токен с привязкой к user+capability+shop+
+  payload, TTL 10 минут, одноразовость, идемпотентность, аудит в одной
+  транзакции с мутацией; diff от клиента игнорируется.
 - Деньги, возвраты, выплаты, блокировки, модерация, изменение цены и
   снятие товара не автоматизируются. `prepare/confirm` не делает
   подтверждение в чате равным решению человека в UI для T2-переходов.
@@ -120,13 +151,20 @@
   tool-аргументы клиенту не стримятся.
 - `POST /api/agent/runs/:id/cancel` отменяет run; reconnect —
   `Last-Event-ID` из `agent_events`; если run завершён, доступен
-  JSON-fallback с сохранённым результатом. Повтор с тем же
-  `clientMessageId` не создаёт второй run.
+  JSON-fallback с сохранённым результатом. Все три пути требуют
+  владельца run; чужой run → `404`, аудит `denied`, без replay событий.
+  Повтор с тем же `clientMessageId` не создаёт второй run.
+- Один активный run на conversation (`409 run_in_progress`) и не более
+  двух на пользователя (`429 too_many_runs`); бюджет резервируется
+  атомарно в транзакции до вызова провайдера.
 - Состояние — PostgreSQL: `agent_conversations`, `agent_messages`,
-  `agent_runs`, `agent_events`, `agent_tool_calls`, `agent_actions`.
-  Scope — user/shop; cross-user памяти нет; TTL истории 30 дней;
-  удаление по запросу пользователя. Сырые промпты и tool-ответы не
-  логируются.
+  `agent_runs`, `agent_events`, `agent_tool_calls`, `agent_actions`,
+  `agent_settings`, `policy_documents`, `agent_consents`,
+  `agent_budgets`, `llm_usage`. Scope — user/shop; cross-user памяти
+  нет. История/сообщения/события — TTL 30 дней; audit-метаданные
+  `agent_runs`/`agent_tool_calls` — 12 месяцев; `agent_consents` — по
+  политике ПДн. Сырые промпты и tool-ответы не логируются; удаление
+  conversation — `DELETE /api/agent/conversations/:id`, owner-only.
 - Промпты и tool-схемы версионируются в репозитории
   (`prompts/<profile>@<semver>.md`, `tools_hash`); run хранит
   `prompt_version`, `prompt_hash`, `model`, `tools_hash`. Смена
@@ -140,27 +178,39 @@
   `cloudru` (fallback только после письменного подтверждения РФ/DPA),
   `fake` (dev/test/replay).
 - Конфиг: `AGENT_ENABLED`, `AGENT_ROLES`, `LLM_PROVIDER`,
-  `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT_MS`,
-  `LLM_FALLBACK_PII=false`. Prod fail-closed: неизвестный провайдер,
-  модель или `fake` не стартует.
+  `LLM_BASE_URL`, `LLM_ALLOWED_HOSTS`, `LLM_API_KEY`, `LLM_MODEL`,
+  `LLM_TIMEOUT_MS`, `LLM_FALLBACK_PII=false`. Prod fail-closed:
+  неизвестный провайдер, модель, `fake` или base URL вне allowlist не
+  стартует. `LLM_BASE_URL` — только https, без redirects и query-секретов;
+  allowlist — `api.tf.selcloud.ru`, `foundation-models.api.cloud.ru`.
 - Fallback — только до первого токена; circuit breaker 3 сбоя/60 с →
-  open 30 с. PII-run не уходит на Cloud.ru без DPA; вместо этого —
-  детерминированный поиск/эскалация, не 500. Событие
-  `provider_fallback` — в аудит.
+  open 30 с. PII-run не уходит в fallback без явного классификатора и
+  подтверждения: при `LLM_FALLBACK_PII=false` — детерминированный
+  поиск/эскалация, не 500. Событие `provider_fallback` — в аудит.
 
 ### Приватность, согласие и аудит
 
-- Redaction до провайдера: телефон, email, ФИО, адрес, номер заказа и
-  платёжные данные заменяются плейсхолдерами. В промпт — минимум полей:
-  `order_id`/статус без адреса и телефона. Обратная подстановка — только
-  на сервере в tool layer.
+- Redaction до провайдера и в потоке: телефон, email, ФИО, адрес, номер
+  заказа и платёжные данные заменяются плейсхолдерами. В промпт —
+  минимум полей: `order_id`/статус без адреса и телефона. Обратная
+  подстановка — только на сервере в tool layer.
+- Redaction покрывает `delta`/SSE-события, заголовок conversation,
+  ошибки и `agent_events.payload_json`; streaming-чанки проходят
+  rolling-буфер, чтобы ПДн не утекали на границе чанка. `AgentOrderView`
+  — точный allowlist: `orderId`, `status`, `createdAt`, `items`
+  (`title`, `quantity`, `priceKopecks`), `delivery` (`status`, `track`);
+  `buyer_phone`, `buyer_comment`, `recipient_name`, `recipient_phone`,
+  `point_address` и любые адреса исключены.
 - Отдельное явное согласие на AI-обработку и транскрипт до первого
-  сообщения; отказ не блокирует каталог, корзину и покупку. Пользователь
-  видит историю и может удалить её.
+  сообщения; сервер пишет `agent_consents` (version, accepted_at,
+  text_hash). Отказ не блокирует каталог, корзину и покупку.
+  Пользователь видит историю, может удалить conversation; удаление —
+  `DELETE /api/agent/conversations/:id`, owner-only.
 - `agent_tool_calls`: run, seq, tool, `args_redacted`, status, latency,
   code; `agent_runs`: provider, model, tokens, latency, status,
   версии промпта/tools. Полные промпты, сырые ответы и ПДн в логи не
-  попадают; доступ к аудиту — owner-only.
+  попадают; доступ к аудиту — owner-only. TTL истории 30 дней, audit-
+  метаданные — 12 месяцев; это разные сроки и разные данные.
 - Данные и инференс — в РФ. Живой трафик с ПДн — только после
   письменного DPA Selectel (РФ/no-training/zero-retention); до этого —
   redacted fixtures и fake/replay.
@@ -168,14 +218,19 @@
 ### Лимиты, бюджет и kill switch
 
 - 20 сообщений/мин и 200/день на пользователя; 6 tool calls/run;
-  45 с/run. Превышение — `429` + `retry-after`, без выполнения tool.
-- Бюджет: soft 3 ₽/run, hard 6 ₽/run, 30 ₽/user/день; месячный cap в
-  env. 70% — алерт, 100% — hard-stop. Стоимость считается по `usage`
-  каждого ответа и пишется в `llm_usage`/`agent_runs`.
+  45 с/run; 1 активный run на conversation и ≤2 на пользователя.
+  Превышение — `409 run_in_progress`/`429 too_many_runs` + retry-after,
+  без выполнения tool.
+- Бюджет: soft 3 ₽/run, hard 6 ₽/run, 30 ₽/user/день; месячный cap.
+  Резерв/списание атомарны (`agent_budgets`), 70% — алерт, 100% —
+  hard-stop. Стоимость считается по `usage` каждого ответа и пишется в
+  `llm_usage`/`agent_runs`.
 - `AGENT_ENABLED=false` по умолчанию; runtime-флаг в `agent_settings`
-  (kill switch без деплоя) проверяется перед каждым run. Выключение
-  скрывает entry points через `GET /api/agent/config` и возвращает
-  `503 agent_disabled`; каталог, корзина, заказы и оплата работают.
+  (kill switch без деплоя) проверяется перед run и между tool calls.
+  Выключение скрывает entry points через `GET /api/agent/config`,
+  возвращает `503 agent_disabled`, отменяет активные run и отправляет
+  им SSE `error` `agent_disabled`; каталог, корзина, заказы и оплата
+  работают.
 
 ### Роли и поверхности
 
@@ -185,9 +240,27 @@
   не FAB, не чат на главной.
 - Sprint 7: seller read-only (analytics Q&A, черновики описаний,
   чек-лист карточки); запись — только prepare/confirm и после
-  отдельного решения.
+  отдельного решения. Draft — только seller-слайс, не buyer S6.
 - Admin — только после RBAC/owner-admin: summarize/draft, без
   auto-block/refund/модерации; деструктив — человек и аудит.
+
+### UI components
+
+- Основной путь — **shadcn AI Elements (base)**: MIT, Base UI, Tailwind
+  4; код копируется, наш SSE/state/Zod остаются хозяевами. Компоненты:
+  Chat, Message, Trace, Tool, Confirmation, Sources, Inline Citation,
+  MessageScroller; без AI SDK runtime.
+- Fallback — **assistant-ui** (MIT, Base UI registry) только если нужны
+  branching/threads/attachments/approvals; это второй runtime и 10
+  зависимостей, поэтому не первый выбор.
+- **CopilotKit — rejected**: обязательный runtime/AG-UI, 31
+  зависимость, свой CSS; nlux (MPL-2.0/React 18), chatscope, DeepChat и
+  legacy Vercel AI Elements (deprecated/Radix) — не берём.
+- Ссылки: memo
+  [112-ai-ui-components.md](https://github.com/seshmonke/localhand/pull/111)
+  (PR #111; файл появится в main после merge) и
+  [ui-registry.md](../../../docs/design/ui-registry.md); UI-срез S6
+  использует только утверждённые компоненты после review.
 
 ### Rollout и откат
 
@@ -201,15 +274,15 @@
 
 ## Альтернативы
 
-| Альтернатива                                       | Почему не v1                                                                                                                                         |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Multi-agent / оркестратор с первого дня            | Дороже latency и поддержки; нет измеримой необходимости. Sidekick и Rufus идут одним агентом с router; multi-agent — только при доказанной проблеме. |
-| Готовая agent platform (Fin, Sierra, внешний SaaS) | Владеет tools, памятью и данными; нельзя выгрузить и проверить authz; противоречит 152-ФЗ и lock-in. Покупаем инференс и observability, не ядро.     |
-| RAG-only по всему                                  | Цена, наличие и статус устаревают между эмбеддингом и ответом; RAG — только описания, отзывы и политики с citations.                                 |
-| Прямой DeepSeek API или зарубежный провайдер       | Дешевле, но ПДн уходят за границу; запрещено `product.md` и 152-ФЗ. Допустимо только для не-PII прототипа.                                           |
-| Публичный MCP/плагины                              | Расширяет поверхность indirect injection и чужих tools; в v1 — внутренний gateway с MCP-подобной схемой.                                             |
-| Чат на главной / FAB                               | Закрывает CTA и навигацию, делает чат единственным путём; входы контекстные, каталог и карточки остаются основой.                                    |
-| Buyer + seller + admin в Sprint 6                  | Нет admin-RBAC, seller store-scope и write-аудита; риск и объём не помещаются в один T2-срез. Owner decision — buyer-only.                           |
+| Альтернатива                                       | Почему не v1                                                                                                                                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Multi-agent / оркестратор с первого дня            | Дороже latency и поддержки; нет измеримой необходимости. Sidekick и Rufus идут одним агентом с router; multi-agent — только при доказанной проблеме.                           |
+| Готовая agent platform (Fin, Sierra, внешний SaaS) | Владеет tools, памятью и данными; нельзя выгрузить и проверить authz; противоречит 152-ФЗ и lock-in. Покупаем инференс и observability, не ядро.                               |
+| RAG-only по всему                                  | Цена, наличие и статус устаревают между эмбеддингом и ответом; RAG — только описания, отзывы и политики с citations.                                                           |
+| Прямой DeepSeek API или зарубежный провайдер       | Дешевле, но ПДн уходят за границу; для ПДн в v1 не используется. Трансграничная передача — только отдельное юридическое решение и уведомление. Допустимо для не-PII прототипа. |
+| Публичный MCP/плагины                              | Расширяет поверхность indirect injection и чужих tools; в v1 — внутренний gateway с MCP-подобной схемой.                                                                       |
+| Чат на главной / FAB                               | Закрывает CTA и навигацию, делает чат единственным путём; входы контекстные, каталог и карточки остаются основой.                                                              |
+| Buyer + seller + admin в Sprint 6                  | Нет admin-RBAC, seller store-scope и write-аудита; риск и объём не помещаются в один T2-срез. Owner decision — buyer-only.                                                     |
 
 ## Последствия и риски
 
@@ -243,30 +316,36 @@
 **Митигации**
 
 - Threat model `docs/quality/ai-agent-threat-model.md`: injection, IDOR,
-  PII, money actions, tool abuse, token burn, data residency.
+  PII, money actions, tool abuse, token burn, data residency, SQLi/FTS.
 - Eval `docs/quality/ai-agent-eval.md`: 40 golden + 24 injection,
-  merge fake replay, nightly live, pass^3 85/80, 0 ungrounded/authz/PII.
-- Kill switch, бюджеты, лимиты и аудит — до включения флага.
+  merge fake replay, nightly live, pass^3 (3/3) 85/80, 0
+  ungrounded/authz/PII.
+- Kill switch, бюджеты, лимиты, authz conversation/run и аудит — до
+  включения флага.
 - DPA Selectel и отдельное согласие — owner-гейт до live.
 
 ## Решения владельца
 
-- **30.11.2026, scope:** Sprint 6 — buyer-only, read-only + draft;
-  seller read-only — S7; admin — после RBAC/owner-admin.
+- **30.11.2026, scope:** Sprint 6 — buyer-only, read-only, без draft;
+  seller read-only и черновики — S7; admin — после RBAC/owner-admin.
 - **30.11.2026, данные:** dev/eval на redacted fixtures; live-трафик —
   только после письменного DPA Selectel (РФ/no-training/zero-retention).
 - **30.11.2026, поверхности:** карточка «Спросить о вещи» и каталог
   «Помоги выбрать» — обе равноправно в S6.
-- **30.11.2026, пороги:** pass^3 85/80, containment 50% + качество,
-  0 фактических ошибок, ≤3 ₽/turn, hard-stop/kill switch.
+- **30.11.2026, пороги:** pass^3 (3/3) 85/80, containment 50% +
+  качество, 0 фактических ошибок, ≤3 ₽/turn, hard-stop/kill switch.
 
 ## Проверка
 
 - `openspec validate 10-ai-agent --strict`.
 - Threat model и eval plan приняты не-автором до Sprint 6.
-- Merge-гейт: fake replay, authz-матрица, grounding, redaction,
-  contract, snapshot промпта/tool-схемы, `AGENT_ENABLED=off`.
-- Nightly: live 40+24, pass^3, judge, latency/cost, injection corpus.
+- Merge-гейт: fake replay, authz-матрица (tool + conversation/run/
+  cancel/reconnect), grounding, redaction, SQLi/FTS-fuzz, contract,
+  snapshot промпта/tool-схемы, `AGENT_ENABLED=off`.
+- Nightly: live 40+24, pass^3 (3/3), judge, latency/cost, injection
+  corpus.
+- UI-компоненты: shadcn AI Elements (base) / assistant-ui fallback;
+  CopilotKit rejected; проверить лицензии и a11y до UI-среза.
 - Живой трафик — только после DPA и зелёного release gate.
 
 ## Источники
