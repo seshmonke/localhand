@@ -99,7 +99,7 @@ Lab LCP на dev — информационный режим (`lab-lcp-over-budg
 
 - `No doc change: i18n refactor` — поведение и публичные тексты не
   менялись.
-- Stale claims: none.
+- Stale claims: нет; sprint trace обновляет SM (P2.1).
 - Обещание теста: `product-form.test.ts`, `product-errors.test.ts`,
   `ProductFormFields.test.tsx`; существующий
   `AdminProductFormPage.test.tsx` — ссылка в
