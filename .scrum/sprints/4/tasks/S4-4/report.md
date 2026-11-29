@@ -24,7 +24,7 @@
 - Bundle: **+520 B raw (+0.073%) / +116 B gzip (+0.060%)** — бюджет
   ADR 0004 пройден.
 - Code+tests: **155** строк — ≤ 600, split не нужен.
-- Push недоступен (permission denied); SHA и ветка локальные, PR нет.
+- Push недоступен (permission denied); SHA и ветка локальные, PR #98 открыт.
 - Блокеров по коду нет. Doc change: `No doc change: i18n refactor`.
 
 ## AC и evidence
