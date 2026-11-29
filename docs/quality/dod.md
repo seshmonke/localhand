@@ -52,10 +52,11 @@ PBI Done, только если:
       (до merge Q1.0–Q1.6 — ручной прогон или owner-исключение).
 - [ ] A11y: клавиатура, фокус, labels, контраст; axe чист на изменённых
       страницах.
-- [ ] Display-заголовки (H1, hero, CTA-заголовки) прошли
-      line-box/скриншот 320 и 1440: нет висячих предлогов/союзов, сирот и
-      разрыва дефисных слов; light/dark. Пункт действует независимо от
-      Tier — [typography.md](../design/typography.md),
+- [ ] Display-заголовки (H1/H2, hero, CTA-заголовки) прошли
+      line-box/скриншоты 320/768/1024/1440, light/dark, 200% text zoom:
+      нет overflow, висячих предлогов/союзов, widow/orphan; последняя
+      строка ≥ 50% ширины и ≥ 2 слов; лимиты §9 — эвристика. Пункт
+      действует независимо от Tier — [typography.md](../design/typography.md),
       [toolbox](../design/typography-toolbox.md),
       [skill](../../.opencode/skills/typography/SKILL.md).
 - [ ] Тексты: user-facing/публичные тексты прошли Copywriter review,

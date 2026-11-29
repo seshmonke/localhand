@@ -1,12 +1,12 @@
 ---
 name: typography
-description: "Read-only проверка display-типографики: висячие предлоги и союзы, widow/orphan, переносы в заголовках, NBSP, line-box и скриншоты 320/768/1024/1440, light/dark, 200% zoom. Триггеры — «проверь типографику», «висячие предлоги», «переносы в заголовках», «line breaks», «widow/orphan», «типографский гейт». Не меняет код и текст."
+description: "Read-only проверка display-типографики H1/H2/hero/CTA: висячие предлоги и союзы, widow/orphan, переносы, NBSP, overflow, 200% zoom, light/dark, line-box и скриншоты 320/768/1024/1440. Триггеры — «проверь типографику», «висячие предлоги», «переносы в заголовках», «line breaks», «widow/orphan», «типографский гейт». Не меняет код и текст."
 ---
 
 # Typography
 
 Read-only проверка display-заголовков. Ничего не пишет в репозиторий: находит
-дефект, измеряет, классифицирует и отдаёт рекомендацию owner. Полный
+дефект, измеряет, классифицирует и возвращает evidence вызывающему. Полный
 инструментарий — [toolbox](../../../docs/design/typography-toolbox.md); шкала —
 [typography.md](../../../docs/design/typography.md); смысл —
 [copywriting.md §9](../../../docs/design/copywriting.md); гейт —
@@ -16,37 +16,42 @@ Read-only проверка display-заголовков. Ничего не пи�
 
 - «проверь типографику», «висячие предлоги», «переносы в заголовках»,
   «line breaks», «widow/orphan», «типографский гейт».
-- Перед merge UI-PBI с H1/hero/CTA-заголовком; при правке `ru.ts` в
-  display-ключе; при смене шрифта, кегля или колонки.
+- Перед merge UI-PBI с H1/H2/hero/CTA; при правке `ru.ts` в display-ключе;
+  при смене шрифта, кегля или колонки.
 
 ## Вход
 
 - Ключ и значение из `ru.ts` (read-only), страница/URL, ширина и тема.
-- Скриншоты 320/768/1024/1440; минимум 320/1440.
+- Скриншоты 320/768/1024/1440; если нет — снять.
 - `git diff`: какие display-ключи и классы менялись.
 
 ## Workflow
 
 1. Прочитать значение и `git diff`; зафиксировать, что слова не меняются.
 2. Открыть 320/768/1024/1440; границы 639/640, 1023/1024, 1279/1280.
-3. Снять line boxes H1/H2; для блочных `span` — по каждому блоку.
-4. Проверить 200% page zoom, text-only 200%, light/dark.
-5. Прогнать 10 вопросов toolbox §5.
-6. Записать evidence и severity; рекомендация — Designer/Copywriter/Frontend.
-7. Не менять код/текст, не ставить label `reviewed`, не мержить.
+3. Снять line boxes H1/H2/hero/CTA; для блочных `span` — по каждому блоку.
+4. Проверить 200% page zoom, text-only 200%, light/dark; overflow.
+5. Прогнать 10 вопросов toolbox §5; лимиты §9 — эвристика.
+6. Вернуть evidence и severity вызывающему; рекомендация — Designer/Copywriter/Frontend.
+7. Не менять код/текст, не писать в репозиторий, не ставить `reviewed`, не мержить.
 
 ## Line-box
 
 ```js
-const h = document.querySelector("h1");
+const el = document.querySelector("h1");
+if (el === null) throw new Error("H1 not found");
 const range = document.createRange();
-range.selectNodeContents(h);
-console.log([...range.getClientRects()].map((r) => Math.round(r.width)));
+range.selectNodeContents(el);
+const lines = [...range.getClientRects()]
+  .filter((r) => r.width > 0 && r.height > 0)
+  .map((r) => ({ width: Math.round(r.width), top: Math.round(r.top) }));
+console.table(lines);
 ```
 
 Ожидание: последняя строка ≥ 50% и ≥ 2 слов; нет строки с висячим служебным
-словом; нет фрагмента `СЕКОНД-`; все прямоугольники внутри бокса;
-`documentElement.scrollWidth === clientWidth`.
+словом; нет фрагмента `СЕКОНД-`; всё внутри бокса;
+`documentElement.scrollWidth === clientWidth`. Рабочий паттерн Range —
+`apps/web/e2e/layout.spec.ts`; для заголовков helper добавляет H1 UI-PBI.
 
 ## Команды и инструменты
 
@@ -56,27 +61,27 @@ pnpm test:e2e
 ```
 
 - DevTools: device toolbar, rendering `prefers-color-scheme`, page zoom 200%.
-- Playwright: `layout.spec`, `toHaveScreenshot`; 320/768/1024/1440, light/dark.
+- Playwright: `layout.spec` сейчас 320/768/1440 и line-box CTA; заголовки,
+  1024/1280 — H1 UI-PBI. `toHaveScreenshot` — после стабилизации.
 - CSS: `text-wrap: pretty`, `hyphens: none/auto`, `lang="ru"`, NBSP,
-  `white-space: nowrap`, `overflow-wrap`; `balance` + NBSP запрещена.
+  `overflow-wrap`; `nowrap` на бренде нет; `balance` + NBSP запрещена.
 - `hyphenate-limit-chars` — non-standard, не гейт.
 
 ## Severity
 
-| Уровень | Что                                                                             | Merge            |
-| ------- | ------------------------------------------------------------------------------- | ---------------- |
-| P1      | Смысл/обещание, обрезка, overflow, разрыв display-слова, висячее слово 320/1440 | Блок             |
-| P2      | Widow/orphan, лишняя строка, разрыв группы, пропущенный NBSP                    | Блок для display |
-| P3      | Трекинг, коридор в body, один перенос, полировка                                | Follow-up        |
+| Уровень | Копирайт                                    | Типографика                                   | Merge     |
+| ------- | ------------------------------------------- | --------------------------------------------- | --------- |
+| P1      | Ложное обещание, деньги/статус/authz, legal | Overflow, нечитаемость, висячий в H1/hero/CTA | Блок      |
+| P2      | Голос/ясность, термин, тупик                | Widow/orphan, перенос в CTA, лишняя строка    | Блок      |
+| P3      | Полировка, ритм                             | Трекинг, коридор, один перенос                | Follow-up |
 
 ## Evidence
 
-`TEXT-<id> · key/URL · width/theme/zoom · line widths · defect · rule ·
-severity · owner`. Пример: `TEXT-105 · marketplace.hero.title · 1440 ·
-550/396/473/382/539 · «И»/«В» в конце · §9 · P1 · Designer`.
-
-Отчёт — таблицей: ключ, ширина/тема, дефект, severity, owner. Сырой лог не
-коммитить, если в нём абсолютные локальные пути.
+Вернуть вызывающему: `TEXT-<id> · key/URL · width/theme/zoom · line widths ·
+defect · rule · severity · owner`. Пример: `TEXT-105 · marketplace.hero.title ·
+1440 · 550/396/473/382/539 · «И»/«В» в конце · §9 · P1 · Designer`.
+Не коммитить и не писать evidence в репозиторий; сырой лог с абсолютными
+путями не прикладывать к PR.
 
 ## Границы
 
@@ -84,4 +89,4 @@ severity · owner`. Пример: `TEXT-105 · marketplace.hero.title · 1440 ·
   правит CSS — Frontend; не ставит `reviewed` и не мержит — Reviewer.
 - Рекомендация без evidence не принимается; taste veto запрещён.
 - Роль Typographer не вводится: skill — read-only инструмент, не карточка.
-- Источники и термины — [toolbox](../../../docs/design/typography-toolbox.md).
+- Шкала/дизайн — typography.md; механика — [toolbox](../../../docs/design/typography-toolbox.md).

@@ -117,3 +117,10 @@ H1/H2 не переносим по слогам и не рвём дефисны�
 Источники: `copywriting.md` §2.1, §2.3, §7; `content.md`; `product.md`; 103 P3-5; 102 P3-5; W1/W2; Мильчин/Чельцова, «Справочник издателя и автора»; CSS Text 4, `text-wrap: balance` (Chromium).
 
 Не менял: код, `ru.ts`, state, specs. Новый файл — только этот memo.
+
+## Update 29.11.2026 — TEXT-105-GATE
+
+NBSP для H1 хранится в значении `ru.ts` как исключение: CSS не склеивает
+слова, responsive-переносы не выразить. Решение и причина —
+[copy-decisions.md](../../docs/design/copy-decisions.md); memo 105 предлагал
+рендер. Текст H1 не меняется.

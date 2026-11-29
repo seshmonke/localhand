@@ -3,46 +3,49 @@
 > **Context:** `status: ready-for-review` · `updated: 2026-11-29` ·
 > `owner: Designer + Copywriter` · `task: TEXT-105-GATE` · `tier: T0` ·
 > `change: No spec change: typography process` · branch `task/TEXT-105-gate` ·
-> PR [#105](https://github.com/seshmonke/localhand/pull/105).
+> base `main@b0d62d4` · PR [#105](https://github.com/seshmonke/localhand/pull/105).
 > links: [report](report.md) · [brief](brief.md) ·
 > [advice 106](../../reviews/106-typographer-role-advice.md) ·
 > [typography](../../../docs/design/typography.md) ·
-> [copywriting](../../../docs/design/copywriting.md) ·
 > [toolbox](../../../docs/design/typography-toolbox.md) ·
-> [skill](../../../.opencode/skills/typography/SKILL.md) ·
+> [copywriting](../../../docs/design/copywriting.md) ·
+> [copy-decisions](../../../docs/design/copy-decisions.md) ·
 > [DoD](../../../docs/quality/dod.md)
 
 ## Следующему
 
-1. **Ревью не-автора.** Проверить AC brief: 120/124/87 строк, §9 и
-   пункт 11, ссылки, DoD-пункт независимо от Tier, PR-маркер. Проверить,
-   что `ru.ts`, код, state/board, specs и `roles.md` не тронуты.
+1. **Ревью не-автора.** Проверить три ревью: XL ≥ L, `nowrap` убран,
+   гейт 320/768/1024/1440 + 200%, NBSP-решение, PBI-9, RACI-предложение.
+   Проверить, что `ru.ts`, код, state/board, specs и `roles.md` не тронуты.
 2. **Merge squash** после label `reviewed`; автор не мержит. После merge —
    повторный `pnpm verify` на `main`.
-3. **H1 UI-PBI.** Применить шкалу из `typography.md`: 60 px на 1024+,
-   8/12 на 1280+, `text-pretty`, NBSP `и\u00A0локальные` и
-   `в\u00A0одном\u00A0месте`, `nowrap` для «Секонд-хенд», без `balance`.
-   Exact-тест `MarketplacePage` — `[\s\u00A0]`, e2e не ослаблять.
-4. **QA-гейт.** Line-box/screenshot 320/768/1024/1440, light/dark, 200%;
-   проверки из §6 `typography.md`; добавить 1024 и 1280 в `layout.spec`.
+3. **H1 UI-PBI (PBI-9).** 60/3 на 1440, 48/8 на 1024 (fallback 42/7),
+   NBSP в `ru.ts`, `text-pretty`, без `nowrap`; exact-тест
+   `MarketplacePage` — `[\s\u00A0]`; 1024/1280 и 200% — в Playwright.
+4. **QA-гейт.** Line-box/screenshot 320/768/1024/1440 + 200%, light/dark;
+   overflow, widow/orphan, последняя строка ≥50% и ≥2 слов. Сейчас
+   `layout.spec` — 320/768/1440 и line-box CTA; заголовки — цель H1 PR.
 5. **`roles.md` RACI** — отдельный skill-PR; новый skill `typography`
-   read-only и RACI не меняет.
+   read-only, RACI не меняет.
 
 ## Открытые вопросы
 
-- **42 px на 1024.** Шкала фиксирует 60 px и 5 строк на 1024–1279; 42 px
-  даёт 3 строки, но не входит в вариант B (advice 106). Если владелец
-  требует 3 строки на 1024 — отдельное решение Designer, меняющее шкалу.
-- **NBSP: значение или рендер.** Принято значение (design 105, advice 106);
-  copy memo 105 предлагал рендер. При H1 code PBI — запись в
-  `copy-decisions.md` и обновление exact-теста 1:1.
-- **Motif-check.** Exit 1 — REPEAT доменных слов (`display`, `text`,
-  `designer`); это диагностика docs, не гейт. `slop-check` — 0.
+- **1024: 48/8 vs 42/7.** Основной — 48 px в 8/12; 42 px в 7/12 —
+  fallback H1 PR. Owner B зафиксирован в `copy-decisions.md`.
+- **NBSP: значение vs рендер.** Принято значение в `ru.ts` как исключение
+  (CSS не склеивает слова, responsive-переносы не выразить); memo 105 copy
+  предлагал рендер. H1 PR применяет одно решение.
+- **`nowrap` на 200%.** Снят: 798–958 px в боксе 783; перенос по дефису и
+  `overflow-wrap` разрешён. Memo 105 — update-note.
+- **Motif-check.** Exit 1 — REPEAT доменных слов; диагностика docs, не гейт.
+  `slop-check` — 0.
 
 ## Evidence
 
-- `report.md` — таблица проверок: check:public 1032, prettier 10/10,
-  link-check 93/0, diff-check 0, slop 0, motif 1 (диагностика).
-- `typography-toolbox.md` — 124 строки; skill — 87; лимиты 160/120.
+- `report.md` — таблица проверок: link-check 150/0 (18 md, brief + 6 memo),
+  prettier 12/12 без memo, check:public 1032, diff-check 0, slop 0.
+- 6 memo prettier — known: `.scrum` в `.prettierignore`, не гейт.
+- `typography.md` — 116 строк; toolbox — 127; skill — 92; лимиты 120/160/120.
 - Сырой лог не коммитится: содержит абсолютные локальные пути.
-- PR #105 открыт; merge — после label `reviewed`, автор не мержит.
+- CI — [PR checks](https://github.com/seshmonke/localhand/pull/105/checks).
+- PR #105 открыт; merge — после `reviewed`, автор не мержит.

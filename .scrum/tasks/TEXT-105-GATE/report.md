@@ -3,102 +3,115 @@
 > **Context:** `status: ready-for-review` · `updated: 2026-11-29` ·
 > `owner: Designer + Copywriter` · `task: TEXT-105-GATE` · `tier: T0` ·
 > `change: No spec change: typography process` · branch `task/TEXT-105-gate` ·
-> base `main@f40d541` · PR [#105](https://github.com/seshmonke/localhand/pull/105).
+> base `main@b0d62d4` · PR [#105](https://github.com/seshmonke/localhand/pull/105).
 > links: [brief](brief.md) · [handoff](handoff.md) ·
 > [H1 design](../../reviews/105-hero-linebreak-designer.md) ·
 > [H1 copy](../../reviews/105-hero-linebreak-copywriter.md) ·
 > [advice 106](../../reviews/106-typographer-role-advice.md) ·
 > [typography](../../../docs/design/typography.md) ·
-> [copywriting](../../../docs/design/copywriting.md) ·
+> [toolbox](../../../docs/design/typography-toolbox.md) ·
+> [copy-decisions](../../../docs/design/copy-decisions.md) ·
 > [DoD](../../../docs/quality/dod.md)
 
 ## Статус
 
-Гейт закрыт документами и процессом: без новой роли, без кода и без
-правки `ru.ts`. `typography.md` — 120 строк, `typography-toolbox.md` —
-124, skill `typography` — 87; §9 и пункт 11 чек-листа — в
-`copywriting.md`; ссылки — в `content.md`, `README.md`, `dod.md` и
-PR-шаблоне; DoD-пункт действует независимо от Tier. Memos 105/106 уже в
-`.scrum/reviews/` (f40d541), правила не дублируются. Дополнение
-владельца: standalone skill `typography` добавлен в этот PR; `roles.md`
-и RACI не тронуты.
+Исправлены три ревью: Designer CHANGES (3 P1 + P2), Scrum REQUEST_CHANGES
+(3 P2 + P3), Copywriter CHANGES (1 P1 + 5 P2). Гейт закрыт документами и
+процессом: без новой роли, без кода и без правки `ru.ts`. PR — 18 md:
+6 memo, brief/report/handoff, 6 design-доков, DoD, PR-шаблон, skill.
+Memos 105/106 — коммит ветки f40d541, не base `main@b0d62d4`.
 
 ## Что сделано
 
-| Файл                                   | Изменение                                                                                                                                                                                          |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/design/typography.md`            | display-шкала 34/56/60/60, NBSP/`nowrap`/`text-wrap`/`hyphens`/`lang`/`overflow-wrap`, widow/orphan, 320/768/1024/1440, light/dark, 200% zoom, visual QA, RACI; ссылки на toolbox/skill; 120 строк |
-| `docs/design/typography-toolbox.md`    | новый: термины, правила набора, инструменты, источники, 10 вопросов, P1/P2/P3, evidence, RACI; 124 строки                                                                                          |
-| `.opencode/skills/typography/SKILL.md` | новый standalone read-only skill: frontmatter, триггеры, workflow 320/768/1024/1440, line-box, severity, boundaries; 87 строк                                                                      |
-| `docs/design/copywriting.md`           | §9 «Переносы в заголовках»: смысловые границы, вето Copywriter, лимиты строк; пункт 11 чек-листа; ссылки на typography и toolbox                                                                   |
-| `docs/design/content.md`               | ссылка на typography в Context и вводном абзаце                                                                                                                                                    |
-| `docs/design/README.md`                | ссылки на typography, toolbox и skill; copywriting и decisions уже были                                                                                                                            |
-| `docs/quality/dod.md`                  | T0: исключение для display-типографики; DoD-пункт 320/1440 независимо от Tier; ссылки на typography/toolbox/skill                                                                                  |
-| `.github/pull_request_template.md`     | `Typography: checked 320/1440` / `No typography change`; ссылки на toolbox/skill                                                                                                                   |
+| Файл                                   | Изменение                                                                                                                                                        |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/design/typography.md`            | 116 строк: шкала XL 34–36/46/56/48/60, L 32/44/48/48/48; XL ≥ L; 320 clamp; 1024 48/8; 1440 60/3; no `nowrap`; 4 ширины + 200%; widow/orphan; RACI — предложение |
+| `docs/design/typography-toolbox.md`    | 127 строк: механика, NBSP/CSS, no `nowrap` на бренде, 200%, полный чек-лист 4 ширины + 200%, severity, evidence                                                  |
+| `.opencode/skills/typography/SKILL.md` | 92 строки: read-only, H1/H2/hero/CTA, рабочий line-box snippet, evidence возвращается вызывающему                                                                |
+| `docs/design/copywriting.md`           | §9 — только смысл/лимиты; лимиты-эвристика; механика — ссылкой; пункт 11 + 200%                                                                                  |
+| `docs/design/copy-decisions.md`        | решение: NBSP H1 в `ru.ts` как исключение; owner B 60/3, 1024 48/8 или 42/7; `nowrap` убран; PBI-9                                                               |
+| `docs/design/content.md`, `README.md`  | ссылки на typography/toolbox/skill                                                                                                                               |
+| `docs/quality/dod.md`                  | полный гейт: 320/768/1024/1440 + 200%, light/dark, overflow, widow/orphan, последняя строка ≥50%/≥2 слов; H1/H2/hero/CTA; независимо от Tier                     |
+| `.github/pull_request_template.md`     | `Typography: checked 320/768/1024/1440 + 200%` / `No typography change`; overflow/widow/порог                                                                    |
+| `.scrum/tasks/TEXT-105-GATE/brief.md`  | 3 битые ссылки `../../../reviews` → `../../reviews`                                                                                                              |
+| `.scrum/reviews/105-*.md`              | update-notes: `nowrap` снят на 200%; NBSP — в `ru.ts`                                                                                                            |
 
 ## Решения
 
-- **Роль Typographer не вводим.** Designer владеет шкалой и разбивкой,
-  Copywriter — смыслом и semantic breaks, Frontend — кодом, QA — регрессом,
-  Reviewer — гейтом ([advice 106](../../reviews/106-typographer-role-advice.md)).
-  On-demand hat — только fallback после двух спринтов провала гейта.
-- **NBSP — в значении строки, не в компоненте.** Принято по design 105 и
-  advice 106; copy memo 105 предлагал рендер. Причина: маркер видит
-  Copywriter review, он едет с переводом, regex не даёт ложных связок в
-  динамических строках. Минус — exact-тесты обновляются 1:1; в этом PR
-  `ru.ts` не менялся.
-- **Шкала.** XL 34/56/60/60, L 36/48/48/48, M 30/36/36/36, S 20/24/24/24;
-  640 — XL 46; 1280 — XL 60. 33 px из memo 105 не заводим: 34 — нижняя
-  ступень.
-- **Лимиты строк.** H1: 3 строки на 640–1023 и 1280–1440, 5 на 320–639 и
-  1024–1279. Memo 105 давал 3/4/5; при 60 px в колонке 7/12 на 1024
-  получается 5 строк, а 42 px не входит в вариант B (advice 106). Лимит
-  приведён к шкале, иначе §9 и `typography.md` противоречат друг другу.
-- **`balance` + NBSP запрещена.** Измерено, что `text-wrap: balance` рвёт
-  «СЕКОНД-ХЕНД» ради равенства строк; display — `text-wrap: pretty`.
+- **Шкала.** XL 34–36 / 46 / 56 / 48 / 60; L 32 / 44 / 48 / 48 / 48;
+  XL ≥ L на каждой ширине. 320: `clamp(2.125rem, 10.5vw, 2.25rem)` — 34 px
+  до 343, 36 px с 343; 35–36 сразу на 320 переполняют бокс 288 px. 1024:
+  48 px в 8/12, fallback 42 px в 7/12. 1440: 60 px, 3 строки. Owner B —
+  `copy-decisions.md`.
+- **`nowrap` на «Секонд-хенд» убран.** На 200% группа 798–958 px не влезает
+  в бокс 783; перенос по дефису и `overflow-wrap` разрешён, горизонтального
+  overflow нет. Синхронизировано с memo 105 (update-note).
+- **Полный гейт.** DoD/PR: 320/768/1024/1440 + 200% text zoom, light/dark,
+  overflow, widow/orphan, последняя строка ≥50% и ≥2 слов; H1/H2/hero/CTA.
+  Playwright — целевой, не текущий: `layout.spec` сейчас 320/768/1440 и
+  line-box только CTA.
+- **NBSP H1 — в значении `ru.ts` как исключение.** CSS не склеивает слова,
+  responsive-переносы не выразить; memo 105 copy предлагал рендер. Решение
+  и причина — `copy-decisions.md`; `ru.ts` в этом PR не менялся.
+- **PBI-9.** H1 UI-PBI: 60/3 на 1440, 48/8 на 1024, NBSP, `text-pretty`,
+  exact-тест 1:1, 1024/200%. Код — отдельный PR, не «тихая правка».
+- **RACI** в `typography.md` — предложение до skill-PR; DoD/PR Regress —
+  Auditor. Финальный RACI — `roles.md`, отдельный PR.
+- **§9** — смысл, semantic breaks и лимиты-эвристика; механика — toolbox.
+  Шкала — typography; одна правда на тему.
 
 ## Проверки
 
-| Команда                                                    | Exit | Результат                                                                       |
-| ---------------------------------------------------------- | ---: | ------------------------------------------------------------------------------- |
-| `node scripts/check-public-repo.mjs`                       |    0 | 1032 tracked files, no secrets/PII                                              |
-| `npx prettier --check --ignore-path /dev/null` (10 файлов) |    0 | All matched files use Prettier code style                                       |
-| внешний link-check по 10 файлам                            |    0 | 93 относительные ссылки, 0 битых                                                |
-| `git diff --cached --check`                                |    0 | clean                                                                           |
-| `slop-check.sh` (10 файлов)                                |    0 | OK: slop not found                                                              |
-| `motif-check.sh` (6 файлов)                                |    1 | REPEAT доменных слов (`display`, `text`, `designer`); диагностика docs, не гейт |
+| Команда                                                             | Exit | Результат                                                           |
+| ------------------------------------------------------------------- | ---: | ------------------------------------------------------------------- |
+| link-check по 18 md, включая brief и 6 memo                         |    0 | 150 относительных ссылок, 0 битых; было 127/3                       |
+| `npx prettier --check --ignore-path /dev/null` (12 файлов без memo) |    0 | clean                                                               |
+| `node scripts/check-public-repo.mjs`                                |    0 | 1032 tracked files, no secrets/PII                                  |
+| `git diff --check b0d62d4...HEAD`                                   |    0 | clean                                                               |
+| `slop-check.sh` (12 файлов без memo)                                |    0 | OK: slop not found                                                  |
+| `motif-check.sh`                                                    |    1 | REPEAT доменных слов; диагностика docs, не гейт                     |
+| CI                                                                  |    — | [PR checks](https://github.com/seshmonke/localhand/pull/105/checks) |
 
-`pnpm verify` не запускался: это T0 docs, зависимости в worktree не
-установлены; гейты brief — ссылки, prettier, check:public, diff-check —
-пройдены. `ru.ts`, код, state/board, `openspec/specs/`, skill `roles.md`
-не тронуты.
+6 memo не проходят prettier: `.scrum` в `.prettierignore`, это known и не
+гейт. Документы, skill и шаблон — prettier-clean. `pnpm verify` локально не
+запускался (T0 docs, зависимости не установлены); CI запускает полный
+`verify`.
 
 ## AC
 
-| AC brief                                                                                                               | Итог | Доказательство                   |
-| ---------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------- |
-| `typography.md` ≤ 120 строк: шкала, переносы, widow/orphan, NBSP/CSS, 320/768/1024/1440, light/dark, 200%, QA, границы | PASS | 120 строк, §1–§7                 |
-| `copywriting.md` §9 + ссылка + пункт чек-листа                                                                         | PASS | §9, пункт 11                     |
-| `content.md` — ссылка на typography                                                                                    | PASS | Context + вводный абзац          |
-| `README.md` — ссылки typography/toolbox/skill, copywriting/decisions                                                   | PASS | 5 ссылок                         |
-| DoD — display 320/1440 независимо от Tier                                                                              | PASS | DoD-пункт + T0-исключение        |
-| PR template — `Typography:`                                                                                            | PASS | строка маркера                   |
-| Memos 105/106 в `.scrum/reviews/`                                                                                      | PASS | f40d541, без изменений           |
-| `typography-toolbox.md` ≤ 160 строк: термины, правила, инструменты, источники, 10 вопросов, severity, evidence, RACI   | PASS | 124 строки, §1–§7                |
-| `.opencode/skills/typography/SKILL.md` ≤ 120 строк: frontmatter, триггеры, workflow, line-box, severity, boundaries    | PASS | 87 строк                         |
-| Ссылки toolbox/skill из typography/README/§9/DoD/PR                                                                    | PASS | 5 мест, link-check 93/0          |
-| Ссылки/prettier/check:public/diff-check; `ru.ts`/код/state/specs не тронуты                                            | PASS | таблица проверок; PR — 10 файлов |
-| Skill `roles.md`/RACI — отдельным PR                                                                                   | PASS | `roles.md` не тронут             |
+| Finding                               | Итог | Доказательство                               |
+| ------------------------------------- | ---- | -------------------------------------------- |
+| D1 шкала XL ≥ L                       | PASS | XL 34–36/46/56/48/60; L 32/44/48/48/48       |
+| D2 убрать `nowrap`, 200% без overflow | PASS | typography §2, toolbox §2, memo update       |
+| D3/S2/C1 гейт 4 ширины + 200%         | PASS | DoD, PR-шаблон, toolbox, skill               |
+| D4 decision 60/3 vs 72/5              | PASS | `copy-decisions.md`, `typography.md` §1      |
+| D5 320 / 34 px                        | PASS | clamp 34→36; 35–36 overflow 6–15 px          |
+| D6 рабочий line-box                   | PASS | skill snippet + `layout.spec` паттерн        |
+| D7 §9 — эвристика                     | PASS | §9: «эвристика, не абсолют»                  |
+| D8 H1 1024 — PBI-9                    | PASS | `copy-decisions.md`, typography              |
+| D9 синхронизация                      | PASS | typography/toolbox/DoD/report                |
+| S1 brief 3 ссылки                     | PASS | `../../reviews`; 150/0                       |
+| S2 полный гейт                        | PASS | DoD/PR: overflow, widow, ≥50%/≥2             |
+| S3 base SHA                           | PASS | `main@b0d62d4`; f40d541 — ветка              |
+| S4 typography:49                      | PASS | NBSP-решение + update memo                   |
+| S5 §9 без механики                    | PASS | ссылки на toolbox/typography                 |
+| S6 RACI                               | PASS | «предложение до skill-PR»; Auditor           |
+| S7 H2/Display M                       | PASS | H1/H2/hero/CTA в DoD/PR                      |
+| S8 Playwright planned                 | PASS | §6: целевой; сейчас только CTA               |
+| S9 report/PR body                     | PASS | 18 md, 6 memo, checks                        |
+| S10 memo prettier                     | PASS | known, не гейт                               |
+| C2 NBSP-решение                       | PASS | `copy-decisions.md` + memo update            |
+| C3 widow/orphan                       | PASS | typography §3, toolbox §1                    |
+| C4 severity                           | PASS | единая P1/P2/P3 в toolbox/skill              |
+| C5 skill read-only                    | PASS | evidence возвращается, не пишется            |
+| C6 дубли                              | PASS | §9 смысл; toolbox механика; typography шкала |
 
 ## Риски и остатки
 
-- H1 витрины всё ещё 72 px, 5 строк на 1440 и 6 на 1024: код чинится
-  отдельным UI-PBI по `typography.md` (60 px, `text-pretty`, NBSP,
-  `nowrap`). Exact-тест `MarketplacePage` обновляется 1:1, не ослабляется.
-- Решение NBSP и лимитов записать в `copy-decisions.md` при H1 code PBI:
-  сейчас зафиксировано в `typography.md` и §9, код не менялся.
-- 42 px на 1024 не входит в шкалу: если владельцу нужны 3 строки на 1024,
-  это отдельное решение Designer, а не тихая правка.
-- Skill `typography` — read-only: не меняет код/текст и не заменяет
-  `roles.md`. RACI в skill — отдельный PR; здесь только границы в docs.
+- H1 витрины всё ещё 72 px: PBI-9/H1 UI-PBI; exact-тест 1:1; 1024/200% —
+  в том же PR. 42 px на 1024 — fallback, 48/8 — основной.
+- Playwright line-box заголовков и 1024/1280 — цель H1 PR, не текущий CI.
+- Финальный RACI — `roles.md`, отдельный skill-PR; здесь предложение.
+- PR-шаблон ссылается на `main`; ссылки оживут после merge. Остальные
+  ссылки относительные и проверены.
 - PR не мержить: автор ≠ ревьюер; нужен label `reviewed`.
