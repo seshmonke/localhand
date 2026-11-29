@@ -11,9 +11,8 @@
 
 - Статус: **ready-for-review**. W2 admin products list → typed `ru.ts`;
   значения, фильтры, сортировка, статусы и разметка не менялись.
-- Ветка `task/S4-3d2-products-list-catalog` от `main@1da48f3` (brief);
-  code-коммит **`8c87106`**. Push из среды запрещён (`permission denied`),
-  PR не создан — нужен push координатором.
+- Ветка `task/S4-3d2-products-list-catalog` от `main@27d0324`;
+  code-коммит **`8c87106`**. PR #97 открыт; review APPROVE; P2.1 закрыт.
 - 30 findings → 0 в четырёх файлах; keys **+28**
   (`admin.product.list.*` 22, `admin.product.status.*` 6) и reuse
   `common.connectionError`, `common.retry`.
@@ -98,7 +97,7 @@ Lab LCP на dev — информационный режим (`lab-lcp-over-budg
 
 - `No doc change: i18n refactor` — поведение и публичные тексты не
   менялись.
-- Stale claims: нет; sprint trace обновляет SM.
+- Stale claims: исправлены в P2.1; sprint trace обновляет SM.
 - Обещание теста: `ProductStatusBadge.test.tsx`,
   `AdminProductsPage.test.tsx`; существующие `AdminProductFormPage.test`
   и e2e — ссылки в [before](evidence/tdd-characterization-before.txt).
