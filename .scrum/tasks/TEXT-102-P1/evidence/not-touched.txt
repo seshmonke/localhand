@@ -1,0 +1,11 @@
+files changed: 3 (see files-changed.txt)
+touched: MarketplacePage.tsx, MarketplacePage.test.tsx, ru.ts (one value)
+not touched by diff:
+  ScreenState: absent
+  digital: absent
+  PBI: absent
+  og:: absent
+  openspec/: absent
+  state.json: absent
+  board.json: absent
+  docs/: absent

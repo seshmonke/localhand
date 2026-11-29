@@ -1,0 +1,4 @@
+marketplace.sellers.cta key present: 1
+ru.ts keys (top-level quoted): 657
+base  ru.ts keys (top-level quoted): 657
+check:i18n: 657 keys, baseline 0 (see format-i18n.txt / verify.txt)

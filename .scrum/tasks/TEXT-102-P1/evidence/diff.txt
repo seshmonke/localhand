@@ -1,0 +1,68 @@
+diff --git a/apps/web/src/pages/MarketplacePage.test.tsx b/apps/web/src/pages/MarketplacePage.test.tsx
+index 8d191d9..b01a440 100644
+--- a/apps/web/src/pages/MarketplacePage.test.tsx
++++ b/apps/web/src/pages/MarketplacePage.test.tsx
+@@ -84,6 +84,21 @@ describe("MarketplacePage storefront copy", () => {
+       "/shops/local-hand-demo",
+     );
+   });
++
++  it("opens seller onboarding from the enabled CTA", async () => {
++    installFetchMock({
++      "GET /catalog/products": {
++        body: { products: [], page: 1, pageSize: 12, total: 0, hasMore: false },
++      },
++    });
++
++    renderApp(["/"]);
++
++    const cta = await screen.findByRole("link", { name: "Стать продавцом" });
++    expect(cta).toHaveAttribute("href", "/login");
++    expect(cta).not.toBeDisabled();
++    expect(screen.queryByText("Скоро: стать продавцом")).not.toBeInTheDocument();
++  });
+ });
+ 
+ describe("MarketplacePage catalog discovery", () => {
+diff --git a/apps/web/src/pages/MarketplacePage.tsx b/apps/web/src/pages/MarketplacePage.tsx
+index 92e6569..85ffd67 100644
+--- a/apps/web/src/pages/MarketplacePage.tsx
++++ b/apps/web/src/pages/MarketplacePage.tsx
+@@ -1,5 +1,5 @@
+ import { type CatalogQuery, CatalogSortSchema, type CatalogSort } from "@localhand/shared";
+-import { Button, buttonVariants } from "@localhand/ui";
++import { Button, buttonVariants, cn } from "@localhand/ui";
+ import { ArrowRight } from "lucide-react";
+ import { useState, type FormEvent } from "react";
+ import { useTranslation } from "react-i18next";
+@@ -413,9 +413,15 @@ export function MarketplacePage() {
+             </p>
+           </div>
+           <div className="col-span-4 md:col-span-8 lg:col-span-4 lg:justify-self-end">
+-            <Button variant="accent" size="lg" className="w-full sm:w-auto" disabled>
++            <Link
++              to="/login"
++              className={cn(
++                buttonVariants({ variant: "accent", size: "lg" }),
++                "w-full text-inverse sm:w-auto",
++              )}
++            >
+               {t("marketplace.sellers.cta")}
+-            </Button>
++            </Link>
+           </div>
+         </PageShell>
+       </section>
+diff --git a/packages/i18n/src/resources/ru.ts b/packages/i18n/src/resources/ru.ts
+index 5c61cad..dca02b3 100644
+--- a/packages/i18n/src/resources/ru.ts
++++ b/packages/i18n/src/resources/ru.ts
+@@ -453,7 +453,7 @@ export const ru = {
+     "Подключите ЮKassa, загрузите товары и получите ссылку на магазин.",
+   "marketplace.sellers.descriptionSecond":
+     "Покупатели увидят магазин в общей витрине, а заказы — в кабинете.",
+-  "marketplace.sellers.cta": "Скоро: стать продавцом",
++  "marketplace.sellers.cta": "Стать продавцом",
+   "marketplace.demo": "Открыть демо-магазин",
+   "shop.back": "В каталог",
+   "shop.eyebrow": "Магазин",

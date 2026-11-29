@@ -1,0 +1,8 @@
+axe (e2e JSON artifacts in apps/web/test-results/, 2026-11-29, TEXT-102-P1):
+- a11y.spec.ts (buyer pages, 320/1440, light/dark):            32 scans / 0 serious-critical
+- delivery-a11y.spec.ts (checkout/orders/admin delivery):      24 scans / 0 serious-critical
+- layout.spec.ts (admin pages, 320/768/1440, light/dark):     16 scans / 0 serious-critical
+- payments-a11y.spec.ts (payment pages, 320/1440, light/dark): 16 scans / 0 serious-critical
+TOTAL: 88 scans / 0 serious-critical.
+Seller CTA (catalog, 320, light and dark) is in the 32 buyer scans;
+accent-red #ff3b30 with text-inverse #0a0a0a = 5.58:1 (AA for 18px/600).

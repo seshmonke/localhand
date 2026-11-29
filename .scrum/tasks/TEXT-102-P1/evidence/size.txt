@@ -1,0 +1,7 @@
+git diff --stat HEAD:
+ apps/web/src/pages/MarketplacePage.test.tsx | 15 +++++++++++++++
+ apps/web/src/pages/MarketplacePage.tsx      | 12 +++++++++---
+ packages/i18n/src/resources/ru.ts           |  2 +-
+ 3 files changed, 25 insertions(+), 4 deletions(-)
+
+total changed lines: 25+/4- = 29

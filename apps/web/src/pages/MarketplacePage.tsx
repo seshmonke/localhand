@@ -1,5 +1,5 @@
 import { type CatalogQuery, CatalogSortSchema, type CatalogSort } from "@localhand/shared";
-import { Button, buttonVariants } from "@localhand/ui";
+import { Button, buttonVariants, cn } from "@localhand/ui";
 import { ArrowRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -413,9 +413,15 @@ export function MarketplacePage() {
             </p>
           </div>
           <div className="col-span-4 md:col-span-8 lg:col-span-4 lg:justify-self-end">
-            <Button variant="accent" size="lg" className="w-full sm:w-auto" disabled>
+            <Link
+              to="/login"
+              className={cn(
+                buttonVariants({ variant: "accent", size: "lg" }),
+                "w-full text-inverse sm:w-auto",
+              )}
+            >
               {t("marketplace.sellers.cta")}
-            </Button>
+            </Link>
           </div>
         </PageShell>
       </section>

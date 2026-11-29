@@ -453,7 +453,7 @@ export const ru = {
     "Подключите ЮKassa, загрузите товары и получите ссылку на магазин.",
   "marketplace.sellers.descriptionSecond":
     "Покупатели увидят магазин в общей витрине, а заказы — в кабинете.",
-  "marketplace.sellers.cta": "Скоро: стать продавцом",
+  "marketplace.sellers.cta": "Стать продавцом",
   "marketplace.demo": "Открыть демо-магазин",
   "shop.back": "В каталог",
   "shop.eyebrow": "Магазин",
