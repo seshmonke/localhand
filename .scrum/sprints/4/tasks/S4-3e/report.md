@@ -14,8 +14,7 @@
 - Пропущены: buyer **P3.2** (нужен `ScreenState` kind — компонент) и все
   **PBI/behavior/owner/legal** (buyer 7, admin 8) — списки в
   [evidence/skipped-findings.md](evidence/skipped-findings.md).
-- Коммит **`5a47ee5`** (code+tests); evidence/report/handoff — отдельным
-  docs-коммитом этой ветки. Ветка `task/S4-3e-copy-edits` от `main@004182b`; PR #99 открыт.
+- Коммит **`5a47ee5`** (code+tests); P3-хвосты, evidence и verification — **`7139c96`**. Ветка `task/S4-3e-copy-edits` от `main@004182b`; PR #99 открыт.
 - `pnpm verify` **0**; `check:i18n` **0** (baseline 0, 658 keys);
   web **284/284**; e2e **13 passed**; axe **72 scans / 0** serious/critical.
 - Slop: **0** на buyer/admin/all values. Motif: **MOTIF 0** во всех
