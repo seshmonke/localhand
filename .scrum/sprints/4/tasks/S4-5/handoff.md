@@ -40,7 +40,7 @@
 ## Проверки (exit 0)
 
 - `pnpm verify`: typecheck, lint, format, check:public, check:i18n, test,
-  build, OpenSpec 9/9; API 396/396, web 284/284, shared 161/161,
+  build, OpenSpec 9/9; API 225/171 skipped + DB run 396/396, web 284/284, shared 161/161,
   i18n 4/4.
 - `pnpm check:i18n`: baseline 0, 657 keys, 35 allowlisted.
 - `pnpm --filter @localhand/web test:e2e`: 13 passed (dev).
@@ -59,4 +59,4 @@
 
 ## Блокеры
 
-- Push/PR: PR #100; HEAD `a10717c`.
+- Push/PR: PR #100; HEAD `3d3d81a`.

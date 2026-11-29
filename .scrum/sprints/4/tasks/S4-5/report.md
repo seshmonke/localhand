@@ -8,7 +8,7 @@
 
 ## Итог для координатора (≤ 10 строк)
 
-- Статус: **ready-for-review**. Коммит `af70f60`; PR #100 открыт.
+- Статус: **ready-for-review**. Код `af70f60`, close packet `3d3d81a`; PR #100 открыт.
   Продуктовое поведение не менялось;
   одна a11y-правка токена контраста на Product page.
 - Axe: **88 сканов / 0 serious-critical / 0 нарушений** на 320/1440
@@ -18,13 +18,13 @@
   `/orders/:id` 888 ms — все < 2500 ms.
 - Split-brain закрыт: API пишет `delivery.missingValue`, `common.notSpecified`
   удалён; каталог 658 → **657** уникальных ключей, значение не менялось.
-- `pnpm verify` **0** (API 396, web 284, shared 161, i18n 4, OpenSpec 9/9);
+- `pnpm verify` **0** (API 225/171 skipped + отдельный DB run 396/396, web 284, shared 161, i18n 4, OpenSpec 9/9);
   `check:i18n` **0**, baseline **0**, allowlist 35 вхождений; strict probe
   **0→1→0**.
 - Bundle: **−37 B raw / −19 B gzip** к main — бюджет ADR 0004 пройден.
 - e2e dev: **13 passed**; preview perf: **1 passed**.
 - Code+tests: **102** строки — ≤ 600, split не нужен.
-- Блокеров нет. Review/retro добавлены SM в `e5d1e98`; close packet fixes — `a10717c`.
+- Блокеров нет. Review/retro добавлены SM в `e5d1e98`; close packet fixes — `a10717c` + docs `3d3d81a`.
 
 ## Что изменено
 
@@ -45,7 +45,7 @@
 |---|---|---|---|
 | Axe покрывает Product, 404, Login, `/admin/products`; 0 serious/critical 320/1440 light/dark; raw JSON | e2e axe specs + raw JSON | pass: 88 сканов, 0 нарушений; new 16 | [summary](evidence/axe-summary.txt), [raw](evidence/axe/) |
 | Preview LCP < 2500 ms для `/`, `/checkout`, `/orders/:id` | built preview :4173, enforced | pass: 544 / 720 / 888 ms | [summary](evidence/lcp-summary.txt), [raw](evidence/lcp-preview.json), [log](evidence/e2e-preview-perf.txt) |
-| Bundle delta в бюджете ADR 0004 | HEAD build vs after build, raw/gzip | pass: +5 B raw / −3 B gzip | [delta](evidence/bundle-delta.txt) |
+| Bundle delta в бюджете ADR 0004 | HEAD build vs after build, raw/gzip | pass: −37 B raw / −19 B gzip | [delta](evidence/bundle-delta.txt) |
 | `pnpm verify` 0; OpenSpec 9/9; baseline 0; strict probe; allowlist | verify + check:i18n + probe | pass: verify 0; 9/9; baseline 0; probe 1→0; allowlist только meta/tests/seed/provider | [verify](evidence/verify.txt), [check](evidence/check-i18n.txt), [probe](evidence/strict-probe.txt), [audit](evidence/allowlist-audit.txt) |
 | Split-brain reuse или invariant-тест | API DB test `shipment.manual.db.test.ts` | pass: reuse, значение `"Не указан"` сохранено, 2/2 | [verify](evidence/verify.txt), [i18n 100%](../../i18n-100.md) |
 | Stored translation risk — ADR 0006 | diff ADR | pass: строка в «Последствия» | [ADR](../../../../../docs/stack/adr/0006-i18n.md) |
