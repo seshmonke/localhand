@@ -3,11 +3,15 @@
 > **Context:** `status: draft` · `updated: 2026-11-29` · `role: Backend + Frontend` · `tier: T2` ·
 > links: [110 research](110-ai-agent-research.md) · [ADR 0001](../../docs/stack/adr/0001-stack.md) ·
 > [LLM](../../docs/stack/llm.md) · [DoD](../../docs/quality/dod.md) · [threat model](../../docs/quality/threat-model.md)
+
 ## Вердикт
+
 Sprint 6 — один вертикальный срез «покупатель, read-only»: 5 tools, POST-SSE,
 серверный gateway, аудит и встроенные точки входа. Write, approval, cart/checkout,
 seller/admin — S7. Чат не становится главной страницей.
+
 ## 1. Минимальный slice
+
 **S6-A (API, 2 PR):** PR1 — DB/adapter/audit, PR2 — route/tools; `POST /agent/turns` (SSE + JSON fallback), `GET /agent/conversations/:id`,
 `GET /agent/config`; таблицы `agent_conversations`, `agent_messages`, `agent_runs`, `agent_events`,
 `agent_tool_calls`; `LlmProvider` adapter (`chatStream`), registry, redaction, rate-limit, бюджет.
@@ -23,6 +27,7 @@ TTFT/tokens/cost. Транскрипт — ПДн: PostgreSQL в РФ, retention
 e2e product→ask→card→order status, axe, preview smoke.
 
 ## 2. Contracts: три, остальное переиспользуем
+
 1. `contracts/agent.ts` — `AgentTurnRequest` (`conversationId?`, `clientMessageId`, `text`, `entry?`),
    `AgentStreamEvent` (union `meta|delta|tool|cards|done|error`), `AgentConversation`, `AgentConfig`.
 2. `contracts/agent-tools.ts` — `AgentToolName`, `AgentRole`, `AgentToolScope`, args/result каждой
@@ -37,6 +42,7 @@ e2e product→ask→card→order status, axe, preview smoke.
 CRUD-зеркало. UI рендерит карточки из tool-событий теми же `ProductCard`, а не парсит текст модели.
 
 ## 3. Session/role/store/order scope
+
 `AgentContext` собирается на сервере: `userId` из `lh_session`, `roles = ['buyer', ...(shop ?
 ['seller'] : [])]`, `shopId` из `getShopByUserId`, `conversationId`, `runId`, `locale`, `signal`.
 Entry проверяется при создании: товар published, заказ принадлежит buyer, shop — seller.
@@ -48,6 +54,7 @@ Tools получают `(args, ctx)`, а не userId/storeId из промпта
 в S6, пока не появится admin-auth и отдельный threat model.
 
 ## 4. Streaming/latency
+
 SSE поверх `POST` + `fetch().body.getReader()`: `EventSource` не умеет body/cookie POST, WebSocket
 не нужен для one-way и добавит Caddy upgrade/state. Формат `data: {type,...}\n\n`, `id: seq`,
 heartbeat `: ping` 15 с, `Cache-Control: no-store, no-transform`, `X-Accel-Buffering: no`;
@@ -59,6 +66,7 @@ tool — max 1; после partial stream не ретраим. Цели: TTFT <1
 — `error` + кнопка «Искать в каталоге», не spinner.
 
 ## 5. Flag/rollback и non-goals
+
 `AI_AGENT_ENABLED` (master, default false) + runtime `agent_settings` (`enabled`, `roles`,
 `write_enabled=false`, `daily_budget_rub`); effective = env && row: kill switch без деплоя, проверка перед run;
 `/agent/config` → UI скрывает входы (fail closed). Rollback: только additive-миграции; выключение
@@ -68,13 +76,15 @@ tool — max 1; после partial stream не ретраим. Цели: TTFT <1
 WebSocket, voice/image, admin-агент, bulk-операции, отдельный сервис/Redis.
 
 ## 6. Три технических риска
-| Риск | Решение |
-|---|---|
-| Обход scope: id из промпта, чужая роль/store | ctx только с сервера; ownership SQL на каждый вызов; deny-by-default; authz-тесты buyer×seller×чужой order; admin вне S6 |
-| Indirect injection и ПДн в LLM/логах | untrusted-текст в delimiter, tool output — JSON, без outbound tools; redacted order view, redaction до провайдера, pino-redaction, injection-фикстуры, DPA Selectel |
-| SSE через прокси, таймауты и перерасход токенов | JSON fallback, heartbeat/flush, жёсткие лимиты turn/tool, idempotent retry, бюджет+kill switch, нагрузочный тест 20 streams |
+
+| Риск                                            | Решение                                                                                                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Обход scope: id из промпта, чужая роль/store    | ctx только с сервера; ownership SQL на каждый вызов; deny-by-default; authz-тесты buyer×seller×чужой order; admin вне S6                                            |
+| Indirect injection и ПДн в LLM/логах            | untrusted-текст в delimiter, tool output — JSON, без outbound tools; redacted order view, redaction до провайдера, pino-redaction, injection-фикстуры, DPA Selectel |
+| SSE через прокси, таймауты и перерасход токенов | JSON fallback, heartbeat/flush, жёсткие лимиты turn/tool, idempotent retry, бюджет+kill switch, нагрузочный тест 20 streams                                         |
 
 ## Решения для консилиума
+
 1. S6 — только buyer read-only; seller analytics и write/approval — S7.
 2. Admin-агент не начинать до admin-auth; зафиксировать это в `10-ai-agent`.
 3. Транскрипт 30 дней и формулировка согласия — до включения флага в проде.

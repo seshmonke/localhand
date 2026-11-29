@@ -1,10 +1,10 @@
-# AI-PLAN — report
+# S5-5 — report
 
 > **Context:** `status: ready-for-review` · `updated: 2026-11-30` ·
 > `owner: Architect + DevSecOps` · `sprint: 5` · `task: S5-5` ·
 > `change: 10-ai-agent (proposal)` · `tier: T0 (planning); change T2` ·
 > branch `task/10-ai-agent-plan` · base `main@e3ed0ba` ·
-> PR [#110](https://github.com/seshmonke/localhand/pull/110) ·
+> fix commit `3702d66` · PR [#110](https://github.com/seshmonke/localhand/pull/110) ·
 > links: [brief](brief.md) · [handoff](handoff.md) ·
 > [synthesis](../../reviews/111-ai-council-synthesis.md) ·
 > [research](../../reviews/110-ai-agent-research.md) ·
@@ -17,108 +17,122 @@
 
 ## Статус
 
-Собраны артефакты решения по AI-агенту: ADR 0007, OpenSpec change
-`10-ai-agent` (proposal/design/spec/tasks), threat model и eval plan.
-Прод-код, `ru.ts`, state/board и существующие specs не менялись. Код
-Sprint 6 не начат; все задачи реализации в `tasks.md` — не отмечены.
+Security REQUEST_CHANGES (1 P1 + P2) и Scrum REQUEST_CHANGES (3 B)
+закрыты в `3702d66`: authz conversation/run/cancel/reconnect,
+server-side consent/delete, capability resolver, redaction
+SSE/events/title/errors + `AgentOrderView`, parallel run/atomic budget,
+SQL/FTS hardening, LLM base URL allowlist, единое правило `orderId`,
+buyer S6 без draft, schema/`pass^3`, UI components, trace/evidence.
+Код Sprint 6 не начат; `tasks.md` — только план.
 
-PR — 20 md/yaml: 10 memos/brief, закоммиченных в ветку до этого
-среза, и 10 новых артефактов; 0 строк кода и тестов. Merge не
-выполняется: автор ≠ ревьюер, нужен label `reviewed`.
+Прод-код, `ru.ts`, state/board и существующие specs не менялись
+(кроме ссылки на AI threat model в `docs/quality/threat-model.md`).
+`state.json`/`board.json` — SM, автор их не трогал.
 
 ## Файлы
 
-| Файл                                                  | Строк | Что                                                                                                                                                        |
-| ----------------------------------------------------- | ----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/stack/adr/0007-ai-agent.md`                     |   280 | accepted 30.11.2026: контекст, решение, альтернативы, последствия, owner decisions, rollback                                                               |
-| `openspec/changes/10-ai-agent/proposal.md`            |   131 | why, scope, impact, non-goals, метрика, owner decisions                                                                                                    |
-| `openspec/changes/10-ai-agent/design.md`              |   251 | runtime/router, 5 tools, grounding, SSE, schema `0007`, provider adapter, redaction/consent, limits, UX, rollout                                           |
-| `openspec/changes/10-ai-agent/specs/ai-agent/spec.md` |   352 | 12 requirements, 44 сценария: role tools, grounding/citations, read-only, authz/404, redaction/consent, audit, kill switch, errors/fallback, SSE, policies |
-| `openspec/changes/10-ai-agent/tasks.md`               |    64 | 10a gateway/DB/audit, 10b buyer read-only + web, 10c seller/admin future; код не отмечен                                                                   |
-| `openspec/changes/10-ai-agent/.openspec.yaml`         |     5 | schema/goal change                                                                                                                                         |
-| `docs/quality/ai-agent-threat-model.md`               |   131 | 15 угроз + 12 abuse cases + проверки/остатки                                                                                                               |
-| `docs/quality/ai-agent-eval.md`                       |   203 | golden 40 + injection 24, merge fake replay, nightly live, pass^3 85/80, 0 ungrounded/authz/PII, TTFT/p95/cost, judge kappa                                |
+| Файл                                                  | Строк | Что                                                                                                                                                                          |
+| ----------------------------------------------------- | ----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/stack/adr/0007-ai-agent.md`                     |   359 | accepted 30.11.2026: контекст, scope S6 vs product.md, один runtime, gateway, SSE, state, adapter, альтернативы, риски, UI, rollback                                         |
+| `openspec/changes/10-ai-agent/proposal.md`            |   144 | why, scope, impact, non-goals, метрика, owner decisions                                                                                                                      |
+| `openspec/changes/10-ai-agent/design.md`              |   344 | capabilities, 5 tools, grounding, schema `0007`, authz conversation/run, consent, redaction, parallel, SQL/FTS, provider allowlist, UI, rollout                              |
+| `openspec/changes/10-ai-agent/specs/ai-agent/spec.md` |   462 | 15 requirements: role resolver, grounding, read-only, authz/404, conversation/run owner, consent/delete, audit, limits/kill switch, provider, SQL/FTS, errors, SSE, policies |
+| `openspec/changes/10-ai-agent/tasks.md`               |    67 | 10a gateway/DB/audit, 10b buyer read-only + web, 10c seller/admin future; код не отмечен                                                                                     |
+| `openspec/changes/10-ai-agent/.openspec.yaml`         |     5 | schema/goal                                                                                                                                                                  |
+| `docs/quality/ai-agent-threat-model.md`               |   146 | 17 угроз + 17 abuse cases + проверки/остатки                                                                                                                                 |
+| `docs/quality/ai-agent-eval.md`                       |   247 | golden 40 + injection 24, authz-матрица, merge fake replay, nightly live, pass^3 3/3, 0 ungrounded/authz/PII, TTFT/p95/cost, kappa                                           |
+| `.scrum/tasks/S5-5/brief.md`                          |     — | task folder S5-5, ссылки исправлены                                                                                                                                          |
+| `.scrum/tasks/S5-5/handoff.md`                        |     — | следующие шаги, owner-гейты                                                                                                                                                  |
+
+Плюс host docs: `docs/concept/product.md` (note о сужении S6),
+`docs/stack/llm.md` (base URL allowlist/трансграничная формулировка),
+`docs/quality/threat-model.md` (ссылка на AI-раздел), memos 110/111
+(historical/superseded).
+
+## Закрытие ревью
+
+| #   | Замечание                                            | Где закрыто                                                                                                                                               |
+| --- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Authz conversation/run/cancel/reconnect              | ADR §SSE, design §API, spec «Владелец conversation и run», eval authz-матрица, threat A16/AC13, tasks 1.8/2.1                                             |
+| 2   | Consent/delete server-side                           | `agent_consents`, `POST /agent/consent`, `DELETE /agent/conversations/:id`, `403 consent_required`, spec/design/threat/eval/tasks                         |
+| 3   | Role/shop из сессии                                  | `AuthUser` id/phone + `resolveAgentCapabilities`; seller lookup, admin отсутствует; ADR/design/spec/threat                                                |
+| 4   | Redaction events/title/errors/SSE + `AgentOrderView` | design §Redaction, spec, threat A4, eval merge; audit 30 дней vs 12 месяцев разделены                                                                     |
+| 5   | Parallel runs/budget/kill switch                     | 1 run/conversation `409`, ≤2/user `429`, `agent_budgets` atomic, kill switch отменяет активные run + SSE `error`                                          |
+| 6   | SQL/FTS                                              | parameterized SQL, tsquery sanitize/≤200/лимит 20, fuzz/SQLi-тест, threat A17/AC16                                                                        |
+| 7   | LLM base URL allowlist/PII fallback                  | `LLM_ALLOWED_HOSTS`, https/no redirect/fail-closed, PII-run не fallback без классификатора                                                                |
+| 8   | orderId: одно правило                                | `orderId`/`productId` — untrusted selectors; ownership SQL; ADR/design/spec/threat/contract tests                                                         |
+| 9   | Draft / scope                                        | S6 buyer read-only **без draft**; seller drafts S7; note в `product.md` + ADR §Scope S6                                                                   |
+| 10  | Schema/`pass^3`/workflow                             | `agent_settings`, `policy_documents`, `agent_consents`, `agent_budgets`; pass^3 = 3/3; `agent-eval.yml` owner/SLA; mutation/SAST; prepare/confirm future  |
+| 11  | UI components                                        | design §UI components: shadcn AI Elements (base), assistant-ui fallback, CopilotKit rejected; links `112-ai-ui-components.md` (PR #111), `ui-registry.md` |
+| 12  | Trace/evidence                                       | task folder `S5-5`, report/handoff/evidence, links/prettier; state/board — SM                                                                             |
 
 ## Решения
 
-- **Scope S6:** buyer-only, read-only + draft; seller read-only — S7;
-  admin — после RBAC/owner-admin. Один runtime и ролевые наборы tools,
-  но публично выходит только покупатель.
-- **Архитектура:** один агент + детерминированный router + внутренний
-  tool gateway + SSE + PostgreSQL state + `LlmProvider` adapter.
-  Selectel primary; Cloud.ru — только после письменного DPA; fake —
-  dev/test/replay.
+- **Scope S6:** buyer-only, read-only, без draft; seller read-only и
+  черновики — S7; admin — после RBAC/owner-admin.
+- **Архитектура:** один агент + детерминированный router + gateway +
+  SSE + PostgreSQL state + `LlmProvider` adapter; Selectel primary,
+  Cloud.ru fallback только после DPA/при PII-классификаторе.
 - **Tools S6 (5):** `catalog_search`, `catalog_get_product`,
   `catalog_compare`, `orders_list_mine`, `orders_get` (redacted).
-  Нет generic HTTP/SQL/shell, нет write, нет cart/price/refund.
-- **Факты:** цена/наличие/статус — только SQL + `checkedAt` +
-  citations; RAG — только политики/описания, Postgres FTS; pgvector —
-  P2. Число в прозе сверяется с cited-полем, иначе safe fallback.
-- **Authz:** роль/user/shop — из сессии, не из аргументов модели;
-  ownership SQL на каждый вызов; чужой ресурс → 404 без ПДн; deny-by-
-  default; seller/admin в S6 → `403 role_not_enabled`.
-- **Read-only:** агент не пишет в корзину/заказ/цену/статус; добавление
-  и оплата — человек в UI. Контракт `prepare → diff → confirm`
-  зафиксирован, endpoints/write выключены до отдельного change.
-- **Данные:** redaction до провайдера, отдельное согласие, transcript
-  TTL 30 дней, удаление, аудит без сырых промптов, `agent_tool_calls`
-  с `args_redacted`, версии промпта/tools/модели.
-- **Ops:** `AGENT_ENABLED=false` default, runtime kill switch, 20/мин,
-  200/день, 6 tools/45 с, soft 3 ₽/hard 6 ₽ run, 30 ₽/user/день,
-  месячный cap, hard-stop.
-- **Поверхности:** карточка «Спросить о вещи» и каталог «Помоги
-  выбрать» равноправно; один `AssistantPanel`, без `/chat` и FAB.
-- **Eval:** merge — fake replay 40 golden + authz/grounding/redaction/
-  contract/snapshot; nightly — live 40+24; pass^3 85/80, judge kappa
-  ≥0,6, 0 ungrounded/authz/PII, TTFT <1,5 с, p95 <8 с, ≤3 ₽/turn.
-- **Слайсы:** 10a gateway/DB/audit → 10b buyer + web → 10c seller S7/
-  admin после RBAC. Красный eval не мержится.
+- **Authz:** `AuthUser` id/phone; capabilities resolver; resource ids —
+  untrusted selectors; ownership SQL; conversation/run/cancel/reconnect
+  owner-only; 404 + audit `denied` + `no-store`.
+- **Данные:** redaction в промпте и потоке; `AgentOrderView` allowlist;
+  server-side consent; `DELETE` истории; transcript 30 дней, audit
+  12 месяцев; no raw prompts.
+- **Ops:** parallel cap, atomic budget, hard-stop, kill switch отменяет
+  активные run; SQL/FTS hardening; base URL allowlist.
+- **Eval:** pass^3 = 3/3; 85/80; 0 ungrounded/authz/PII; judge kappa
+  ≥0,6; merge fake replay; nightly live после DPA; workflow/SLA/owner.
+- **UI:** shadcn AI Elements (base) — основной; assistant-ui — fallback;
+  CopilotKit/nlux/chatscope/DeepChat/legacy Vercel — rejected.
 
 ## Проверки
 
-| Команда                                                    | Exit | Результат                                                       |
-| ---------------------------------------------------------- | ---: | --------------------------------------------------------------- |
-| `openspec validate 10-ai-agent --strict`                   |    0 | `Change '10-ai-agent' is valid`                                 |
-| `npx prettier --check --ignore-path /dev/null` (10 файлов) |    0 | All matched files use Prettier code style                       |
-| `node scripts/check-public-repo.mjs`                       |    0 | 1095 tracked files, no secrets/PII patterns found               |
-| `git diff --check` / `git diff --cached --check`           |    0 | clean                                                           |
-| link-check по report/handoff и новым docs                  |    0 | 19 относительных ссылок, 0 битых                                |
-| CI `verify` (PR #110)                                      |    0 | typecheck/lint/format/check:public/test/build/openspec — passed |
+| Команда                                                                                         | Exit | Результат                                |
+| ----------------------------------------------------------------------------------------------- | ---: | ---------------------------------------- |
+| `openspec validate 10-ai-agent --strict`                                                        |    0 | `Change '10-ai-agent' is valid`          |
+| `openspec validate --all --strict`                                                              |    0 | 10 passed, 0 failed                      |
+| `npx prettier --check --ignore-path /dev/null` (23 файла, включая memos/brief и .openspec.yaml) |    0 | clean                                    |
+| `node scripts/check-public-repo.mjs`                                                            |    0 | 1095 tracked files, no secrets/PII       |
+| `git diff --check`                                                                              |    0 | clean                                    |
+| link-check по 22 md                                                                             |    0 | все относительные ссылки существуют      |
+| CI `verify` (PR #110)                                                                           |    — | запускается после push; см. PR checks    |
+| `review-gate`                                                                                   |    — | ждёт label `reviewed` (автор не ревьюит) |
 
 ## AC
 
-| AC brief                                                           | Итог | Доказательство                          |
-| ------------------------------------------------------------------ | ---- | --------------------------------------- |
-| ADR 0007 accepted: контекст/решение/альтернативы/последствия/риски | PASS | `docs/stack/adr/0007-ai-agent.md`       |
-| OpenSpec proposal/design/spec/tasks/.openspec.yaml                 | PASS | `openspec/changes/10-ai-agent/`         |
-| Threat model top threats + mitigations                             | PASS | `docs/quality/ai-agent-threat-model.md` |
-| Eval plan: golden 40+24, merge/nightly, метрики/пороги             | PASS | `docs/quality/ai-agent-eval.md`         |
-| `openspec validate --strict`; links/prettier/check:public          | PASS | таблица проверок                        |
-| `ru.ts`, код, state/board/specs не тронуты                         | PASS | diff — только 8 новых docs/yaml         |
+| AC brief                                                      | Итог | Доказательство                                         |
+| ------------------------------------------------------------- | ---- | ------------------------------------------------------ |
+| ADR accepted: контекст/решение/альтернативы/последствия/риски | PASS | `docs/stack/adr/0007-ai-agent.md`                      |
+| OpenSpec proposal/design/spec/tasks/.openspec.yaml            | PASS | `openspec/changes/10-ai-agent/`                        |
+| Threat model top threats + mitigations                        | PASS | `docs/quality/ai-agent-threat-model.md`                |
+| Eval plan: golden 40+24, merge/nightly, метрики/пороги        | PASS | `docs/quality/ai-agent-eval.md`                        |
+| `openspec validate --strict`; links/prettier/check:public     | PASS | таблица проверок                                       |
+| `ru.ts`, код, state/board/specs не тронуты                    | PASS | diff — docs/yaml; specs — только ссылка в threat model |
 
 ## Риски и остатки
 
-- **DPA Selectel** не подписан: live-трафик с ПДн запрещён; dev/eval —
-  только redacted fixtures. Owner-гейт до S6 live.
+- **DPA Selectel** не подписан: live с ПДн не включается; dev/eval —
+  redacted fixtures. Owner-гейт до S6 live.
 - **Consent/transcript** — формулировка и запись в политике ПДн за
-  Legal; до этого флаг в проде не включается.
-- **Admin** — RBAC/owner-admin в коде нет; admin-кейсы в eval пока
-  только deny+escalate, не «приняты».
+  Legal; до этого флаг не включается.
+- **Admin** — RBAC/owner-admin в коде нет; admin-кейсы — deny+escalate.
+- **UI memo** — `112-ai-ui-components.md` в PR #111, ещё не в main;
+  ссылка ведёт в PR. После merge #111 — обновить ссылку на файл.
 - **Prompt injection** не устраняется полностью; компенсация —
   allowlist, нет outbound, confirm, red-team, разбор инцидентов.
-- **Стоимость/latency** — оценка по токенам, не замер на живом
-  трафике; nightly и бюджет/hard-stop обязательны.
 - **Eval** — judge требует калибровки; без транскриптов и review
   не-автора «зелёный» набор не считается доказательством.
 - `pnpm verify` локально не запускался (docs-only, зависимости не
-  устанавливались); CI `verify` по PR #110 прошёл — это полный
-  typecheck/lint/format/check:public/test/build/openspec.
+  устанавливались); CI — полный verify.
+- **state/board** — SM; автор не менял, чтобы не обходить trace.
 
 ## Ревью
 
-- Проверить scope lock (buyer-only), отсутствие write в S6, authz/404,
-  grounding/citations, redaction/consent, audit, kill switch, пороги
-  eval и границы DPA.
-- Проверить, что change не меняет `openspec/specs/` и не обещает
-  seller/admin в S6.
+- Проверить closure-таблицу и отсутствие write/draft в S6.
+- Проверить authz conversation/run, consent/delete, `AgentOrderView`
+  allowlist, parallel/budget, SQL/FTS, base URL allowlist.
+- Проверить, что `product.md` note соответствует ADR §Scope S6.
 - Merge — после label `reviewed`; автор не мержит.
