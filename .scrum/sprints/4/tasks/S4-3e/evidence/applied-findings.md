@@ -95,3 +95,5 @@ Source: `buyer-copy-review.md`, `admin-copy-review.md`. Values are the exact pro
 | P3 | `admin.shell.nav.label` | Разделы кабинета |
 
 Ключи/структура не менялись; значения — точные proposed-замены из отчётов.
+
+> Sync note (admin-verification P3-4): исходный `admin-copy-review.md` — снимок до финальных правок. Три P3-отклонения закрыты в этом PR: `slugRules` (+ «например»), `slugWarning` (без «на витрину»), `blocked.description` (без дубля статуса). Значения ниже — финальные.

@@ -25,7 +25,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3e/handoff.md`. Worktree, ветк�
 
 ## Осталось
 
-- Следующий шаг: Copywriter re-review не-автора (PR #99); merge делает не worker.
+- Следующий шаг: scrum review PR #99; Copywriter re-review APPROVE; merge делает не worker.
 - Что не делать: не менять значения повторно без review; не трогать
   компоненты/поведение/authz/API/спеки/state/board.
 - P3.2 (`ScreenState` empty/not-found) — follow-up Frontend/Designer.
@@ -62,7 +62,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3e/handoff.md`. Worktree, ветк�
 
 - `#task-S4-3e`: вопросов нет.
 - `#spec`: No spec change: copy only; конфликтов со спеками нет.
-- Review: повторный Copywriter review PR #99 — в работе.
+- Review: Copywriter re-review APPROVE (buyer/admin); P3-хвосты закрыты; ждёт scrum review.
 
 ## Doc change
 

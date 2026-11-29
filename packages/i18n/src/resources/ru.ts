@@ -515,7 +515,7 @@ export const ru = {
   "admin.shop.status.published.description":
     "Магазин виден покупателям и доступен по публичной ссылке.",
   "admin.shop.status.blocked": "Заблокирован",
-  "admin.shop.status.blocked.description": "Магазин заблокирован: правки и публикация недоступны.",
+  "admin.shop.status.blocked.description": "Правки и публикация недоступны.",
   "admin.shop.status.title": "Статус",
   "admin.shop.status.saveFirst": "Сначала сохраните изменения.",
   "admin.shop.status.publish": "Опубликовать",
@@ -560,7 +560,7 @@ export const ru = {
   "admin.shop.onboarding.how.publish": "Опубликуйте магазин — и он появится в общей витрине.",
   "admin.shop.onboarding.how.slug": "Адрес витрины — часть публичной ссылки.",
   "admin.shop.settings.title": "Настройки магазина",
-  "admin.shop.settings.slugWarning": "Смена адреса витрины ломает старые ссылки на витрину.",
+  "admin.shop.settings.slugWarning": "Смена адреса витрины ломает старые ссылки.",
   "admin.shop.settings.blocked": "Магазин заблокирован: изменения недоступны.",
   "admin.shop.settings.save": "Сохранить изменения",
   "admin.shop.settings.saving": "Сохраняем…",
