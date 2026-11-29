@@ -8,6 +8,8 @@ const files = [
   "docs/design/README.md",
   "AGENTS.md",
   "docs/tasks/text-review.md",
+  ".scrum/tasks/TEXT-102-DOCS/report.md",
+  ".scrum/tasks/TEXT-102-DOCS/handoff.md",
 ];
 
 const slug = (value) =>

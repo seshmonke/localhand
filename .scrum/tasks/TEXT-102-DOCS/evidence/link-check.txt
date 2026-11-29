@@ -1,2 +1,2 @@
-OK: 57 relative links
+OK: 69 relative links
 exit=0
