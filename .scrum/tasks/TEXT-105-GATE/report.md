@@ -15,8 +15,9 @@
 
 ## Статус
 
-Исправлены три ревью: Designer CHANGES (3 P1 + P2), Scrum REQUEST_CHANGES
-(3 P2 + P3), Copywriter CHANGES (1 P1 + 5 P2). Гейт закрыт документами и
+Исправлены три ревью и повторное Copywriter re-review (0 P1 / 2 P2):
+Designer CHANGES (3 P1 + P2), Scrum REQUEST_CHANGES (3 P2 + P3),
+Copywriter CHANGES (1 P1 + 5 P2). Гейт закрыт документами и
 процессом: без новой роли, без кода и без правки `ru.ts`. PR — 18 md:
 6 memo, brief/report/handoff, 6 design-доков, DoD, PR-шаблон, skill.
 Memos 105/106 — коммит ветки f40d541, не base `main@b0d62d4`.
@@ -64,7 +65,7 @@ Memos 105/106 — коммит ветки f40d541, не base `main@b0d62d4`.
 
 | Команда                                                             | Exit | Результат                                                           |
 | ------------------------------------------------------------------- | ---: | ------------------------------------------------------------------- |
-| link-check по 18 md, включая brief и 6 memo                         |    0 | 150 относительных ссылок, 0 битых; было 127/3                       |
+| link-check по 18 md, включая brief и 6 memo                         |    0 | 151 относительная ссылка, 0 битых; было 127/3                       |
 | `npx prettier --check --ignore-path /dev/null` (12 файлов без memo) |    0 | clean                                                               |
 | `node scripts/check-public-repo.mjs`                                |    0 | 1032 tracked files, no secrets/PII                                  |
 | `git diff --check b0d62d4...HEAD`                                   |    0 | clean                                                               |
@@ -79,32 +80,37 @@ Memos 105/106 — коммит ветки f40d541, не base `main@b0d62d4`.
 
 ## AC
 
-| Finding                               | Итог | Доказательство                               |
-| ------------------------------------- | ---- | -------------------------------------------- |
-| D1 шкала XL ≥ L                       | PASS | XL 34–36/46/56/48/60; L 32/44/48/48/48       |
-| D2 убрать `nowrap`, 200% без overflow | PASS | typography §2, toolbox §2, memo update       |
-| D3/S2/C1 гейт 4 ширины + 200%         | PASS | DoD, PR-шаблон, toolbox, skill               |
-| D4 decision 60/3 vs 72/5              | PASS | `copy-decisions.md`, `typography.md` §1      |
-| D5 320 / 34 px                        | PASS | clamp 34→36; 35–36 overflow 6–15 px          |
-| D6 рабочий line-box                   | PASS | skill snippet + `layout.spec` паттерн        |
-| D7 §9 — эвристика                     | PASS | §9: «эвристика, не абсолют»                  |
-| D8 H1 1024 — PBI-9                    | PASS | `copy-decisions.md`, typography              |
-| D9 синхронизация                      | PASS | typography/toolbox/DoD/report                |
-| S1 brief 3 ссылки                     | PASS | `../../reviews`; 150/0                       |
-| S2 полный гейт                        | PASS | DoD/PR: overflow, widow, ≥50%/≥2             |
-| S3 base SHA                           | PASS | `main@b0d62d4`; f40d541 — ветка              |
-| S4 typography:49                      | PASS | NBSP-решение + update memo                   |
-| S5 §9 без механики                    | PASS | ссылки на toolbox/typography                 |
-| S6 RACI                               | PASS | «предложение до skill-PR»; Auditor           |
-| S7 H2/Display M                       | PASS | H1/H2/hero/CTA в DoD/PR                      |
-| S8 Playwright planned                 | PASS | §6: целевой; сейчас только CTA               |
-| S9 report/PR body                     | PASS | 18 md, 6 memo, checks                        |
-| S10 memo prettier                     | PASS | known, не гейт                               |
-| C2 NBSP-решение                       | PASS | `copy-decisions.md` + memo update            |
-| C3 widow/orphan                       | PASS | typography §3, toolbox §1                    |
-| C4 severity                           | PASS | единая P1/P2/P3 в toolbox/skill              |
-| C5 skill read-only                    | PASS | evidence возвращается, не пишется            |
-| C6 дубли                              | PASS | §9 смысл; toolbox механика; typography шкала |
+| Finding                               | Итог | Доказательство                                                |
+| ------------------------------------- | ---- | ------------------------------------------------------------- |
+| D1 шкала XL ≥ L                       | PASS | XL 34–36/46/56/48/60; L 32/44/48/48/48                        |
+| D2 убрать `nowrap`, 200% без overflow | PASS | typography §2, toolbox §2, memo update                        |
+| D3/S2/C1 гейт 4 ширины + 200%         | PASS | DoD, PR-шаблон, toolbox, skill                                |
+| D4 decision 60/3 vs 72/5              | PASS | `copy-decisions.md`, `typography.md` §1                       |
+| D5 320 / 34 px                        | PASS | clamp 34→36; 35–36 overflow 6–15 px                           |
+| D6 рабочий line-box                   | PASS | skill snippet + `layout.spec` паттерн                         |
+| D7 §9 — эвристика                     | PASS | §9: «эвристика, не абсолют»                                   |
+| D8 H1 1024 — PBI-9                    | PASS | `copy-decisions.md`, typography                               |
+| D9 синхронизация                      | PASS | typography/toolbox/DoD/report                                 |
+| S1 brief 3 ссылки                     | PASS | `../../reviews`; 151/0                                        |
+| S2 полный гейт                        | PASS | DoD/PR: overflow, widow, ≥50%/≥2                              |
+| S3 base SHA                           | PASS | `main@b0d62d4`; f40d541 — ветка                               |
+| S4 typography:49                      | PASS | NBSP-решение + update memo                                    |
+| S5 §9 без механики                    | PASS | ссылки на toolbox/typography                                  |
+| S6 RACI                               | PASS | «предложение до skill-PR»; Auditor                            |
+| S7 H2/Display M                       | PASS | H1/H2/hero/CTA в DoD/PR                                       |
+| S8 Playwright planned                 | PASS | §6: целевой; сейчас только CTA                                |
+| S9 report/PR body                     | PASS | 18 md, 6 memo, checks                                         |
+| S10 memo prettier                     | PASS | known, не гейт                                                |
+| C2 NBSP-решение                       | PASS | `copy-decisions.md` + memo update                             |
+| C3 widow/orphan                       | PASS | typography §3, toolbox §1                                     |
+| C4 severity                           | PASS | единая P1/P2/P3 в toolbox/skill                               |
+| C5 skill read-only                    | PASS | evidence возвращается, не пишется                             |
+| C6 дубли                              | PASS | §9 смысл; toolbox механика; typography шкала                  |
+| CW P2-2 orphan                        | PASS | orphan — только первая строка; widow — последняя              |
+| CW P2-5 переносы                      | PASS | §9: по умолчанию нет; 200% + overflow + evidence/Designer     |
+| CW P2-5 последняя строка              | PASS | порог §3 typography: ≥2 слов и ≥50%; §9 ссылается             |
+| CW P3 RACI NBSP                       | PASS | значение — Copywriter; механика/placement — Designer/Frontend |
+| CW P3 content/README/33px/co-owner    | PASS | 33 px убран; toolbox owner Designer; ссылки проверены         |
 
 ## Риски и остатки
 

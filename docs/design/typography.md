@@ -39,7 +39,7 @@ Golos Text Variable 800 (Display S — 700), tracking из таблицы. Upper
   60 в 8/12; 1440 — 60/3 строки. Решение owner B — [copy-decisions.md](copy-decisions.md).
 - Мера: 20–30 знаков для XL, 30–45 для L/M; потолок — 896 px (`max-w-4xl`)
   или 8/12 (893 px на 1440). На 1024+ заголовок не на всю страницу.
-- 33 px из memo 105 не заводим; новые кегли — только ступенью шкалы.
+- Новые кегли — только ступенью шкалы; одноразовые `text-[…]` нет.
 - Целевой компонент — `DisplayHeading` (`text-display`), H1 UI-PBI.
 
 ## 2. Переносы и NBSP
@@ -55,8 +55,8 @@ responsive-переносы не выразить); решение и причи
 
 - Widow — последняя строка абзаца/заголовка из одного короткого слова;
   для display также строка короче 50% меры.
-- Orphan — первая или последняя одиночная строка, оторванная от абзаца
-  (страница/колонка); в вебе проверяем оба конца.
+- Orphan — первая строка абзаца, оторванная от остального (в начале или
+  конце страницы); в вебе проверяем оба конца.
 - Последняя строка display — ≥ 50% ширины и ≥ 2 слов. Не сходится —
   менять кегль, меру или колонку, не слова: у Copywriter вето.
 - `orphans: 2; widows: 2` — для колонок и печати; визуальная проверка
@@ -94,13 +94,14 @@ responsive-переносы не выразить); решение и причи
 
 ## 7. Границы (предложение до skill-PR)
 
-| Зона                                        | Owner      | Approver   | Implement  | Regress         |
-| ------------------------------------------- | ---------- | ---------- | ---------- | --------------- |
-| Шкала, сетка, мера, display-набор, разбивка | Designer   | Designer   | Frontend   | QA + screenshot |
-| Слова, смысл, semantic breaks               | Copywriter | Copywriter | Copywriter | Reviewer        |
-| NBSP/`text-wrap`/`hyphens`/`lang`           | Designer   | Designer   | Frontend   | line-box        |
-| DoD/PR-гейт                                 | SM         | Owner      | SM         | Auditor         |
-| Финальная разбивка H1                       | Designer   | Designer   | Frontend   | QA              |
+| Зона                                        | Owner      | Approver   | Implement           | Regress         |
+| ------------------------------------------- | ---------- | ---------- | ------------------- | --------------- |
+| Шкала, сетка, мера, display-набор, разбивка | Designer   | Designer   | Frontend            | QA + screenshot |
+| Слова, смысл, semantic breaks               | Copywriter | Copywriter | Copywriter          | Reviewer        |
+| NBSP-значение (какие слова, `ru.ts`)        | Copywriter | Copywriter | Copywriter/Designer | Reviewer        |
+| NBSP-механика, `text-wrap`/`hyphens`/`lang` | Designer   | Designer   | Frontend            | line-box        |
+| DoD/PR-гейт                                 | SM         | Owner      | SM                  | Auditor         |
+| Финальная разбивка H1                       | Designer   | Designer   | Frontend            | QA              |
 
 Конфликт «смысл vs красота»: у Copywriter вето на смысл, у Designer — на
 визуальную разбивку, SM фиксирует решение. Финальный RACI — `roles.md`,

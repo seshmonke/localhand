@@ -14,8 +14,9 @@
 
 ## Следующему
 
-1. **Ревью не-автора.** Проверить три ревью: XL ≥ L, `nowrap` убран,
-   гейт 320/768/1024/1440 + 200%, NBSP-решение, PBI-9, RACI-предложение.
+1. **Ревью не-автора.** Проверить три ревью и Copywriter re-review: XL ≥ L, `nowrap` убран,
+   гейт 320/768/1024/1440 + 200%, NBSP-решение, PBI-9, RACI-предложение,
+   orphan/widow и последняя строка ≥2 слов/50%.
    Проверить, что `ru.ts`, код, state/board, specs и `roles.md` не тронуты.
 2. **Merge squash** после label `reviewed`; автор не мержит. После merge —
    повторный `pnpm verify` на `main`.
@@ -42,7 +43,7 @@
 
 ## Evidence
 
-- `report.md` — таблица проверок: link-check 150/0 (18 md, brief + 6 memo),
+- `report.md` — таблица проверок: link-check 151/0 (18 md, brief + 6 memo),
   prettier 12/12 без memo, check:public 1032, diff-check 0, slop 0.
 - 6 memo prettier — known: `.scrum` в `.prettierignore`, не гейт.
 - `typography.md` — 116 строк; toolbox — 127; skill — 92; лимиты 120/160/120.
