@@ -30,7 +30,8 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3d1/handoff.md`. Worktree, ветк
 ## Осталось
 
 - Следующий шаг: review PR, merge; после merge — `pnpm verify`.
-- PR: см. ссылку в task-треде/боарде после push.
+- PR: не создан — `git push` отклонён средой (`permission.rejected`);
+  ветка и SHA `6dcc221` (docs `531eb5c`) доступны координатору локально.
 - Что не делать: не менять значения/поведение этих экранов в PR; не
   трогать admin products list/status/table (d2), shop/shell/guard,
   cart/auth/storefront, shared/SMS/`index.html`, state/board/specs.
