@@ -1,6 +1,6 @@
 $ pnpm verify
   (typecheck, lint, format:check, check:public, check:i18n, test, build, openspec:validate)
-Public repo check: 966 tracked files, no secrets/PII patterns found
+Public repo check: 972 tracked files, no secrets/PII patterns found
 i18n scan: 126 production files, 96 test files; 657 keys, 652 production usages
 i18n check passed (baseline: 0 findings)
 packages/shared test:  Test Files 12 passed (12); Tests 161 passed (161)

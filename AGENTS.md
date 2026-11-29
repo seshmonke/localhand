@@ -49,7 +49,8 @@ pnpm preview        # собранный web на 4173
 
 Стек: Node 26, pnpm 12.23, React 19.3 + Vite 8.4 + Base UI 1.9 +
 Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3
-+ Token Factory. Версии — `docs/stack/versions.md`.
+
+- Token Factory. Версии — `docs/stack/versions.md`.
 
 Не считать команду выполненной, если она не запускалась. Вывод и exit code —
 в файл спринта или PR.
@@ -115,7 +116,7 @@ Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3
   `slop-check` и `motif-check`; один голос, без штампов, ложных обещаний
   и повторяющихся слов-подписей.
 - В PR — `Text: <ссылка на review>` или `No text change: <причина>`.
-  Для `ru.ts` — diff только значений, ключи не меняются; тесты 1:1;
+  Для `ru.ts` — diff только значений, ключи не меняются; если меняются — отдельный PBI/миграция и cross-key проверка; тесты 1:1;
   парные ключи правятся вместе; исключения фиксируются в
   `docs/design/copy-decisions.md`.
 
