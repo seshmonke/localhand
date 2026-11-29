@@ -16,17 +16,19 @@
 
 Гейт закрыт документами и процессом: без новой роли, без кода и без
 правки `ru.ts`. `typography.md` — 120 строк, `typography-toolbox.md` —
-125, skill `typography` — 87; §9 и пункт 11 чек-листа — в
+124, skill `typography` — 87; §9 и пункт 11 чек-листа — в
 `copywriting.md`; ссылки — в `content.md`, `README.md`, `dod.md` и
 PR-шаблоне; DoD-пункт действует независимо от Tier. Memos 105/106 уже в
-`.scrum/reviews/` (f40d541), правила не дублируются.
+`.scrum/reviews/` (f40d541), правила не дублируются. Дополнение
+владельца: standalone skill `typography` добавлен в этот PR; `roles.md`
+и RACI не тронуты.
 
 ## Что сделано
 
 | Файл                                   | Изменение                                                                                                                                                                                          |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `docs/design/typography.md`            | display-шкала 34/56/60/60, NBSP/`nowrap`/`text-wrap`/`hyphens`/`lang`/`overflow-wrap`, widow/orphan, 320/768/1024/1440, light/dark, 200% zoom, visual QA, RACI; ссылки на toolbox/skill; 120 строк |
-| `docs/design/typography-toolbox.md`    | новый: термины, правила набора, инструменты, источники, 10 вопросов, P1/P2/P3, evidence, RACI; 125 строк                                                                                           |
+| `docs/design/typography-toolbox.md`    | новый: термины, правила набора, инструменты, источники, 10 вопросов, P1/P2/P3, evidence, RACI; 124 строки                                                                                          |
 | `.opencode/skills/typography/SKILL.md` | новый standalone read-only skill: frontmatter, триггеры, workflow 320/768/1024/1440, line-box, severity, boundaries; 87 строк                                                                      |
 | `docs/design/copywriting.md`           | §9 «Переносы в заголовках»: смысловые границы, вето Copywriter, лимиты строк; пункт 11 чек-листа; ссылки на typography и toolbox                                                                   |
 | `docs/design/content.md`               | ссылка на typography в Context и вводном абзаце                                                                                                                                                    |
@@ -82,7 +84,7 @@ PR-шаблоне; DoD-пункт действует независимо от T
 | DoD — display 320/1440 независимо от Tier                                                                              | PASS | DoD-пункт + T0-исключение        |
 | PR template — `Typography:`                                                                                            | PASS | строка маркера                   |
 | Memos 105/106 в `.scrum/reviews/`                                                                                      | PASS | f40d541, без изменений           |
-| `typography-toolbox.md` ≤ 160 строк: термины, правила, инструменты, источники, 10 вопросов, severity, evidence, RACI   | PASS | 125 строк, §1–§7                 |
+| `typography-toolbox.md` ≤ 160 строк: термины, правила, инструменты, источники, 10 вопросов, severity, evidence, RACI   | PASS | 124 строки, §1–§7                |
 | `.opencode/skills/typography/SKILL.md` ≤ 120 строк: frontmatter, триггеры, workflow, line-box, severity, boundaries    | PASS | 87 строк                         |
 | Ссылки toolbox/skill из typography/README/§9/DoD/PR                                                                    | PASS | 5 мест, link-check 93/0          |
 | Ссылки/prettier/check:public/diff-check; `ru.ts`/код/state/specs не тронуты                                            | PASS | таблица проверок; PR — 10 файлов |

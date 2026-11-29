@@ -51,7 +51,7 @@ console.log([...range.getClientRects()].map((r) => Math.round(r.width)));
 ## Команды и инструменты
 
 ```bash
-pnpm dev:web
+pnpm dev
 pnpm test:e2e
 ```
 
