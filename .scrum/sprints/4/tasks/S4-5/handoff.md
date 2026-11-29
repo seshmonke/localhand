@@ -59,4 +59,4 @@
 
 ## Блокеры
 
-- Push/PR: PR #100; HEAD `3d3d81a`.
+- Push/PR: PR #100; HEAD `4a883db` (docs-only after `3d3d81a`).
