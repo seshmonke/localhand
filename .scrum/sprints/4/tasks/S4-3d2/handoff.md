@@ -27,10 +27,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3d2/handoff.md`. Worktree, ветк
 
 ## Осталось
 
-- Push ветки и открытие PR: среда вернула `permission.rejected:
-  Permission denied: shell` на `git push`; ветка и коммиты локальные.
-  Нужен push/PR координатором, затем review и merge; после merge —
-  `pnpm verify`.
+- PR #97 открыт: https://github.com/seshmonke/localhand/pull/97; review и merge; после merge — `pnpm verify`.
 - Что не делать: не менять значения/поведение этих экранов в PR; не
   трогать form/fields/errors (d1), shop/shell/guard,
   cart/auth/storefront, shared/SMS/`index.html`, state/board/specs.

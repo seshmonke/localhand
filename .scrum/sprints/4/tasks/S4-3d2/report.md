@@ -108,17 +108,14 @@ Lab LCP на dev — информационный режим (`lab-lcp-over-budg
 
 ## Handoff
 
-- Что осталось: push ветки и открытие PR координатором, review + merge;
+- Что осталось: review PR #97 и merge;
   после merge — обычный `pnpm verify`.
 - Грабли: `productStatusMeta` — модульный экспорт, который читает d1-страница
   формы; поэтому статусы переводятся на module scope через `t` из
   `@localhand/i18n`, а не хуком, иначе пришлось бы менять d1-файл.
 - Открытые треды: `#task-4`, `#spec` — вопросов нет.
-- Следующий шаг: push `task/S4-3d2-products-list-catalog` (`8c87106`),
-  PR, review.
+- Следующий шаг: review PR #97, merge.
 
 ## Блокеры
 
-- Push из среды запрещён (`permission.rejected: Permission denied:
-  shell`); ветка и коммит локальные. Нужен push/PR со стороны
-  координатора.
+- Нет: ветка запушена, PR #97 открыт.
