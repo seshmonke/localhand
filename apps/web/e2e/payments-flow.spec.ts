@@ -79,7 +79,7 @@ test("seller connects fake payments, buyer pays, seller sees paid", async ({
     const buyerPage = await buyerContext.newPage();
     await buyerPage.goto(`/orders/${orderId}`);
     const paySection = buyerPage.getByRole("region", { name: "Оплата" });
-    await expect(paySection.getByText("Оплата ещё не начата")).toBeVisible();
+    await expect(paySection.getByText("Оплата не начата")).toBeVisible();
     await paySection.getByRole("button", { name: "Оплатить" }).click();
 
     await buyerPage.waitForURL(/\/dev\/payments\/\d+\/complete/);
@@ -89,21 +89,23 @@ test("seller connects fake payments, buyer pays, seller sees paid", async ({
     await expect(buyerPage.getByText(/Реальные деньги не списываются/)).toBeVisible();
     await screenshot(buyerPage, "payments-dev-complete-1440.png");
 
-    await buyerPage.getByRole("button", { name: "Оплатить тестовым платежом" }).click();
+    await buyerPage.getByRole("button", { name: "Завершить тестовый платёж" }).click();
     await buyerPage.waitForURL(new RegExp(`/orders/${orderId}\\?payment=return`));
-    await expect(paySection.getByText("Оплачен").first()).toBeVisible({ timeout: 15_000 });
+    await expect(paySection.getByText("Оплата прошла").first()).toBeVisible({ timeout: 15_000 });
     await expect(paySection.getByText(/^Оплачен /)).toBeVisible();
     await screenshot(buyerPage, "payments-order-paid-1440.png");
 
     // Seller: the order and the payment are visible in both list and detail.
     const sellerPageAfter = await sellerContext.newPage();
     await sellerPageAfter.goto("/admin/orders");
-    await expect(sellerPageAfter.getByText("Оплачен").first()).toBeVisible({ timeout: 15_000 });
+    await expect(sellerPageAfter.getByText("Оплата прошла").first()).toBeVisible({
+      timeout: 15_000,
+    });
     await screenshot(sellerPageAfter, "payments-admin-orders-paid-1440.png");
 
     await sellerPageAfter.goto(`/admin/orders/${orderId}`);
     const adminPayment = sellerPageAfter.getByRole("region", { name: "Оплата" });
-    await expect(adminPayment.getByText("Оплачен").first()).toBeVisible();
+    await expect(adminPayment.getByText("Оплата прошла").first()).toBeVisible();
     await expect(adminPayment.getByText("Сумма")).toBeVisible();
     await expect(adminPayment.getByRole("button", { name: /Оплатить/ })).toHaveCount(0);
     await screenshot(sellerPageAfter, "payments-admin-order-paid-1440.png");
@@ -190,8 +192,8 @@ test("manual_review is a payment state, not an order status, for buyer and selle
     );
     await buyerPage.goto(`/orders/${orderId}`);
     const buyerPayment = buyerPage.getByRole("region", { name: "Оплата" });
-    await expect(buyerPayment.getByText("Требует проверки").first()).toBeVisible();
-    await expect(buyerPayment.getByText(/Поддержка разберётся/)).toBeVisible();
+    await expect(buyerPayment.getByText("Оплата на проверке").first()).toBeVisible();
+    await expect(buyerPayment.getByText(/Платёж проверит поддержка/)).toBeVisible();
     await expect(buyerPayment.getByRole("button", { name: /Оплатить/ })).toHaveCount(0);
     await expect(buyerPayment.getByRole("link", { name: "Продолжить оплату" })).toHaveCount(0);
     await screenshot(buyerPage, "payments-order-manual-review-320.png");
@@ -208,7 +210,7 @@ test("manual_review is a payment state, not an order status, for buyer and selle
     // The order keeps its own status; the payment badge is separate.
     await expect(sellerPage.getByText("Ожидает оплаты").first()).toBeVisible();
     const adminPayment = sellerPage.getByRole("region", { name: "Оплата" });
-    await expect(adminPayment.getByText("Требует проверки")).toBeVisible();
+    await expect(adminPayment.getByText("Оплата на проверке")).toBeVisible();
     await expect(adminPayment.getByText(/платёж проверит поддержка/i)).toBeVisible();
     await expect(adminPayment.getByRole("button", { name: /Оплатить/ })).toHaveCount(0);
     await screenshot(sellerPage, "payments-admin-order-manual-review-320.png");

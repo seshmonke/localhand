@@ -172,7 +172,7 @@ describe("SellerPaymentsCard", () => {
     const card = await screen.findByRole("region", { name: "Приём платежей" });
     expect(await within(card).findByText("Ошибка подключения")).toBeInTheDocument();
 
-    await browser.click(within(card).getByRole("button", { name: "Повторить подключение" }));
+    await browser.click(within(card).getByRole("button", { name: "Подключить снова" }));
 
     await waitFor(() =>
       expect(goToExternal).toHaveBeenCalledWith("https://yookassa.example/consent?state=retry"),
@@ -219,7 +219,7 @@ describe("SellerPaymentsCard", () => {
 
     const card = await screen.findByRole("region", { name: "Приём платежей" });
     expect(
-      await within(card).findByText("Не удалось загрузить приём платежей."),
+      await within(card).findByText("Не удалось загрузить настройки платежей."),
     ).toBeInTheDocument();
     expect(within(card).getByRole("button", { name: "Повторить" })).toBeInTheDocument();
     expect(within(card).queryByText(/internal_error|500/)).not.toBeInTheDocument();

@@ -97,9 +97,7 @@ describe("OrdersPage", () => {
       await screen.findByRole("heading", { level: 1, name: "Мои заказы" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Заказы, оформленные с вашего номера. Продавец свяжется с вами по телефону.",
-      ),
+      screen.getByText("Заказы, оформленные с вашего номера. Статус оплаты — в каждом заказе."),
     ).toBeInTheDocument();
 
     expect(await screen.findByRole("heading", { level: 2, name: "Заказ №42" })).toBeInTheDocument();
@@ -177,7 +175,7 @@ describe("OrdersPage", () => {
     renderApp(["/orders"]);
 
     const card = await screen.findByRole("article", { name: "Заказ №42" });
-    expect(await within(card).findByText("Оплачен")).toBeInTheDocument();
+    expect(await within(card).findByText("Оплата прошла")).toBeInTheDocument();
     expect(within(card).queryByText("Оплата не начата")).not.toBeInTheDocument();
   });
 
@@ -230,7 +228,7 @@ describe("OrdersPage", () => {
     renderApp(["/orders"]);
 
     expect(await screen.findByText("Загружаем заказы")).toBeInTheDocument();
-    expect(screen.getByText("Секунду — собираем ваши заказы.")).toBeInTheDocument();
+    expect(screen.getByText("Собираем ваши заказы.")).toBeInTheDocument();
 
     resolveOrders({ body: { orders: [] } });
     expect(

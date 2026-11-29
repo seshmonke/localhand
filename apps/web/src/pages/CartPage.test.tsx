@@ -69,7 +69,7 @@ describe("CartPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Перейти в каталог" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Корзина" })).toHaveAttribute("href", "/cart");
-    expect(screen.queryByRole("button", { name: "Оформить" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Перейти к оформлению" })).not.toBeInTheDocument();
   });
 
   it("groups items by shop, shows group and total sums, and keeps first-added order", async () => {
@@ -160,10 +160,10 @@ describe("CartPage", () => {
     renderApp(["/cart"]);
 
     await screen.findByRole("heading", { name: "Винтаж на районе" });
-    const checkout = screen.getByRole("link", { name: "Оформить" });
+    const checkout = screen.getByRole("link", { name: "Перейти к оформлению" });
 
     expect(checkout).toHaveAttribute("href", "/checkout");
-    expect(screen.queryByRole("button", { name: "Оформить" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Перейти к оформлению" })).not.toBeInTheDocument();
     expect(screen.queryByText(/станет доступно/)).not.toBeInTheDocument();
   });
 
@@ -177,7 +177,7 @@ describe("CartPage", () => {
     expect(screen.getByText("Итого")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Войдите по номеру телефона и проверьте состав. Цену и наличие проверим при оформлении.",
+        "Заказ привяжется к номеру телефона. Проверьте состав — цену и наличие проверим при оформлении.",
       ),
     ).toBeInTheDocument();
   });

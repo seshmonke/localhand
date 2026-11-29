@@ -507,9 +507,7 @@ describe("AdminShopPage", () => {
 
     await browser.type(screen.getByLabelText("Поиск города"), "Москва");
     expect(
-      await screen.findByText(
-        "Не удалось загрузить города. Проверьте соединение и повторите попытку.",
-      ),
+      await screen.findByText("Не удалось загрузить города. Попробуйте ещё раз."),
     ).toBeInTheDocument();
     await browser.click(screen.getByRole("button", { name: "Повторить поиск городов" }));
 

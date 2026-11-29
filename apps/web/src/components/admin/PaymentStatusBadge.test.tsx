@@ -5,10 +5,10 @@ import { PaymentStatusBadge } from "./PaymentStatusBadge.js";
 
 const cases: Array<[PaymentStatus, string]> = [
   ["pending", "Ожидает оплаты"],
-  ["succeeded", "Оплачен"],
+  ["succeeded", "Оплата прошла"],
   ["canceled", "Оплата отменена"],
   ["failed", "Оплата не прошла"],
-  ["manual_review", "Требует проверки"],
+  ["manual_review", "Оплата на проверке"],
 ];
 
 afterEach(cleanup);

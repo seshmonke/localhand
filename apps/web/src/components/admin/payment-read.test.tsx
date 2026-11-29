@@ -54,7 +54,7 @@ describe("PaymentReadStatus", () => {
       />,
     );
 
-    expect(screen.getByText("Оплачен")).toBeInTheDocument();
+    expect(screen.getByText("Оплата прошла")).toBeInTheDocument();
   });
 
   it("falls back to the empty label for an unpaid order without a payment", () => {
@@ -78,7 +78,7 @@ describe("PaymentReadStatus", () => {
       />,
     );
 
-    expect(screen.getByText("Оплачен")).toBeInTheDocument();
+    expect(screen.getByText("Оплата прошла")).toBeInTheDocument();
     expect(screen.queryByText("Оплата не начата")).not.toBeInTheDocument();
   });
 });

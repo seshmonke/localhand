@@ -201,7 +201,7 @@ const buyerPages: LayoutPage[] = [
   {
     key: "catalog",
     path: "/",
-    heading: /Секонд-хенд и локальные бренды/,
+    heading: /Секонд-хенд, винтаж и локальные бренды/,
     group: "storefront",
     ready: async (page, productName) => {
       await expect(page.getByText(productName).first()).toBeVisible();

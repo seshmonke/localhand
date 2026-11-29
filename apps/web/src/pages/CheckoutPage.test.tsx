@@ -227,8 +227,8 @@ describe("CheckoutPage", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Проверьте заказ" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Если продавец не подключил приём платежей/)).toBeInTheDocument();
-    expect(screen.getByText(/Оплата проходит на странице ЮKassa/)).toBeInTheDocument();
+    expect(screen.getByText(/если продавец не подключил приём платежей/)).toBeInTheDocument();
+    expect(screen.getByText(/Оплата — на странице ЮKassa/)).toBeInTheDocument();
 
     const vintage = screen.getByRole("region", { name: "Винтаж на районе" });
     const city = screen.getByRole("region", { name: "Городской винтаж" });
@@ -323,7 +323,7 @@ describe("CheckoutPage", () => {
     await browser.click(screen.getByRole("button", { name: "Оформить заказ" }));
 
     expect(
-      await screen.findByText("Выберите город, пункт выдачи и укажите имя получателя."),
+      await screen.findByText("Заполните город, пункт выдачи и имя получателя."),
     ).toBeInTheDocument();
     expect(checkoutCalls(fetchMock)).toHaveLength(0);
   });

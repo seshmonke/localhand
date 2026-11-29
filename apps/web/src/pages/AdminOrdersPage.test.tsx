@@ -382,7 +382,7 @@ describe("AdminOrderPage", () => {
         "Свяжитесь с покупателем по телефону и согласуйте передачу товара. Статус оплаты показан отдельно от статуса заказа.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Все заказы" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Мои заказы" })).toHaveAttribute(
       "href",
       "/admin/orders",
     );
@@ -424,7 +424,7 @@ describe("AdminOrderPage", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Заказ №42" })).toBeInTheDocument();
     expect(await screen.findByText("Ожидает оплаты")).toBeInTheDocument();
     const paymentSection = screen.getByRole("region", { name: "Оплата" });
-    expect(await within(paymentSection).findByText("Требует проверки")).toBeInTheDocument();
+    expect(await within(paymentSection).findByText("Оплата на проверке")).toBeInTheDocument();
     expect(
       within(paymentSection).getByText(
         "Платёж проверит поддержка. Заказ не станет «Оплачен» автоматически.",
@@ -472,9 +472,9 @@ describe("AdminOrderPage", () => {
     renderApp(["/admin/orders/42"]);
 
     const paymentSection = await screen.findByRole("region", { name: "Оплата" });
-    expect(await within(paymentSection).findByText("Оплачен")).toBeInTheDocument();
+    expect(await within(paymentSection).findByText("Оплата прошла")).toBeInTheDocument();
     expect(
-      within(paymentSection).getByText("Платёж не найден. Статус взят из заказа."),
+      within(paymentSection).getByText("Платёж не найден. Показываем статус заказа."),
     ).toBeInTheDocument();
     expect(
       within(paymentSection).queryByText(/Покупатель ещё не оплатил заказ/),
@@ -494,7 +494,7 @@ describe("AdminOrderPage", () => {
     renderApp(["/admin/orders/42"]);
 
     const paymentSection = await screen.findByRole("region", { name: "Оплата" });
-    expect((await within(paymentSection).findAllByText("Оплачен")).length).toBeGreaterThan(0);
+    expect((await within(paymentSection).findAllByText("Оплата прошла")).length).toBeGreaterThan(0);
     expect(within(paymentSection).getByText(price(420_000))).toBeInTheDocument();
     expect(within(paymentSection).getByText(formatOrderDate(paidAt))).toBeInTheDocument();
   });
@@ -513,7 +513,7 @@ describe("AdminOrderPage", () => {
     expect(
       screen.getByText("Заказ оформлен в другом магазине или ссылка устарела."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "К списку заказов" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "К заказам" })).toHaveAttribute(
       "href",
       "/admin/orders",
     );
