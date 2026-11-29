@@ -1,0 +1,1 @@
+git diff --cached --check 03514b2 exit=0

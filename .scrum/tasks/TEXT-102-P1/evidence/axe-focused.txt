@@ -1,0 +1,7 @@
+$ playwright test e2e/a11y.spec.ts
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/a11y.spec.ts:72:1 › axe has no serious or critical findings on buyer pages in light and dark (42.2s)
+
+  1 passed (42.8s)

@@ -1,0 +1,7 @@
+code+tests vs 03514b2 (git diff --stat):
+ apps/web/src/pages/MarketplacePage.test.tsx | 14 ++++++++++++++
+ apps/web/src/pages/MarketplacePage.tsx      | 12 +++++++++---
+ packages/i18n/src/resources/ru.ts           |  2 +-
+ 3 files changed, 24 insertions(+), 4 deletions(-)
+
+total changed lines: 24+/4- = 28

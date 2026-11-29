@@ -1,0 +1,11 @@
+point3 value: unchanged in ru.ts (not in code diff)
+PBI-1..7: no text/code changes; PBI-8 added only as decision record in copy-decisions.md
+not touched by code diff:
+  ScreenState: absent
+  digital: absent
+  PBI: absent
+  og:: absent
+  openspec/: absent
+  state.json: absent
+  board.json: absent
+  marketplace.sellers.point3: absent

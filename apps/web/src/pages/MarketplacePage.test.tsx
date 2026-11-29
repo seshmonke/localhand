@@ -84,6 +84,20 @@ describe("MarketplacePage storefront copy", () => {
       "/shops/local-hand-demo",
     );
   });
+
+  it("opens seller onboarding from the enabled CTA", async () => {
+    installFetchMock({
+      "GET /catalog/products": {
+        body: { products: [], page: 1, pageSize: 12, total: 0, hasMore: false },
+      },
+    });
+
+    renderApp(["/"]);
+
+    const cta = await screen.findByRole("link", { name: "Стать продавцом" });
+    expect(cta).toHaveAttribute("href", "/login");
+    expect(screen.queryByText("Скоро: стать продавцом")).not.toBeInTheDocument();
+  });
 });
 
 describe("MarketplacePage catalog discovery", () => {

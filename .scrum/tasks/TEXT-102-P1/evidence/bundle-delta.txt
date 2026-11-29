@@ -1,0 +1,3 @@
+baseline build (03514b2, stash isolate): index-BsqxYBiR.js 709.56 kB / gzip 195.58 kB
+branch build (TEXT-102-P1 head):         index-cD2PoZ0Z.js 709.57 kB / gzip 195.59 kB
+delta: +0.01 kB raw / +0.01 kB gzip (rounding; one class string + cn import)
