@@ -1,7 +1,7 @@
-git diff --stat HEAD:
- apps/web/src/pages/MarketplacePage.test.tsx | 15 +++++++++++++++
+code+tests vs 03514b2 (git diff --stat):
+ apps/web/src/pages/MarketplacePage.test.tsx | 14 ++++++++++++++
  apps/web/src/pages/MarketplacePage.tsx      | 12 +++++++++---
  packages/i18n/src/resources/ru.ts           |  2 +-
- 3 files changed, 25 insertions(+), 4 deletions(-)
+ 3 files changed, 24 insertions(+), 4 deletions(-)
 
-total changed lines: 25+/4- = 29
+total changed lines: 24+/4- = 28

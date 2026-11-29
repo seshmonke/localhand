@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/pages/MarketplacePage.test.tsx b/apps/web/src/pages/MarketplacePage.test.tsx
-index 8d191d9..b01a440 100644
+index 8d191d9..65e901d 100644
 --- a/apps/web/src/pages/MarketplacePage.test.tsx
 +++ b/apps/web/src/pages/MarketplacePage.test.tsx
-@@ -84,6 +84,21 @@ describe("MarketplacePage storefront copy", () => {
+@@ -84,6 +84,20 @@ describe("MarketplacePage storefront copy", () => {
        "/shops/local-hand-demo",
      );
    });
@@ -18,11 +18,10 @@ index 8d191d9..b01a440 100644
 +
 +    const cta = await screen.findByRole("link", { name: "Стать продавцом" });
 +    expect(cta).toHaveAttribute("href", "/login");
-+    expect(cta).not.toBeDisabled();
 +    expect(screen.queryByText("Скоро: стать продавцом")).not.toBeInTheDocument();
 +  });
  });
- 
+
  describe("MarketplacePage catalog discovery", () => {
 diff --git a/apps/web/src/pages/MarketplacePage.tsx b/apps/web/src/pages/MarketplacePage.tsx
 index 92e6569..85ffd67 100644

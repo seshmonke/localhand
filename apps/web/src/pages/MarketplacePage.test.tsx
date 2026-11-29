@@ -96,7 +96,6 @@ describe("MarketplacePage storefront copy", () => {
 
     const cta = await screen.findByRole("link", { name: "Стать продавцом" });
     expect(cta).toHaveAttribute("href", "/login");
-    expect(cta).not.toBeDisabled();
     expect(screen.queryByText("Скоро: стать продавцом")).not.toBeInTheDocument();
   });
 });

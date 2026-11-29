@@ -21,7 +21,7 @@ Running 13 tests using 1 worker
   ✓  13 [chromium] › e2e/perf.spec.ts:117:1 › lab LCP smoke on catalog, checkout and order (58.1s)
 
 
-  1) [chromium] › e2e/a11y.spec.ts:72:1 › axe has no serious or critical findings on buyer pages in light and dark 
+  1) [chromium] › e2e/a11y.spec.ts:72:1 › axe has no serious or critical findings on buyer pages in light and dark
 
     Error: catalog-320-light
 
@@ -67,7 +67,7 @@ Running 13 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    [chromium] › e2e/a11y.spec.ts:72:1 › axe has no serious or critical findings on buyer pages in light and dark 
+    [chromium] › e2e/a11y.spec.ts:72:1 › axe has no serious or critical findings on buyer pages in light and dark
   12 passed (3.0m)
 [ELIFECYCLE] Command failed with exit code 1.
 Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL

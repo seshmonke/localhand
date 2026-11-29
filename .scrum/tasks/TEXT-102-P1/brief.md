@@ -3,9 +3,9 @@
 > **Context:** `status: active` · `updated: 2026-11-29` · `owner: scrum-worker` ·
 > `sprint: — (post-sprint T1)` · `task: TEXT-102-P1` ·
 > `change: No spec change: copy + CTA state` ·
-> links: [audit](../../../reviews/102-full-copy-audit.md) ·
-> [decisions](../../../../docs/design/copy-decisions.md) ·
-> [content](../../../../docs/design/content.md)
+> links: [audit](../../reviews/102-full-copy-audit.md) ·
+> [decisions](../../../docs/design/copy-decisions.md) ·
+> [content](../../../docs/design/content.md)
 
 ## Objective
 

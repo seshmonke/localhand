@@ -1,6 +1,6 @@
-files changed: 3 (see files-changed.txt)
-touched: MarketplacePage.tsx, MarketplacePage.test.tsx, ru.ts (one value)
-not touched by diff:
+point3 value: unchanged in ru.ts (not in code diff)
+PBI-1..7: no text/code changes; PBI-8 added only as decision record in copy-decisions.md
+not touched by code diff:
   ScreenState: absent
   digital: absent
   PBI: absent
@@ -8,4 +8,4 @@ not touched by diff:
   openspec/: absent
   state.json: absent
   board.json: absent
-  docs/: absent
+  marketplace.sellers.point3: absent
