@@ -47,6 +47,8 @@ PR-гейт. `ru.ts`, код, state/board и specs не менялись. P1/P2/
 | `node evidence/link-check.mjs` | 0 | 69 relative links | `evidence/link-check.txt` |
 | `slop-check.sh` по 8 файлам | 1 | только `copywriting.md`: цитирует чёрный список (строки 80, 82, 86); остальные 7 файлов чисты | `evidence/slop-check.txt` |
 | `motif-check.sh` | 1 | `copywriting.md`: MOTIF «форм» = «формальность/формат», REPEAT доменных слов; канон не один текст | `evidence/motif-check.txt` |
+| CI PR #102, job `verify` | 0 | 1m44s, `pnpm verify` на `66b27c3` | [run 46277132298](https://github.com/seshmonke/localhand/actions/runs/46277132298) |
+| CI PR #102, job `review-gate` | 1 | нет label `reviewed`; ожидаемо до ревью не-автора | [run 46277132271](https://github.com/seshmonke/localhand/actions/runs/46277132271) |
 
 Исключения `slop-check`/`motif-check` для канона записаны в
 `copy-decisions.md`; site copy проверяется без исключения. `pnpm verify`

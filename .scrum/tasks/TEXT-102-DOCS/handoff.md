@@ -19,7 +19,8 @@
    → `.scrum/reviews`, `docs/tasks`, `product.md`, `ru.ts`, codex.
    `ru.ts`, код, state/board и specs не должны быть в диффе.
 3. **Merge squash** после `reviewed`; повторный `pnpm verify` после merge.
-   PR не мержить автору.
+   PR не мержить автору. Добавить label `reviewed` после ревью: без него
+   `review-gate` красный — это ожидаемо, а не дефект PR.
 4. **Следующий T0-copy PR:** применить P1 `marketplace.sellers.cta` =
    «Стать продавцом» + включить кнопку; затем P2 (9) и P3 (29) аудита 102
    по строке с evidence, парные ключи вместе, тесты/e2e 1:1. Это не
