@@ -15,7 +15,9 @@ let appModule!: AppModule;
 let app!: ReturnType<AppModule["buildApp"]>;
 let dbClient!: DbClientModule;
 
-async function createOrderWithSnapshot(): Promise<{ userId: number; orderId: number }> {
+async function createOrderWithSnapshot(
+  withSnapshot = true,
+): Promise<{ userId: number; orderId: number }> {
   const pool = dbClient.requirePool();
   const suffix = randomUUID().slice(0, 8);
   const user = await pool.query<{ id: number }>(
@@ -40,15 +42,17 @@ async function createOrderWithSnapshot(): Promise<{ userId: number; orderId: num
     [userId, shopId, `test-${suffix}`, randomUUID()],
   );
   const orderId = order.rows[0]?.id as number;
-  await pool.query(
-    `INSERT INTO order_deliveries
-       (order_id, provider, status, city_code, city_name, point_code, point_address,
-        recipient_name, recipient_phone, provider_tariff_code, tariff_name,
-        price_kopecks, period_min, period_max)
-     VALUES ($1, 'manual', 'quoted', 137, 'Санкт-Петербург', 'SPB001', 'Санкт-Петербург, Невский 1',
-             'Иван Тестов', $2, '136', 'Посылка', 38000, 2, 4)`,
-    [orderId, "test-recipient"],
-  );
+  if (withSnapshot) {
+    await pool.query(
+      `INSERT INTO order_deliveries
+         (order_id, provider, status, city_code, city_name, point_code, point_address,
+          recipient_name, recipient_phone, provider_tariff_code, tariff_name,
+          price_kopecks, period_min, period_max)
+       VALUES ($1, 'manual', 'quoted', 137, 'Санкт-Петербург', 'SPB001', 'Санкт-Петербург, Невский 1',
+               'Иван Тестов', $2, '136', 'Посылка', 38000, 2, 4)`,
+      [orderId, "test-recipient"],
+    );
+  }
   return { userId, orderId };
 }
 
@@ -107,6 +111,26 @@ describeWithDb("manual delivery provider", () => {
       status: "manual",
       carrier: "Почта России",
       trackNumber: "LEGACY-1",
+    });
+  });
+
+  it("stores the catalog placeholder when a manual track has no snapshot", async () => {
+    const { userId, orderId } = await createOrderWithSnapshot(false);
+    const cookie = `${SESSION_COOKIE_NAME}=${app.jwt.sign({ sub: userId })}`;
+    const response = await app.inject({
+      method: "PATCH",
+      url: `/seller/orders/${orderId}/delivery`,
+      headers: { cookie },
+      payload: { carrier: "Почта России", trackNumber: "LEGACY-2" },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(DeliveryResponseSchema.parse(response.json()).delivery).toMatchObject({
+      provider: "manual",
+      status: "manual",
+      cityName: "Не указан",
+      pointAddress: "Не указан",
+      recipientName: "Не указан",
     });
   });
 });

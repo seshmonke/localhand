@@ -221,6 +221,9 @@ importers:
       '@fastify/rate-limit':
         specifier: ^11.3.0
         version: 11.3.0
+      '@localhand/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@localhand/shared':
         specifier: workspace:*
         version: link:../../packages/shared

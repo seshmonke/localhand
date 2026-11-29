@@ -52,7 +52,7 @@
       "Local Hand — маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин для продавца и общая витрина для покупателя.",
       "Маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин и общая витрина."
     ],
-    "reason": "static HTML meta/title (3 fragments), ADR 0006 allowlist; not migrated in S4-3"
+    "reason": "static HTML meta/title (3 fragments) in apps/web/index.html; ADR 0006 exception, not runtime JS copy; kept after the strict gate because static HTML cannot call t()"
   },
   {
     "key": "common.greeting",
