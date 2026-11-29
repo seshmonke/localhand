@@ -8,8 +8,9 @@
 Профиль голоса и канонические термины. Правила, столпы, шаблоны,
 анти-слоп и чек-лист ревью — [copywriting.md](copywriting.md); принятые
 решения и PBI — [copy-decisions.md](copy-decisions.md); образы и
-слова-подписи — [motifs.md](motifs.md); display-шкала, переносы и
-проверка заголовков — [typography.md](typography.md).
+слова-подписи — [motifs.md](motifs.md); display-шкала и проверка
+заголовков — [typography.md](typography.md); смысл и лимиты переносов —
+[copywriting.md](copywriting.md), §9.
 
 ## Голос
 

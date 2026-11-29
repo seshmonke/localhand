@@ -50,8 +50,9 @@ console.table(lines);
 
 Ожидание: последняя строка ≥ 50% и ≥ 2 слов; нет строки с висячим служебным
 словом; нет фрагмента `СЕКОНД-`; всё внутри бокса;
-`documentElement.scrollWidth === clientWidth`. Рабочий паттерн Range —
-`apps/web/e2e/layout.spec.ts`; для заголовков helper добавляет H1 UI-PBI.
+`documentElement.scrollWidth === clientWidth`. Паттерн Range —
+`apps/web/e2e/layout.spec.ts`; сниппет даёт только ширины/верх — ≥2 слов и
+`СЕКОНД-` проверяет helper H1 UI-PBI, не этот snippet.
 
 ## Команды и инструменты
 

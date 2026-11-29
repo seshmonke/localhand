@@ -86,3 +86,6 @@
 783. На 200% разрешён перенос по дефису и `overflow-wrap`; шкала и гейт —
 [typography.md](../../docs/design/typography.md). Решение зафиксировано в
 [copy-decisions.md](../../docs/design/copy-decisions.md).
+
+1024 зафиксирован: 48 px в 8/12, 3 строки (592/583/403); 42/7 и 5 строк
+на 1024–1279 — superseded, см. [copy-decisions.md](../../docs/design/copy-decisions.md).

@@ -26,11 +26,11 @@ Memos 105/106 — коммит ветки f40d541, не base `main@b0d62d4`.
 
 | Файл                                   | Изменение                                                                                                                                                        |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/design/typography.md`            | 116 строк: шкала XL 34–36/46/56/48/60, L 32/44/48/48/48; XL ≥ L; 320 clamp; 1024 48/8; 1440 60/3; no `nowrap`; 4 ширины + 200%; widow/orphan; RACI — предложение |
+| `docs/design/typography.md`            | 120 строк: шкала XL 34–36/46/56/48/60, L 32/44/48/48/48; XL ≥ L; 320 clamp; 1024 48/8; 1440 60/3; no `nowrap`; 4 ширины + 200%; widow/orphan; RACI — предложение |
 | `docs/design/typography-toolbox.md`    | 127 строк: механика, NBSP/CSS, no `nowrap` на бренде, 200%, полный чек-лист 4 ширины + 200%, severity, evidence                                                  |
-| `.opencode/skills/typography/SKILL.md` | 92 строки: read-only, H1/H2/hero/CTA, рабочий line-box snippet, evidence возвращается вызывающему                                                                |
+| `.opencode/skills/typography/SKILL.md` | 93 строки: read-only, H1/H2/hero/CTA, рабочий line-box snippet, evidence возвращается вызывающему                                                                |
 | `docs/design/copywriting.md`           | §9 — только смысл/лимиты; лимиты-эвристика; механика — ссылкой; пункт 11 + 200%                                                                                  |
-| `docs/design/copy-decisions.md`        | решение: NBSP H1 в `ru.ts` как исключение; owner B 60/3, 1024 48/8 или 42/7; `nowrap` убран; PBI-9                                                               |
+| `docs/design/copy-decisions.md`        | решение: NBSP H1 в `ru.ts` как исключение; owner B 60/3, 1024 48/8; `nowrap` убран; PBI-9                                                                        |
 | `docs/design/content.md`, `README.md`  | ссылки на typography/toolbox/skill                                                                                                                               |
 | `docs/quality/dod.md`                  | полный гейт: 320/768/1024/1440 + 200%, light/dark, overflow, widow/orphan, последняя строка ≥50%/≥2 слов; H1/H2/hero/CTA; независимо от Tier                     |
 | `.github/pull_request_template.md`     | `Typography: checked 320/768/1024/1440 + 200%` / `No typography change`; overflow/widow/порог                                                                    |
@@ -42,7 +42,7 @@ Memos 105/106 — коммит ветки f40d541, не base `main@b0d62d4`.
 - **Шкала.** XL 34–36 / 46 / 56 / 48 / 60; L 32 / 44 / 48 / 48 / 48;
   XL ≥ L на каждой ширине. 320: `clamp(2.125rem, 10.5vw, 2.25rem)` — 34 px
   до 343, 36 px с 343; 35–36 сразу на 320 переполняют бокс 288 px. 1024:
-  48 px в 8/12, fallback 42 px в 7/12. 1440: 60 px, 3 строки. Owner B —
+  48 px в 8/12, 3 строки. 1440: 60 px, 3 строки. Owner B —
   `copy-decisions.md`.
 - **`nowrap` на «Секонд-хенд» убран.** На 200% группа 798–958 px не влезает
   в бокс 783; перенос по дефису и `overflow-wrap` разрешён, горизонтального
@@ -65,7 +65,7 @@ Memos 105/106 — коммит ветки f40d541, не base `main@b0d62d4`.
 
 | Команда                                                             | Exit | Результат                                                           |
 | ------------------------------------------------------------------- | ---: | ------------------------------------------------------------------- |
-| link-check по 18 md, включая brief и 6 memo                         |    0 | 151 относительная ссылка, 0 битых; было 127/3                       |
+| link-check по 18 md, включая brief и 6 memo                         |    0 | 156 относительных ссылок, 0 битых; было 127/3                       |
 | `npx prettier --check --ignore-path /dev/null` (12 файлов без memo) |    0 | clean                                                               |
 | `node scripts/check-public-repo.mjs`                                |    0 | 1032 tracked files, no secrets/PII                                  |
 | `git diff --check b0d62d4...HEAD`                                   |    0 | clean                                                               |
@@ -80,44 +80,46 @@ Memos 105/106 — коммит ветки f40d541, не base `main@b0d62d4`.
 
 ## AC
 
-| Finding                               | Итог | Доказательство                                                |
-| ------------------------------------- | ---- | ------------------------------------------------------------- |
-| D1 шкала XL ≥ L                       | PASS | XL 34–36/46/56/48/60; L 32/44/48/48/48                        |
-| D2 убрать `nowrap`, 200% без overflow | PASS | typography §2, toolbox §2, memo update                        |
-| D3/S2/C1 гейт 4 ширины + 200%         | PASS | DoD, PR-шаблон, toolbox, skill                                |
-| D4 decision 60/3 vs 72/5              | PASS | `copy-decisions.md`, `typography.md` §1                       |
-| D5 320 / 34 px                        | PASS | clamp 34→36; 35–36 overflow 6–15 px                           |
-| D6 рабочий line-box                   | PASS | skill snippet + `layout.spec` паттерн                         |
-| D7 §9 — эвристика                     | PASS | §9: «эвристика, не абсолют»                                   |
-| D8 H1 1024 — PBI-9                    | PASS | `copy-decisions.md`, typography                               |
-| D9 синхронизация                      | PASS | typography/toolbox/DoD/report                                 |
-| S1 brief 3 ссылки                     | PASS | `../../reviews`; 151/0                                        |
-| S2 полный гейт                        | PASS | DoD/PR: overflow, widow, ≥50%/≥2                              |
-| S3 base SHA                           | PASS | `main@b0d62d4`; f40d541 — ветка                               |
-| S4 typography:49                      | PASS | NBSP-решение + update memo                                    |
-| S5 §9 без механики                    | PASS | ссылки на toolbox/typography                                  |
-| S6 RACI                               | PASS | «предложение до skill-PR»; Auditor                            |
-| S7 H2/Display M                       | PASS | H1/H2/hero/CTA в DoD/PR                                       |
-| S8 Playwright planned                 | PASS | §6: целевой; сейчас только CTA                                |
-| S9 report/PR body                     | PASS | 18 md, 6 memo, checks                                         |
-| S10 memo prettier                     | PASS | known, не гейт                                                |
-| C2 NBSP-решение                       | PASS | `copy-decisions.md` + memo update                             |
-| C3 widow/orphan                       | PASS | typography §3, toolbox §1                                     |
-| C4 severity                           | PASS | единая P1/P2/P3 в toolbox/skill                               |
-| C5 skill read-only                    | PASS | evidence возвращается, не пишется                             |
-| C6 дубли                              | PASS | §9 смысл; toolbox механика; typography шкала                  |
-| CW P2-2 orphan                        | PASS | orphan — только первая строка; widow — последняя              |
-| CW P2-5 переносы                      | PASS | §9: по умолчанию нет; 200% + overflow + evidence/Designer     |
-| CW P2-5 последняя строка              | PASS | порог §3 typography: ≥2 слов и ≥50%; §9 ссылается             |
-| CW P3 RACI NBSP                       | PASS | значение — Copywriter; механика/placement — Designer/Frontend |
-| CW P3 content/README/33px/co-owner    | PASS | 33 px убран; toolbox owner Designer; ссылки проверены         |
+| Finding                               | Итог    | Доказательство                                                |
+| ------------------------------------- | ------- | ------------------------------------------------------------- |
+| D1 шкала XL ≥ L                       | PASS    | XL 34–36/46/56/48/60; L 32/44/48/48/48                        |
+| D2 убрать `nowrap`, 200% без overflow | PASS    | typography §2, toolbox §2, memo update                        |
+| D3/S2/C1 гейт 4 ширины + 200%         | PASS    | DoD, PR-шаблон, toolbox, skill                                |
+| D4 decision 60/3 vs 72/5              | PASS    | `copy-decisions.md`, `typography.md` §1                       |
+| D5 320 / 34 px                        | PASS    | clamp 34→36; 35–36 overflow 6–15 px                           |
+| D6 line-box snippet                   | PARTIAL | snippet даёт ширины/верх; helper ≥2/СЕКОНД — H1 UI-PBI        |
+| D7 §9 — эвристика                     | PASS    | §9: «эвристика, не абсолют»                                   |
+| D8 H1 1024 — PBI-9                    | PASS    | fixed 48/8, 3 строки (592/583/403); 42/7 superseded           |
+| D9 синхронизация                      | PASS    | typography/toolbox/DoD/report                                 |
+| S1 brief 3 ссылки                     | PASS    | `../../reviews`; 156/0                                        |
+| S2 полный гейт                        | PASS    | DoD/PR: overflow, widow, ≥50%/≥2                              |
+| S3 base SHA                           | PASS    | `main@b0d62d4`; f40d541 — ветка                               |
+| S4 typography:49                      | PASS    | NBSP-решение + update memo                                    |
+| S5 §9 без механики                    | PASS    | ссылки на toolbox/typography                                  |
+| S6 RACI                               | PASS    | «предложение до skill-PR»; Auditor                            |
+| S7 H2/Display M                       | PASS    | H1/H2/hero/CTA в DoD/PR                                       |
+| S8 Playwright planned                 | PASS    | §6: целевой; сейчас только CTA                                |
+| S9 report/PR body                     | PASS    | 18 md, 6 memo, checks                                         |
+| S10 memo prettier                     | PASS    | known, не гейт                                                |
+| C2 NBSP-решение                       | PASS    | `copy-decisions.md` + memo update                             |
+| C3 widow/orphan                       | PASS    | typography §3, toolbox §1                                     |
+| C4 severity                           | PASS    | единая P1/P2/P3 в toolbox/skill                               |
+| C5 skill read-only                    | PASS    | evidence возвращается, не пишется                             |
+| C6 дубли                              | PASS    | §9 смысл; toolbox механика; typography шкала                  |
+| CW P2-2 orphan                        | PASS    | orphan — только первая строка; widow — последняя              |
+| CW P2-5 переносы                      | PASS    | §9: по умолчанию нет; 200% + overflow + evidence/Designer     |
+| CW P2-5 последняя строка              | PASS    | порог §3 typography: ≥2 слов и ≥50%; §9 ссылается             |
+| CW P3 RACI NBSP                       | PASS    | значение — Copywriter; механика/placement — Designer/Frontend |
+| CW P3 content/README/33px/co-owner    | PASS    | 33 px убран; toolbox owner Designer; ссылки проверены         |
 
 ## Риски и остатки
 
 - H1 витрины всё ещё 72 px: PBI-9/H1 UI-PBI; exact-тест 1:1; 1024/200% —
-  в том же PR. 42 px на 1024 — fallback, 48/8 — основной.
+  в том же PR. 1024 — fixed 48/8, 3 строки; XL=L=48 обосновано шириной
+  hero 8/12. PBI-9: дата 29.11.2026, срок — до Planning Sprint 5;
+  board/backlog — SM, не автор docs.
 - Playwright line-box заголовков и 1024/1280 — цель H1 PR, не текущий CI.
 - Финальный RACI — `roles.md`, отдельный skill-PR; здесь предложение.
-- PR-шаблон ссылается на `main`; ссылки оживут после merge. Остальные
-  ссылки относительные и проверены.
+- PR-шаблон теперь repo-relative (`../docs/...`, `../.opencode/...`);
+  остальные ссылки относительные и проверены.
 - PR не мержить: автор ≠ ревьюер; нужен label `reviewed`.

@@ -20,7 +20,7 @@
    Проверить, что `ru.ts`, код, state/board, specs и `roles.md` не тронуты.
 2. **Merge squash** после label `reviewed`; автор не мержит. После merge —
    повторный `pnpm verify` на `main`.
-3. **H1 UI-PBI (PBI-9).** 60/3 на 1440, 48/8 на 1024 (fallback 42/7),
+3. **H1 UI-PBI (PBI-9, до Planning Sprint 5).** 60/3 на 1440, 48/8 на 1024, 3 строки,
    NBSP в `ru.ts`, `text-pretty`, без `nowrap`; exact-тест
    `MarketplacePage` — `[\s\u00A0]`; 1024/1280 и 200% — в Playwright.
 4. **QA-гейт.** Line-box/screenshot 320/768/1024/1440 + 200%, light/dark;
@@ -31,8 +31,8 @@
 
 ## Открытые вопросы
 
-- **1024: 48/8 vs 42/7.** Основной — 48 px в 8/12; 42 px в 7/12 —
-  fallback H1 PR. Owner B зафиксирован в `copy-decisions.md`.
+- **1024: 48/8, 3 строки.** Зафиксировано: 48 px в 8/12, 592/583/403;
+  42/7 больше не fallback. Owner B — `copy-decisions.md`.
 - **NBSP: значение vs рендер.** Принято значение в `ru.ts` как исключение
   (CSS не склеивает слова, responsive-переносы не выразить); memo 105 copy
   предлагал рендер. H1 PR применяет одно решение.
@@ -43,10 +43,10 @@
 
 ## Evidence
 
-- `report.md` — таблица проверок: link-check 151/0 (18 md, brief + 6 memo),
+- `report.md` — таблица проверок: link-check 156/0 (18 md, brief + 6 memo),
   prettier 12/12 без memo, check:public 1032, diff-check 0, slop 0.
 - 6 memo prettier — known: `.scrum` в `.prettierignore`, не гейт.
-- `typography.md` — 116 строк; toolbox — 127; skill — 92; лимиты 120/160/120.
+- `typography.md` — 120 строк; toolbox — 127; skill — 93; лимиты 120/160/120.
 - Сырой лог не коммитится: содержит абсолютные локальные пути.
 - CI — [PR checks](https://github.com/seshmonke/localhand/pull/105/checks).
 - PR #105 открыт; merge — после `reviewed`, автор не мержит.

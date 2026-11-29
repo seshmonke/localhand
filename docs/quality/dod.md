@@ -53,9 +53,9 @@ PBI Done, только если:
 - [ ] A11y: клавиатура, фокус, labels, контраст; axe чист на изменённых
       страницах.
 - [ ] Display-заголовки (H1/H2, hero, CTA-заголовки) прошли
-      line-box/скриншоты 320/768/1024/1440, light/dark, 200% text zoom:
-      нет overflow, висячих предлогов/союзов, widow/orphan; последняя
-      строка ≥ 50% ширины и ≥ 2 слов; лимиты §9 — эвристика. Пункт
+      line-box/скриншоты 320/768/1024/1440, light/dark, 200% page + text zoom:
+      нет overflow, висячих предлогов/союзов, widow/orphan; дефисные слова
+      целы; число строк — §9; последняя строка ≥ 50% ширины и ≥ 2 слов. Пункт
       действует независимо от Tier — [typography.md](../design/typography.md),
       [toolbox](../design/typography-toolbox.md),
       [skill](../../.opencode/skills/typography/SKILL.md).
