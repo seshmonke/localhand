@@ -24,8 +24,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3c/handoff.md`. Worktree, ветк�
 ## Осталось
 
 - Следующий шаг: review PR #95, merge; после merge — `pnpm verify`.
-- Push из рабочей сессии не выполнен: shell permission denied; ветка
-  осталась локальной, HEAD — `git rev-parse HEAD` в evidence/.
+- Ветка запушена; PR #95: https://github.com/seshmonke/localhand/pull/95.
 - Evidence: [evidence/](evidence/).
 - Что не делать: не менять значения/поведение этих экранов в PR; не
   трогать admin products (d1/d2), cart/auth/storefront, shared/SMS/
