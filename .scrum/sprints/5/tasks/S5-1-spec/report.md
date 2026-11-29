@@ -27,7 +27,8 @@
 - `openspec validate 08-order-lifecycle --strict` — **valid**;
   `openspec validate --all --strict` — **10/10**; links **7/7**;
   prettier — **clean**; `git diff --check` — **clean**.
-- PR/commit: заполняется после push (см. handoff).
+- PR: **#112** https://github.com/seshmonke/localhand/pull/112;
+  spec-коммит **`2ae17dd`** (evidence-коммит — после этого отчёта).
 - Блокеров нет. Открытые вопросы: cancel/refund/`cancelled`, auto-
   delivered по CDEK, seller-deliver guard, actor id в истории, файл
   `docs/tasks/05-mvp-foundation.md` отсутствует в ветке.

@@ -12,7 +12,8 @@
 ## Состояние
 
 - Ветка: `task/08-order-lifecycle`; база — `main` (brief `8cf7073`).
-- Коммит/PR: заполняется после push; branch head — см. report.
+- PR: **#112** https://github.com/seshmonke/localhand/pull/112;
+  spec-коммит **`2ae17dd`**, evidence-коммит — после этого handoff.
 - Change: `openspec/changes/08-order-lifecycle/` — proposal, design,
   specs (`order-lifecycle`, `checkout-orders`), tasks, README.
 - Код не менялся; `openspec/specs/`, state/board, sprint.md не
