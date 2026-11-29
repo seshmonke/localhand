@@ -120,6 +120,9 @@
 
 ## P2
 
+- [ ] P2. **PBI-9**: H1 1024@200% last line «месте» — 1 слово (58%). Known exception from #106; нужно получить ≥2 слов или утвердить исключение в copywriting/typography. Owner: Frontend + Designer. Срок: Sprint 5. Источник: `copy-decisions.md`, `typography.md §3/§5`.
+- [ ] P2. **PBI-10**: page overflow 320/768@200% — catalog/how cards (390/794 px), H1/hero без overflow. Owner: Frontend + Designer. Срок: Sprint 5. Источник: #106 review, `copy-decisions.md`.
+- [ ] P2. **PBI-8**: `marketplace.sellers.point3` «Без комиссии с продаж» — обещание без подтверждённых условий; owner/legal, риск принят. Решить: подтвердить 0% в v1 или убрать строку. Owner: owner/legal. Срок: до публичного запуска. Источник: copy audit 102, `copy-decisions.md`.
 - [ ] P2. W2 behavior/owner/legal: кнопки категорий, захардкоженные stats,
   demo-ссылка, «Без комиссии»/«приведёт покупателей». Не T0 copy; решить
   поведение/допустимость с владельцем, затем PBI. Источник: W2 audit
