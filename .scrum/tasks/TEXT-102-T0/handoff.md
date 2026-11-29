@@ -1,47 +1,50 @@
 # Handoff: TEXT-102-T0 — copy audit P2/P3 (values-only)
 
-> **Context:** `status: ready-for-review` (review 103 addressed) ·
+> **Context:** `status: approved` (review 103 re-review) ·
 > `updated: 2026-11-29` · `owner: scrum-worker` ·
 > `sprint: — (post-sprint T0)` · `task: TEXT-102-T0` ·
 > `change: No spec change: copy only` · `tier: T0` · `base: a6c24fa` ·
-> links: [report](report.md) · [review 103](../../reviews/103-text-102-t0-copy.md) ·
+> links: [report](report.md) ·
+> [review 103-copy](../../reviews/103-text-102-t0-copy.md) ·
+> [re-review 103](../../reviews/103-text-102-t0.md) ·
 > [reply](evidence/review-103-reply.md) · [evidence](evidence/) ·
-> [audit](audit.md)
+> [audit](audit.md) · [PR #103](https://github.com/seshmonke/localhand/pull/103)
 
 ## Состояние
 
-- Ветка `task/TEXT-102-t0`; PR **#103**. Коммиты:
-  `8edbec2` brief+audit, `f2a7c6a` аудит P2/P3, `07ced95` первичная
-  запись PR, **`1f890b1` правки по review 103**, docs-коммит — head.
-- Review 103 (CHANGES, P2-1 + P3-1…P3-7) закрыт в `1f890b1`:
-  [reply](evidence/review-103-reply.md). P1 seller CTA и PBI не
-  тронуты.
-- Правки только значений и одной admin-fallback ветки:
-  `packages/i18n/src/resources/ru.ts` (65 значений к базе),
-  `apps/web/index.html` (`<title>` + `og:title`), allowlist, 16
-  test-файлов, 5 e2e-спеков, `payment-read.tsx` + `AdminOrderPage.tsx`
-  (paid-order fallback → `order.status.paid`).
-- Ключи/структура: 657 → 657, порядок идентичен. Новых ключей нет.
+- Ветка `task/TEXT-102-t0`, PR **#103**; head **`5804a6a`**, CI `verify`
+  **pass** (1m44s). Trace-закрытие review/доков — docs-коммит поверх;
+  значения не меняются.
+- Коммиты: `8edbec2` brief+audit, `f2a7c6a` аудит P2/P3, `07ced95`
+  первичная запись PR, `1f890b1` правки по review 103-copy,
+  `06c206a`/`5804a6a` report/handoff/evidence; review-артефакты
+  `103-text-102-t0-copy.md` и `103-text-102-t0.md` включены в ветку.
+- Review 103-copy (CHANGES, P2-1 + P3-1…P3-7) закрыт в `1f890b1`;
+  scrum re-review — **APPROVE**, P0/P1/P2 — 0:
+  [re-review](../../reviews/103-text-102-t0.md).
+- Правки: `ru.ts` (65 значений к базе = 9 P2 + 56 P3), `<title>` +
+  `og:title`, allowlist, 16 test-файлов, 5 e2e-спеков, 2-строчный
+  admin-fallback key-swap. Ключи/структура: 657 → 657, порядок
+  идентичен; новых ключей нет.
 
 ## Что проверять ревьюеру
 
 1. **P2-1:** `order.eyebrow` = «Заказ», `order.all` = «Все заказы» —
-   нейтральны и на buyer `OrderPage`, и на seller `AdminOrderPage`.
+   нейтральны и на buyer `OrderPage`, и на seller `AdminOrderPage`;
    `orders.title` остаётся «Мои заказы» для buyer.
-   `AdminOrdersPage.test.tsx` проверяет seller-ссылку «Все заказы».
-2. **P3-4:** order-paid fallback в `payment-read.tsx` и
-   `AdminOrderPage.tsx` использует `order.status.paid`; payment-бейдж
-   остаётся `payment.status.succeeded` = «Оплата прошла». Тест
-   fallback'а ждёт «Оплачен».
-3. **P3-6:** `og:title` = `<title>` («Local Hand — секонд-хенд, винтаж
-   и локальные бренды»), allowlist — снова 3 фрагмента.
-4. **Review-исключения:** `order.eyebrow`/`order.all` и `codeInvalid`/
-   `codeFormat` возвращены к базовым значениям; `confirmFailed` и
-   `hidden` — новые формулировки review; всё в
+2. **P3-4 / PBI-7 partial:** order-paid fallback в `payment-read.tsx:52`
+   и `AdminOrderPage.tsx:266` использует `order.status.paid`;
+   payment-бейдж остаётся `payment.status.succeeded` = «Оплата прошла».
+   Это T0-исключение: 2 строки, без поведения/ключей/API.
+3. **P3-6:** `og:title` = `<title>`, allowlist — 3 фрагмента.
+4. **Review-исключения:** 4 значения возвращены review 103
+   (`order.eyebrow`, `order.all`, `auth.error.codeInvalid`,
+   `auth.error.codeFormat`); P2 #8 `confirmFailed` — review-adjusted
+   (audit P2.7 → review 103 P3-3); всё в
    [values-diff](evidence/values-diff.txt).
-5. **Не ослаблены ли assertions:** targeted 94/94, web 284/284; где
-   fallback сменился, проверка уточнена до «Оплачен» (было «Оплата
-   прошла»).
+5. **Follow-up не в PR:** `delivery.legacy` buyer-facing «ПВЗ» —
+   audit-gap, P3 (Copywriter/W3); `admin.product.error.conflict` —
+   skip с доказательством.
 
 ## Как воспроизвести
 
@@ -73,6 +76,7 @@ e2e/axe evidence — [e2e.txt](evidence/e2e.txt),
 | Гейт | Результат |
 |---|---|
 | `pnpm verify` | 0 (web 284, i18n 4, shared 161, API 225+171 skipped, OpenSpec 9/9) |
+| CI `verify` PR #103 | pass @ `5804a6a` |
 | `check:i18n` | 0, 657 keys, baseline 0 |
 | e2e | 13/13 passed |
 | axe | 88 scans / 0 serious-critical (baseline 72/0 + payments 16/0) |
@@ -83,14 +87,11 @@ e2e/axe evidence — [e2e.txt](evidence/e2e.txt),
 
 ## Блокеры
 
-- Нет блокеров по коду/тексту.
-- Нужен повторный review не-автора и merge; `main` не трогался.
-- **Push:** `git push origin task/TEXT-102-t0` (без force) и
-  `--dry-run` отклонены песочницей (`Permission denied: shell`).
-  Коммиты `1f890b1` и `06c206a` — локальные; PR #103 обновится после
-  пуша человеком/координатором с доступом.
+- Нет. Merge — не автору; после label `reviewed` review-gate станет
+  зелёным. `main` не трогался.
 
 ## SHA
 
-- Аудит: `f2a7c6a`; review 103: `1f890b1`; docs: `06c206a`; head —
-  docs-коммит после этой правки (см. `git log -1`).
+- Аудит: `f2a7c6a`; review 103-copy: `1f890b1`; docs: `06c206a`,
+  `5804a6a`; trace-закрытие — docs-коммит поверх `5804a6a`
+  (см. `git log -1`). PR #103 обновлён, CI verify pass.

@@ -1,11 +1,12 @@
 # Report: TEXT-102-T0 — copy audit P2/P3 (values-only)
 
-> **Context:** `status: ready-for-review` (review 103 addressed) ·
+> **Context:** `status: approved` (review 103 re-review) ·
 > `updated: 2026-11-29` · `owner: scrum-worker` ·
 > `sprint: — (post-sprint T0)` · `task: TEXT-102-T0` ·
 > `change: No spec change: copy only` · `tier: T0` · `base: a6c24fa` ·
 > links: [brief](brief.md) · [audit](audit.md) ·
-> [review 103](../../reviews/103-text-102-t0-copy.md) ·
+> [review 103-copy](../../reviews/103-text-102-t0-copy.md) ·
+> [re-review 103](../../reviews/103-text-102-t0.md) ·
 > [editorial](../../reviews/102-editorial-system.md) ·
 > [content](../../../docs/design/content.md) ·
 > [evidence](evidence/) · [reply](evidence/review-103-reply.md) ·
@@ -13,17 +14,26 @@
 
 ## Итог для координатора
 
-- Ветка `task/TEXT-102-t0`; код-коммиты по аудиту **`f2a7c6a`** и по
-  review 103 **`1f890b1`**; docs-коммит — head после этого файла.
+- Ветка `task/TEXT-102-t0`, PR **#103**; head `5804a6a`, CI `verify`
+  pass. Trace-закрытие review/доков — docs-коммит поверх (значения не
+  меняются). Замержен не мной.
 - Первый review 103 дал **CHANGES: P2 — 1, P3 — 7**; все закрыты в
-  `1f890b1` ([reply](evidence/review-103-reply.md)). Не мержил.
-- Применено: **P2 — 9 ключей**; **P3 — 56 значений `ru.ts` + title
-  `index.html`**; 5 P3-ключей были no-op. `CONSIDER` P3.27 пропущен с
-  доказательством. `order.eyebrow`/`order.all` возвращены к нейтральным
-  значениям для seller-страницы; админский paid-fallback переведён на
-  `order.status.paid`.
-- Не тронуто: P1 `marketplace.sellers.cta`, PBI-1…7, `ScreenState kind`,
-  digital-скоуп, specs, остальные og-теги (`og:type`/`og:description`).
+  `1f890b1` ([reply](evidence/review-103-reply.md)); scrum re-review —
+  **APPROVE**, P0/P1/P2 — 0.
+- Применено: **65 значений = 9 P2 + 56 P3** + title `index.html`.
+  Сходимость: 5 P3-ключей были no-op, 3 статуса
+  `payment.status.pending/canceled/failed` уже совпадали, 4 значения
+  возвращены review 103 (`order.eyebrow`, `order.all`,
+  `auth.error.codeInvalid`, `auth.error.codeFormat`),
+  `checkout.error.deliveryRequired` оставлен по audit, `CONSIDER`
+  P3.27 `admin.product.error.conflict` пропущен с доказательством.
+- Не тронуто: P1 `marketplace.sellers.cta`, **PBI-1…6**,
+  `ScreenState kind`, digital-скоуп, specs, остальные og-теги
+  (`og:type`/`og:description`). **PBI-7 — частично**: принят T0-исключением
+  2-строчный key-swap `payment.status.succeeded` → `order.status.paid`
+  в admin order-paid fallback (`payment-read.tsx:52`,
+  `AdminOrderPage.tsx:266`), поведение/ключи/API не меняются; дедуп
+  buyer/admin-ярлыков остаётся.
 - `pnpm verify` **0**; `check:i18n` **0** (657 keys, baseline 0); web
   **284/284**, i18n **4/4**, shared **161/161**, API **225** (+171
   skipped); e2e **13/13**; axe **88/0** (baseline-подмножество 72/0 +
@@ -32,9 +42,8 @@
   a6c24fa` **0**.
 - Size: **296** строк (140+/156−) ≤ 600. Bundle: **−140 B raw /
   −140 B gzip** (не растёт).
-- Блокеров по коду нет. **Push отклонён песочницей**
-  (`Permission denied: shell`); коммиты `1f890b1`/`06c206a` локальные,
-  PR #103 обновится после пуша человеком с доступом.
+- Блокеров нет. Push выполнен (`origin/task/TEXT-102-t0` был на
+  `5804a6a`); PR #103 обновлён, CI verify pass. Merge — не автору.
 
 ## Ответ на review 103
 
@@ -51,7 +60,7 @@
 
 ## Что применено
 
-### P2 — 9 ключей (1:1 proposed)
+### P2 — 9 ключей (8 exact audit, #8 review-adjusted)
 
 | # | key | значение |
 |---|---|---|
@@ -62,7 +71,7 @@
 | 5 | `checkout.quoteError.dimensionsMissing` | У одного из товаров не указаны вес и габариты — доставку СДЭК для него не рассчитать. Уберите товар из корзины. |
 | 6 | `order.payment.unavailable.description` | Продавец не подключил приём платежей. Попробуйте позже. |
 | 7 | `order.payment.retryHint` | Можно попробовать снова. |
-| 8 | `order.payment.confirmFailed.description` | Неизвестно, прошла ли оплата. Повторите её: новый платёж не создаст второе списание. |
+| 8 | `order.payment.confirmFailed.description` | Неизвестно, прошла ли оплата. Повторите её: новый платёж не создаст второе списание. **review-adjusted:** audit P2.7 → review 103 P3-3 |
 | 9 | `marketplace.sellers.descriptionSecond` | Покупатели увидят магазин в общей витрине, а заказы — в кабинете. |
 
 ### P3 — 56 значений `ru.ts` + title `index.html`
@@ -111,10 +120,18 @@
   P3-6); `og:type` и `og:description` байт-в-байт как были:
   [index diff](evidence/index-html-allowlist.diff). `meta description`
   не менялся.
-- **PBI-1…7** (digital-скоуп, канал поддержки/продавца, дедуп ключей,
-  разделение buyer/admin-ключей) — не T0.
-- **Поведение/API/URL/test-id** вне правки admin-fallback: diff не
-  содержит других изменений кода.
+- **PBI-1…6** (ScreenState empty, digital-скоуп, анонимный checkout,
+  канал связи с продавцом, stats/категории/демо, поддержка) — не T0,
+  не менялись.
+- **PBI-7 — частично, принято как T0-исключение.** 2-строчный key-swap
+  `payment.status.succeeded` → `order.status.paid` в admin order-paid
+  fallback: `apps/web/src/components/admin/payment-read.tsx:52` и
+  `apps/web/src/pages/AdminOrderPage.tsx:266`. Причина: review 103 P3-4,
+  бейдж платежа и статус заказа — разные сущности; новый ключ не нужен.
+  Поведение, ключи, API, схема и authz не меняются; дедуп
+  buyer/admin-ярлыков остаётся в PBI-7.
+- **Поведение/API/URL/test-id** вне этого key-swap: diff не содержит
+  других изменений кода.
 
 ## Тесты и e2e
 
@@ -175,14 +192,19 @@ API :3000 (`SMS_PROVIDER=dev`, `PAYMENTS_PROVIDER=fake`,
    Это лексика, не решение о digital-скоупе: PBI-2 открыт.
 5. Lab LCP на dev выше бюджета — informational; preview-прогон не
    заявляю как CI/полевое доказательство.
+6. **`delivery.legacy`** (`ru.ts:243`) остаётся buyer-facing «ПВЗ»
+   («Город, ПВЗ и получатель не сохранены…») и рендерится в
+   `DeliverySummaryCard` для обеих ролей. Это audit-gap, **P3
+   follow-up** (Copywriter/W3): заменить на «пункт выдачи» для buyer
+   или разделить по роли. В этом PR значение не менялось.
 
 ## AC
 
 | AC | Итог | Доказательство |
 |---|---|---|
-| Значения 1:1 proposed; ключи/структура не менялись | PASS с review-исключениями | [values-diff](evidence/values-diff.txt), [keys](evidence/keys-unchanged.txt), [reply](evidence/review-103-reply.md) |
+| Значения audit applied (65 = 9 P2 + 56 P3); ключи/структура не менялись | PASS с review-исключениями (4 значения возвращены review 103; P2 #8 review-adjusted) | [values-diff](evidence/values-diff.txt), [keys](evidence/keys-unchanged.txt), [reply](evidence/review-103-reply.md) |
 | Тесты/e2e обновлены, assertions не ослаблены | PASS | 94/94, 284/284, 13/13 |
 | `pnpm verify` 0; `check:i18n` 0; e2e 13; axe 72/0 | PASS | [verify](evidence/verify.txt), [axe](evidence/axe-summary.txt) |
 | slop/motif values-only с exit/объяснением | PASS | [slop](evidence/slop-check-values.txt), [motif](evidence/motif-check-values.txt) |
 | Отчёт applied/skipped, size < 600, bundle | PASS | этот файл, [size](evidence/size.txt), [bundle](evidence/bundle-delta.txt) |
-| P1/PBI не тронуты; review 103 закрыт | PASS | [not-touched](evidence/not-touched.txt), [reply](evidence/review-103-reply.md) |
+| P1/PBI-1…6 не тронуты; PBI-7 partial (T0-исключение); review 103 закрыт | PASS | [not-touched](evidence/not-touched.txt), [reply](evidence/review-103-reply.md) |
