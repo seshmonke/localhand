@@ -1,0 +1,10 @@
+ M apps/web/src/components/admin/ProductFormFields.tsx
+ M apps/web/src/components/admin/product-errors.ts
+ M apps/web/src/components/admin/product-form.ts
+ M apps/web/src/pages/AdminProductFormPage.tsx
+ M packages/i18n/src/resources/ru.ts
+ M scripts/i18n-baseline.json
+?? .scrum/sprints/4/tasks/S4-3d1/evidence/
+?? apps/web/src/components/admin/ProductFormFields.test.tsx
+?? apps/web/src/components/admin/product-errors.test.ts
+?? apps/web/src/components/admin/product-form.test.ts

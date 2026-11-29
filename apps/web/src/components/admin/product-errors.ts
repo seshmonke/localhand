@@ -1,3 +1,4 @@
+import { t } from "@localhand/i18n";
 import { ApiError } from "../../lib/api.js";
 
 function isCode(error: unknown, code: string): boolean {
@@ -8,37 +9,37 @@ export function productErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     switch (error.code) {
       case "invalid_request":
-        return "Проверьте поля: название, цену, описание и ссылку на изображение.";
+        return t("admin.product.error.invalidRequest");
       case "shop_required":
-        return "Сначала создайте магазин: товары хранятся внутри магазина.";
+        return t("admin.product.error.shopRequired");
       case "shop_not_published":
-        return "Магазин ещё не опубликован. Опубликуйте магазин, чтобы публиковать товары.";
+        return t("admin.product.error.shopNotPublished");
       case "unauthorized":
-        return "Сессия истекла. Войдите снова.";
+        return t("common.sessionExpired.inline");
       case "not_found":
-        return "Товар не найден. Возможно, он был удалён.";
+        return t("admin.product.error.notFound");
       default:
         break;
     }
 
     if (error.status === 400) {
-      return "Проверьте поля: название, цену, описание и ссылку на изображение.";
+      return t("admin.product.error.invalidRequest");
     }
     if (error.status === 404) {
-      return "Товар не найден. Возможно, он был удалён.";
+      return t("admin.product.error.notFound");
     }
     if (error.status === 409) {
-      return "Сейчас товар нельзя изменить. Обновите страницу и попробуйте снова.";
+      return t("admin.product.error.conflict");
     }
     if (error.status === 401) {
-      return "Сессия истекла. Войдите снова.";
+      return t("common.sessionExpired.inline");
     }
     if (error.status >= 500) {
-      return "Сервис временно недоступен. Попробуйте ещё раз.";
+      return t("admin.product.error.server");
     }
   }
 
-  return "Не удалось сохранить товар. Проверьте соединение и попробуйте снова.";
+  return t("admin.product.error.saveNetwork");
 }
 
 export function productStatusErrorMessage(error: unknown): {
@@ -47,7 +48,7 @@ export function productStatusErrorMessage(error: unknown): {
 } {
   if (isCode(error, "shop_not_published")) {
     return {
-      message: "Магазин не опубликован. Опубликуйте магазин, чтобы публиковать товары.",
+      message: t("admin.product.error.statusShopNotPublished"),
       shopLink: true,
     };
   }

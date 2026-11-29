@@ -1,0 +1,2 @@
+S4-3d1 baseline after prune:
+findings 35 occurrences 39 deadKeys 0

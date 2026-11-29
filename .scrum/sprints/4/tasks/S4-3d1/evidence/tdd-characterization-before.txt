@@ -1,0 +1,8 @@
+$ git stash push  # pre-migration HEAD production files, catalog and baseline
+$ pnpm --filter @localhand/web exec vitest run --exclude "src/components/admin/{product-form,product-errors,ProductFormFields}.test.*"
+ Test Files  32 passed (32)
+      Tests  268 passed (268)
+
+$ pnpm --filter @localhand/web exec vitest run src/components/admin/product-form.test.ts src/components/admin/product-errors.test.ts src/components/admin/ProductFormFields.test.tsx   # characterization on HEAD
+ Test Files  3 passed (3)
+      Tests  9 passed (9)

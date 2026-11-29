@@ -1,0 +1,15 @@
+code+tests (baseline excluded):
+38	25	apps/web/src/components/admin/ProductFormFields.tsx
+13	12	apps/web/src/components/admin/product-errors.ts
+32	13	apps/web/src/components/admin/product-form.ts
+74	53	apps/web/src/pages/AdminProductFormPage.tsx
+100	0	packages/i18n/src/resources/ru.ts
+new tests:
+  50 apps/web/src/components/admin/ProductFormFields.test.tsx
+  68 apps/web/src/components/admin/product-form.test.ts
+  57 apps/web/src/components/admin/product-errors.test.ts
+ 175 total
+modified add+del: 257+103=360; new tests: 50+68+57=175; TOTAL: 535
+budget <600: pass; split: none
+
+baseline (data, excluded by PR size rule): 0 added / 540 deleted lines

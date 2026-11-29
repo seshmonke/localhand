@@ -1,3 +1,4 @@
+import { t } from "@localhand/i18n";
 import {
   PRODUCT_DESCRIPTION_MAX_LENGTH,
   PRODUCT_DIMENSION_MAX_CM,
@@ -80,10 +81,26 @@ function formatDimensionInput(value: number | null): string {
 }
 
 const DIMENSION_RULES = [
-  { field: "weightG", label: "Вес", unit: "г", max: PRODUCT_WEIGHT_MAX_G },
-  { field: "lengthCm", label: "Длина", unit: "см", max: PRODUCT_DIMENSION_MAX_CM },
-  { field: "widthCm", label: "Ширина", unit: "см", max: PRODUCT_DIMENSION_MAX_CM },
-  { field: "heightCm", label: "Высота", unit: "см", max: PRODUCT_DIMENSION_MAX_CM },
+  {
+    field: "weightG",
+    max: PRODUCT_WEIGHT_MAX_G,
+    error: (max: number) => t("admin.product.error.weightRange", { max }),
+  },
+  {
+    field: "lengthCm",
+    max: PRODUCT_DIMENSION_MAX_CM,
+    error: (max: number) => t("admin.product.error.lengthRange", { max }),
+  },
+  {
+    field: "widthCm",
+    max: PRODUCT_DIMENSION_MAX_CM,
+    error: (max: number) => t("admin.product.error.widthRange", { max }),
+  },
+  {
+    field: "heightCm",
+    max: PRODUCT_DIMENSION_MAX_CM,
+    error: (max: number) => t("admin.product.error.heightRange", { max }),
+  },
 ] as const;
 
 type DimensionField = (typeof DIMENSION_RULES)[number]["field"];
@@ -116,7 +133,7 @@ function parseDimensions(values: ProductFormValues, errors: ProductFieldErrors):
   for (const rule of DIMENSION_RULES) {
     const parsed = parseOptionalPositiveInteger(values[rule.field], rule.max);
     if (parsed === undefined) {
-      errors[rule.field] = `${rule.label} — целое число от 1 до ${rule.max} ${rule.unit}.`;
+      errors[rule.field] = rule.error(rule.max);
     } else {
       dimensions[rule.field] = parsed;
     }
@@ -132,24 +149,24 @@ export function parsePriceInput(raw: string): ParsedPrice {
   const normalized = raw.trim().replace(/\s+/g, "").replace(",", ".");
 
   if (normalized.length === 0) {
-    return { ok: false, error: "Введите цену." };
+    return { ok: false, error: t("admin.product.error.priceRequired") };
   }
 
   if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) {
     return {
       ok: false,
-      error: "Цена — число в рублях, до двух знаков после запятой, без минуса.",
+      error: t("admin.product.error.priceFormat"),
     };
   }
 
   const rubles = Number(normalized);
   if (!Number.isFinite(rubles)) {
-    return { ok: false, error: "Цена — число в рублях." };
+    return { ok: false, error: t("admin.product.error.priceNumber") };
   }
 
   const priceKopecks = rublesToKopecks(rubles);
   if (priceKopecks > PRODUCT_PRICE_MAX_KOPECKS) {
-    return { ok: false, error: "Слишком большая цена." };
+    return { ok: false, error: t("admin.product.error.priceMax") };
   }
 
   return { ok: true, priceKopecks };
@@ -163,13 +180,15 @@ export function validateProductForm(values: ProductFormValues): {
 
   const name = values.name.trim();
   if (name.length === 0) {
-    errors.name = "Введите название товара.";
+    errors.name = t("admin.product.error.nameRequired");
   } else if (name.length > PRODUCT_NAME_MAX_LENGTH) {
-    errors.name = `Название — до ${PRODUCT_NAME_MAX_LENGTH} символов.`;
+    errors.name = t("admin.product.error.nameMax", { max: PRODUCT_NAME_MAX_LENGTH });
   }
 
   if (values.description.length > PRODUCT_DESCRIPTION_MAX_LENGTH) {
-    errors.description = `Описание — до ${PRODUCT_DESCRIPTION_MAX_LENGTH} символов.`;
+    errors.description = t("admin.product.error.descriptionMax", {
+      max: PRODUCT_DESCRIPTION_MAX_LENGTH,
+    });
   }
 
   const price = parsePriceInput(values.price);
@@ -179,7 +198,7 @@ export function validateProductForm(values: ProductFormValues): {
 
   const imageUrl = values.imageUrl.trim();
   if (imageUrl.length > PRODUCT_IMAGE_URL_MAX_LENGTH) {
-    errors.imageUrl = `Ссылка на изображение — до ${PRODUCT_IMAGE_URL_MAX_LENGTH} символов.`;
+    errors.imageUrl = t("admin.product.error.imageMax", { max: PRODUCT_IMAGE_URL_MAX_LENGTH });
   }
 
   const dimensions = parseDimensions(values, errors);

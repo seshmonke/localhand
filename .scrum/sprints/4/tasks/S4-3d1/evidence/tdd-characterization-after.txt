@@ -1,0 +1,7 @@
+$ pnpm --filter @localhand/web test   # migrated
+ Test Files  35 passed (35)
+      Tests  277 passed (277)
+
+$ pnpm --filter @localhand/web exec vitest run src/components/admin/product-form.test.ts src/components/admin/product-errors.test.ts src/components/admin/ProductFormFields.test.tsx   # same characterization, migrated
+ Test Files  3 passed (3)
+      Tests  9 passed (9)

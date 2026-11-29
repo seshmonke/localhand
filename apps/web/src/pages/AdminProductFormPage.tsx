@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@localhand/ui";
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { Announcer, FormError } from "../components/FormField.js";
 import { ProductFormFields } from "../components/admin/ProductFormFields.js";
@@ -70,14 +71,15 @@ function replaceProductInList(queryClient: QueryClient, product: SellerProduct) 
 }
 
 function ShopRequiredState() {
+  const { t } = useTranslation();
   return (
     <ScreenState
       kind="empty"
-      title="Сначала создайте магазин"
-      description="Товары хранятся внутри магазина. Настройте магазин, а затем добавьте товар."
+      title={t("admin.product.form.shopRequired.title")}
+      description={t("admin.product.form.shopRequired.description")}
       action={
         <Link to="/admin/shop" className={buttonVariants({ variant: "outline" })}>
-          Настроить магазин
+          {t("admin.product.form.shopRequired.action")}
         </Link>
       }
     />
@@ -93,6 +95,8 @@ function ProductsLoadError({
   onRetry: () => void;
   next?: string;
 }) {
+  const { t } = useTranslation();
+
   if (error instanceof ApiError && error.status === 401) {
     return <SessionExpiredState next={next} />;
   }
@@ -100,25 +104,28 @@ function ProductsLoadError({
   return (
     <ScreenState
       kind="error"
-      title="Товары не загрузились"
-      description="Проверьте соединение и попробуйте снова."
-      action={<Button onClick={onRetry}>Повторить</Button>}
+      title={t("admin.product.form.loadError.title")}
+      description={t("common.connectionError")}
+      action={<Button onClick={onRetry}>{t("common.retry")}</Button>}
     />
   );
 }
 
 function BackToProducts() {
+  const { t } = useTranslation();
   return (
     <Link
       to="/admin/products"
       className="inline-flex min-h-11 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] underline decoration-[3px] underline-offset-4 hover:text-accent-red-text"
     >
-      <ArrowLeft aria-hidden="true" className="size-4" />К товарам
+      <ArrowLeft aria-hidden="true" className="size-4" />
+      {t("admin.product.form.backToProducts")}
     </Link>
   );
 }
 
 export function AdminProductNewPage() {
+  const { t } = useTranslation();
   const shopQuery = useSellerShopQuery();
   const shop = shopQuery.data?.shop ?? null;
 
@@ -129,9 +136,9 @@ export function AdminProductNewPage() {
           <BackToProducts />
           <PageHeader
             size="admin"
-            eyebrow="Кабинет продавца"
-            title="Новый товар"
-            description="Карточка сохранится черновиком. Опубликовать её можно, когда магазин опубликован."
+            eyebrow={t("admin.product.form.eyebrow")}
+            title={t("admin.product.form.new.title")}
+            description={t("admin.product.form.new.description")}
           />
         </Stack>
 
@@ -139,8 +146,8 @@ export function AdminProductNewPage() {
           {shopQuery.isPending ? (
             <ScreenState
               kind="loading"
-              title="Загружаем магазин"
-              description="Секунду — проверяем, готов ли кабинет к товарам."
+              title={t("admin.product.form.loading.shop.title")}
+              description={t("admin.product.form.loading.shop.description")}
             />
           ) : null}
 
@@ -158,6 +165,7 @@ export function AdminProductNewPage() {
 }
 
 function NewProductForm({ shopStatus }: { shopStatus: SellerShop["status"] }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [values, setValues] = useState<ProductFormValues>(emptyProductForm);
@@ -211,10 +219,10 @@ function NewProductForm({ shopStatus }: { shopStatus: SellerShop["status"] }) {
       <GridColumn span={8}>
         <Card as="form" noValidate onSubmit={handleSubmit} aria-labelledby="product-form-title">
           <h2 id="product-form-title" className="font-display text-2xl uppercase">
-            Данные товара
+            {t("admin.product.form.data.title")}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink/70">
-            Название и цена обязательны. Описание и ссылка на изображение — по желанию.
+            {t("admin.product.form.new.hint")}
           </p>
 
           <div className="mt-6">
@@ -232,7 +240,9 @@ function NewProductForm({ shopStatus }: { shopStatus: SellerShop["status"] }) {
               className="w-full sm:w-auto"
               disabled={createMutation.isPending}
             >
-              {createMutation.isPending ? "Создаём…" : "Создать товар"}
+              {createMutation.isPending
+                ? t("admin.product.form.creating")
+                : t("admin.product.form.create")}
             </Button>
             <Link
               to="/admin/products"
@@ -242,7 +252,7 @@ function NewProductForm({ shopStatus }: { shopStatus: SellerShop["status"] }) {
                 className: "w-full sm:w-auto",
               })}
             >
-              Отмена
+              {t("admin.product.form.cancel")}
             </Link>
           </div>
         </Card>
@@ -251,28 +261,28 @@ function NewProductForm({ shopStatus }: { shopStatus: SellerShop["status"] }) {
       <Sidebar>
         <Card tone="inverse">
           <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent-orange">
-            Что дальше
+            {t("admin.product.form.next.title")}
           </p>
           <ol className="mt-4 flex flex-col gap-4 text-sm leading-relaxed text-inverse-text/85">
             <li className="flex gap-4">
               <span aria-hidden="true" className="font-mono text-accent-green">
                 01
               </span>
-              Заполните название, цену и описание.
+              {t("admin.product.form.next.step1")}
             </li>
             <li className="flex gap-4">
               <span aria-hidden="true" className="font-mono text-accent-green">
                 02
               </span>
-              Сохраните карточку: она станет черновиком.
+              {t("admin.product.form.next.step2")}
             </li>
             <li className="flex gap-4">
               <span aria-hidden="true" className="font-mono text-accent-green">
                 03
               </span>
               {shopStatus === "published"
-                ? "Опубликуйте товар — он появится на витрине."
-                : "Опубликуйте магазин, затем товар."}
+                ? t("admin.product.form.next.step3.published")
+                : t("admin.product.form.next.step3.shopDraft")}
             </li>
           </ol>
           {shopStatus !== "published" ? (
@@ -280,7 +290,7 @@ function NewProductForm({ shopStatus }: { shopStatus: SellerShop["status"] }) {
               to="/admin/shop"
               className="mt-6 inline-flex min-h-11 items-center border-t-[3px] border-inverse-text/30 pt-4 font-mono text-[10px] uppercase tracking-wide underline decoration-[3px] underline-offset-4"
             >
-              Настроить магазин
+              {t("admin.product.form.shopSettings")}
             </Link>
           ) : null}
         </Card>
@@ -290,6 +300,7 @@ function NewProductForm({ shopStatus }: { shopStatus: SellerShop["status"] }) {
 }
 
 export function AdminProductEditPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const productId = Number(id);
   const validId = Number.isInteger(productId) && productId > 0;
@@ -306,13 +317,13 @@ export function AdminProductEditPage() {
           <BackToProducts />
           <PageHeader
             size="admin"
-            eyebrow="Кабинет продавца"
-            title="Редактирование товара"
+            eyebrow={t("admin.product.form.eyebrow")}
+            title={t("admin.product.form.edit.title")}
             description={
               <>
                 {product ? <p className="break-words font-semibold">{product.name}</p> : null}
                 <p className={product ? "mt-2" : undefined}>
-                  Сохраняются только изменённые поля. Публикация и скрытие — отдельными действиями.
+                  {t("admin.product.form.edit.description")}
                 </p>
               </>
             }
@@ -325,8 +336,8 @@ export function AdminProductEditPage() {
           ) : shopQuery.isPending ? (
             <ScreenState
               kind="loading"
-              title="Загружаем товар"
-              description="Секунду — ищем карточку в вашем магазине."
+              title={t("admin.product.form.loading.product.title")}
+              description={t("admin.product.form.loading.product.description")}
             />
           ) : shopQuery.isError ? (
             <ProductsLoadError
@@ -339,8 +350,8 @@ export function AdminProductEditPage() {
           ) : productsQuery.isPending ? (
             <ScreenState
               kind="loading"
-              title="Загружаем товар"
-              description="Секунду — ищем карточку в вашем магазине."
+              title={t("admin.product.form.loading.product.title")}
+              description={t("admin.product.form.loading.product.description")}
             />
           ) : productsQuery.isError ? (
             <ProductsLoadError
@@ -360,14 +371,15 @@ export function AdminProductEditPage() {
 }
 
 function ProductNotFoundState() {
+  const { t } = useTranslation();
   return (
     <ScreenState
       kind="empty"
-      title="Товар не найден"
-      description="Возможно, карточку удалили или ссылка устарела. Откройте список товаров магазина."
+      title={t("admin.product.form.notFound.title")}
+      description={t("admin.product.form.notFound.description")}
       action={
         <Link to="/admin/products" className={buttonVariants()}>
-          К списку товаров
+          {t("admin.product.form.notFound.action")}
         </Link>
       }
     />
@@ -375,6 +387,7 @@ function ProductNotFoundState() {
 }
 
 function EditProductForm({ product, shop }: { product: SellerProduct; shop: SellerShop }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [values, setValues] = useState<ProductFormValues>(() => productToForm(product));
   const [errors, setErrors] = useState<ProductFieldErrors>({});
@@ -409,7 +422,7 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
       setValues(productToForm(data.product));
       setErrors({});
       setFormError(null);
-      setAnnouncement("Изменения сохранены.");
+      setAnnouncement(t("admin.product.form.announce.saved"));
     },
     onError: (error) => {
       setFormError(productErrorMessage(error));
@@ -424,10 +437,10 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
       setStatusError(null);
       setAnnouncement(
         status === "published"
-          ? "Товар опубликован."
+          ? t("admin.product.form.announce.published")
           : status === "hidden"
-            ? "Товар скрыт."
-            : "Товар возвращён в черновик.",
+            ? t("admin.product.form.announce.hidden")
+            : t("admin.product.form.announce.draft"),
       );
     },
     onError: (error) => {
@@ -458,7 +471,7 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
 
     const changes = diffProduct(product, result.value);
     if (Object.keys(changes).length === 0) {
-      setAnnouncement("Изменений нет.");
+      setAnnouncement(t("admin.product.form.announce.noChanges"));
       return;
     }
 
@@ -479,10 +492,10 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
         <GridColumn span={8}>
           <Card as="form" noValidate onSubmit={handleSave} aria-labelledby="product-form-title">
             <h2 id="product-form-title" className="font-display text-2xl uppercase">
-              Данные товара
+              {t("admin.product.form.data.title")}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink/70">
-              Отправятся только поля, которые вы изменили.
+              {t("admin.product.form.edit.hint")}
             </p>
 
             <div className="mt-6">
@@ -500,7 +513,9 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
                 className="w-full sm:w-auto"
                 disabled={!isDirty || busy}
               >
-                {saveMutation.isPending ? "Сохраняем…" : "Сохранить изменения"}
+                {saveMutation.isPending
+                  ? t("admin.product.form.saving")
+                  : t("admin.product.form.save")}
               </Button>
               <Link
                 to="/admin/products"
@@ -510,13 +525,13 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
                   className: "w-full sm:w-auto",
                 })}
               >
-                К списку
+                {t("admin.product.form.backToList")}
               </Link>
             </div>
 
             {!isDirty ? (
               <p className="mt-4 font-mono text-[10px] uppercase tracking-wide text-ink/60">
-                Изменений нет
+                {t("admin.product.form.noChangesHint")}
               </p>
             ) : null}
           </Card>
@@ -529,7 +544,7 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
                 id="product-status-title"
                 className="font-mono text-[10px] uppercase tracking-[0.2em]"
               >
-                Статус
+                {t("admin.product.form.status.title")}
               </h2>
               <div className="mt-4">
                 <ProductStatusBadge status={product.status} />
@@ -540,12 +555,12 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
 
               {!shopPublished ? (
                 <p className="mt-4 border-l-[3px] border-accent-orange pl-2 text-sm leading-relaxed">
-                  Публикация доступна после публикации магазина.{" "}
+                  {t("admin.product.form.status.shopDraftNotice")}{" "}
                   <Link
                     to="/admin/shop"
                     className="inline-flex min-h-11 items-center font-semibold underline decoration-[3px] underline-offset-4 hover:text-accent-red-text"
                   >
-                    Настроить магазин
+                    {t("admin.product.form.shopSettings")}
                   </Link>
                 </p>
               ) : null}
@@ -557,14 +572,14 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
                     to="/admin/shop"
                     className="mt-2 inline-flex min-h-11 items-center font-mono text-[10px] uppercase tracking-wide underline decoration-[3px] underline-offset-4 hover:text-accent-red-text"
                   >
-                    Открыть настройки магазина
+                    {t("admin.product.form.openShopSettings")}
                   </Link>
                 ) : null}
               </div>
 
               {isDirty ? (
                 <output className="mt-4 block border-l-[3px] border-accent-orange pl-2 text-sm font-semibold leading-relaxed">
-                  Сначала сохраните изменения.
+                  {t("admin.product.form.status.saveFirst")}
                 </output>
               ) : null}
 
@@ -579,7 +594,9 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
                   }}
                   disabled={product.status === "published" || !shopPublished || isDirty || busy}
                 >
-                  {publishPending ? "Публикуем…" : "Опубликовать"}
+                  {publishPending
+                    ? t("admin.product.form.status.publishPending")
+                    : t("admin.product.form.status.publish")}
                 </Button>
 
                 <Button
@@ -593,7 +610,9 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
                   }}
                   disabled={product.status === "hidden" || isDirty || busy}
                 >
-                  {hidePending ? "Скрываем…" : "Скрыть"}
+                  {hidePending
+                    ? t("admin.product.form.status.hidePending")
+                    : t("admin.product.form.status.hide")}
                 </Button>
 
                 <Button
@@ -607,7 +626,9 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
                   }}
                   disabled={product.status === "draft" || isDirty || busy}
                 >
-                  {draftPending ? "Возвращаем…" : "Вернуть в черновик"}
+                  {draftPending
+                    ? t("admin.product.form.status.draftPending")
+                    : t("admin.product.form.status.draft")}
                 </Button>
               </div>
             </Card>
@@ -617,12 +638,12 @@ function EditProductForm({ product, shop }: { product: SellerProduct; shop: Sell
                 id="product-public-title"
                 className="font-mono text-[10px] uppercase tracking-[0.2em]"
               >
-                На витрине
+                {t("admin.product.form.public.title")}
               </h2>
               <p className="mt-4 text-sm leading-relaxed">
                 {product.status === "published" && shopPublished
-                  ? "Товар виден покупателям в вашем магазине."
-                  : "Товар не показывается покупателям, пока не опубликованы и магазин, и товар."}
+                  ? t("admin.product.form.public.visible")
+                  : t("admin.product.form.public.hidden")}
               </p>
             </Card>
           </Stack>
