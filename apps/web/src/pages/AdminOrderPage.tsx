@@ -262,9 +262,7 @@ function AdminOrderPaymentCard({
       {!loading && !error && payment === null ? (
         orderStatus === "paid" ? (
           <>
-            <p className="mt-4 text-sm font-semibold leading-relaxed">
-              {t("payment.status.succeeded")}
-            </p>
+            <p className="mt-4 text-sm font-semibold leading-relaxed">{t("order.status.paid")}</p>
             <p className="mt-2 text-xs leading-relaxed text-ink/60">
               {t("admin.order.payment.notFound")}
             </p>

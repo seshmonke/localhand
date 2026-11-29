@@ -315,7 +315,7 @@ describe("OrderPage", () => {
     ).toBeInTheDocument();
     expect(
       within(paymentSection).getByText(
-        "Неизвестно, прошла ли оплата. Повторите её: деньги не спишутся дважды.",
+        "Неизвестно, прошла ли оплата. Повторите её: новый платёж не создаст второе списание.",
       ),
     ).toBeInTheDocument();
     expect(within(paymentSection).queryByText(/Проверяем оплату/)).not.toBeInTheDocument();

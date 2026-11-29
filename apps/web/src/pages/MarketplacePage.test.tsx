@@ -57,7 +57,7 @@ describe("MarketplacePage storefront copy", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Секонд-хенд, винтаж и локальные бренды",
+        name: "Секонд-хенд, винтаж и локальные бренды в одном месте",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Витрина локальных магазинов")).toBeInTheDocument();

@@ -90,8 +90,8 @@ export const ru = {
   "auth.aside.point3": "Опубликовать магазин можно в кабинете, снять с витрины — в любой момент.",
   "auth.error.rateLimited": "Слишком много попыток входа. Подождите минуту и попробуйте снова.",
   "auth.error.phoneInvalid": "Нужен российский мобильный номер: 10 цифр после +7.",
-  "auth.error.codeFormat": "Код — шесть цифр.",
-  "auth.error.codeInvalid": "Код неверный или истёк. Отправьте его ещё раз.",
+  "auth.error.codeFormat": "Введите шесть цифр.",
+  "auth.error.codeInvalid": "Код неверный или истёк. Запросите новый код.",
   "auth.error.server": "Сервис временно недоступен. Попробуйте ещё раз.",
   "auth.error.requestNetwork": "Не удалось отправить код. Проверьте соединение и попробуйте снова.",
   "auth.error.verifyNetwork": "Не удалось проверить код. Проверьте соединение и попробуйте снова.",
@@ -160,7 +160,7 @@ export const ru = {
   "checkout.quoteError.generic":
     "Не удалось рассчитать доставку. Выберите другой пункт выдачи или попробуйте снова.",
   "order.back": "К заказам",
-  "order.eyebrow": "Мои заказы",
+  "order.eyebrow": "Заказ",
   "order.title": "Заказ №{{id}}",
   "order.status.new": "Новый",
   "order.status.payment_pending": "Ожидает оплаты",
@@ -181,7 +181,7 @@ export const ru = {
     "Оплатите заказ: деньги получит продавец напрямую. Если приём платежей не подключён, мы сообщим об этом.",
   "order.payment.confirmFailed.title": "Не удалось подтвердить оплату",
   "order.payment.confirmFailed.description":
-    "Неизвестно, прошла ли оплата. Повторите её: деньги не спишутся дважды.",
+    "Неизвестно, прошла ли оплата. Повторите её: новый платёж не создаст второе списание.",
   "order.payment.amount": "Сумма",
   "order.payment.returned": "Вы вернулись с оплаты. Проверяем платёж…",
   "order.payment.checking": "Проверяем оплату. Статус обновится автоматически.",
@@ -216,7 +216,7 @@ export const ru = {
   "order.next.title": "Что дальше",
   "order.next.description":
     "Продавец увидит заказ и подготовит его. Оплата проходит на странице ЮKassa, деньги поступают напрямую продавцу.",
-  "order.all": "Мои заказы",
+  "order.all": "Все заказы",
   "order.notFound.title": "Заказ не найден",
   "order.notFound.description":
     "Заказ виден только тому номеру, с которого его оформили. Проверьте, с каким номером вы вошли.",
@@ -388,7 +388,7 @@ export const ru = {
   "admin.delivery.history.loading": "Загружаем историю…",
   "admin.delivery.history.empty": "Событий пока нет.",
   "marketplace.hero.eyebrow": "Витрина локальных магазинов",
-  "marketplace.hero.title": "Секонд-хенд, винтаж и локальные бренды",
+  "marketplace.hero.title": "Секонд-хенд, винтаж и локальные бренды в одном месте",
   "marketplace.hero.lead":
     "Покупателю — секонд-хенд, винтаж, локальные бренды и цифровые товары. Продавцу — свой магазин и общая витрина.",
   "marketplace.hero.viewCatalog": "Смотреть каталог",
@@ -693,7 +693,7 @@ export const ru = {
   "admin.product.form.public.title": "На витрине",
   "admin.product.form.public.visible": "Товар виден покупателям в вашем магазине.",
   "admin.product.form.public.hidden":
-    "Товар виден покупателям, когда опубликованы и магазин, и товар.",
+    "Товар не виден покупателям, пока не опубликованы и магазин, и товар.",
   "admin.product.field.name": "Название",
   "admin.product.field.nameHint": "Так товар увидят покупатели. До {{max}} символов.",
   "admin.product.field.description": "Описание",

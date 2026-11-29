@@ -78,7 +78,7 @@ describe("PaymentReadStatus", () => {
       />,
     );
 
-    expect(screen.getByText("Оплата прошла")).toBeInTheDocument();
+    expect(screen.getByText("Оплачен")).toBeInTheDocument();
     expect(screen.queryByText("Оплата не начата")).not.toBeInTheDocument();
   });
 });

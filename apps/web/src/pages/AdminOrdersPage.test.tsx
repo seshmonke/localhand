@@ -382,7 +382,7 @@ describe("AdminOrderPage", () => {
         "Свяжитесь с покупателем по телефону и согласуйте передачу товара. Статус оплаты показан отдельно от статуса заказа.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Мои заказы" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Все заказы" })).toHaveAttribute(
       "href",
       "/admin/orders",
     );
@@ -472,7 +472,7 @@ describe("AdminOrderPage", () => {
     renderApp(["/admin/orders/42"]);
 
     const paymentSection = await screen.findByRole("region", { name: "Оплата" });
-    expect(await within(paymentSection).findByText("Оплата прошла")).toBeInTheDocument();
+    expect(await within(paymentSection).findByText("Оплачен")).toBeInTheDocument();
     expect(
       within(paymentSection).getByText("Платёж не найден. Показываем статус заказа."),
     ).toBeInTheDocument();
