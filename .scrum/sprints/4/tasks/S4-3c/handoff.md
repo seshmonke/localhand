@@ -23,7 +23,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3c/handoff.md`. Worktree, ветк�
 
 ## Осталось
 
-- Следующий шаг: push ветки и review/merge PR; после merge — `pnpm verify`.
+- Следующий шаг: review PR #95, merge; после merge — `pnpm verify`.
 - Push из рабочей сессии не выполнен: shell permission denied; ветка
   осталась локальной, HEAD — `git rev-parse HEAD` в evidence/.
 - Evidence: [evidence/](evidence/).

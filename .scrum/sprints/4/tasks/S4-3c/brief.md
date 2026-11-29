@@ -1,6 +1,6 @@
 # Brief: S4-3c — admin shop/shell copy to i18n catalog
 
-> **Context:** `status: pending` · `updated: 2026-11-28` · `owner: scrum-worker` ·
+> **Context:** `status: done` · `updated: 2026-11-29` · `owner: scrum-worker` ·
 > `sprint: 4` · `task: S4-3c` · `change: No spec change: i18n refactor` ·
 > links: [sprint](../../sprint.md) · [S4-2 brief](../S4-2/brief.md) ·
 > [text review](../../../../../docs/tasks/text-review.md)

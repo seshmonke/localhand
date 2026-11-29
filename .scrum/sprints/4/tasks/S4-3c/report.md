@@ -101,7 +101,7 @@ Lab LCP на dev превышает 2,5 с (`lab-lcp-over-budget`), это
   fake payments/delivery, `SMS_PROVIDER=dev`); axe dark-mode
   color-contrast изредка флакует на нетронутой `AdminOrderPage`.
 - Открытые треды: `#task-4`, `#spec` — вопросов нет.
-- Следующий шаг: review PR.
+- Следующий шаг: review PR #95.
 
 ## Блокеры
 
