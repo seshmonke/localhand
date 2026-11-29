@@ -15,9 +15,7 @@
   **PBI/behavior/owner/legal** (buyer 7, admin 8) — списки в
   [evidence/skipped-findings.md](evidence/skipped-findings.md).
 - Коммит **`5a47ee5`** (code+tests); evidence/report/handoff — отдельным
-  docs-коммитом этой ветки. Ветка `task/S4-3e-copy-edits` от `main@004182b`;
-  push отклонён средой (`Permission denied: shell`) — координатору
-  запушить и открыть PR.
+  docs-коммитом этой ветки. Ветка `task/S4-3e-copy-edits` от `main@004182b`; PR #99 открыт.
 - `pnpm verify` **0**; `check:i18n` **0** (baseline 0, 658 keys);
   web **284/284**; e2e **13 passed**; axe **72 scans / 0** serious/critical.
 - Slop: **0** на buyer/admin/all values. Motif: **MOTIF 0** во всех
@@ -25,7 +23,7 @@
 - Code+tests: **351** строка (170 added / 181 deleted, включая `ru.ts`) —
   ≤ 600, split buyer/admin не нужен.
 - Bundle: **−627 B raw / −158 B gzip** (−0.088% / −0.081%).
-- Блокеров нет; push/PR — см. handoff.
+- Блокеров нет; PR #99 открыт, Copywriter re-review в работе.
 - Doc change: `No doc change: copy only` (голос/глоссарий не менялись).
 
 ## Применено по ID

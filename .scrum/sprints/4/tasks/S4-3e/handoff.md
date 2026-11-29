@@ -21,9 +21,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3e/handoff.md`. Worktree, ветк�
 - Ветка: `task/S4-3e-copy-edits` от `main@004182b`.
 - Evidence: [evidence/](evidence/) — applied/skipped findings, values
   diff, check:i18n, verify, e2e, axe, slop/motif, size, bundle, grep.
-- PR #99: https://github.com/seshmonke/localhand/pull/99; push выполнен
-  (`Permission denied: shell`). Ветка и два коммита локальны; координатору
-  координатором.
+- PR #99: https://github.com/seshmonke/localhand/pull/99; ветка запушена.
 
 ## Осталось
 
