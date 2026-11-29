@@ -30,8 +30,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3d1/handoff.md`. Worktree, ветк
 ## Осталось
 
 - Следующий шаг: review PR #96, merge; после merge — `pnpm verify`.
-- PR #96: https://github.com/seshmonke/localhand/pull/96;
-  ветка и SHA `6dcc221` (docs `531eb5c`) доступны координатору локально.
+- PR #96: https://github.com/seshmonke/localhand/pull/96; ветка запушена.
 - Что не делать: не менять значения/поведение этих экранов в PR; не
   трогать admin products list/status/table (d2), shop/shell/guard,
   cart/auth/storefront, shared/SMS/`index.html`, state/board/specs.
