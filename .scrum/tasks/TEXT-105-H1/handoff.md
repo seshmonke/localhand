@@ -27,9 +27,9 @@ runtime; этот файл и evidence остаются.
     exception, PBI-10.
   - `docs/design/typography.md` — §3/§5 exception notes.
   - `brief.md` — freeze note.
-- Коммит: `<SHA>` (на базе `eb3851c`; code `c68ef26` + docs).
+- Коммит: `a919b0c` (на базе `eb3851c`; code `c68ef26` + docs).
 - PR: [#106](https://github.com/seshmonke/localhand/pull/106); base
-  `04a0e8d`, previous head `3887412`.
+  `04a0e8d`, previous head `3887412` → current `a919b0c`.
 - Evidence: [evidence/](evidence/).
 
 ## Осталось
