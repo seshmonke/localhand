@@ -1,0 +1,14 @@
+before 35 after 5 removed 30 added 0
+{
+  'apps/web/src/components/admin/ProductCards.tsx': 1,
+  'apps/web/src/components/admin/ProductStatusBadge.tsx': 6,
+  'apps/web/src/components/admin/ProductTable.tsx': 6,
+  'apps/web/src/pages/AdminProductsPage.tsx': 17
+}
+deadKeys before 0 after 0
+remaining:
+  apps/api/src/auth/sms/smsru.provider.ts template Local Hand: код подтверждения ${…}. Никому не сообщайте. 1
+  apps/api/src/delivery/shipment.service.ts string Не указан 3
+  packages/shared/src/contracts/order.ts string Новый 1
+  packages/shared/src/contracts/order.ts string Ожидает оплаты 1
+  packages/shared/src/contracts/order.ts string Оплачен 1

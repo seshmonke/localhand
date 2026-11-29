@@ -1,0 +1,5 @@
+web bundle (apps/web/dist/assets/index-*.js), zlib gzip level 6 (same method as S4-3d1)
+base (HEAD #96, production unchanged): index-CdSAztTa.js raw 707733 B / gzip 194752 B
+after S4-3d2: index-m4oBGoIJ.js raw 709893 B / gzip 194297 B
+delta: +2160 B raw (+0.305%) / -455 B gzip (-0.234%)
+budget ADR 0004: <= +10% and <= +20 KiB gzip -> pass

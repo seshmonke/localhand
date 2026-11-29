@@ -1,0 +1,4 @@
+S4-3d2 baseline before (HEAD #96):
+findings 35 deadKeys 0
+S4-3d2 baseline after prune:
+findings 5 deadKeys 0
