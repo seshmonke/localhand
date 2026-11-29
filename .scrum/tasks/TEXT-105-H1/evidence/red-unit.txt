@@ -305,4 +305,3 @@ Ignored nodes: comments, script, style
 Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
 
   × "pnpm recursive exec" failed in ./apps/web
-

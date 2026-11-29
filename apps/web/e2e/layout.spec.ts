@@ -86,36 +86,68 @@ type HeroLineExpectation = {
   /** Omit at 200 % text zoom: the break is allowed to avoid overflow. */
   texts?: string[];
   allowBrokenHyphen?: boolean;
+  /** Display widow rule: last line needs 2 words or 50 % of the measure. */
+  lastLine?: boolean;
 };
+
+const wideTextLines = ["Секонд-хенд, винтаж", "и локальные бренды", "в одном месте"];
 
 const heroLineExpectations: HeroLineExpectation[] = [
   {
     width: 320,
     height: 900,
     lines: 5,
-    fontSize: "36px",
+    fontSize: "34px",
     texts: ["Секонд-хенд,", "винтаж", "и локальные", "бренды", "в одном месте"],
+  },
+  {
+    width: 640,
+    height: 900,
+    lines: 3,
+    fontSize: "46px",
+    texts: wideTextLines,
+  },
+  {
+    width: 720,
+    height: 900,
+    lines: 3,
+    fontSize: "46px",
+    texts: wideTextLines,
   },
   {
     width: 768,
     height: 1024,
-    lines: 5,
-    fontSize: "60px",
-    texts: ["Секонд-хенд,", "винтаж", "и локальные", "бренды", "в одном месте"],
+    lines: 3,
+    fontSize: "56px",
+    texts: wideTextLines,
   },
   {
     width: 1024,
     height: 900,
     lines: 3,
     fontSize: "48px",
-    texts: ["Секонд-хенд, винтаж", "и локальные бренды", "в одном месте"],
+    texts: wideTextLines,
+  },
+  {
+    width: 1279,
+    height: 900,
+    lines: 3,
+    fontSize: "48px",
+    texts: wideTextLines,
+  },
+  {
+    width: 1280,
+    height: 900,
+    lines: 3,
+    fontSize: "60px",
+    texts: wideTextLines,
   },
   {
     width: 1440,
     height: 900,
     lines: 3,
     fontSize: "60px",
-    texts: ["Секонд-хенд, винтаж", "и локальные бренды", "в одном месте"],
+    texts: wideTextLines,
   },
 ];
 
@@ -133,11 +165,15 @@ async function expectHeroLineBoxes(
     .first()
     .evaluate((element) => {
       const column = element.parentElement;
-      if (!column) {
-        throw new Error("hero heading has no column");
+      const shell = element.closest("[data-page-shell]");
+      const section = element.closest("section");
+      if (!column || !shell || !section) {
+        throw new Error("hero heading has no column, shell or section");
       }
       const rect = element.getBoundingClientRect();
       const columnRect = column.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      const shellStyle = getComputedStyle(shell);
       const style = getComputedStyle(element);
       return {
         fontSize: style.fontSize,
@@ -149,15 +185,21 @@ async function expectHeroLineBoxes(
         right: rect.right,
         columnLeft: columnRect.left,
         columnRight: columnRect.right,
+        contentLeft: shellRect.left + Number.parseFloat(shellStyle.paddingLeft),
+        contentRight: shellRect.right - Number.parseFloat(shellStyle.paddingRight),
+        sectionClientWidth: section.clientWidth,
+        sectionScrollWidth: section.scrollWidth,
       };
     });
 
   const lines = groupHeroLines(await readHeroCharBoxes(page));
   const violations = findHeroLineViolations(lines, {
     expectedLines: expected.lines,
-    containerLeft: geometry.columnLeft,
-    containerRight: geometry.right,
+    containerLeft: geometry.contentLeft,
+    containerRight: geometry.contentRight,
     allowBrokenHyphen: expected.allowBrokenHyphen,
+    lastLine: expected.lastLine,
+    measureWidth: geometry.right - geometry.left,
   });
 
   expect(geometry.fontSize, `${label}: hero font size`).toBe(expected.fontSize);
@@ -166,8 +208,21 @@ async function expectHeroLineBoxes(
   expect(geometry.scrollWidth, `${label}: hero scrollWidth`).toBeLessThanOrEqual(
     geometry.clientWidth + 1,
   );
-  expect(geometry.left, `${label}: hero left edge`).toBeGreaterThanOrEqual(geometry.columnLeft - 1);
-  expect(geometry.right, `${label}: hero right edge`).toBeLessThanOrEqual(geometry.columnRight + 1);
+  expect(geometry.left, `${label}: hero left edge`).toBeGreaterThanOrEqual(
+    geometry.contentLeft - 1,
+  );
+  expect(geometry.right, `${label}: hero right edge`).toBeLessThanOrEqual(
+    geometry.contentRight + 1,
+  );
+  expect(geometry.columnLeft, `${label}: column left edge`).toBeGreaterThanOrEqual(
+    geometry.contentLeft - 1,
+  );
+  expect(geometry.columnRight, `${label}: column right edge`).toBeLessThanOrEqual(
+    geometry.contentRight + 1,
+  );
+  expect(geometry.sectionScrollWidth, `${label}: hero section scrollWidth`).toBeLessThanOrEqual(
+    geometry.sectionClientWidth + 1,
+  );
   expect(violations, `${label}: hero line-box violations`).toEqual([]);
 
   if (expected.texts) {
@@ -178,6 +233,34 @@ async function expectHeroLineBoxes(
   }
 
   return { fontSize: geometry.fontSize, lines };
+}
+
+async function expectHeroPosterFits(page: Page, label: string): Promise<void> {
+  const poster = page.locator("[data-hero-poster]").first();
+  await expect(poster, `${label}: hero poster`).toBeVisible();
+
+  const geometry = await poster.evaluate((element) => {
+    const shell = element.closest("[data-page-shell]");
+    if (!shell) {
+      throw new Error("hero poster has no page shell");
+    }
+    const rect = element.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    const shellStyle = getComputedStyle(shell);
+    return {
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+      right: rect.right,
+      contentRight: shellRect.right - Number.parseFloat(shellStyle.paddingRight),
+    };
+  });
+
+  expect(geometry.scrollWidth, `${label}: poster scrollWidth`).toBeLessThanOrEqual(
+    geometry.clientWidth + 1,
+  );
+  expect(geometry.right, `${label}: poster inside content box`).toBeLessThanOrEqual(
+    geometry.contentRight + 1,
+  );
 }
 
 /**
@@ -235,6 +318,19 @@ function expectLineBoxAnalyzerControl(): void {
       containerRight: 1000,
     }),
   ).toEqual([]);
+
+  const widow = groupHeroLines([
+    ...synthetic("секонд-хенд, винтаж", 0, 0),
+    ...synthetic("сте", 48, 21),
+  ]);
+  expect(
+    findHeroLineViolations(widow, {
+      expectedLines: 2,
+      containerLeft: 0,
+      containerRight: 1000,
+      lastLine: true,
+    }),
+  ).toEqual(expect.arrayContaining([expect.stringContaining("widow")]));
 }
 
 async function expectHeaderControls(page: Page, label: string): Promise<void> {
@@ -552,25 +648,41 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
       screenshots.push(path);
     }
 
-    const hero1024 = heroLineExpectations.find((candidate) => candidate.width === 1024);
-    if (!hero1024) {
-      throw new Error("no hero line-box expectation for 1024px");
+    for (const width of [640, 720, 1024, 1279, 1280]) {
+      const expectation = heroLineExpectations.find((candidate) => candidate.width === width);
+      if (!expectation) {
+        throw new Error(`no hero line-box expectation for ${width}px`);
+      }
+      await page.setViewportSize({ width: expectation.width, height: expectation.height });
+      await page.goto("/");
+      await expect(
+        page
+          .getByRole("heading", { level: 1, name: /Секонд-хенд, винтаж и локальные бренды/ })
+          .first(),
+      ).toBeVisible();
+      await waitForStablePage(page);
+      await expectNoHorizontalOverflow(page, `catalog ${width}`);
+      heroLines[String(width)] = await expectHeroLineBoxes(page, `catalog ${width}`, expectation);
+      if (width >= 1024) {
+        await expectHeroPosterFits(page, `catalog ${width}`);
+      }
     }
-    await page.setViewportSize({ width: hero1024.width, height: hero1024.height });
-    await page.goto("/");
-    await expect(
-      page
-        .getByRole("heading", { level: 1, name: /Секонд-хенд, винтаж и локальные бренды/ })
-        .first(),
-    ).toBeVisible();
-    await waitForStablePage(page);
-    await expectNoHorizontalOverflow(page, "catalog 1024");
-    heroLines["1024"] = await expectHeroLineBoxes(page, "catalog 1024", hero1024);
 
-    for (const zoom of [
-      { width: 1024, height: 900, fontSize: "96px" },
-      { width: 1440, height: 900, fontSize: "120px" },
-    ]) {
+    // Page-level reflow is asserted where the hero owns the overflow (640,
+    // 1024, 1280, 1440). At 320/768 the remaining document overflow comes from
+    // catalog/how-it-works cards outside the H1 owns; the hero section itself
+    // is asserted by expectHeroLineBoxes. Rename deliberately: text zoom, not
+    // browser page zoom (P3 review).
+    const zoomCases = [
+      { width: 320, height: 900, fontSize: "68px", page: false, lastLine: false },
+      { width: 640, height: 900, fontSize: "92px", page: true, lastLine: false },
+      { width: 768, height: 1024, fontSize: "112px", page: false, lastLine: false },
+      { width: 1024, height: 900, fontSize: "96px", page: true, lastLine: true },
+      { width: 1280, height: 900, fontSize: "86px", page: true, lastLine: true },
+      { width: 1440, height: 900, fontSize: "86px", page: true, lastLine: true },
+    ];
+
+    for (const zoom of zoomCases) {
       await page.setViewportSize({ width: zoom.width, height: zoom.height });
       await page.goto("/");
       await expect(
@@ -582,12 +694,16 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
         document.documentElement.style.fontSize = "200%";
       });
       await waitForStablePage(page);
-      const key = `${zoom.width}@200`;
+      const key = `${zoom.width}@text-zoom-200`;
+      if (zoom.page) {
+        await expectNoHorizontalOverflow(page, `catalog ${key}`);
+      }
       heroLines[key] = await expectHeroLineBoxes(page, `catalog ${key}`, {
         width: zoom.width,
         height: zoom.height,
         fontSize: zoom.fontSize,
         allowBrokenHyphen: true,
+        lastLine: zoom.lastLine,
       });
       await page.evaluate(() => {
         document.documentElement.style.fontSize = "";

@@ -37,11 +37,14 @@ export type HeroLineRules = {
   containerLeft: number;
   /** At 200 % text zoom a hyphen break is allowed to avoid horizontal overflow. */
   allowBrokenHyphen?: boolean;
+  /** Enforce the display widow rule on the last line (2 words or 50 %). */
+  lastLine?: boolean;
+  /** Heading measure for the widow ratio; defaults to the content box. */
+  measureWidth?: number;
 };
 
 const LINE_TOLERANCE_PX = 2;
 const EDGE_TOLERANCE_PX = 1;
-const HANGING_WORD = /(?:^|[\s\u00A0])[A-Za-zА-Яа-яЁё]{1,2}[.,!?:;]?$/u;
 const BROKEN_HYPHEN_END = /(?:^|\s)секонд-$/iu;
 const BROKEN_HYPHEN_START = /^хенд\b/iu;
 
@@ -50,14 +53,34 @@ const BROKEN_HYPHEN_START = /^хенд\b/iu;
  * line does not continue the same source word. At 200 % text zoom
  * `overflow-wrap` may split a word; those fragments are not hanging words.
  */
-function endsWithHangingWord(line: HeroLine, next: HeroLine | undefined): boolean {
-  if (!HANGING_WORD.test(line.text.trim())) {
+function endsWithHangingWord(
+  line: HeroLine,
+  previous: HeroLine | undefined,
+  next: HeroLine | undefined,
+): boolean {
+  const text = line.text.trimEnd();
+  const match = /([A-Za-zА-Яа-яЁё]{1,2})[.,!?:;]?$/u.exec(text);
+  if (!match) {
     return false;
   }
+
+  // The short token continues on the next line: a broken word, not a word.
   if (next && next.startIndex === line.endIndex + 1) {
     return false;
   }
-  return true;
+
+  // A one/two-letter line that continues the previous line is a word tail.
+  if (match.index === 0 && previous && line.startIndex === previous.endIndex + 1) {
+    return false;
+  }
+
+  // A real hanging word starts a word: line start or after a space/NBSP.
+  if (match.index === 0) {
+    return true;
+  }
+
+  const before = text[match.index - 1];
+  return before !== undefined && /[\s\u00A0]/u.test(before);
 }
 
 /** One `Range` box per rendered character, read in the browser. */
@@ -154,7 +177,7 @@ export function findHeroLineViolations(lines: HeroLine[], rules: HeroLineRules):
       violations.push(`line ${index + 1} overflows left: ${line.left} < ${rules.containerLeft}`);
     }
 
-    if (endsWithHangingWord(line, lines[index + 1])) {
+    if (endsWithHangingWord(line, lines[index - 1], lines[index + 1])) {
       violations.push(`line ${index + 1} ends with a hanging word: "${text}"`);
     }
 
@@ -164,6 +187,20 @@ export function findHeroLineViolations(lines: HeroLine[], rules: HeroLineRules):
 
     if (!rules.allowBrokenHyphen && BROKEN_HYPHEN_START.test(text)) {
       violations.push(`line ${index + 1} breaks "Секонд-хенд" before "хенд": "${text}"`);
+    }
+  }
+
+  if (rules.lastLine && lines.length > 0) {
+    const last = lines.at(-1);
+    if (last) {
+      const words = last.text.trim().split(/\s+/u).filter(Boolean).length;
+      const measure = rules.measureWidth ?? rules.containerRight - rules.containerLeft;
+      const ratio = measure > 0 ? (last.right - last.left) / measure : 0;
+      if (words < 2 && ratio < 0.5) {
+        violations.push(
+          `last line is a widow: ${words} word(s), ${Math.round(ratio * 100)} % of measure: "${last.text.trim()}"`,
+        );
+      }
     }
   }
 

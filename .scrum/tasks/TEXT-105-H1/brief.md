@@ -7,6 +7,15 @@
 > [design memo](../../../reviews/105-hero-linebreak-designer.md) ·
 > [advice](../../../reviews/106-typographer-role-advice.md)
 
+> **Contract freeze 2026-11-29 (Designer + scrum review #106).** AC ниже
+> исторический; канон — [typography.md](../../../docs/design/typography.md)
+> §1–§5 и [copywriting §9](../../../docs/design/copywriting.md). Шкала:
+> 320 `clamp(2.125rem,10.5vw,2.25rem)` (34–36), 640 — 46, 768 — 56,
+> 1024 — 48, 1280/1440 — 60; 640+ — 3 строки, 320 — 5. NBSP — 3 в
+> `ru.ts`, `nowrap` на «Секонд-хенд» нет; 200 % text zoom — аварийный
+> перенос по дефису/`overflow-wrap`. Колонка — `lg:col-span-8` (не
+> `xl`), H1 — `text-pretty break-words`. PR #106, base `04a0e8d`.
+
 ## Objective
 
 Убрать висячие «И»/«В» и сироту «БРЕНДЫ» в H1 витрины. Owner выбрал

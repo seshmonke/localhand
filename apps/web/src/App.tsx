@@ -61,7 +61,7 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b-[3px] border-ink bg-paper">
-      <PageShell className="h-16 flex-row items-center justify-between gap-4 sm:h-20">
+      <PageShell className="min-h-16 flex-row flex-wrap items-center justify-between gap-4 sm:min-h-20">
         <Link
           to="/"
           className="inline-flex min-h-11 shrink-0 items-center font-display text-lg font-extrabold uppercase leading-none tracking-tight sm:text-xl"
@@ -71,7 +71,7 @@ function Header() {
 
         <nav
           data-header-nav=""
-          className="hidden items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"
+          className="hidden flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"
         >
           <Link
             className="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"

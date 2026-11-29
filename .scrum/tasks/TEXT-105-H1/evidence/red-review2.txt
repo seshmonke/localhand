@@ -1,0 +1,8 @@
+RED review #106 (before this fix; facts from the review):
+- P1 1280 poster: inner text scrollWidth 343 px vs container 314 px, «ИСТОРИЕЙ» hits.
+- P2.1 320: H1 right 316.64 px vs PageShell content right 304 px; 36 px / 301 px box.
+- P2.2 200% text zoom: page scrollWidth 1446 px at 1024, 1713 px at 1440;
+  H1 606 px at 320, 1005 px at 768.
+- P2.3 200% last line: 1440 «сте» (27 %, one word), 1024 «месте».
+- P2.4 768: 60 px / 5 lines vs gate 56 px / 3 lines.
+Prior round RED is kept in red-unit.txt and red-e2e.txt.

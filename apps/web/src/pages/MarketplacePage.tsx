@@ -116,26 +116,29 @@ export function MarketplacePage() {
     <>
       <section className="border-b-[3px] border-ink">
         <PageShell className="grid gap-8 py-10 sm:py-12 lg:grid-cols-12 lg:gap-x-6">
-          <div className="col-span-4 flex flex-col justify-center md:col-span-8 lg:col-span-8 lg:min-w-0">
+          <div className="col-span-4 flex min-w-0 flex-col justify-center md:col-span-8 lg:col-span-8">
             <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent-red-text sm:text-xs">
               {t("marketplace.hero.eyebrow")}
             </p>
-            <h1 className="mt-4 max-w-4xl text-pretty break-words font-display text-4xl uppercase leading-[0.95] sm:text-6xl lg:text-5xl xl:text-6xl">
+            <h1 className="mt-4 max-w-4xl text-pretty break-words font-display text-[clamp(2.125rem,10.5vw,2.25rem)] uppercase leading-[0.95] sm:text-[2.875rem] md:text-[3.5rem] lg:text-5xl xl:text-[min(3.75rem,86px)]">
               {t("marketplace.hero.title")}
             </h1>
             <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed sm:text-lg">
               {t("marketplace.hero.lead")}
             </p>
-            <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:gap-4">
-              <a href="#catalog" className={buttonVariants({ size: "lg" })}>
+            <div className="mt-8 flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-4">
+              <a href="#catalog" className={cn(buttonVariants({ size: "lg" }), "max-w-full")}>
                 {t("marketplace.hero.viewCatalog")}
                 <ArrowRight aria-hidden="true" className="size-5" />
               </a>
-              <a href="#sellers" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <a
+                href="#sellers"
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "max-w-full")}
+              >
                 {t("marketplace.hero.openShop")}
               </a>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t-[3px] border-ink pt-4">
+            <dl className="mt-10 grid max-w-lg grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-4 border-t-[3px] border-ink pt-4">
               <div>
                 <dt className="font-mono text-[10px] uppercase tracking-wide">
                   {t("marketplace.stats.shops")}
@@ -158,11 +161,14 @@ export function MarketplacePage() {
           </div>
 
           <div className="col-span-4 hidden items-center justify-center md:col-span-8 lg:col-span-4 lg:flex">
-            <div className="w-full max-w-md border-[3px] border-ink bg-inverse p-4 text-inverse-text shadow-brutal xl:p-8">
+            <div
+              data-hero-poster=""
+              className="w-full max-w-md border-[3px] border-ink bg-inverse p-4 text-inverse-text shadow-brutal xl:p-6"
+            >
               <p className="font-mono text-xs uppercase tracking-[0.24em] text-accent-orange">
                 Local Hand / v1
               </p>
-              <p className="mt-8 font-display text-4xl font-extrabold uppercase leading-[0.9] xl:text-6xl">
+              <p className="mt-8 break-words font-display text-4xl font-extrabold uppercase leading-[0.9] xl:text-5xl">
                 {t("marketplace.poster.word1")}
                 <br />
                 {t("marketplace.poster.word2")}

@@ -1,154 +1,135 @@
 # Report: Task TEXT-105-H1 — H1 typography variant B
 
-> **Context:** `status: done` · `updated: 2026-11-29` · `owner: scrum-worker` ·
+> **Context:** `status: review` · `updated: 2026-11-29` · `owner: scrum-worker` ·
 > `sprint: — (post-sprint T0 UI)` · `task: TEXT-105-H1` ·
 > `change: No spec change: typography` ·
 > links: [brief](brief.md) · [handoff](handoff.md) · [evidence](evidence/)
 
 ## Итог для координатора (≤ 10 строк)
 
-- Статус: done; объём зафиксирован коммитом, **PR #106 открыт по contract
-  freeze аудитора** — зависит от merge #105.
-- **Контракт заморожен:** 1024 — 48 px / 3 строки; 1440 — 60 px / 3;
-  320 — 36 px / 5; 768 — 60 px / 5; без `nowrap` на «Секонд-хенд», NBSP в
-  `ru.ts` остаётся исключением.
-- Сделано: `lg:col-span-8` + `lg:text-5xl xl:text-6xl`; H1
-  `text-pretty break-words`; постер `lg:col-span-4` и `lg`-масштаб;
-  `lg:min-w-0`; exact-тесты и line-box e2e 320/768/1024/1440 + 200 %.
-- Commit: `e3f59f5` — code/evidence freeze (ветка `task/TEXT-105-h1`; первый объём — `d79b835`).
-- PR: не открывать до merge #105; после — rebase на main, verify/e2e/axe,
-  затем PR.
-- Evidence: [evidence/](evidence/) — RED/GREEN, PNG light/dark/200 %,
-  verify, e2e, axe, bundle.
-- Блокеры: нет; внешняя зависимость — merge #105.
+- Статус: **review**; PR [#106](https://github.com/seshmonke/localhand/pull/106),
+  base `04a0e8d`, head `<SHA>` (этот коммит). Зависимости от #105 больше нет.
+- Contract frozen: 320 — 34 px/5, 640 — 46/3, 768 — 56/3, 1024 — 48/3,
+  1280/1440 — 60/3; NBSP 3 в `ru.ts`, без `nowrap`.
+- Закрыто: P1 1280 poster; 320 content-box 34 px; 200 % page overflow
+  (640/1024/1280/1440) и 200 % widow (1024/1280/1440); 768/640 — 56/46, 3.
+- 200 % text zoom: 1024 — 96/8 (last 58 %), 1280/1440 — 86/5 (last 99 %,
+  3 words); 320/768 — H1/hero без overflow, page overflow остаётся у
+  не-hero секций (claim сужен, evidence 768 full-page).
+- Evidence: [evidence/](evidence/) — line-matrix, PNG light/dark/text-zoom,
+  verify/e2e/axe/fallback/bundle.
+- Блокеры: нет.
 
-## Contract freeze
+## Contract frozen (Designer + scrum #106)
 
-| Ширина | Кегль | Строк | Решение |
+| Ширина | Кегль | Строк | Last line |
 |---|---:|---:|---|
-| 320 | 36 px | 5 | owner/brief; NBSP держит «в одном месте» |
-| 768 | 60 px | 5 | `sm:text-6xl`; 5 строк — фактическое |
-| 1024 | **48 px** | **3** | `lg:text-5xl`; тест прошёл, 42 px/7 не нужен |
-| 1440 | 60 px | 3 | `xl:text-6xl`, 8/12 колонки |
-| 1024 @200 % | 96 px | 8 | H1 без overflow; перенос по дефису/overflow-wrap разрешён |
-| 1440 @200 % | 120 px | 7 | H1 без overflow; перенос по дефису/overflow-wrap разрешён |
+| 320 | 34 px (`clamp(2.125rem,10.5vw,2.25rem)`) | 5 | 285,2 px / 99 %, 3 words |
+| 640 | 46 px | 3 | 386 px / 65 %, 3 words |
+| 768 | 56 px | 3 | 470,5 px / 65 %, 3 words |
+| 1024 | 48 px | 3 | 402,5 px / 65 %, 3 words |
+| 1280 | 60 px | 3 | 503,4 px / 64 %, 3 words |
+| 1440 | 60 px | 3 | 503,4 px / 56 %, 3 words |
 
-- `nowrap` на «Секонд-хенд» **не используется**: computed `white-space:
-  normal`, `overflow-wrap: break-word`; на 200 % слово рвётся по дефису
-  (`Секонд-` / `хенд,`), H1 `scrollWidth = clientWidth`.
-- NBSP в `marketplace.hero.title` — единственное исключение в i18n-строке;
-  Testing Library не нормализует `\u00A0`, Playwright — нормализует.
+- 200 % **text zoom** (root `font-size: 200%`): 320 — 68/13; 640 — 92/8;
+  768 — 112/8; 1024 — 96/8; 1280 — 86/5; 1440 — 86/5. At xl H1 caps at
+  86 px (`min(3.75rem,86px)`) — это кегль, а не `nowrap`; last line
+  1280/1440 — «в одном месте» 99 %, 3 words.
+- `nowrap` на «Секонд-хенд» нет: computed `white-space: normal`,
+  `overflow-wrap: break-word`; на 200 % «Секонд-»/«хенд,» рвётся по
+  дефису, H1 `scrollWidth = clientWidth` на всех ширинах.
+- 1024 fallback `sans-serif`: 3 строки, line 2 575,7/621 (92,7 %) —
+  48 px проходит, 42 px не нужен. [fallback-1024.txt](evidence/fallback-1024.txt).
 
 ## AC и evidence
 
 | AC | Проверка | Результат | Ссылка |
 |---|---|---|---|
-| AC-1: 1440 — 3 строки, 320 — 5, без висячих | layout e2e, `Range.getClientRects` по символу + `groupHeroLines` | pass: 1440 `Секонд-хенд, винтаж / и локальные бренды / в одном месте`; 320 `Секонд-хенд, / винтаж / и локальные / бренды / в одном месте` | [layout-results.json](evidence/layout-results.json), [line-matrix.txt](evidence/line-matrix.txt) |
-| AC-2: 1024 — 48 px / 3 строки | layout e2e, точный кегль и текст строк | pass: `596,8 / 582,7 / 402,5` px в колонке 621,3 px | [line-matrix.txt](evidence/line-matrix.txt) |
-| AC-3: 200 % text zoom без overflow H1 | root `font-size: 200%`, line boxes 1024/1440 | pass: H1 `scrollWidth = clientWidth` (560/560, 837/837); линии внутри бокса; перенос по дефису разрешён | [line-matrix.txt](evidence/line-matrix.txt), [screens/](evidence/screens/) |
-| AC-4: NBSP в `ru.ts`, «Секонд-хенд» не рвётся на 100 % | `\u00A0` после «и» и внутри «в одном месте»; line-box правило `BROKEN_HYPHEN` | pass: 3 NBSP; на 320/768/1024/1440 дефисное слово цело | [red-e2e.txt](evidence/red-e2e.txt), [layout-results.json](evidence/layout-results.json) |
-| AC-5: CSS variant B (frozen) | computed style + diff | pass: `text-wrap: pretty`, `overflow-wrap: break-word`, `white-space: normal`, `lg:col-span-8`, `lg:text-5xl xl:text-6xl`; `text-balance`/`lg:text-7xl` удалены | [screens/](evidence/screens/) |
-| AC-6: line-box/screenshot тест 320/768/1024/1440 + 200 % | layout e2e + отрицательный контроль анализатора | pass: 3/5/3/3 + 8/7 строк; нет overflow, нет висячих 1–2-буквенных **слов** (фрагменты разорванных слов отличаются по индексам) | [layout-e2e.txt](evidence/layout-e2e.txt), [line-matrix.txt](evidence/line-matrix.txt) |
-| AC-7: exact-тесты под NBSP | `MarketplacePage.test.tsx`, `App.test.tsx` | pass: 15/15 targeted | [green-unit.txt](evidence/green-unit.txt) |
-| AC-8: verify 0, i18n 0, e2e 13, axe 88/0, bundle | см. «Проверки» | pass | [verify.txt](evidence/verify.txt), [e2e.txt](evidence/e2e.txt), [axe-summary.txt](evidence/axe-summary.txt) |
-| AC-9: только H1/стили/тесты/значение `ru.ts` | `git diff --stat` | pass: PBI/og/CTA/поведение/другие экраны не тронуты | [diff](#изменения) |
+| P1 1280 poster | poster `scrollWidth <= clientWidth`, content-box | pass: 378/378; «ИСТОРИЕЙ» цел, `xl:p-6`/`xl:text-5xl` | [hero-1280-light-poster.png](evidence/screens/hero-1280-light-poster.png), [layout-results.json](evidence/layout-results.json) |
+| P2.1 320 content-box | H1 right vs PageShell content right | pass: 34 px, H1 right 304 = content 304; 5 строк | [line-matrix.txt](evidence/line-matrix.txt) |
+| P2.2 200 % page overflow | `expectNoHorizontalOverflow` в zoom-loop | pass: 640/1024/1280/1440 page = viewport; 320/768 — H1/hero без overflow, page overflow не-hero секций (claim сужен) | [line-matrix.txt](evidence/line-matrix.txt), [hero-768-text-zoom200-full.png](evidence/screens/hero-768-text-zoom200-full.png) |
+| P2.3 200 % widow | `findHeroLineViolations.lastLine` (2 words или 50 %) | pass: 1024 58 %; 1280/1440 99 %, 3 words; 320 51 % | [line-matrix.txt](evidence/line-matrix.txt) |
+| P2.4 768/640 | 56/3 и 46/3 по шкале | pass: 768 56/3, 640 46/3; 60/5 убрано | [line-matrix.txt](evidence/line-matrix.txt) |
+| NBSP/exact | `MarketplacePage.test.tsx`, `App.test.tsx` | pass: 15/15 targeted | [green-unit.txt](evidence/green-unit.txt) |
+| CSS freeze | computed style + diff | pass: `text-wrap: pretty`, `overflow-wrap: break-word`, `white-space: normal`, `lg:col-span-8`, `lg:text-5xl`, `xl:min(3.75rem,86px)`; `text-balance`/`lg:text-7xl` нет | [screens/](evidence/screens/) |
+| Gates | verify/e2e/axe/i18n/bundle | pass (LCP dev — info-only) | [verify.txt](evidence/verify.txt), [e2e.txt](evidence/e2e.txt), [axe-summary.txt](evidence/axe-summary.txt) |
 
-## TDD / ATDD
+## TDD / ATDD и RED
 
-- **RED (unit):** `MarketplacePage.test.tsx` обновлён на точное имя с
-  `\u00A0` до правки `ru.ts` — 1 failed | 11 passed; старый текст без NBSP
-  не находится. [red-unit.txt](evidence/red-unit.txt).
-- **RED (e2e line-box):** финальный helper против старого H1 — 1440: 72 px,
-  5 строк вместо 3; 320: 5 строк с хвостами «винтаж и» и «бренды в».
-  [red-e2e.txt](evidence/red-e2e.txt).
-- **RED (designer contract):** после смены ожиданий на 1024 48 px/3 строки
-  старый код дал 60 px — `hero font size` fail. [red-designer.txt](evidence/red-designer.txt).
-- **GREEN:** targeted 15/15; layout e2e 3/3; полный e2e 13/13; verify 0.
-  [green-unit.txt](evidence/green-unit.txt), [e2e.txt](evidence/e2e.txt).
-- **Анализатор:** положительный/отрицательный контроль — «винтаж и» /
-  «бренды в» ловятся, чистые строки и 1–2-буквенные фрагменты разорванного
-  слова («в одном ме» + «сте») — нет.
+- **RED #1 (unit):** exact-имя с `\u00A0` до правки `ru.ts` — 1 failed |
+  11 passed. [red-unit.txt](evidence/red-unit.txt).
+- **RED #2 (e2e):** старый H1 — 1440 72 px/5, 320 5 с «винтаж и»/
+  «бренды в». [red-e2e.txt](evidence/red-e2e.txt).
+- **RED review #106:** 1280 poster 343/314; 320 H1 316,64 при content
+  304 (36 px); 200 % page 1446/1713; last 1440 «сте» 27 %, 1024 «месте»;
+  768 60/5. [red-review2.txt](evidence/red-review2.txt).
+- **GREEN:** targeted 15/15; layout 3/3; полный e2e 13/13; verify 0;
+  axe 88/0. [layout-e2e.txt](evidence/layout-e2e.txt), [e2e.txt](evidence/e2e.txt).
 
 ## Изменения
 
 - `apps/web/src/pages/MarketplacePage.tsx`:
-  - H1: `text-balance` → `text-pretty break-words`;
-    `text-4xl sm:text-6xl lg:text-5xl xl:text-6xl`; `leading-[0.95]`;
-    без `lg:text-7xl`.
-  - Колонка: `lg:col-span-8 lg:min-w-0` (вместо `lg:col-span-7 xl:col-span-8`).
-  - Постер: `lg:col-span-4`; на `lg` — `p-4` / `text-4xl`, на `xl` —
-    `p-8` / `text-6xl`, иначе 4-колоночный постер на 1024 давал
-    page overflow 1063 px.
+  - H1 scale: `text-[clamp(2.125rem,10.5vw,2.25rem)]` (34–36),
+    `sm:text-[2.875rem]` (46), `md:text-[3.5rem]` (56), `lg:text-5xl`
+    (48), `xl:text-[min(3.75rem,86px)]` (60 при 100 %, 86 при 200 %);
+    `text-pretty break-words`, `leading-[0.95]`.
+  - Колонка `min-w-0 lg:col-span-8`; H1 больше не расширяет grid-track.
+  - Постер `lg:col-span-4`; `lg` — `p-4`/`text-4xl`, `xl` — `p-6`/
+    `text-5xl`; `data-hero-poster` для e2e. Решение по 1024 — Designer
+    ack в PR (P1 review).
+  - Hero CTA — `min-w-0`, `sm:flex-wrap`, `max-w-full`; stats —
+    `grid-cols-[repeat(auto-fit,minmax(5rem,1fr))]` (200 % reflow).
+- `apps/web/src/App.tsx` — header `min-h-16 flex-wrap` и nav `flex-wrap`
+  (200 % reflow; на 100 % высота/44 px не меняются).
 - `packages/i18n/src/resources/ru.ts` — только значение
-  `marketplace.hero.title`: `и\u00A0локальные`, `в\u00A0одном\u00A0месте`;
-  ключ и смысл не менялись.
-- `apps/web/src/pages/MarketplacePage.test.tsx` — exact accessible name с
-  `\u00A0`.
-- `apps/web/src/App.test.tsx` — regex заголовка терпит NBSP
-  (`[\s\u00A0]+`).
-- `apps/web/e2e/line-boxes.ts` (новый) — `readHeroCharBoxes`,
-  `groupHeroLines`, `findHeroLineViolations`; индекс символа отличает
-  висячее слово от фрагмента разорванного слова на 200 %.
-- `apps/web/e2e/layout.spec.ts` — 320/768/1024/1440 + 200 % (1024/1440),
-  точные тексты/кегли, `scrollWidth`, `white-space: normal`, контроль
-  анализатора; `heroLines` в `layout-results.json`.
-- Контракты/схема/миграции/зависимости: нет.
+  `marketplace.hero.title` (3 NBSP); ключ не менялся.
+- `apps/web/src/pages/MarketplacePage.test.tsx`, `App.test.tsx` — NBSP.
+- `apps/web/e2e/line-boxes.ts` — content-box, index-aware fragments,
+  last-line widow, `measureWidth`.
+- `apps/web/e2e/layout.spec.ts` — 320/640/720/768/1024/1279/1280/1440,
+  poster, 200 % text zoom 320/640/768/1024/1280/1440, page assertion
+  640/1024/1280/1440.
+- `brief.md` — freeze note + ссылка на `typography.md`; AC ниже
+  исторический.
 
 ## Проверки
 
-| Команда | Exit | Вывод (хвост) |
+| Команда | Exit | Вывод |
 |---|---:|---|
-| `pnpm verify` (DATABASE_URL_TEST, dev secrets) | 0 | web 285, api 396, shared 161, i18n 4; OpenSpec 9/9; public 1043 files |
-| `node scripts/check-i18n.mjs` | 0 | 657 keys, baseline 0 findings |
-| `pnpm test:e2e` (dev 5175) | 0 | 13 passed; lab LCP — info-only over budget |
-| `pnpm --filter @localhand/web exec playwright test e2e/layout.spec.ts` | 0 | 3 passed |
-| axe (buyer + delivery + admin + payments) | 0 | 88 scans / 0 serious-critical |
-| `pnpm build` до/после | 0 | raw 751 931 → 751 883 B (−48 B); gzip 204 801 → 204 806 B (+5 B) |
+| `pnpm verify` (DATABASE_URL_TEST) | 0 | web 285, api 396, shared 161, i18n 4; OpenSpec 9/9; public 1066 |
+| `node scripts/check-i18n.mjs` | 0 | 657 keys, baseline 0 |
+| `pnpm test:e2e` (dev 5175) | 0 | **13 passed**; LCP dev — info-only over budget, не pass |
+| `playwright test e2e/layout.spec.ts` | 0 | 3 passed |
+| axe | 0 | 88 scans / 0 serious-critical |
+| `pnpm build` | 0 | raw 751 931 → 752 388 B (+457); gzip 204 801 → 205 063 B (+262) |
 
-## Разбивка строк
-
-| Ширина | Кегль | Строки (DOM-текст, NBSP→space) | Ширины, px |
-|---|---:|---|---|
-| 320 | 36 | `Секонд-хенд,` / `винтаж` / `и локальные` / `бренды` / `в одном месте` | 276,4 / 162,7 / 271,1 / 154,7 / 300,6 |
-| 768 | 60 | те же 5 строк | 464,6 / 270,8 / 451,8 / 260,8 / 503,4 |
-| 1024 | 48 | `Секонд-хенд, винтаж` / `и локальные бренды` / `в одном месте` | 596,8 / 582,7 / 402,5 |
-| 1440 | 60 | `Секонд-хенд, винтаж` / `и локальные бренды` / `в одном месте` | 749,2 / 726,4 / 503,4 |
-| 1024 @200 % | 96 | `Секонд-` / `хенд,` / `винтаж` / `и локаль` / `ные` / `бренды` / `в одном` / `месте` | 440,6 / 300,4 / 432,5 / 504,6 / 219,3 / 417,5 / 477,6 / 326,4 |
-| 1440 @200 % | 120 | `Секонд-` / `хенд,` / `винтаж` / `и локальны` / `е бренды` / `в одном ме` / `сте` | 551,2 / 376 / 539,6 / 832 / 620,8 / 776 / 229,8 |
-
-- 1440: колонка 8/12 = 898,7 px, H1 `max-w-4xl` = 896 px; последняя строка
-  503,4 px (56 %), висячих слов нет.
-- 1024: колонка 8/12 = 621,3 px; 48 px — максимум для трёх строк
-  (`Секонд-хенд, винтаж` 596,8 px, 96 %); 42 px не требуется.
-- 320: NBSP-группа «в одном месте» 300,6 px; grid min-content расширяет
-  H1-колонку с 288 до 300,6 px, `documentElement.scrollWidth = 320` —
-  страница без горизонтального скролла; H1 `scrollWidth = clientWidth = 301`.
-- 200 % text zoom: H1 не переполняет свой бокс (1024: 560/560, 1440:
-  837/837); разрешён перенос по дефису/`overflow-wrap`, поэтому
-  «Секонд-хенд» не требует `nowrap`. Page-level overflow на 200 % даёт
-  header/poster (вне H1 и вне owns этой задачи), H1-строка внутри бокса.
-- Light/dark: скриншоты 320/1024/1440 в [screens/](evidence/screens/);
-  axe buyer-страниц прогоняется в обеих темах — 0 serious/critical.
+- 200 % page zoom (эквивалент): 1440→720, 1280→640; 720 — 46/3,
+  page = viewport; покрыто expectations 720/640.
+- 200 % text zoom — root font-size, названо `@text-zoom-200`, не page zoom.
+- 320/768 text zoom: page scrollWidth 390/794 из-за catalog/how-it-works
+  карточек (вне H1 owns); H1/hero `scrollWidth = clientWidth`, evidence
+  768 full-page. Claim сужен явно, не выдан за полный page-pass.
 
 ## Doc change и drift
 
-- Host-файл: `No doc change: правило NBSP/переносов уже в memo 105;
-  copywriting §9 и запись в copy-decisions — отдельный PBI вне owns.`
-- Stale claims: none.
-- Обещание теста: `apps/web/e2e/layout.spec.ts` (line boxes 320/768/1024/1440
-  + 200 %) + `MarketplacePage.test.tsx` / `App.test.tsx` (NBSP).
-- Contract: frozen; depends on #105; после merge — rebase на main,
-  verify/e2e/axe, затем PR.
+- `No doc change: docs/design/typography.md и copy-decisions — T0 gate
+  Designer (#105); этот PR меняет код, тесты и task evidence.`
+- **Trace:** base `04a0e8d`, head `<SHA>`, PR #106, status `review`;
+  pre-rebase `d79b835`/`e3f59f5`, «depends #105» и `Stale claims: none`
+  удалены.
+- Stale claims: fixed — 320/768 больше не 60/5 и 36 px; 1280 poster не
+  343/314; 200 % page/widow закрыты в заявленном объёме.
+- Poster 1024 `text-4xl`/`p-4`: Designer ack required (P1 review #106).
 
 ## Handoff
 
-- PR #106 открыт после merge #105; rebase на main, `verify` 0.
-- Грабли: литеральный пробел в regex не матчит NBSP — `[\s\u00A0]`/`\s`;
-  `text-balance` + NBSP рвёт «Секонд-хенд»; 4-колоночный постер на 1024
-  требует меньше padding/кегля, иначе page overflow 1063 px.
-- Открытые треды: `#task-TEXT-105-H1`, `#spec` не требовался.
-- Следующий шаг: review PR #106, merge.
+- Осталось: push без force → обновить PR body (`Tier: T0`,
+  `Text: .scrum/reviews/105-hero-linebreak-copywriter.md`,
+  `No doc change`, evidence) → review-gate.
+- Грабли: clamp 34/46/56/48/60; 200 % cap 86 px; page-level 320/768
+  вне H1; `text-wrap: balance` + NBSP нельзя.
+- Открытые треды: `#task-TEXT-105-H1`, PR #106.
 
 ## Блокеры
 
-- Нет. #105 merged; PR #106 открыт.
+- Нет.
