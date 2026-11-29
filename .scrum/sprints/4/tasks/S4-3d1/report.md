@@ -118,7 +118,7 @@ Lab LCP на dev — информационный режим (`lab-lcp-over-budg
   `AdminProductFormPage` использует `useTranslation` в каждом
   подкомпоненте.
 - Открытые треды: `#task-4`, `#spec` — вопросов нет.
-- Следующий шаг: review PR (d1).
+- Следующий шаг: review PR #96, merge.
 
 ## Блокеры
 
