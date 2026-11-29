@@ -1,21 +1,24 @@
+import { t } from "@localhand/i18n";
 import type { ProductStatus } from "@localhand/shared";
 import { cn } from "@localhand/ui";
 
+// `AdminProductFormPage` reads `productStatusMeta[status].description` outside
+// a component, so the values are translated once at module scope.
 export const productStatusMeta = {
   draft: {
-    label: "Черновик",
+    label: t("admin.product.status.draft.label"),
     dot: "bg-accent-orange",
-    description: "Черновик виден только вам. Опубликуйте товар, чтобы он появился на витрине.",
+    description: t("admin.product.status.draft.description"),
   },
   published: {
-    label: "Опубликован",
+    label: t("admin.product.status.published.label"),
     dot: "bg-accent-green",
-    description: "Товар виден покупателям на витрине магазина.",
+    description: t("admin.product.status.published.description"),
   },
   hidden: {
-    label: "Скрыт",
+    label: t("admin.product.status.hidden.label"),
     dot: "bg-accent-red",
-    description: "Товар скрыт с витрины, но остаётся в кабинете.",
+    description: t("admin.product.status.hidden.description"),
   },
 } as const;
 

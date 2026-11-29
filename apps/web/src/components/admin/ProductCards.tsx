@@ -1,8 +1,11 @@
 import { formatRubles, kopecks, type SellerProduct } from "@localhand/shared";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ProductStatusBadge } from "./ProductStatusBadge.js";
 
 export function ProductCards({ products }: { products: SellerProduct[] }) {
+  const { t } = useTranslation();
+
   return (
     <ul className="grid gap-3 lg:hidden">
       {products.map((product) => (
@@ -28,7 +31,7 @@ export function ProductCards({ products }: { products: SellerProduct[] }) {
             to={`/admin/products/${product.id}`}
             className="mt-4 inline-flex min-h-12 w-full items-center justify-center border-[3px] border-ink px-3 font-mono text-[11px] uppercase tracking-[0.16em] hover:bg-ink hover:text-paper"
           >
-            Редактировать
+            {t("admin.product.list.cards.edit")}
           </Link>
         </li>
       ))}

@@ -1,25 +1,28 @@
 import { formatRubles, kopecks, type SellerProduct } from "@localhand/shared";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ProductStatusBadge } from "./ProductStatusBadge.js";
 
 export function ProductTable({ products }: { products: SellerProduct[] }) {
+  const { t } = useTranslation();
+
   return (
     <div className="hidden lg:block">
       <table className="w-full table-fixed border-collapse border-[3px] border-ink bg-paper">
-        <caption className="sr-only">Товары вашего магазина</caption>
+        <caption className="sr-only">{t("admin.product.list.table.caption")}</caption>
         <thead className="sticky top-0 z-10 bg-paper">
           <tr className="border-b-[3px] border-ink text-left font-mono text-[10px] uppercase tracking-[0.18em]">
             <th scope="col" className="w-[40%] px-3 py-3 xl:px-4">
-              Название
+              {t("admin.product.list.table.name")}
             </th>
             <th scope="col" className="w-[20%] px-3 py-3 xl:px-4">
-              Цена
+              {t("admin.product.list.table.price")}
             </th>
             <th scope="col" className="w-[22%] px-3 py-3 xl:px-4">
-              Статус
+              {t("admin.product.list.table.status")}
             </th>
             <th scope="col" className="w-[18%] px-3 py-3 xl:px-4">
-              Действия
+              {t("admin.product.list.table.actions")}
             </th>
           </tr>
         </thead>
@@ -45,7 +48,7 @@ export function ProductTable({ products }: { products: SellerProduct[] }) {
                   to={`/admin/products/${product.id}`}
                   className="inline-flex min-h-11 items-center border-[3px] border-ink px-2 font-mono text-[10px] uppercase tracking-[0.1em] whitespace-nowrap hover:bg-ink hover:text-paper xl:px-3 xl:tracking-[0.16em]"
                 >
-                  Изменить
+                  {t("admin.product.list.table.edit")}
                 </Link>
               </td>
             </tr>
