@@ -2,6 +2,7 @@ import { Button } from "@localhand/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { TriangleAlert } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { ApiError } from "../../lib/api.js";
 import { clearSellerQueries, useMeQuery } from "../../lib/queries.js";
@@ -17,6 +18,7 @@ function GuardFrame({ children }: { children: ReactNode }) {
 }
 
 function UnauthorizedRedirect({ next }: { next: string }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [cleared, setCleared] = useState(false);
 
@@ -36,7 +38,7 @@ function UnauthorizedRedirect({ next }: { next: string }) {
     return (
       <GuardFrame>
         <output aria-live="polite" className="block font-mono text-xs uppercase tracking-[0.2em]">
-          Проверяем сессию…
+          {t("admin.guard.checking")}
         </output>
       </GuardFrame>
     );
@@ -46,6 +48,7 @@ function UnauthorizedRedirect({ next }: { next: string }) {
 }
 
 export function AdminGuard() {
+  const { t } = useTranslation();
   const me = useMeQuery();
   const location = useLocation();
 
@@ -53,7 +56,7 @@ export function AdminGuard() {
     return (
       <GuardFrame>
         <output aria-live="polite" className="block font-mono text-xs uppercase tracking-[0.2em]">
-          Проверяем сессию…
+          {t("admin.guard.checking")}
         </output>
         <div aria-hidden="true" className="mt-6 space-y-3">
           <div className="h-3 w-2/3 bg-ink/20" />
@@ -72,17 +75,17 @@ export function AdminGuard() {
     return (
       <GuardFrame>
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-red-text">
-          Ошибка
+          {t("common.state.error")}
         </p>
         <h1 className="mt-3 font-display text-2xl uppercase leading-tight">
-          Не удалось проверить сессию
+          {t("admin.guard.error.title")}
         </h1>
         <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed">
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent-red" />
-          Проверьте соединение и попробуйте снова.
+          {t("common.connectionError")}
         </p>
         <Button className="mt-6" onClick={() => void me.refetch()}>
-          Повторить
+          {t("common.retry")}
         </Button>
       </GuardFrame>
     );

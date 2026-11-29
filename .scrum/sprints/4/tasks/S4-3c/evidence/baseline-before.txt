@@ -1,0 +1,6 @@
+S4-3c baseline before (main 43d5696 / S4-3b #94)
+findings 239 occurrences 275 deadKeys 0
+AdminShopPage 99 119
+AdminShell 10 10
+AdminGuard 5 6
+target total 114 135

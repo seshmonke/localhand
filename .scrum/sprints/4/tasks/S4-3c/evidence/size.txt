@@ -1,0 +1,6 @@
+apps/web/src/components/admin/AdminGuard.test.tsx 56 0
+apps/web/src/components/admin/AdminGuard.tsx 9 6
+apps/web/src/components/admin/AdminShell.tsx 11 9
+apps/web/src/pages/AdminShopPage.tsx 187 175
+packages/i18n/src/resources/ru.ts 123 0
+TOTAL code+tests add 386 del 190 sum 576 budget <600 true

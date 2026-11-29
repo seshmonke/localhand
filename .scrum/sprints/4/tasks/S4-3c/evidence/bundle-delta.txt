@@ -1,0 +1,4 @@
+base (main 43d5696, S4-3b #94): 694941 B raw / 192628 B gzip
+after S4-3c: 701434 B raw / 194530 B gzip
+delta: +6493 B raw (+0.934%) / +1902 B gzip (+0.987%)
+budget ADR 0004: <= +10% and <= +20 KiB gzip -> pass

@@ -1,0 +1,4 @@
+axe scans: 72
+serious/critical: 0
+all axe violations: 0
+source: apps/web/test-results/*/axe*results.json from e2e run 2026-11-29

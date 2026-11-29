@@ -1,0 +1,9 @@
+0d1aed86cb3f54207f1d8fbf9c427e4d8054993e feat(i18n): migrate admin shop shell and guard copy to ru catalog
+
+ apps/web/src/components/admin/AdminGuard.test.tsx |  56 ++
+ apps/web/src/components/admin/AdminGuard.tsx      |  15 +-
+ apps/web/src/components/admin/AdminShell.tsx      |  20 +-
+ apps/web/src/pages/AdminShopPage.tsx              | 362 ++++++------
+ packages/i18n/src/resources/ru.ts                 | 123 ++++
+ scripts/i18n-baseline.json                        | 684 ----------------------
+ 6 files changed, 386 insertions(+), 874 deletions(-)

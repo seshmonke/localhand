@@ -1,0 +1,6 @@
+$ pnpm --filter @localhand/web test   # before migration, HEAD production files + AdminGuard.test
+ Test Files  32 passed (32)
+      Tests  268 passed (268)
+
+Existing AdminShopPage.test.tsx covers: guard 401 redirect, create/publish/draft lock/blocked,
+shell logout, delivery city/PVZ/save/errors/debounce. Added AdminGuard error+retry test.
