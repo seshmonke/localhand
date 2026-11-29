@@ -1,0 +1,14 @@
+=== probe: temporary Cyrillic string outside the catalog (apps/web/src/lib/navigation.ts)
+$ node scripts/check-i18n.mjs
+i18n scan: 126 production files, 96 test files; 657 keys, 652 production usages
+cyrillic: 1 baselined findings / 1 occurrences; 35 allowlisted occurrences
+new i18n violations (move text to the catalog or allowlist):
+  + apps/web/src/lib/navigation.ts (string): Кириллица вне каталога
+[ELIFECYCLE] Command failed with exit code 1.
+PROBE_EXIT:1
+=== restored to HEAD
+$ node scripts/check-i18n.mjs
+i18n scan: 126 production files, 96 test files; 657 keys, 652 production usages
+cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 0 findings)
+RESTORE_EXIT:0

@@ -1,0 +1,8 @@
+bundle index-*.js (base main 756b42a, before S4-5):
+  raw 709743 B  assets/index-DFqvCTss.js
+  gzip 194098 B (gzip -c)
+bundle index-*.js (branch HEAD, after S4-5 a11y/split-brain):
+  raw 709706 B  assets/index-DGtI7CBY.js
+  gzip 194079 B (gzip -c)
+delta: raw -37 B (-0.005%), gzip -19 B (-0.010%)
+method: build i18n+web on base and branch; gzip -c of the entry chunk.

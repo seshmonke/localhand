@@ -1,0 +1,60 @@
+{
+  "kind": "lab",
+  "field_p75": false,
+  "generated_at": "2026-11-29T14:09:57.501Z",
+  "base": "http://127.0.0.1:4173",
+  "budget": {
+    "limit_ms": 2500,
+    "enforced": true,
+    "target": "preview-or-forced",
+    "catalog_met": true,
+    "checkout_met": true,
+    "order_met": true,
+    "note": "Enforced on the built preview bundle (or PERF_ENFORCE=1): every measured page must stay under the lab budget; a regression fails the run."
+  },
+  "runs": 5,
+  "viewport": "390x844 @2x mobile",
+  "conditions": {
+    "network": "CDP Slow 4G: 150 ms RTT, 1.6 Mbps down, 750 kbps up",
+    "cpu_throttling": "4x (CDP Emulation.setCPUThrottlingRate)",
+    "network_throttling": "CDP Network.emulateNetworkConditions (Lighthouse mobileSlow4G preset)",
+    "images": "placeholder blocks; no real product images",
+    "browser": "headless Chromium"
+  },
+  "note": "Lab smoke only. Not field p75 and not the DoD average-mobile metric; field p75 requires RUM or real-device/Lighthouse field data (backlog P3).",
+  "metrics": {
+    "catalog": {
+      "url": "/",
+      "runs": [
+        604,
+        484,
+        544,
+        532,
+        540
+      ],
+      "labP75": 544
+    },
+    "checkout": {
+      "url": "/checkout",
+      "runs": [
+        696,
+        812,
+        720,
+        688,
+        688
+      ],
+      "labP75": 720
+    },
+    "order": {
+      "url": "/orders/476",
+      "runs": [
+        880,
+        864,
+        984,
+        888,
+        856
+      ],
+      "labP75": 888
+    }
+  }
+}
