@@ -48,8 +48,7 @@ pnpm preview        # собранный web на 4173
 ```
 
 Стек: Node 26, pnpm 12.23, React 19.3 + Vite 8.4 + Base UI 1.9 +
-Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3
-+ Token Factory. Версии — `docs/stack/versions.md`.
+Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3 + Token Factory. Версии — `docs/stack/versions.md`.
 
 Не считать команду выполненной, если она не запускалась. Вывод и exit code —
 в файл спринта или PR.
@@ -103,7 +102,9 @@ Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3
 
 - `docs/concept/` — зачем и кому.
 - `docs/stack/` — как устроено, ADR, контракты, runbooks.
-- `docs/design/` — как выглядит и ведёт себя.
+- `docs/design/` — как выглядит и ведёт себя: `copywriting.md` —
+  редакционная система, `content.md` — голос и глоссарий,
+  `copy-decisions.md` — журнал текстовых решений, `motifs.md` — образы.
 - `docs/quality/` — тест-стратегия, threat model, DoD.
 - `docs/tasks/` — доска, спринты, milestones.
 - `openspec/specs/` — что система обязана делать.
@@ -112,6 +113,10 @@ Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3
 - Пользовательские и публичные тексты проходят Copywriter review не-автора,
   `slop-check` и `motif-check`; один голос, без штампов, ложных обещаний
   и повторяющихся слов-подписей.
+- В PR — `Text: <ссылка на review>` или `No text change: <причина>`.
+  Для `ru.ts` — diff только значений, ключи не меняются; если меняются — отдельный PBI/миграция и cross-key проверка; тесты 1:1;
+  парные ключи правятся вместе; исключения фиксируются в
+  `docs/design/copy-decisions.md`.
 
 ## Безопасность
 
