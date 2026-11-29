@@ -9,6 +9,8 @@
 import type { Page } from "@playwright/test";
 
 export type HeroCharBox = {
+  /** Character offset in the heading text, used to tell words from fragments. */
+  index: number;
   char: string;
   top: number;
   bottom: number;
@@ -18,6 +20,8 @@ export type HeroCharBox = {
 
 export type HeroLine = {
   text: string;
+  startIndex: number;
+  endIndex: number;
   top: number;
   bottom: number;
   left: number;
@@ -25,11 +29,14 @@ export type HeroLine = {
 };
 
 export type HeroLineRules = {
-  expectedLines: number;
+  /** Omit at 200 % text zoom: the reflowed line count is measured, not fixed. */
+  expectedLines?: number;
   /** Content-box right edge of the heading's column. */
   containerRight: number;
   /** Left text edge of the heading. */
   containerLeft: number;
+  /** At 200 % text zoom a hyphen break is allowed to avoid horizontal overflow. */
+  allowBrokenHyphen?: boolean;
 };
 
 const LINE_TOLERANCE_PX = 2;
@@ -37,6 +44,21 @@ const EDGE_TOLERANCE_PX = 1;
 const HANGING_WORD = /(?:^|[\s\u00A0])[A-Za-zА-Яа-яЁё]{1,2}[.,!?:;]?$/u;
 const BROKEN_HYPHEN_END = /(?:^|\s)секонд-$/iu;
 const BROKEN_HYPHEN_START = /^хенд\b/iu;
+
+/**
+ * A 1–2 letter token at the end of a line is a hanging word only when the next
+ * line does not continue the same source word. At 200 % text zoom
+ * `overflow-wrap` may split a word; those fragments are not hanging words.
+ */
+function endsWithHangingWord(line: HeroLine, next: HeroLine | undefined): boolean {
+  if (!HANGING_WORD.test(line.text.trim())) {
+    return false;
+  }
+  if (next && next.startIndex === line.endIndex + 1) {
+    return false;
+  }
+  return true;
+}
 
 /** One `Range` box per rendered character, read in the browser. */
 export async function readHeroCharBoxes(page: Page): Promise<HeroCharBox[]> {
@@ -46,6 +68,7 @@ export async function readHeroCharBoxes(page: Page): Promise<HeroCharBox[]> {
     .evaluate((element) => {
       const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
       const boxes: Array<{
+        index: number;
         char: string;
         top: number;
         bottom: number;
@@ -53,16 +76,18 @@ export async function readHeroCharBoxes(page: Page): Promise<HeroCharBox[]> {
         right: number;
       }> = [];
       let node = walker.nextNode();
+      let textIndex = 0;
 
       while (node) {
         if (node instanceof Text) {
-          for (let index = 0; index < node.data.length; index += 1) {
+          for (let offset = 0; offset < node.data.length; offset += 1) {
             const range = document.createRange();
-            range.setStart(node, index);
-            range.setEnd(node, index + 1);
+            range.setStart(node, offset);
+            range.setEnd(node, offset + 1);
             for (const rect of Array.from(range.getClientRects())) {
               boxes.push({
-                char: node.data[index] ?? "",
+                index: textIndex + offset,
+                char: node.data[offset] ?? "",
                 top: rect.top,
                 bottom: rect.bottom,
                 left: rect.left,
@@ -70,6 +95,7 @@ export async function readHeroCharBoxes(page: Page): Promise<HeroCharBox[]> {
               });
             }
           }
+          textIndex += node.data.length;
         }
         node = walker.nextNode();
       }
@@ -100,6 +126,8 @@ export function groupHeroLines(chars: HeroCharBox[]): HeroLine[] {
       const chars = [...line.chars].sort((left, right) => left.left - right.left);
       return {
         text: chars.map((char) => char.char).join(""),
+        startIndex: chars[0]?.index ?? 0,
+        endIndex: chars.at(-1)?.index ?? 0,
         top: line.top,
         bottom: Math.max(...chars.map((char) => char.bottom)),
         left: Math.min(...chars.map((char) => char.left)),
@@ -111,7 +139,7 @@ export function groupHeroLines(chars: HeroCharBox[]): HeroLine[] {
 export function findHeroLineViolations(lines: HeroLine[], rules: HeroLineRules): string[] {
   const violations: string[] = [];
 
-  if (lines.length !== rules.expectedLines) {
+  if (typeof rules.expectedLines === "number" && lines.length !== rules.expectedLines) {
     violations.push(`expected ${rules.expectedLines} lines, measured ${lines.length}`);
   }
 
@@ -126,15 +154,15 @@ export function findHeroLineViolations(lines: HeroLine[], rules: HeroLineRules):
       violations.push(`line ${index + 1} overflows left: ${line.left} < ${rules.containerLeft}`);
     }
 
-    if (HANGING_WORD.test(text)) {
+    if (endsWithHangingWord(line, lines[index + 1])) {
       violations.push(`line ${index + 1} ends with a hanging word: "${text}"`);
     }
 
-    if (BROKEN_HYPHEN_END.test(text)) {
+    if (!rules.allowBrokenHyphen && BROKEN_HYPHEN_END.test(text)) {
       violations.push(`line ${index + 1} breaks "Секонд-хенд" after the hyphen: "${text}"`);
     }
 
-    if (BROKEN_HYPHEN_START.test(text)) {
+    if (!rules.allowBrokenHyphen && BROKEN_HYPHEN_START.test(text)) {
       violations.push(`line ${index + 1} breaks "Секонд-хенд" before "хенд": "${text}"`);
     }
   }

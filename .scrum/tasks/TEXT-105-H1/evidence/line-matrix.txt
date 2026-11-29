@@ -1,21 +1,12 @@
-
-Running 8 tests using 1 worker
-
-{"width":320,"fontSize":"36px","measured":["Секонд-хенд,","винтаж","и локальные","бренды","в одном месте"],"widths":[276.4,162.7,271.1,154.7,300.6],"geometry":{"fontSize":"36px","left":16,"right":316.640625,"columnRight":316.640625,"scrollWidth":301,"clientWidth":301,"documentScrollWidth":320,"documentClientWidth":320},"violations":[]}
-  ✓  1 [chromium] › e2e/zz-red-hero.spec.ts:16:3 › hero line boxes at 320 (972ms)
-{"width":640,"fontSize":"60px","measured":["Секонд-хенд,","винтаж","и локальные","бренды","в одном месте"],"widths":[464.6,270.8,451.8,260.8,503.4],"geometry":{"fontSize":"60px","left":24,"right":616,"columnRight":616,"scrollWidth":592,"clientWidth":592,"documentScrollWidth":640,"documentClientWidth":640},"violations":[]}
-  ✓  2 [chromium] › e2e/zz-red-hero.spec.ts:16:3 › hero line boxes at 640 (919ms)
-{"width":720,"fontSize":"60px","measured":["Секонд-хенд,","винтаж","и локальные","бренды","в одном месте"],"widths":[464.6,270.8,451.8,260.8,503.4],"geometry":{"fontSize":"60px","left":24,"right":696,"columnRight":696,"scrollWidth":672,"clientWidth":672,"documentScrollWidth":720,"documentClientWidth":720},"violations":[]}
-  ✓  3 [chromium] › e2e/zz-red-hero.spec.ts:16:3 › hero line boxes at 720 (868ms)
-{"width":768,"fontSize":"60px","measured":["Секонд-хенд,","винтаж","и локальные","бренды","в одном месте"],"widths":[464.6,270.8,451.8,260.8,503.4],"geometry":{"fontSize":"60px","left":24,"right":744,"columnRight":744,"scrollWidth":720,"clientWidth":720,"documentScrollWidth":768,"documentClientWidth":768},"violations":[]}
-  ✓  4 [chromium] › e2e/zz-red-hero.spec.ts:16:3 › hero line boxes at 768 (854ms)
-{"width":1024,"fontSize":"60px","measured":["Секонд-хенд,","винтаж","и локальные","бренды","в одном месте"],"widths":[464.6,270.8,451.8,260.8,503.4],"geometry":{"fontSize":"60px","left":40,"right":580.65625,"columnRight":580.65625,"scrollWidth":541,"clientWidth":541,"documentScrollWidth":1024,"documentClientWidth":1024},"violations":[]}
-  ✓  5 [chromium] › e2e/zz-red-hero.spec.ts:16:3 › hero line boxes at 1024 (870ms)
-{"width":1279,"fontSize":"60px","measured":["Секонд-хенд,","винтаж","и локальные","бренды","в одном месте"],"widths":[464.6,270.8,451.8,260.8,503.4],"geometry":{"fontSize":"60px","left":40,"right":729.40625,"columnRight":729.40625,"scrollWidth":689,"clientWidth":689,"documentScrollWidth":1279,"documentClientWidth":1279},"violations":[]}
-  ✓  6 [chromium] › e2e/zz-red-hero.spec.ts:16:3 › hero line boxes at 1279 (921ms)
-{"width":1280,"fontSize":"60px","measured":["Секонд-хенд, винтаж","и локальные бренды","в одном месте"],"widths":[749.2,726.4,503.4],"geometry":{"fontSize":"60px","left":40,"right":832,"columnRight":832,"scrollWidth":792,"clientWidth":792,"documentScrollWidth":1280,"documentClientWidth":1280},"violations":[]}
-  ✓  7 [chromium] › e2e/zz-red-hero.spec.ts:16:3 › hero line boxes at 1280 (932ms)
-{"width":1440,"fontSize":"60px","measured":["Секонд-хенд, винтаж","и локальные бренды","в одном месте"],"widths":[749.2,726.4,503.4],"geometry":{"fontSize":"60px","left":40,"right":936,"columnRight":938.65625,"scrollWidth":896,"clientWidth":896,"documentScrollWidth":1440,"documentClientWidth":1440},"violations":[]}
-  ✓  8 [chromium] › e2e/zz-red-hero.spec.ts:16:3 › hero line boxes at 1440 (911ms)
-
-  8 passed (8.0s)
+320 36px: Секонд-хенд, / винтаж / и локальные / бренды / в одном месте
+   widths: 276.4 / 162.7 / 271.1 / 154.7 / 300.6
+768 60px: Секонд-хенд, / винтаж / и локальные / бренды / в одном месте
+   widths: 464.6 / 270.8 / 451.8 / 260.8 / 503.4
+1024 48px: Секонд-хенд, винтаж / и локальные бренды / в одном месте
+   widths: 596.8 / 582.7 / 402.5
+1440 60px: Секонд-хенд, винтаж / и локальные бренды / в одном месте
+   widths: 749.2 / 726.4 / 503.4
+1024@200 96px: Секонд- / хенд, / винтаж / и локаль / ные / бренды / в одном  / месте
+   widths: 440.6 / 300.4 / 432.5 / 504.6 / 219.3 / 417.5 / 477.6 / 326.4
+1440@200 120px: Секонд- / хенд, / винтаж / и локальны / е бренды / в одном ме / сте
+   widths: 551.2 / 376 / 539.6 / 832 / 620.8 / 776 / 229.8

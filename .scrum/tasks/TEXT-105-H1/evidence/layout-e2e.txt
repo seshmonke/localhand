@@ -1,8 +1,8 @@
 
 Running 3 tests using 1 worker
 
-  ✓  1 [chromium] › e2e/layout.spec.ts:428:1 › layout holds at 320/768/1440 across storefront and admin (20.9s)
-  ✓  2 [chromium] › e2e/layout.spec.ts:607:1 › layout guides overlay renders 12 columns in dev (2.3s)
-  ✓  3 [chromium] › e2e/layout.spec.ts:656:1 › axe has no serious or critical findings on admin pages (20.1s)
+  ✓  1 [chromium] › e2e/layout.spec.ts:455:1 › layout holds at 320/768/1440 across storefront and admin (26.6s)
+  ✓  2 [chromium] › e2e/layout.spec.ts:661:1 › layout guides overlay renders 12 columns in dev (3.0s)
+  ✓  3 [chromium] › e2e/layout.spec.ts:710:1 › axe has no serious or critical findings on admin pages (23.3s)
 
-  3 passed (44.1s)
+  3 passed (53.9s)

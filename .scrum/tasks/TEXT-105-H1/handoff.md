@@ -11,46 +11,52 @@ runtime; этот файл и evidence остаются.
 ## Сделано
 
 - Файлы:
-  - `apps/web/src/pages/MarketplacePage.tsx` — variant B: H1
-    `text-pretty break-words`, `text-4xl sm:text-6xl`, `leading-[0.95]`,
-    без `text-balance`/`lg:text-7xl`; `xl:col-span-8` + постер
-    `xl:col-span-4`, lg-поведение сохранено.
+  - `apps/web/src/pages/MarketplacePage.tsx` — contract frozen:
+    H1 `text-pretty break-words`, `text-4xl sm:text-6xl lg:text-5xl
+    xl:text-6xl`, `leading-[0.95]`, без `text-balance`/`lg:text-7xl`;
+    колонка `lg:col-span-8 lg:min-w-0`; постер `lg:col-span-4` и
+    `lg`-масштаб (`p-4`/`text-4xl`), `xl` — `p-8`/`text-6xl`.
   - `packages/i18n/src/resources/ru.ts` — значение
     `marketplace.hero.title` с тремя `\u00A0`; ключ не менялся.
   - `apps/web/src/pages/MarketplacePage.test.tsx`,
     `apps/web/src/App.test.tsx` — exact/regex под NBSP.
   - `apps/web/e2e/line-boxes.ts` (новый) — детерминированный line-box
-    helper (`Range.getClientRects` по символу + группировка строк).
-  - `apps/web/e2e/layout.spec.ts` — проверки строк/кегля/overflow на
-    320/768/1024/1440, отрицательный контроль анализатора.
+    helper; индекс символа отличает висячее слово от фрагмента
+    разорванного слова на 200 %.
+  - `apps/web/e2e/layout.spec.ts` — 320/768/1024/1440 + 200 % (1024/1440),
+    точные строки/кегли, overflow, light/dark покрыты axe.
 - Коммит: `<SHA>`.
-- PR: `<PR URL>`.
-- Evidence: [evidence/](evidence/) — RED/GREEN, PNG 320/1440, матрица,
+- PR: **не открыт** — contract freeze; зависит от merge #105.
+- Evidence: [evidence/](evidence/) — RED/GREEN, PNG light/dark/200 %,
   verify, e2e, axe, bundle.
 
 ## Осталось
 
-- Следующий шаг: review не-автора → owner-приёмка визуала → merge.
-- Что не делать: не менять текст H1 и ключ; не возвращать `text-balance`
-  или `lg:text-7xl`; не ставить ручные `<br>`; не расширять xl-колонку
-  без пересчёта 1440/200 %.
-- Зависимости/блокеры: нет.
+- Следующий шаг: после merge #105 — rebase `task/TEXT-105-h1` на main,
+  прогнать `pnpm verify`, `pnpm test:e2e`, axe, затем открыть PR.
+- Что не делать: не открывать отдельный PR до #105; не возвращать
+  `text-balance`/`lg:text-7xl`, не ставить `nowrap` на «Секонд-хенд»,
+  не менять текст/ключ H1, не трогать PBI/og/CTA/другие экраны.
+- Зависимости/блокеры: #105; других нет.
 
 ## Грабли
 
 - NBSP не матчится литеральным пробелом в JS regex; Testing Library не
   нормализует `\u00A0` — только `[\s\u00A0]`/`\s`. Playwright accessible
-  name нормализует `\s+`, поэтому e2e-regex проходил.
-- `text-balance` + NBSP рвёт «Секонд-хенд»; `text-pretty` не рвёт.
+  name нормализует `\s+`.
+- `text-balance` + NBSP рвёт «Секонд-хенд»; `text-pretty` — нет.
 - На 320 px 36 px и NBSP-группа «в одном месте» дают min-content 300,6 px:
-  grid-колонка расширяется с 288 px, но `documentElement.scrollWidth`
-  остаётся 320 — горизонтального скролла нет. Это цена owner-выбора
-  `text-4xl` и пяти строк; уменьшение кегля или `min-w-0` вернёт дефект.
-- Line-box helper группирует символы по `top` (±2 px), потому что
-  `leading-[0.95]` даёт перекрытие line-box по `bottom`/`top`.
-- Отрицательный контроль: helper сначала ложно ловил «Секонд-хенд,» как
-  висячее слово; regex исправлен на `(?:^|[\s\u00A0])` — контроль в тесте
-  не даст регрессии.
+  grid-колонка расширяется с 288 px, `documentElement.scrollWidth = 320`,
+  горизонтального скролла нет.
+- На 1024 px 8-колоночный H1 + 4-колоночный постер: постер нужно уменьшить
+  на `lg` (`p-4`, `text-4xl`), иначе его контент даёт page overflow 1063 px.
+  На `xl` возвращаются `p-8`/`text-6xl`.
+- 200 % text zoom: H1 без overflow (1024 560/560, 1440 837/837),
+  «Секонд-»/«хенд,» рвётся по дефису; `overflow-wrap` даёт фрагменты
+  разорванных слов — line-box helper не считает их висячими словами по
+  индексу. Page-level overflow на 200 % даёт header/poster, не H1.
+- `leading-[0.95]` перекрывает line boxes по `bottom`/`top`; группировка
+  строк идёт по `top` ±2 px.
 
 ## Проверки
 
@@ -60,14 +66,14 @@ runtime; этот файл и evidence остаются.
 | `pnpm test:e2e` | 0 | 13 passed |
 | `check:i18n` | 0 | 657 keys, baseline 0 |
 | axe | 0 | 88 scans / 0 serious-critical |
-| layout e2e | 0 | 3 passed; 1440 — 3 строки, 320 — 5 |
-| bundle | — | −23 B raw / −1 B gzip |
+| layout e2e | 0 | 3 passed; 320 5, 768 5, 1024 3 (48 px), 1440 3 (60 px) |
+| bundle | — | −48 B raw / +5 B gzip |
 
 ## Открытые треды
 
 - `#task-TEXT-105-H1`: report/evidence готовы.
 - `#spec`: не требовался (`No spec change: typography`).
-- Review: PR ждёт не-автора.
+- Review: после #105 и rebase.
 
 ## Doc change
 
@@ -76,5 +82,6 @@ runtime; этот файл и evidence остаются.
 
 ## Read-back получателя
 
-«Понял: H1 variant B с NBSP и line-box тестом. Делаю: review PR против
-brief/memo. Не трогаю: текст H1, ключ, PBI/og/CTA, specs, state/board.»
+«Понял: H1 variant B, contract frozen 1024=48/3, 1440=60/3, 320=5, без
+nowrap. Делаю: после #105 rebase, verify/e2e/axe, PR. Не трогаю: текст H1,
+ключ, PBI/og/CTA, specs, state/board.»
