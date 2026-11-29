@@ -23,7 +23,7 @@ allowlist; W1/W2 copy review с evidence.
 |---|---|---|---|---|
 | S4-1 i18n foundation | No spec change: i18n refactor | scrum-worker | #87, #88 | done |
 | S4-2 W1 migration | No spec change: i18n refactor | scrum-worker | #89–#92 | done |
-| S4-3 W2 migration + copy | No spec change: i18n refactor | scrum-worker | #93–#99 | done |
+| S4-3 W2 migration + copy | No spec change: i18n refactor | scrum-worker | #93–#97, #99 | done |
 | S4-4 shared/SMS/meta + 100% | No spec change: i18n refactor | scrum-worker | #98 | done |
 | S4-5 close | — | SM | #100 | done |
 

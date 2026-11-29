@@ -58,7 +58,7 @@ allowlist; W1/W2 copy review с evidence.
 ## Evidence
 
 - `pnpm verify` — exit 0; OpenSpec `--all --strict` — 9/9.
-- Tests на close: web 284, shared 161, i18n 4, API 396 (DB); browser
+- Tests на close: web 284, shared 161, i18n 4, API 225/171 skipped + DB run 396/396; browser
   e2e 13; axe 88×0; preview LCP 544/720/888.
 - `check:i18n`: 657 keys, baseline 0, 35 allowlisted, deadKeys 0.
 - Merged PR: #87–#100 (14 PR); changes не требуются (`No spec change`).
