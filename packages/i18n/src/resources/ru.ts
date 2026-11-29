@@ -18,7 +18,6 @@ export const ru = {
   "common.sessionExpired.login": "Войти",
   "common.sessionExpired.redirecting": "Переходим…",
   "common.connectionError": "Попробуйте ещё раз. Если не получится — проверьте соединение.",
-  "common.notSpecified": "Не указан",
   "common.backToCatalog": "Вернуться в каталог",
   "common.notFound.title": "Страница не найдена",
   "common.notFound.description": "Такой страницы нет. Проверьте адрес.",

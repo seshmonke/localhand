@@ -513,7 +513,7 @@ export async function saveManualTrack(
 
     const occurredAt = new Date();
     if (!context.delivery) {
-      const notSpecified = t("common.notSpecified");
+      const missingValue = t("delivery.missingValue");
       const [inserted] = await tx
         .insert(orderDeliveries)
         .values({
@@ -521,10 +521,10 @@ export async function saveManualTrack(
           provider: "manual",
           status: "manual",
           cityCode: 0,
-          cityName: notSpecified,
+          cityName: missingValue,
           pointCode: "manual",
-          pointAddress: notSpecified,
-          recipientName: notSpecified,
+          pointAddress: missingValue,
+          recipientName: missingValue,
           recipientPhone: context.buyerPhone,
           priceKopecks: 0,
           carrier: input.carrier,

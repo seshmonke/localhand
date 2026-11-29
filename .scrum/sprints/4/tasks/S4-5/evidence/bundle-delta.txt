@@ -1,0 +1,12 @@
+Bundle delta — S4-5 (2026-11-29)
+File: apps/web/dist/assets/index-*.js, gzip level 6 (same as S4-4 evidence)
+
+baseline (HEAD 136942e, stash + build): index-DFqvCTss.js raw 709743 B / gzip 194098 B
+after S4-5:                              index-_MkumHMT.js raw 709748 B / gzip 194095 B
+delta: +5 B raw (+0.0007%) / -3 B gzip (-0.0015%)
+
+Budget ADR 0004: <= +10% and <= +20 KiB gzip vs previous measurement -> PASS.
+
+Build logs: evidence/build-baseline.txt, evidence/build-after.txt.
+The delta covers the Product page contrast token, the removed duplicate
+catalog key and the e2e/ADR/allowlist edits (e2e is not bundled).

@@ -1,0 +1,9 @@
+Local stack used for the e2e run (2026-11-29):
+  pnpm --filter @localhand/api dev      # API :3000, fake delivery/payments, dev OTP
+  pnpm --filter @localhand/web dev      # Vite :5173
+  GET http://127.0.0.1:3000/health -> {"status":"ok","service":"localhand-api","version":"0.0.0","smsProvider":"dev"}
+
+Preview gate:
+  pnpm --filter @localhand/web build
+  pnpm --filter @localhand/web preview  # :4173, /api proxy -> :3000
+  GET http://127.0.0.1:4173/api/health -> 200

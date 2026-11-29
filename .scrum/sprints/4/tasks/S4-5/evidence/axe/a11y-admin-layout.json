@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-11-29T14:06:39.651Z",
+  "base": "http://localhost:5173",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa"
+  ],
+  "scans": {
+    "admin-shop-320-light": {
+      "url": "http://localhost:5173/admin/shop",
+      "violations": []
+    },
+    "admin-product-320-light": {
+      "url": "http://localhost:5173/admin/products/628",
+      "violations": []
+    },
+    "admin-products-320-light": {
+      "url": "http://localhost:5173/admin/products",
+      "violations": []
+    },
+    "admin-orders-320-light": {
+      "url": "http://localhost:5173/admin/orders",
+      "violations": []
+    },
+    "admin-shop-320-dark": {
+      "url": "http://localhost:5173/admin/shop",
+      "violations": []
+    },
+    "admin-product-320-dark": {
+      "url": "http://localhost:5173/admin/products/628",
+      "violations": []
+    },
+    "admin-products-320-dark": {
+      "url": "http://localhost:5173/admin/products",
+      "violations": []
+    },
+    "admin-orders-320-dark": {
+      "url": "http://localhost:5173/admin/orders",
+      "violations": []
+    },
+    "admin-shop-1440-light": {
+      "url": "http://localhost:5173/admin/shop",
+      "violations": []
+    },
+    "admin-product-1440-light": {
+      "url": "http://localhost:5173/admin/products/628",
+      "violations": []
+    },
+    "admin-products-1440-light": {
+      "url": "http://localhost:5173/admin/products",
+      "violations": []
+    },
+    "admin-orders-1440-light": {
+      "url": "http://localhost:5173/admin/orders",
+      "violations": []
+    },
+    "admin-shop-1440-dark": {
+      "url": "http://localhost:5173/admin/shop",
+      "violations": []
+    },
+    "admin-product-1440-dark": {
+      "url": "http://localhost:5173/admin/products/628",
+      "violations": []
+    },
+    "admin-products-1440-dark": {
+      "url": "http://localhost:5173/admin/products",
+      "violations": []
+    },
+    "admin-orders-1440-dark": {
+      "url": "http://localhost:5173/admin/orders",
+      "violations": []
+    }
+  }
+}

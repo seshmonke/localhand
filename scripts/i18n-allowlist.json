@@ -56,6 +56,6 @@
   },
   {
     "key": "common.greeting",
-    "reason": "foundation key exercised by @localhand/i18n tests; first production use in S4-2"
+    "reason": "foundation test-only key: production usage 0, exercised only by @localhand/i18n tests"
   }
 ]

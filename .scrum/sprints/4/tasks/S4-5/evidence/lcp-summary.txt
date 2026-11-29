@@ -1,0 +1,22 @@
+LCP — S4-5 (2026-11-29)
+Method: Playwright lab smoke, CDP Slow 4G (150 ms RTT, 1.6 Mbps down /
+750 kbps up) + 4x CPU, 390x844 @2x, headless Chromium, 5 navigations,
+PerformanceObserver largest-contentful-paint. Lab only, not field p75.
+
+PREVIEW GATE (enforced, budget 2500 ms):
+  stack: pnpm --filter @localhand/web build + vite preview http://127.0.0.1:4173,
+         API :3000 via the preview /api proxy (fake delivery, dev OTP)
+  command: PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
+           pnpm --filter @localhand/web test:e2e e2e/perf.spec.ts
+  result: 1 passed (exit 0)
+  /            runs [604,484,544,532,540]   p75 544 ms  PASS
+  /checkout    runs [696,812,720,688,688]   p75 720 ms  PASS
+  /orders/:id  runs [880,864,984,888,856]   p75 888 ms  PASS
+  budget.enforced = true, target = preview-or-forced
+  raw: evidence/lcp-preview.json, log: evidence/e2e-preview-perf.txt
+
+DEV (informational, not a gate):
+  base http://localhost:5173, budget.enforced = false
+  catalog 3448 ms, checkout 3592 ms, order 3732 ms (over budget annotations)
+  These are unbundled dev-server numbers and are NOT reported as preview
+  results. raw: evidence/lcp-dev.json

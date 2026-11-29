@@ -1,0 +1,8 @@
+$ playwright test e2e/perf.spec.ts
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/perf.spec.ts:117:1 › lab LCP smoke on catalog, checkout and order (16.9s)
+
+  1 passed (17.4s)
+EXIT:0

@@ -103,7 +103,7 @@ export function ProductPage() {
         </GridColumn>
 
         <GridColumn span={6}>
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent-red">
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent-red-text">
             {t("product.eyebrow")}
           </p>
           <h1 className="mt-4 font-display text-4xl uppercase leading-none sm:text-5xl">

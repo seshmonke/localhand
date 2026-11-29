@@ -1,0 +1,25 @@
+Axe — S4-5 (2026-11-29)
+Stack: dev web http://localhost:5173 + API :3000 (fake delivery/payments, dev OTP)
+Command: pnpm --filter @localhand/web test:e2e  -> 13 passed (exit 0)
+Tags: wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22a, wcag22aa
+Viewports: 320x800, 1440x900; themes: light, dark
+
+Scans: 88 total, 0 serious/critical, 0 violations at any impact.
+
+- a11y-buyer.json: 32 scans (8 surfaces x 4)
+  surfaces: catalog, cart, checkout, orders, shop, product, 404, login
+  new in S4-5: product, not-found, login (12 scans);
+  existing: catalog/cart/checkout/orders/shop (20)
+- a11y-delivery.json: 24 scans (6 surfaces x 4)
+- a11y-admin-layout.json: 16 scans (4 admin surfaces x 4)
+  new in S4-5: /admin/products (4 scans); existing 3 surfaces (12)
+- a11y-payments.json: 16 scans (4 surfaces x 4)
+
+Existing 72 scans preserved; +16 new (12 buyer + 4 admin list).
+Raw JSON: evidence/axe/*.json.
+
+Finding fixed before the green run: Product page eyebrow used
+`text-accent-red` (#ff3b30) on paper at 10 px in light mode; axe
+color-contrast serious. Switched to the existing accessible token
+`text-accent-red-text` (#b3261e), the same token used by Marketplace,
+PageHeader and Login. Text and behavior unchanged.

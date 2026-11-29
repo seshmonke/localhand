@@ -259,6 +259,15 @@ function adminPages(productId: number): LayoutPage[] {
       },
     },
     {
+      key: "admin-products",
+      path: "/admin/products",
+      heading: "Товары",
+      group: "admin",
+      ready: async (page, productName) => {
+        await expect(page.getByText(productName).filter({ visible: true }).first()).toBeVisible();
+      },
+    },
+    {
       key: "admin-orders",
       path: "/admin/orders",
       heading: "Заказы",

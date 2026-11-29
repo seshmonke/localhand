@@ -41,6 +41,34 @@ async function setTheme(page: Page, theme: "light" | "dark"): Promise<void> {
   await page.waitForTimeout(100);
 }
 
+async function scan(page: Page, key: string, scans: Record<string, ScanResult>): Promise<void> {
+  const analysis = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
+  const serious = analysis.violations.filter(
+    (violation) => violation.impact === "serious" || violation.impact === "critical",
+  );
+
+  scans[key] = {
+    url: page.url(),
+    testEngine: { name: analysis.testEngine.name, version: analysis.testEngine.version },
+    violations: analysis.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact ?? null,
+      help: violation.help,
+      nodes: violation.nodes.length,
+    })),
+  };
+
+  expect(
+    serious.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      help: violation.help,
+      targets: violation.nodes.map((node) => node.target.join(" ")),
+    })),
+    key,
+  ).toEqual([]);
+}
+
 test("axe has no serious or critical findings on buyer pages in light and dark", async ({
   browser,
   request,
@@ -55,9 +83,16 @@ test("axe has no serious or critical findings on buyer pages in light and dark",
   const destination = await ensureCatalogDeliveryReady(request, catalog);
   const orderId = await createDeliveryOrder(request, catalog, buyer, destination);
 
+  const product = catalog.products[0];
+  if (!product) {
+    throw new Error("catalog fixture did not create a product");
+  }
+
   const targets = [
     ...pages,
     { key: "shop", path: `/shops/${catalog.shop.slug}`, heading: catalog.shop.name },
+    { key: "product", path: `/products/${product.id}`, heading: product.name },
+    { key: "not-found", path: "/e2e-not-found", heading: "Страница не найдена" },
   ];
 
   const scans: Record<string, ScanResult> = {};
@@ -78,38 +113,27 @@ test("axe has no serious or critical findings on buyer pages in light and dark",
           await page.goto(target.path);
           await expect(page.getByRole("heading", { name: target.heading }).first()).toBeVisible();
           await setTheme(page, theme);
-
-          const analysis = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
-          const serious = analysis.violations.filter(
-            (violation) => violation.impact === "serious" || violation.impact === "critical",
-          );
-
-          const key = `${target.key}-${viewport.key}-${theme}`;
-          scans[key] = {
-            url: page.url(),
-            testEngine: {
-              name: analysis.testEngine.name,
-              version: analysis.testEngine.version,
-            },
-            violations: analysis.violations.map((violation) => ({
-              id: violation.id,
-              impact: violation.impact ?? null,
-              help: violation.help,
-              nodes: violation.nodes.length,
-            })),
-          };
-
-          expect(
-            serious.map((violation) => ({
-              id: violation.id,
-              impact: violation.impact,
-              help: violation.help,
-            })),
-            `${target.key} ${viewport.key} ${theme}`,
-          ).toEqual([]);
+          await scan(page, `${target.key}-${viewport.key}-${theme}`, scans);
         }
       } finally {
         await context.close();
+      }
+
+      // /login redirects a signed-in browser away, so it needs an anonymous context.
+      const loginContext = await browser.newContext({
+        baseURL: BASE_URL,
+        viewport: { width: viewport.width, height: viewport.height },
+        locale: "ru-RU",
+        colorScheme: theme,
+      });
+      try {
+        const loginPage = await loginContext.newPage();
+        await loginPage.goto("/login");
+        await expect(loginPage.getByRole("heading", { level: 1, name: "Вход" })).toBeVisible();
+        await setTheme(loginPage, theme);
+        await scan(loginPage, `login-${viewport.key}-${theme}`, scans);
+      } finally {
+        await loginContext.close();
       }
     }
   }

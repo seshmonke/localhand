@@ -1,0 +1,40 @@
+Allowlist audit — scripts/i18n-allowlist.json (2026-11-29)
+
+Command:
+  node --input-type=module -e '<scanFile per allowlist file>'
+
+Entries: 5
+
+1. apps/api/src/db/seed.ts
+   kinds: string; texts: 10; occurrences: 12
+   reason: fictional demo seed data, not runtime copy
+   verdict: seed, fictional demo data ("Тестовый магазин ..."), not runtime
+
+2. apps/api/src/delivery/fake-provider.ts
+   kinds: string; texts: 15; occurrences: 20
+   reason: fake CDEK provider payload (city/PVZ data), not runtime copy
+   verdict: provider test fixture; payload data, not our copy
+
+3. apps/api/src/delivery/cdek-provider.ts
+   kinds: string; texts: 2; occurrences: 3
+   reason: CDEK provider status payload/fallbacks, not our runtime copy
+   verdict: provider payload/fallback ("Принят", "Неизвестно"), not our copy
+
+4. apps/web/index.html
+   kinds: html-text; texts: 3; occurrences: 3 (stripped before scan)
+   reason: static HTML meta/title (3 fragments) in apps/web/index.html;
+   ADR 0006 exception, not runtime JS copy; kept after the strict gate
+   because static HTML cannot call t()
+   verdict: static meta/title only; index.html diff empty
+
+5. key common.greeting
+   reason: foundation test-only key: production usage 0, exercised only by
+   @localhand/i18n tests
+   verdict: production usage 0 (only packages/i18n/src/i18n.test.ts)
+
+Scan totals (pnpm check:i18n):
+  cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
+  35 = seed 12 + fake provider 20 + CDEK provider 3; index.html 3 fragments
+  are removed by the scan before findings and are covered by its own entry.
+
+No allowlist entry covers web/API production copy, screens, SMS or shared labels.
