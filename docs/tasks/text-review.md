@@ -1,15 +1,29 @@
-> **Context:** `status: plan` · `updated: 2026-11-28` · `owner: SM` ·
-> `sprint: —` · `task: —` · `change: No spec change: process/voice` ·
-> links: [INDEX](INDEX.md) · [content](../design/content.md) ·
+> **Context:** `status: active` · `updated: 2026-11-29` · `owner: SM` ·
+> `sprint: — (W3 — Sprint 5)` · `task: TEXT-102-DOCS` · `change: No spec change: process/voice` ·
+> links: [INDEX](INDEX.md) · [copywriting](../design/copywriting.md) ·
+> [content](../design/content.md) · [decisions](../design/copy-decisions.md) ·
+> [audit 102](../../.scrum/reviews/102-full-copy-audit.md) ·
 > [copywriting codex](../../.opencode/skills/scrum-crew/references/copywriting.md)
 
 # Text review wave
 
-Статус: **программа**. W1 — Sprint 4, W2/W3 — Sprint 4–5.
-Owner: SM (процесс/волны); voice reviewer: Copywriter. Дата: 28.11.2026.
+Статус: **W1 и W2 закрыты; W3 — Sprint 5.** W1 — PR #83, W2 — PR #99;
+сквозной аудит 102 (29.11.2026) — 657 ключей, P1 1 / P2 9 / P3 29 / PBI 7;
+решения — в [copy-decisions.md](../design/copy-decisions.md). W3 не
+начат: ждёт Sprint 5. Owner: SM (процесс/волны); voice reviewer:
+Copywriter. Дата: 29.11.2026.
 Источник: решение владельца «добавить ревью всех текстов» + роль
 Copywriter и анти-слоп в `scrum-crew` v0.6.0
 (`.opencode/skills/scrum-crew/references/copywriting.md`).
+
+## Волны
+
+| Волна | Статус | Evidence |
+|---|---|---|
+| W1 — checkout, оплата, доставка, статусы, ошибки | CLOSED 28.11.2026 | PR #83, [review 83](../../.scrum/reviews/83-text-review-w1.md) |
+| W2 — витрина, заказы, админка, auth | CLOSED 29.11.2026 | PR #99, [buyer review](../../.scrum/sprints/4/tasks/S4-3e/buyer-copy-review.md), [admin review](../../.scrum/sprints/4/tasks/S4-3e/admin-copy-review.md) |
+| Аудит 102 — все 657 ключей, meta/SMS | DONE 29.11.2026 | [audit 102](../../.scrum/reviews/102-full-copy-audit.md) |
+| W3 — публичные и процессные docs | SPRINT 5 | [copy-decisions](../design/copy-decisions.md) |
 
 ## Цель
 
@@ -36,16 +50,13 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
 
 ## Голос и глоссарий
 
-- Профиль из `copywriting.md`: формальность 7, теплота 5, энергия 4,
-  орнамент 2, конкретность 9, срочность 1, техничность 3, юмор 2.
-- Один факт — одно предложение; одна мысль — один экран.
-- Глоссарий: Local Hand, магазин, продавец, покупатель, заказ, оплата,
-  доставка, ПВЗ, трек, отправление. Не смешивать «клиент/покупатель»,
-  «товар/вещь», «оплата/платёж» без причины.
-- Анти-слоп: чёрный список и синтаксис из `copywriting.md`; проверка
-  `bash .opencode/skills/scrum-crew/scripts/slop-check.sh <files>`.
+- Профиль голоса, таблица терминов и правила употребления —
+  [content.md](../design/content.md).
+- Одна идея, три столпа, лексикон, анти-слоп, шаблоны и чек-лист —
+  [copywriting.md](../design/copywriting.md).
+- Принятые решения, PBI и исключения — [copy-decisions.md](../design/copy-decisions.md).
 - Нет ложных обещаний: сроки, цены, гарантии, «бесплатно», «безопасно» —
-  только с источником/фактом.
+  только с источником/фактом и решением owner.
 
 ## Метод
 
@@ -62,12 +73,14 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
 3. **W1 P0.** Checkout/оплата/доставка/статусы/ошибки; сначала
    ошибки и деньги, потом остальное. Малые PR по поверхности.
 4. **W2 P1.** Витрина/карточка/корзина/заказы/админка/auth.
-5. **W3 P2.** Публичные и процессные docs; создать/обновить
-   `docs/design/content.md` (voice/глоссарий) и ссылку в
-   `docs/design/README.md`; контекстные шапки не переписывать массово.
+5. **W3 P2.** Публичные и процессные docs — Sprint 5. Voice/глоссарий —
+   `docs/design/content.md`; система — `copywriting.md`; решения —
+   `copy-decisions.md`; ссылки — `docs/design/README.md`. Архивы, старые
+   спринты и исторические reviews не переписываются.
 6. **Ongoing gate.** Новый/изменённый user-facing текст — Copywriter
-   review не-автора + `slop-check` + `motif-check`; ссылка в PR или
-   `No text change: <причина>`.
+   review не-автора + `slop-check` + `motif-check`; в PR — `Text:` или
+   `No text change: <причина>`. Для `ru.ts` diff только значений, ключи
+   не меняются; тесты/e2e 1:1; парные ключи правятся вместе.
 
 Правила PR: только текст/разметка, без изменения поведения; если текст
 меняет смысл статуса/ошибки — сверить спеку и тесты; скриншоты 320/1440
@@ -77,22 +90,25 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
 
 ## AC программы
 
-- [ ] Inventory всех поверхностей и файлов; owner и приоритет у каждого.
-- [ ] W1: checkout/оплата/доставка/статусы/ошибки — 100% просмотрено,
+- [x] Inventory UI-поверхностей: 657 ключей `ru.ts`, 15 групп, meta/SMS
+      (аудит 102); owner и приоритет — в отчёте.
+- [x] W1: checkout/оплата/доставка/статусы/ошибки — 100% просмотрено,
       slop-check 0 на изменённых, ложных обещаний 0.
-- [ ] W2: витрина/карточка/корзина/заказы/админка/auth — 100%.
+- [x] W2: витрина/карточка/корзина/заказы/админка/auth — 100%.
 - [ ] W3: публичные и процессные docs — 100%, архивы не переписаны.
-- [ ] PR-шаблон и DoD содержат text gate; Copywriter review не-автора.
-- [ ] Baseline `docs/design/content.md` создан и связан из
-      `docs/design/README.md`; W3 — ревизия и расширение примеров.
-- [ ] Новые тексты проходят gate `slop-check` + `motif-check`;
+- [x] PR-шаблон и DoD содержат text gate; Copywriter review не-автора.
+- [x] Канон создан: `copywriting.md`, `content.md`, `copy-decisions.md`;
+      связаны из `docs/design/README.md` и `AGENTS.md`.
+- [x] Гейт действует: `slop-check` + `motif-check`;
       `No text change: <причина>` допустим.
-- [ ] `pnpm verify`, `openspec validate --all --strict` зелёные.
+- [ ] `pnpm verify`, `openspec validate --all --strict` зелёные — на PR
+      TEXT-102-DOCS и на W3.
 
 ## Роли
 
-- **Copywriter** — голос, глоссарий, ревью, anti-slop; не переписывает
-  чужие task/state, правки вносит host owner.
+- **Copywriter** — голос, глоссарий, `copywriting.md`, `copy-decisions.md`,
+  ревью, anti-slop; не переписывает чужие task/state, правки вносит host
+  owner.
 - **PO/owner** — обещания, цены, сроки; **Legal** — допустимость claims
   и приватность, вето на релиз.
 - **SM** — план волн, WIP, evidence, ретро.
@@ -119,7 +135,8 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
 
 ## Evidence
 
-- Inventory и baseline-отчёт.
+- Inventory и baseline: аудит 102 (657 ключей), W1/W2 reviews.
 - PR по волнам с `slop-check` + `motif-check` и ссылками на ревью.
-- `docs/design/content.md` (baseline), PR-шаблон, DoD.
-- Итоговый отчёт: метрики, остатки, owner.
+- Канон: `docs/design/copywriting.md`, `content.md`, `copy-decisions.md`;
+  PR-шаблон, DoD, `AGENTS.md`.
+- Итоговый отчёт: метрики, остатки, owner — W3, Sprint 5.

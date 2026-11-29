@@ -1,0 +1,14 @@
+$ pnpm verify
+  (typecheck, lint, format:check, check:public, check:i18n, test, build, openspec:validate)
+Public repo check: 966 tracked files, no secrets/PII patterns found
+i18n scan: 126 production files, 96 test files; 657 keys, 652 production usages
+i18n check passed (baseline: 0 findings)
+packages/shared test:  Test Files 12 passed (12); Tests 161 passed (161)
+packages/i18n test:    Test Files 1 passed (1);  Tests 4 passed (4)
+apps/web test:         Test Files 37 passed (37); Tests 284 passed (284)
+apps/api test:         Test Files 27 passed | 16 skipped (43); Tests 225 passed | 171 skipped (396)
+build: web ✓, api ✓
+openspec validate --all --strict: 9 passed, 0 failed
+exit=0
+
+Сырой лог не коммитится: он содержит абсолютные локальные пути.
