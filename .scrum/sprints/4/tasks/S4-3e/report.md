@@ -21,8 +21,8 @@
   прогонах; exit 1 — только `REPEAT` доменных слов (объяснение ниже).
 - Code+tests: **351** строка (170 added / 181 deleted, включая `ru.ts`) —
   ≤ 600, split buyer/admin не нужен.
-- Bundle: **−627 B raw / −158 B gzip** (−0.088% / −0.081%).
-- Блокеров нет; PR #99 открыт, Copywriter re-review в работе.
+- Bundle: **−670 B raw / −166 B gzip** (−0.094% / −0.085%).
+- Блокеров нет; PR #99 открыт, Copywriter re-review APPROVE.
 - Doc change: `No doc change: copy only` (голос/глоссарий не менялись).
 
 ## Применено по ID
@@ -151,7 +151,7 @@ API :3000 (`SMS_PROVIDER=dev`, fake payments/delivery), web dev :5173.
   [size](evidence/size.txt), [numstat](evidence/size-numstat.txt),
   [files](evidence/files-changed.txt).
 - Bundle `index-*.js`: base 710 413 B raw / 194 264 B gzip → after
-  709 786 B raw / 194 106 B gzip; **−627 B raw / −158 B gzip**,
+  709 743 B raw / 194 098 B gzip; **−670 B raw / −166 B gzip**,
   [bundle-delta](evidence/bundle-delta.txt).
 
 ## Doc change и drift
@@ -166,7 +166,7 @@ API :3000 (`SMS_PROVIDER=dev`, fake payments/delivery), web dev :5173.
 
 ## Handoff
 
-- Copywriter re-review: buyer APPROVE, admin APPROVE; 3 P3-хвоста применены, evidence синхронизирован с финальным HEAD.
+- Copywriter re-review: buyer APPROVE, admin APPROVE; 3 P3-хвоста применены, evidence (values-diff, applied-findings, verify, bundle) сверен с финальным HEAD.
 - Что осталось: scrum review PR #99, merge — не worker.
 - Грабли: e2e-строки `payments-flow` («Тестовый режим»,
   `/платёж проверит поддержка/`) обновлены; `ScreenState` не трогали.

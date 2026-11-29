@@ -48,7 +48,7 @@ Source: `buyer-copy-review.md`, `admin-copy-review.md`. Values are the exact pro
 | P2 | `admin.shop.field.slugHint` | Ссылка: /shops/{{slug}}. {{rules}} |
 | P2 | `admin.shop.slugRules` | Латиница в нижнем регистре, цифры и дефис, 3–40 символов; без дефиса по краям. Служебные адреса (например, admin, api, shops) заняты. |
 | P2 | `admin.shop.error.slugTaken` | Этот адрес витрины уже занят. Выберите другой. |
-| P2 | `admin.shop.settings.slugWarning` | Смена адреса витрины ломает старые ссылки на витрину. |
+| P2 | `admin.shop.settings.slugWarning` | Смена адреса витрины ломает старые ссылки. |
 | P2 | `admin.shop.onboarding.how.name` | Заполните название и адрес витрины. |
 | P2 | `admin.shop.onboarding.how.slug` | Адрес витрины — часть публичной ссылки. |
 | P2 | `admin.shop.loading.description` | Проверяем настройки и статус магазина. |
@@ -74,7 +74,7 @@ Source: `buyer-copy-review.md`, `admin-copy-review.md`. Values are the exact pro
 | P3 | `admin.delivery.tariffs.fallback` | по заказу |
 | P3 | `admin.shop.onboarding.how.description` | Добавьте описание — по желанию: что продаёте и чем отличаетесь. |
 | P3 | `admin.shop.onboarding.how.publish` | Опубликуйте магазин — и он появится в общей витрине. |
-| P3 | `admin.shop.status.blocked.description` | Магазин заблокирован: правки и публикация недоступны. |
+| P3 | `admin.shop.status.blocked.description` | Правки и публикация недоступны. |
 | P3 | `admin.shop.settings.blocked` | Магазин заблокирован: изменения недоступны. |
 | P3 | `admin.shop.error.shopBlocked` | Магазин заблокирован: правки и публикация недоступны. |
 | P3 | `admin.shop.error.invalidRequest` | Проверьте поля: название — до 80 символов, адрес витрины — 3–40 символов, описание — до 2000 символов. |

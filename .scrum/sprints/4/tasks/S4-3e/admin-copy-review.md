@@ -10,6 +10,9 @@
 > [program](../../../../../docs/tasks/text-review.md) ·
 > [DoD](../../../../../docs/quality/dod.md)
 
+
+> **Snapshot note:** это исходный review. Три финальных P3-значения (`slugRules`, `slugWarning`, `blocked.description`) применены в PR; итоговые значения — в `evidence/applied-findings.md` и `evidence/values-diff.txt`.
+
 ## Вердикт
 
 **CHANGES.** Голос и глоссарий в целом выдержаны: канцелярита и

@@ -2,7 +2,7 @@ bundle index-*.js (base main 004182b, values before copy edits):
   raw 710413 B  assets/index-D3678FOx.js
   gzip 194264 B (gzip -c)
 bundle index-*.js (branch HEAD, values after copy edits):
-  raw 709786 B  assets/index-Bo2NN30K.js
-  gzip 194106 B (gzip -c)
-delta: raw -627 B (-0.088%), gzip -158 B (-0.081%)
+  raw 709743 B  assets/index-DFqvCTss.js
+  gzip 194098 B (gzip -c)
+delta: raw -670 B (-0.094%), gzip -166 B (-0.085%)
 method: stash only packages/i18n/src/resources/ru.ts; build i18n+web; pop; rebuild i18n+web.

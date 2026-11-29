@@ -60,7 +60,7 @@
 | P3.12 | `marketplace.outOfRange.description` | **APPLIED EXACT** | Осталось «Всего найдено товаров: {{total}}.»; дубль CTA убран. |
 | P3.13 | `marketplace.steps.step1.text` | **APPLIED EXACT** | Императивы, конкретные действия. |
 | P3.14 | `product.invalidLink` | **APPLIED EXACT** | «Ссылка на товар некорректна.» |
-| PBI-1…7 | categories, stats, demo, «Без комиссии», «приведёт покупателей», digital, seller CTA | **UNTOUCHED — PBI** | Значения совпадают с base; `common.state.empty` тоже не тронут. Решение owner/PO/legal. |
+| PBI-1…7 | categories, stats, demo, «Без комиссии», «приведёт покупателей», digital, seller CTA | **UNTOUCHED — PBI** | См. Correction ниже: PBI-6 частично затронут текстом P2/P3; `common.state.empty` тоже не тронут. Решение owner/PO/legal. |
 
 ## Спорные места
 
