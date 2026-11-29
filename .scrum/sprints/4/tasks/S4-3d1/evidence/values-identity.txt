@@ -1,0 +1,14 @@
+S4-3d1 values identity vs pre-migration baseline (main@#95)
+target findings: 90
+matched: 90
+unmatched: 0
+exact-value: 78
+interpolated-template: 5
+fragment-or-union: 7
+  fragment: Вес -> admin.product.error.weightRange
+  fragment: Высота -> admin.product.error.heightRange
+  fragment: Длина -> admin.product.error.lengthRange
+  fragment: Ширина -> admin.product.error.widthRange
+  fragment: г -> admin.product.error.weightRange
+  fragment: см -> lengthRange/widthRange/heightRange
+  fragment: dimension range template -> 4 per-field range keys

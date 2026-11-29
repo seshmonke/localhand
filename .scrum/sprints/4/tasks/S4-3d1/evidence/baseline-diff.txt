@@ -1,0 +1,6 @@
+baseline: 125 -> 35 findings (125 - 90 = 35), 0 added
+removed: AdminProductFormPage 52, ProductFormFields 14, product-form 15, product-errors 9
+removed total: 90 findings
+deadKeys: 0 -> 0
+diff:
+  added 0, deleted 540 lines (90 removed JSON entries)
