@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/a11y.spec.ts:72:1 › axe has no serious or critical findings on buyer pages in light and dark (44.3s)
+  ✓  2 [chromium] › e2e/delivery-a11y.spec.ts:75:1 › axe has no serious or critical findings on delivery pages (37.6s)
+  ✓  3 [chromium] › e2e/layout.spec.ts:422:1 › layout holds at 320/768/1440 across storefront and admin (23.0s)
+  ✓  4 [chromium] › e2e/layout.spec.ts:601:1 › layout guides overlay renders 12 columns in dev (2.6s)
+  ✓  5 [chromium] › e2e/layout.spec.ts:650:1 › axe has no serious or critical findings on admin pages (22.4s)
+  ✓  6 [chromium] › e2e/payments-a11y.spec.ts:63:1 › axe has no serious or critical findings on payment pages (27.2s)
+
+  6 passed (2.6m)

@@ -388,7 +388,7 @@ export const ru = {
   "admin.delivery.history.loading": "Загружаем историю…",
   "admin.delivery.history.empty": "Событий пока нет.",
   "marketplace.hero.eyebrow": "Витрина локальных магазинов",
-  "marketplace.hero.title": "Секонд-хенд, винтаж и локальные бренды в одном месте",
+  "marketplace.hero.title": "Секонд-хенд, винтаж и\u00A0локальные бренды в\u00A0одном\u00A0месте",
   "marketplace.hero.lead":
     "Покупателю — секонд-хенд, винтаж, локальные бренды и цифровые товары. Продавцу — свой магазин и общая витрина.",
   "marketplace.hero.viewCatalog": "Смотреть каталог",

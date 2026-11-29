@@ -1,0 +1,308 @@
+
+ RUN  v5.1.2 ./apps/web
+
+stderr | src/pages/MarketplacePage.test.tsx > MarketplacePage storefront copy > renders the hero, categories, steps and seller sections
+The tag <search> is unrecognized in this browser. If you meant to render a React component, start its name with an uppercase letter.
+
+ ❯ src/pages/MarketplacePage.test.tsx (12 tests | 1 failed) 1714ms
+   ❯ MarketplacePage storefront copy (2)
+     × renders the hero, categories, steps and seller sections 1080ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/MarketplacePage.test.tsx > MarketplacePage storefront copy > renders the hero, categories, steps and seller sections
+TestingLibraryElementError: Unable to find role="heading" and name "Секонд-хенд, винтаж и локальные бренды в одном месте"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-dvh flex-col bg-paper text-ink"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-40 border-b-[3px] border-ink bg-paper"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mx-auto flex min-h-full w-full px-4 sm:px-6 lg:px-10 max-w-page h-16 flex-row items-center justify-between gap-4 sm:h-20"[39m
+          [33mdata-page-shell[39m=[32m""[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center font-display text-lg font-extrabold uppercase leading-none tracking-tight sm:text-xl"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0mLocal Hand[0m
+          [36m</a>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"hidden items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"[39m
+            [33mdata-header-nav[39m=[32m""[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0mКаталог[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#how"[39m
+            [36m>[39m
+              [0mКак это работает[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#sellers"[39m
+            [36m>[39m
+              [0mПродавцам[0m
+            [36m</a>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex shrink-0 items-center gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Поиск"[39m
+              [33mclass[39m=[32m"hidden size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper sm:inline-flex"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-search size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m21 21-4.34-4.34"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"11"[39m
+                  [33mcy[39m=[32m"11"[39m
+                  [33mr[39m=[32m"8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"hidden shrink-0 lg:inline-flex"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-10 px-3 text-sm h-11"[39m
+                [33mdata-discover[39m=[32m"true"[39m
+                [33mdata-header-control[39m=[32m""[39m
+                [33mdata-header-cta[39m=[32m""[39m
+                [33mhref[39m=[32m"/login"[39m
+              [36m>[39m
+                [0mОткрыть магазин[0m
+              [36m</a>[39m
+            [36m</span>[39m
+            [36m<a[39m
+              [33maria-label[39m=[32m"Корзина"[39m
+              [33mclass[39m=[32m"relative inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mhref[39m=[32m"/cart"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-shopping-bag size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M16 10a4 4 0 0 1-8 0"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.103 6.034h17.794"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</a>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Меню"[39m
+              [33mclass[39m=[32m"inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper md:hidden"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-menu size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-dvh flex-col bg-paper text-ink"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-40 border-b-[3px] border-ink bg-paper"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mx-auto flex min-h-full w-full px-4 sm:px-6 lg:px-10 max-w-page h-16 flex-row items-center justify-between gap-4 sm:h-20"[39m
+          [33mdata-page-shell[39m=[32m""[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center font-display text-lg font-extrabold uppercase leading-none tracking-tight sm:text-xl"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0mLocal Hand[0m
+          [36m</a>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"hidden items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"[39m
+            [33mdata-header-nav[39m=[32m""[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0mКаталог[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#how"[39m
+            [36m>[39m
+              [0mКак это работает[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#sellers"[39m
+            [36m>[39m
+              [0mПродавцам[0m
+            [36m</a>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex shrink-0 items-center gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Поиск"[39m
+              [33mclass[39m=[32m"hidden size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper sm:inline-flex"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-search size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m21 21-4.34-4.34"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"11"[39m
+                  [33mcy[39m=[32m"11"[39m
+                  [33mr[39m=[32m"8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"hidden shrink-0 lg:inline-flex"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-10 px-3 text-sm h-11"[39m
+                [33mdata-discover[39m=[32m"true"[39m
+                [33mdata-header-control[39m=[32m""[39m
+                [33mdata-header-cta[39m=[32m""[39m
+                [33mhref[39m=[32m"/login"[39m
+              [36m>[39m
+                [0mОткрыть магазин[0m
+              [36m</a>[39m
+            [36m</span>[39m
+            [36m<a[39m
+              [33maria-label[39m=[32m"Корзина"[39m
+              [33mclass[39m=[32m"relative inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mhref[39m=[32m"/cart"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-shopping-bag size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M16 10a4 4 0 0 1-8 0"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.103 6.034h17.794"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</a>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Меню"[39m
+              [33mclass[39m=[32m"inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper md:hidden"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-menu size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"...
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/MarketplacePage.test.tsx:58:20
+     56|
+     57|     expect(
+     58|       await screen.findByRole("heading", {
+       |                    ^
+     59|         level: 1,
+     60|         name: "Секонд-хенд, винтаж и\u00A0локальные бренды в\u00A0одно…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  20:33:20
+   Duration  3.41s (tests 52%, transform 19%, environment 13%, import 12%, setup 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in ./apps/web
+

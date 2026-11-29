@@ -1,0 +1,143 @@
+/**
+ * Deterministic line-box analysis for display headings.
+ *
+ * Playwright reads one `Range.getClientRects()` box per character, then this
+ * module groups the boxes into visual lines by their top edge. No "looks
+ * about right" screenshot judgement: the same rules run on 320 and 1440.
+ */
+
+import type { Page } from "@playwright/test";
+
+export type HeroCharBox = {
+  char: string;
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type HeroLine = {
+  text: string;
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type HeroLineRules = {
+  expectedLines: number;
+  /** Content-box right edge of the heading's column. */
+  containerRight: number;
+  /** Left text edge of the heading. */
+  containerLeft: number;
+};
+
+const LINE_TOLERANCE_PX = 2;
+const EDGE_TOLERANCE_PX = 1;
+const HANGING_WORD = /(?:^|[\s\u00A0])[A-Za-zА-Яа-яЁё]{1,2}[.,!?:;]?$/u;
+const BROKEN_HYPHEN_END = /(?:^|\s)секонд-$/iu;
+const BROKEN_HYPHEN_START = /^хенд\b/iu;
+
+/** One `Range` box per rendered character, read in the browser. */
+export async function readHeroCharBoxes(page: Page): Promise<HeroCharBox[]> {
+  return page
+    .locator("main h1")
+    .first()
+    .evaluate((element) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const boxes: Array<{
+        char: string;
+        top: number;
+        bottom: number;
+        left: number;
+        right: number;
+      }> = [];
+      let node = walker.nextNode();
+
+      while (node) {
+        if (node instanceof Text) {
+          for (let index = 0; index < node.data.length; index += 1) {
+            const range = document.createRange();
+            range.setStart(node, index);
+            range.setEnd(node, index + 1);
+            for (const rect of Array.from(range.getClientRects())) {
+              boxes.push({
+                char: node.data[index] ?? "",
+                top: rect.top,
+                bottom: rect.bottom,
+                left: rect.left,
+                right: rect.right,
+              });
+            }
+          }
+        }
+        node = walker.nextNode();
+      }
+
+      return boxes;
+    });
+}
+
+export function groupHeroLines(chars: HeroCharBox[]): HeroLine[] {
+  const lines: Array<{ top: number; chars: HeroCharBox[] }> = [];
+
+  for (const box of chars) {
+    if (box.right - box.left === 0 && box.char.trim() === "") {
+      continue;
+    }
+
+    const line = lines.find((candidate) => Math.abs(candidate.top - box.top) <= LINE_TOLERANCE_PX);
+    if (line) {
+      line.chars.push(box);
+    } else {
+      lines.push({ top: box.top, chars: [box] });
+    }
+  }
+
+  return lines
+    .sort((left, right) => left.top - right.top)
+    .map((line) => {
+      const chars = [...line.chars].sort((left, right) => left.left - right.left);
+      return {
+        text: chars.map((char) => char.char).join(""),
+        top: line.top,
+        bottom: Math.max(...chars.map((char) => char.bottom)),
+        left: Math.min(...chars.map((char) => char.left)),
+        right: Math.max(...chars.map((char) => char.right)),
+      };
+    });
+}
+
+export function findHeroLineViolations(lines: HeroLine[], rules: HeroLineRules): string[] {
+  const violations: string[] = [];
+
+  if (lines.length !== rules.expectedLines) {
+    violations.push(`expected ${rules.expectedLines} lines, measured ${lines.length}`);
+  }
+
+  for (const [index, line] of lines.entries()) {
+    const text = line.text.trim();
+
+    if (line.right > rules.containerRight + EDGE_TOLERANCE_PX) {
+      violations.push(`line ${index + 1} overflows right: ${line.right} > ${rules.containerRight}`);
+    }
+
+    if (line.left < rules.containerLeft - EDGE_TOLERANCE_PX) {
+      violations.push(`line ${index + 1} overflows left: ${line.left} < ${rules.containerLeft}`);
+    }
+
+    if (HANGING_WORD.test(text)) {
+      violations.push(`line ${index + 1} ends with a hanging word: "${text}"`);
+    }
+
+    if (BROKEN_HYPHEN_END.test(text)) {
+      violations.push(`line ${index + 1} breaks "Секонд-хенд" after the hyphen: "${text}"`);
+    }
+
+    if (BROKEN_HYPHEN_START.test(text)) {
+      violations.push(`line ${index + 1} breaks "Секонд-хенд" before "хенд": "${text}"`);
+    }
+  }
+
+  return violations;
+}

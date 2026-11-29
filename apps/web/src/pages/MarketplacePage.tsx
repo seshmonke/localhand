@@ -116,11 +116,11 @@ export function MarketplacePage() {
     <>
       <section className="border-b-[3px] border-ink">
         <PageShell className="grid gap-8 py-10 sm:py-12 lg:grid-cols-12 lg:gap-x-6">
-          <div className="col-span-4 flex flex-col justify-center md:col-span-8 lg:col-span-7">
+          <div className="col-span-4 flex flex-col justify-center md:col-span-8 lg:col-span-7 xl:col-span-8">
             <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent-red-text sm:text-xs">
               {t("marketplace.hero.eyebrow")}
             </p>
-            <h1 className="mt-4 max-w-4xl text-balance font-display text-4xl uppercase leading-[0.95] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-4 max-w-4xl text-pretty break-words font-display text-4xl uppercase leading-[0.95] sm:text-6xl">
               {t("marketplace.hero.title")}
             </h1>
             <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed sm:text-lg">
@@ -157,7 +157,7 @@ export function MarketplacePage() {
             </dl>
           </div>
 
-          <div className="col-span-4 hidden items-center justify-center md:col-span-8 lg:col-span-5 lg:flex">
+          <div className="col-span-4 hidden items-center justify-center md:col-span-8 lg:col-span-5 lg:flex xl:col-span-4">
             <div className="w-full max-w-md border-[3px] border-ink bg-inverse p-8 text-inverse-text shadow-brutal">
               <p className="font-mono text-xs uppercase tracking-[0.24em] text-accent-orange">
                 Local Hand / v1

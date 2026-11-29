@@ -14,6 +14,13 @@ import {
   type ApiSession,
   type CatalogFixture,
 } from "./helpers.js";
+import {
+  findHeroLineViolations,
+  groupHeroLines,
+  readHeroCharBoxes,
+  type HeroCharBox,
+  type HeroLine,
+} from "./line-boxes.js";
 
 const viewports = [
   { key: "320", width: 320, height: 900 },
@@ -68,6 +75,133 @@ async function firstHeadingLeft(page: Page): Promise<number> {
     throw new Error("main h1 has no layout box");
   }
   return box.x;
+}
+
+type HeroLineExpectation = {
+  width: number;
+  height: number;
+  lines: number;
+  fontSize: string;
+  texts: string[];
+};
+
+const heroLineExpectations: HeroLineExpectation[] = [
+  {
+    width: 320,
+    height: 900,
+    lines: 5,
+    fontSize: "36px",
+    texts: ["Секонд-хенд,", "винтаж", "и локальные", "бренды", "в одном месте"],
+  },
+  {
+    width: 768,
+    height: 1024,
+    lines: 5,
+    fontSize: "60px",
+    texts: ["Секонд-хенд,", "винтаж", "и локальные", "бренды", "в одном месте"],
+  },
+  {
+    width: 1024,
+    height: 900,
+    lines: 5,
+    fontSize: "60px",
+    texts: ["Секонд-хенд,", "винтаж", "и локальные", "бренды", "в одном месте"],
+  },
+  {
+    width: 1440,
+    height: 900,
+    lines: 3,
+    fontSize: "60px",
+    texts: ["Секонд-хенд, винтаж", "и локальные бренды", "в одном месте"],
+  },
+];
+
+async function expectHeroLineBoxes(
+  page: Page,
+  label: string,
+  expected: HeroLineExpectation,
+): Promise<{ fontSize: string; lines: HeroLine[] }> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
+  const geometry = await page
+    .locator("main h1")
+    .first()
+    .evaluate((element) => {
+      const column = element.parentElement;
+      if (!column) {
+        throw new Error("hero heading has no column");
+      }
+      const rect = element.getBoundingClientRect();
+      const columnRect = column.getBoundingClientRect();
+      return {
+        fontSize: getComputedStyle(element).fontSize,
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        left: rect.left,
+        right: rect.right,
+        columnLeft: columnRect.left,
+        columnRight: columnRect.right,
+      };
+    });
+
+  const lines = groupHeroLines(await readHeroCharBoxes(page));
+  const violations = findHeroLineViolations(lines, {
+    expectedLines: expected.lines,
+    containerLeft: geometry.columnLeft,
+    containerRight: geometry.right,
+  });
+
+  expect(geometry.fontSize, `${label}: hero font size`).toBe(expected.fontSize);
+  expect(geometry.scrollWidth, `${label}: hero scrollWidth`).toBeLessThanOrEqual(
+    geometry.clientWidth + 1,
+  );
+  expect(geometry.left, `${label}: hero left edge`).toBeGreaterThanOrEqual(geometry.columnLeft - 1);
+  expect(geometry.right, `${label}: hero right edge`).toBeLessThanOrEqual(geometry.columnRight + 1);
+  expect(violations, `${label}: hero line-box violations`).toEqual([]);
+  expect(
+    lines.map((line) => line.text.replace(/\u00A0/gu, " ")),
+    `${label}: hero line text`,
+  ).toEqual(expected.texts);
+
+  return { fontSize: geometry.fontSize, lines };
+}
+
+/**
+ * Positive/negative control for the line-box rules themselves: the detector
+ * must reject a hanging one-letter word and pass a clean two-line pair.
+ */
+function expectLineBoxAnalyzerControl(): void {
+  const synthetic = (text: string, top: number): HeroCharBox[] => {
+    let left = 0;
+    return [...text].map((char) => {
+      const box = { char, top, bottom: top + 40, left, right: left + 20 };
+      left += 20;
+      return box;
+    });
+  };
+
+  const hanging = groupHeroLines([...synthetic("винтаж и", 0), ...synthetic("бренды в", 48)]);
+  expect(
+    findHeroLineViolations(hanging, {
+      expectedLines: 2,
+      containerLeft: 0,
+      containerRight: 1000,
+    }),
+  ).toEqual(expect.arrayContaining([expect.stringContaining("hanging word")]));
+
+  const clean = groupHeroLines([
+    ...synthetic("секонд-хенд, винтаж", 0),
+    ...synthetic("и локальные бренды", 48),
+  ]);
+  expect(
+    findHeroLineViolations(clean, {
+      expectedLines: 2,
+      containerLeft: 0,
+      containerRight: 1000,
+    }),
+  ).toEqual([]);
 }
 
 async function expectHeaderControls(page: Page, label: string): Promise<void> {
@@ -303,6 +437,9 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
   const screenshots: string[] = [];
   const leftEdges: Record<string, number[]> = {};
   const controlChecks: string[] = [];
+  const heroLines: Record<string, { fontSize: string; lines: HeroLine[] }> = {};
+
+  expectLineBoxAnalyzerControl();
 
   function recordLeftEdge(key: string, value: number): void {
     const values = leftEdges[key];
@@ -342,6 +479,18 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
             await expectCardFocusRing(page, `catalog ${viewport.key}`);
           }
 
+          const heroExpectation = heroLineExpectations.find(
+            (candidate) => candidate.width === viewport.width,
+          );
+          if (!heroExpectation) {
+            throw new Error(`no hero line-box expectation for ${viewport.width}px`);
+          }
+          heroLines[viewport.key] = await expectHeroLineBoxes(
+            page,
+            `catalog ${viewport.key}`,
+            heroExpectation,
+          );
+
           controlChecks.push(`${target.key}-${viewport.key}`);
         }
 
@@ -369,6 +518,21 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
       await page.screenshot({ path, fullPage: true, animations: "disabled" });
       screenshots.push(path);
     }
+
+    const hero1024 = heroLineExpectations.find((candidate) => candidate.width === 1024);
+    if (!hero1024) {
+      throw new Error("no hero line-box expectation for 1024px");
+    }
+    await page.setViewportSize({ width: hero1024.width, height: hero1024.height });
+    await page.goto("/");
+    await expect(
+      page
+        .getByRole("heading", { level: 1, name: /Секонд-хенд, винтаж и локальные бренды/ })
+        .first(),
+    ).toBeVisible();
+    await waitForStablePage(page);
+    await expectNoHorizontalOverflow(page, "catalog 1024");
+    heroLines["1024"] = await expectHeroLineBoxes(page, "catalog 1024", hero1024);
   } finally {
     await buyerContext.close();
   }
@@ -423,6 +587,7 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
     screenshots,
     headerControlsChecked: controlChecks,
     headingLeftEdges: leftEdges,
+    heroLines,
     fixture: {
       shopSlug: catalog.shop.slug,
       productId: product.id,

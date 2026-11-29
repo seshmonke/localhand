@@ -1,0 +1,236 @@
+{
+  "generated_at": "2026-11-29T17:45:02.538Z",
+  "base": "http://localhost:5175",
+  "viewports": [
+    "320x900",
+    "768x1024",
+    "1440x900"
+  ],
+  "screenshots": [
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-catalog-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-cart-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-checkout-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-orders-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-catalog-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-cart-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-checkout-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-orders-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-catalog-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-cart-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-checkout-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-orders-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-shop-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-shop-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-shop-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-shop-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-product-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-products-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-orders-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-shop-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-product-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-products-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-orders-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-shop-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-product-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-products-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-orders-1440.png"
+  ],
+  "headerControlsChecked": [
+    "catalog-320",
+    "catalog-768",
+    "catalog-1440"
+  ],
+  "headingLeftEdges": {
+    "storefront-320": [
+      16,
+      16,
+      16,
+      16,
+      16
+    ],
+    "storefront-768": [
+      24,
+      24,
+      24,
+      24,
+      24
+    ],
+    "storefront-1440": [
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    "admin-320": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "admin-768": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "admin-1440": [
+      300,
+      300,
+      300,
+      300
+    ]
+  },
+  "heroLines": {
+    "320": {
+      "fontSize": "36px",
+      "lines": [
+        {
+          "text": "Секонд-хенд,",
+          "top": 82,
+          "bottom": 125,
+          "left": 16,
+          "right": 292.375
+        },
+        {
+          "text": "винтаж",
+          "top": 116.1875,
+          "bottom": 159.1875,
+          "left": 16,
+          "right": 178.6875
+        },
+        {
+          "text": "и локальные",
+          "top": 150.375,
+          "bottom": 193.375,
+          "left": 16,
+          "right": 287.09375
+        },
+        {
+          "text": "бренды",
+          "top": 184.5625,
+          "bottom": 227.5625,
+          "left": 16,
+          "right": 170.6875
+        },
+        {
+          "text": "в одном месте",
+          "top": 218.75,
+          "bottom": 261.75,
+          "left": 16,
+          "right": 316.640625
+        }
+      ]
+    },
+    "768": {
+      "fontSize": "60px",
+      "lines": [
+        {
+          "text": "Секонд-хенд,",
+          "top": 155,
+          "bottom": 227,
+          "left": 24,
+          "right": 488.609375
+        },
+        {
+          "text": "винтаж",
+          "top": 212,
+          "bottom": 284,
+          "left": 24,
+          "right": 294.8125
+        },
+        {
+          "text": "и локальные",
+          "top": 269,
+          "bottom": 341,
+          "left": 24,
+          "right": 475.8125
+        },
+        {
+          "text": "бренды",
+          "top": 326,
+          "bottom": 398,
+          "left": 24,
+          "right": 284.8125
+        },
+        {
+          "text": "в одном месте",
+          "top": 383,
+          "bottom": 455,
+          "left": 24,
+          "right": 527.40625
+        }
+      ]
+    },
+    "1024": {
+      "fontSize": "60px",
+      "lines": [
+        {
+          "text": "Секонд-хенд,",
+          "top": 155,
+          "bottom": 227,
+          "left": 40,
+          "right": 504.609375
+        },
+        {
+          "text": "винтаж",
+          "top": 212,
+          "bottom": 284,
+          "left": 40,
+          "right": 310.8125
+        },
+        {
+          "text": "и локальные",
+          "top": 269,
+          "bottom": 341,
+          "left": 40,
+          "right": 491.8125
+        },
+        {
+          "text": "бренды",
+          "top": 326,
+          "bottom": 398,
+          "left": 40,
+          "right": 300.8125
+        },
+        {
+          "text": "в одном месте",
+          "top": 383,
+          "bottom": 455,
+          "left": 40,
+          "right": 543.40625
+        }
+      ]
+    },
+    "1440": {
+      "fontSize": "60px",
+      "lines": [
+        {
+          "text": "Секонд-хенд, винтаж",
+          "top": 155,
+          "bottom": 227,
+          "left": 40,
+          "right": 789.203125
+        },
+        {
+          "text": "и локальные бренды",
+          "top": 212,
+          "bottom": 284,
+          "left": 40,
+          "right": 766.40625
+        },
+        {
+          "text": "в одном месте",
+          "top": 269,
+          "bottom": 341,
+          "left": 40,
+          "right": 543.40625
+        }
+      ]
+    }
+  },
+  "fixture": {
+    "shopSlug": "e2e-mx24pr4g8",
+    "productId": 767
+  }
+}
