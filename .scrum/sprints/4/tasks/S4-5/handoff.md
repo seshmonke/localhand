@@ -11,8 +11,7 @@
 - Ветка: `task/S4-5-close`, база `136942e` (`docs(s4-5): add close brief`).
 - Коммит: **`af70f60`** `chore(sprint-4): close i18n 100%, axe surfaces and
   preview LCP`.
-- Upstream/PR: **не создан**. `git push` и `gh pr` в этом окружении
-  отклонены (`permission.rejected`), нужен push оркестратора/CI-аккаунта.
+- Upstream/PR: PR #100 открыт; https://github.com/seshmonke/localhand/pull/100.
 - Код и evidence готовы; review/retro Sprint 4 — зона SM и не писались.
 
 ## Что сделано
@@ -51,7 +50,7 @@
 
 ## Дальше
 
-1. Push ветки и открыть PR (сейчас блокирует environment permission).
+1. Review PR #100, merge; после merge — `pnpm verify`.
 2. Review не-автора: axe evidence, ADR risk, i18n 100%.
 3. Merge по одному; после merge — повторный `verify`.
 4. SM: review/retro Sprint 4 (демо, вердикты, метрики 752→0).
@@ -60,5 +59,4 @@
 
 ## Блокеры
 
-- Push/PR: `permission.rejected` в этом окружении. Код и evidence
-  локально в коммите `af70f60`.
+- Push/PR: PR #100; код и evidence в коммите `af70f60`.
