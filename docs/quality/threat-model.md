@@ -7,7 +7,8 @@
 
 Связанные документы: `docs/stack/adr/0004-payments.md`,
 `docs/stack/runbooks/payments-manual-review.md`,
-`docs/quality/methodologies.md`, `docs/quality/dod.md`.
+`docs/quality/methodologies.md`, `docs/quality/dod.md`,
+`openspec/changes/08-order-lifecycle/design.md`.
 
 ## Легенда
 
@@ -215,3 +216,101 @@
   `DELIVERY_LIVE_PII=true` с юрпакетом (P0 у владельца).
 - Ozon — второй адаптер после MVP; отдельный threat model при включении.
 - Reconcile в процессе API; отдельный job — P3.
+
+## Жизненный цикл заказа (08-order-lifecycle)
+
+Раздел обязателен для change `08-order-lifecycle` (критические переходы
+заказов, authz, аудит). Tier T2. Код не написан: проверки ниже —
+запланированные, не доказанные; после реализации ссылки на тесты
+обязательны.
+
+Связанные документы:
+`openspec/changes/08-order-lifecycle/design.md`,
+`openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`,
+`docs/stack/adr/0003-orders.md`, `openspec/specs/payments/spec.md`,
+`openspec/specs/delivery/spec.md`.
+
+### Границы доверия
+
+1. Браузер покупателя ↔ API: `POST /orders/:id/deliver`,
+   `GET /orders/:id/events`, чтение своего заказа.
+2. Браузер продавца ↔ API: `POST /seller/orders/:id/ship`,
+   `POST /seller/orders/:id/deliver`,
+   `GET /seller/orders/:id/events`, чтение заказа магазина.
+3. API ↔ PostgreSQL: `orders` (status/timestamps),
+   `order_status_events` (аудит), `order_deliveries` (трек/отправление
+   как evidence).
+4. API ↔ payments/delivery: общий order-lock `order:{id}`; lifecycle
+   читает delivery snapshot, но не вызывает провайдеров.
+5. Логи/ошибки: только id/status/role/code; без PII, трека и тела.
+
+### Активы
+
+- Статус заказа и время `shipped_at`/`delivered_at`.
+- События переходов: кто/когда/из какого статуса.
+- Трек/отправление как доказательство передачи перевозчику.
+- Телефон и комментарий заказа, адрес ПВЗ (PII соседних контуров).
+- Сессия buyer/seller и право действовать от имени роли.
+
+### Угрозы и митигации
+
+| #   | Угроза                                          | Вектор                                         | Митигация                                                                                                                                                                                                          | Остаточный риск                                                                |
+| --- | ----------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| L1  | IDOR: чужой заказ                               | Перебор `id` в ship/deliver/events             | Buyer-scope `buyer_user_id`, seller-scope `shops.seller_id → sellers.user_id`; чужие/неизвестные → 404; нет 403 и утечки существования; scoped-чтение до lock; authz-тесты buyer/seller                            | Нет; ошибка scope — P1-дефект                                                  |
+| L2  | Replay/дубли перехода                           | Повтор, потерянный ответ, параллельные запросы | Общий order-lock `order:{id}` с payments; advisory lock до row-lock; conditional update `WHERE status=from`; unique `(order_id,to_status)`; повтор целевого статуса — 200 no-op без события/времени                | Сбой БД/ручная правка; инвариант-тесты                                         |
+| L3  | Status confusion: назад/через шаг/client status | Прямой API, старый клиент, подмена тела        | Только явные action-ручки; статус не принимается из тела (400); серверный state machine; enum + DB check допустимых пар; 409 `invalid_order_transition`/`order_not_shipped`/`order_not_paid`; exhaustive contracts | Ошибка в guard — тесты/property                                                |
+| L4  | Преждевременный/ложный `delivered` продавцом    | Seller confirm без доставки                    | Seller deliver только при delivery `delivered` или manual; buyer confirm доступен всегда после shipped; аудит роли/времени; UI-подтверждение; выплат автоматически нет                                             | Спор buyer/seller; cancel/refund вне скоупа                                    |
+| L5  | Отправка без трека/фиктивный трек               | Ship из `paid` без отправления                 | Guard `shipment_required`; трек только из `order_deliveries`; manual — после paid и при отсутствии CDEK-заказа; новых провайдеров/полей нет; legacy путь — manual PATCH                                            | Продавец может ввести неверный manual-трек; проверка — поддержка               |
+| L6  | Гонка оплаты и отправки | Вебхук `paid`/`canceled` одновременно с ship | Один order-lock; ship требует `paid` под lock; payment gate `paid/shipped/delivered`; вебхук условно меняет только `payment_pending → paid`; поздний canceled не возвращает в `new` | Внешний провайдер может прислать событие позже; reconcile |
+| L7  | Delivery webhook завершает заказ                | CDEK `DELIVERED` как команда lifecycle         | Вебхук меняет только delivery status; order `delivered` — только buyer/seller action; seller guard читает delivery как evidence; UI не показывает auto-кнопку                                                      | Заказ может остаться `paid`/`shipped`, если актор не подтвердил; UI напоминает |
+| L8  | PII/трек в событиях/логах                       | История, error log, ответ                      | Event DTO только `fromStatus/toStatus/actorRole/occurredAt`; `actorUserId` не отдаётся; логи без телефона/комментария/адреса/трека/тела; `no-store`; redaction-тест                                                | DBA/ops видит БД; retention                                                    |
+| L9  | CSRF/подделка действия                          | Кросс-сайтовый POST                            | Cookie `SameSite=Lax`, CORS `WEB_ORIGIN`, JSON POST, session guard, нет GET-мутаций; чужой Origin не получает cookie                                                                                               | XSS на домене платформы — общий риск                                           |
+| L10 | DoS/перебор переходов                           | Массовые ship/deliver/404                      | Rate limit 30/мин seller, 10/мин buyer по `user.id`; 404 до lock; body limit; `no-store`                                                                                                                           | In-memory лимит, один API-процесс; распределённый — P3                         |
+| L11 | Подмена/удаление аудита                         | API/ops-правка событий                         | Append-only таблица; нет API update/delete; actor из сессии; unique/check; backup/restore                                                                                                                          | Прямой доступ DBA; второго approver в v1 нет                                   |
+| L12 | Расхождение статуса и времени / legacy          | Баг, ручная правка, старые заказы              | DB checks статус↔timestamp и `shipped_at <= delivered_at`; одна транзакция; backfill нет; старый `paid` остаётся `paid`; UI fallback                                                                               | Старые клиенты со строгим enum; web/API деплоятся вместе                       |
+
+### Проверки (план; код не написан)
+
+- `packages/shared/src/contracts/order.test.ts`: статусы, timestamps,
+  `PAID_ORDER_STATUSES`, event DTO, unknown values.
+- `apps/api/src/orders/order-lifecycle.state.test.ts`: pure state machine,
+  guards, запрет backward/skip.
+- `apps/api/src/orders/order-lifecycle.db.test.ts`: ship/deliver buyer/
+  seller, authz 404, replay, concurrency, events, no-store, rate limit.
+- `apps/api/src/orders/order-lifecycle.logs.test.ts`: PII/трек/тело не в
+  логах.
+- `apps/api/src/payments/payments.flow.db.test.ts`: платёж на
+  shipped/delivered → 409; поздний вебхук не меняет lifecycle.
+- `apps/api/src/delivery/shipment.db.test.ts`: delivery evidence,
+  legacy paid + manual, seller deliver только после `delivered`.
+- `apps/web/src/pages/OrderPage.test.tsx`,
+  `AdminOrderPage.test.tsx`,
+  `components/orders/order-status.test.ts`: статусы, actions, история,
+  409-refetch, paid-or-later fallback.
+- `apps/web/e2e/order-lifecycle.spec.ts`, `a11y.spec.ts`: browser e2e,
+  axe 320/1440 light/dark.
+- Property: монотонность, ≤ 1 события на целевой статус, replay no-op,
+  `shipped_at <= delivered_at`.
+
+### Инструментальные ограничения (owner exception)
+
+- Mutation/SAST — как в payments/delivery: до Q1.3/Q1.4, именованное
+  исключение владельца 27.11.2026; contract/property/threat model в
+  этом PBI обязательны. Alert/RUM — по матрице Q1.0–Q1.6; field RUM —
+  до публичного запуска. SLO-дизайн и логи обязательны.
+
+### Остаточные риски
+
+- Cancel/refund/`cancelled`/возвраты не входят в change; владелец не
+  принимал решение. Заказ может остаться `shipped`/`delivered` без
+  денежного возврата; следующий change — после решения владельца.
+- Спор buyer/seller и ложное подтверждение delivered: аудит и buyer
+  confirm снижают риск, но не устраняют; выплат автоматически нет.
+- CDEK delivered раньше seller ship: заказ временно `paid`; UI просит
+  отметить отправку, автоматического пропуска нет.
+- Расширение enum — breaking для строгих потребителей; внешних
+  клиентов в v1 нет, web/API деплоятся вместе.
+- Rate limit in-memory и один API-процесс; распределённый лимит — P3.
+- Аудит доступен DBA/ops; второго approver в v1 нет.
+- События lifecycle не заменяют платёжную/доставочную историю; три
+  журнала остаются раздельными.
