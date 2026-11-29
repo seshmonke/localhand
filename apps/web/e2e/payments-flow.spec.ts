@@ -71,7 +71,7 @@ test("seller connects fake payments, buyer pays, seller sees paid", async ({
 
     const connectedCard = sellerPage.getByRole("region", { name: "Приём платежей" });
     await expect(connectedCard.getByText("Подключено")).toBeVisible();
-    await expect(connectedCard.getByText("Тестовый магазин")).toBeVisible();
+    await expect(connectedCard.getByText("Тестовый режим")).toBeVisible();
     await expect(connectedCard.getByText(/^\*{4}.{4}$/)).toBeVisible();
     await screenshot(sellerPage, "payments-admin-shop-connected-1440.png");
 
@@ -209,7 +209,7 @@ test("manual_review is a payment state, not an order status, for buyer and selle
     await expect(sellerPage.getByText("Ожидает оплаты").first()).toBeVisible();
     const adminPayment = sellerPage.getByRole("region", { name: "Оплата" });
     await expect(adminPayment.getByText("Требует проверки")).toBeVisible();
-    await expect(adminPayment.getByText(/ручной проверке/)).toBeVisible();
+    await expect(adminPayment.getByText(/платёж проверит поддержка/i)).toBeVisible();
     await expect(adminPayment.getByRole("button", { name: /Оплатить/ })).toHaveCount(0);
     await screenshot(sellerPage, "payments-admin-order-manual-review-320.png");
   } finally {

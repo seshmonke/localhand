@@ -29,7 +29,7 @@ describe("ProductPage storefront copy", () => {
     renderApp(["/products/not-a-number"]);
 
     expect(screen.getByRole("heading", { level: 2, name: "Товар не найден" })).toBeInTheDocument();
-    expect(screen.getByText("Ссылка на товар выглядит некорректной.")).toBeInTheDocument();
+    expect(screen.getByText("Ссылка на товар некорректна.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Вернуться в каталог" })).toHaveAttribute("href", "/");
   });
 
@@ -62,7 +62,9 @@ describe("ProductPage storefront copy", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Товар не загрузился" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Проверьте соединение и попробуйте снова.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Попробуйте ещё раз. Если не получится — проверьте соединение."),
+    ).toBeInTheDocument();
 
     failing = false;
     await browser.click(screen.getByRole("button", { name: "Повторить" }));
@@ -85,7 +87,9 @@ describe("ProductPage storefront copy", () => {
       "href",
       "/shops/vintage-shop",
     );
-    expect(screen.getByText("Оплата и доставка появятся в следующем change.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Стоимость и срок доставки рассчитаем при оформлении заказа."),
+    ).toBeInTheDocument();
   });
 });
 

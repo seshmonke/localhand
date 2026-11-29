@@ -24,7 +24,7 @@ describe("ProductStatusBadge copy", () => {
       "Черновик виден только вам. Опубликуйте товар, чтобы он появился на витрине.",
     );
     expect(productStatusMeta.published.description).toBe(
-      "Товар виден покупателям на витрине магазина.",
+      "Покупатели увидят товар на витрине, когда магазин опубликован.",
     );
     expect(productStatusMeta.hidden.description).toBe(
       "Товар скрыт с витрины, но остаётся в кабинете.",

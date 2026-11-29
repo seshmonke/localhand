@@ -92,10 +92,12 @@ describe("AdminShopPage", () => {
 
     await screen.findByRole("heading", { level: 2, name: "Создать магазин" });
     await browser.type(screen.getByLabelText("Название"), "Тестовый магазин");
-    await browser.type(screen.getByLabelText("Slug"), "taken-shop");
+    await browser.type(screen.getByLabelText("Адрес витрины"), "taken-shop");
     await browser.click(screen.getByRole("button", { name: "Создать магазин" }));
 
-    expect(await screen.findByText("Этот slug уже занят. Выберите другой.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Этот адрес витрины уже занят. Выберите другой."),
+    ).toBeInTheDocument();
     expect(createBody).toEqual({ name: "Тестовый магазин", slug: "taken-shop" });
   });
 
@@ -167,11 +169,9 @@ describe("AdminShopPage", () => {
 
     await screen.findByRole("heading", { level: 2, name: "Настройки магазина" });
 
-    expect(
-      screen.getByText("Платформа заблокировала магазин: изменения недоступны."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Магазин заблокирован: изменения недоступны.")).toBeInTheDocument();
     expect(screen.getByLabelText("Название")).toBeDisabled();
-    expect(screen.getByLabelText("Slug")).toBeDisabled();
+    expect(screen.getByLabelText("Адрес витрины")).toBeDisabled();
     expect(screen.getByLabelText("Описание")).toBeDisabled();
     expect(screen.getByRole("button", { name: "Сохранить изменения" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Опубликовать" })).not.toBeInTheDocument();
@@ -281,7 +281,7 @@ describe("AdminShopPage", () => {
     await browser.click(screen.getByRole("button", { name: "Сохранить доставку" }));
 
     expect(
-      await screen.findByText("Выберите ПВЗ: без него заказы не смогут оформить доставку."),
+      await screen.findByText("Выберите ПВЗ: без него покупатели не смогут оформить доставку."),
     ).toBeInTheDocument();
     expect(patchCalls).toBe(0);
     expect(screen.getByLabelText("Пункт выдачи")).toHaveAttribute("aria-invalid", "true");
@@ -567,7 +567,7 @@ describe("AdminShopPage", () => {
 
     expect(
       await screen.findByText(
-        "Сохранённый ПВЗ MSK001 больше не доступен. Выберите другой пункт выдачи.",
+        "Сохранённый ПВЗ MSK001 больше недоступен. Выберите другой пункт выдачи.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText("Сохранённый ПВЗ MSK001")).not.toBeInTheDocument();
@@ -575,7 +575,7 @@ describe("AdminShopPage", () => {
 
     await browser.click(screen.getByRole("button", { name: "Сохранить доставку" }));
     expect(
-      await screen.findByText("Выберите ПВЗ: без него заказы не смогут оформить доставку."),
+      await screen.findByText("Выберите ПВЗ: без него покупатели не смогут оформить доставку."),
     ).toBeInTheDocument();
     expect(patchCalls).toBe(0);
   });

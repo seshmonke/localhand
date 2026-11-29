@@ -99,10 +99,7 @@ describe("AdminProductsPage", () => {
     expect(screen.getAllByText("Опубликован").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Скрыт").length).toBeGreaterThan(0);
 
-    const editLinks = [
-      ...screen.getAllByRole("link", { name: "Изменить" }),
-      ...screen.getAllByRole("link", { name: "Редактировать" }),
-    ];
+    const editLinks = screen.getAllByRole("link", { name: "Изменить" });
     expect(editLinks.some((link) => link.getAttribute("href") === "/admin/products/11")).toBe(true);
     expect(screen.getByRole("link", { name: "Новый товар" })).toHaveAttribute(
       "href",
@@ -123,9 +120,7 @@ describe("AdminProductsPage", () => {
       await screen.findByRole("heading", { level: 2, name: "Товаров пока нет" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Создайте первую карточку. Она сохранится черновиком — опубликовать её можно после публикации магазина.",
-      ),
+      screen.getByText("Создайте первую карточку. Она сохранится черновиком."),
     ).toBeInTheDocument();
 
     const createLinks = screen.getAllByRole("link", { name: "Новый товар" });
@@ -147,7 +142,9 @@ describe("AdminProductsPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Товары не загрузились" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Проверьте соединение и попробуйте снова.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Попробуйте ещё раз. Если не получится — проверьте соединение."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Повторить" })).toBeInTheDocument();
   });
 
@@ -159,7 +156,7 @@ describe("AdminProductsPage", () => {
 
     renderApp(["/admin/products"]);
 
-    expect(await screen.findByText("Секунду — проверяем магазин и карточки.")).toBeInTheDocument();
+    expect(await screen.findByText("Проверяем магазин и карточки.")).toBeInTheDocument();
     expect(screen.getAllByText("Загружаем товары").length).toBeGreaterThan(0);
   });
 
@@ -172,7 +169,7 @@ describe("AdminProductsPage", () => {
 
     renderApp(["/admin/products"]);
 
-    expect(await screen.findByText("Секунду — собираем карточки магазина.")).toBeInTheDocument();
+    expect(await screen.findByText("Собираем карточки магазина.")).toBeInTheDocument();
   });
 
   it("clears the cached session and seller data before opening login on 401", async () => {
@@ -219,16 +216,10 @@ describe("AdminProductsPage", () => {
       await screen.findByRole("heading", { level: 2, name: "Сначала создайте магазин" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Товары публикуются внутри магазина. Настройте магазин, а затем добавьте первую карточку.",
-      ),
+      screen.getByText("Создайте магазин и опубликуйте его, затем добавьте первую карточку."),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Товары живут внутри магазина. Сначала настройте магазин — потом добавляйте товары.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Настроить магазин" })).toHaveAttribute(
+    expect(screen.getByText("Здесь появятся карточки вашего магазина.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Создать магазин" })).toHaveAttribute(
       "href",
       "/admin/shop",
     );
@@ -253,10 +244,9 @@ describe("AdminProductsPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Товар не найден" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "К списку товаров" })).toHaveAttribute(
-      "href",
-      "/admin/products",
-    );
+    const backLinks = screen.getAllByRole("link", { name: "К товарам" });
+    expect(backLinks.length).toBeGreaterThan(0);
+    expect(backLinks.every((link) => link.getAttribute("href") === "/admin/products")).toBe(true);
   });
 
   it("keeps the page copy and created-product announcement", async () => {

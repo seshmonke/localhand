@@ -173,11 +173,11 @@ describe("CartPage", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Корзина" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Очистить корзину" })).toBeInTheDocument();
-    expect(screen.getByText("Товаров")).toBeInTheDocument();
+    expect(screen.getByText("Состав")).toBeInTheDocument();
     expect(screen.getByText("Итого")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Войдите по телефону и проверьте состав — цену и наличие подтвердит продавец.",
+        "Войдите по номеру телефона и проверьте состав. Цену и наличие проверим при оформлении.",
       ),
     ).toBeInTheDocument();
   });

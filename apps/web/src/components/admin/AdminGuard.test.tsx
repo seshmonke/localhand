@@ -46,7 +46,9 @@ describe("AdminGuard", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Не удалось проверить сессию" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Проверьте соединение и попробуйте снова.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Попробуйте ещё раз. Если не получится — проверьте соединение."),
+    ).toBeInTheDocument();
 
     await browser.click(screen.getByRole("button", { name: "Повторить" }));
     expect(

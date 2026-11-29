@@ -245,7 +245,7 @@ describe("AdminDeliveryCard", () => {
     ["delivery_snapshot_missing", "В заказе нет данных доставки."],
     [
       "delivery_dimensions_missing",
-      "У товаров не заполнены вес и габариты. Заполните их в карточке товара.",
+      "У товаров не заполнены вес и габариты. Заполните их в карточках товаров.",
     ],
   ])("shows the %s conflict message", async (code, text) => {
     renderCard({

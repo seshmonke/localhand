@@ -60,7 +60,7 @@ describe("MarketplacePage storefront copy", () => {
         name: "Секонд-хенд и локальные бренды в одном месте",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Маркетплейс нового типа")).toBeInTheDocument();
+    expect(screen.getByText("Витрина локальных магазинов")).toBeInTheDocument();
     expect(
       screen.getByText(
         (_, element) => element?.tagName === "P" && element.textContent === "Вещисисторией",

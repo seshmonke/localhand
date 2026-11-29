@@ -21,18 +21,18 @@ describe("ProductFormFields copy", () => {
     expect(screen.getByText("Так товар увидят покупатели. До 120 символов.")).toBeInTheDocument();
     expect(screen.getByText("Необязательно. До 2000 символов.")).toBeInTheDocument();
     expect(
-      screen.getByText("В рублях, например 1234,50. Ноль разрешён: товар будет бесплатным."),
+      screen.getByText(
+        "В рублях, например 1234,50. Ноль разрешён: товар будет бесплатным, доставка оплачивается отдельно.",
+      ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Необязательно. Прямая ссылка на изображение; загрузка файлов появится позже.",
-      ),
+      screen.getByText("Необязательно. Сейчас можно указать только прямую ссылку на изображение."),
     ).toBeInTheDocument();
 
     expect(screen.getByText("Габариты для доставки")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Необязательно. Без веса и габаритов покупатель не сможет оформить доставку СДЭК.",
+        "Можно заполнить позже. Без веса и габаритов покупатель не сможет оформить доставку СДЭК.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Вес, г")).toBeInTheDocument();

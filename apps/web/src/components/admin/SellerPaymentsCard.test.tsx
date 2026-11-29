@@ -94,7 +94,7 @@ describe("SellerPaymentsCard", () => {
 
     const card = await screen.findByRole("region", { name: "Приём платежей" });
     expect(await within(card).findByText("Подключено")).toBeInTheDocument();
-    expect(within(card).getByText("Тестовый магазин")).toBeInTheDocument();
+    expect(within(card).getByText("Тестовый режим")).toBeInTheDocument();
     expect(within(card).getByText("****c123")).toBeInTheDocument();
     expect(within(card).queryByText(/fake_access|token/i)).not.toBeInTheDocument();
 
@@ -151,7 +151,7 @@ describe("SellerPaymentsCard", () => {
     await within(card).findByText("Подключено");
     await browser.click(within(card).getByRole("button", { name: "Отключить приём платежей" }));
 
-    expect(await within(card).findByText(/Обратитесь в поддержку/)).toBeInTheDocument();
+    expect(await within(card).findByText(/Напишите в поддержку/)).toBeInTheDocument();
     expect(within(card).queryByText(/runbook|ops/i)).not.toBeInTheDocument();
   });
 

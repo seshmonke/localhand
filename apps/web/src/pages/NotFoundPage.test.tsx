@@ -17,9 +17,7 @@ describe("NotFoundPage copy", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Страница не найдена" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Такой страницы нет. Вернитесь в каталог и начните оттуда."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Такой страницы нет. Проверьте адрес.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "В каталог" })).toHaveAttribute("href", "/");
   });
 });
