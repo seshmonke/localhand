@@ -10,7 +10,8 @@ T1 — обычная фича, T2 — деньги, authz, PII/адреса, к
 Copywriter review не-автора + `slop-check` + `motif-check` для
 пользовательских/публичных текстов.
 TDD, e2e, proposal/spec, preview, smoke, rollback и OpenSpec archive не
-требуются. Для T0 общий чеклист ниже не применяется, кроме text gate.
+требуются. Для T0 общий чеклист ниже не применяется, кроме text gate и
+display-типографики.
 
 ## Definition of Ready (PBI)
 
@@ -51,6 +52,13 @@ PBI Done, только если:
       (до merge Q1.0–Q1.6 — ручной прогон или owner-исключение).
 - [ ] A11y: клавиатура, фокус, labels, контраст; axe чист на изменённых
       страницах.
+- [ ] Display-заголовки (H1/H2, hero, CTA-заголовки) прошли
+      line-box/скриншоты 320/768/1024/1440, light/dark, 200% page + text zoom:
+      нет overflow, висячих предлогов/союзов, widow/orphan; дефисные слова
+      целы; число строк — §9; последняя строка ≥ 50% ширины и ≥ 2 слов. Пункт
+      действует независимо от Tier — [typography.md](../design/typography.md),
+      [toolbox](../design/typography-toolbox.md),
+      [skill](../../.opencode/skills/typography/SKILL.md).
 - [ ] Тексты: user-facing/публичные тексты прошли Copywriter review,
       `slop-check` и `motif-check`; нет ложных обещаний; глоссарий
       соблюдён; нет слов-подписей из `docs/design/motifs.md`.

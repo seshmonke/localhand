@@ -15,6 +15,12 @@
 - [ ] Скриншоты/видео для UI (320 и 1440), ПДн замазаны
 - [ ] `Text:` пользовательские/публичные тексты — Copywriter review не-автора +
       `slop-check` + `motif-check`; ссылка или `No text change: <причина>`
+- [ ] `Typography: checked 320/768/1024/1440 + 200%` для display
+      (H1/H2, hero, CTA); light/dark, 200% page + text, overflow,
+      widow/orphan; дефисные слова целы; число строк — §9; последняя
+      строка ≥ 50% и ≥ 2 слов; иначе `No typography change: <причина>`.
+      Чек-лист — [toolbox](../docs/design/typography-toolbox.md),
+      [skill](../.opencode/skills/typography/SKILL.md)
 
 ## TDD evidence (T1/T2)
 

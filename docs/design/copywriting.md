@@ -2,7 +2,8 @@
 
 > **Context:** `status: active` · `updated: 2026-11-29` · `owner: Copywriter` ·
 > `tier: T0` · `change: No spec change: voice/glossary` ·
-> links: [content](content.md) · [decisions](copy-decisions.md) · [motifs](motifs.md) ·
+> links: [content](content.md) · [typography](typography.md) · [toolbox](typography-toolbox.md) ·
+> [decisions](copy-decisions.md) · [motifs](motifs.md) ·
 > [codex](../../.opencode/skills/scrum-crew/references/copywriting.md) ·
 > [product](../concept/product.md) · [ru.ts](../../packages/i18n/src/resources/ru.ts) ·
 > [editorial system](../../.scrum/reviews/102-editorial-system.md) ·
@@ -111,6 +112,7 @@
 8. Ошибка/пустое/загрузка дают следующий шаг, без вины и ложной теплоты?
 9. `slop-check` + `motif-check` чисто; нет чёрного списка, слов-подписей, повторов?
 10. Формат и a11y: SMS ≤ 160, meta 60/155, UI 1–2 предложения; label/aria называют то же действие?
+11. Заголовок проверен на 320/768/1024/1440 + 200%: нет висячих предлогов/союзов, widow/orphan и разрыва групп? Механизм — [toolbox](typography-toolbox.md).
 
 **Формат записи.** `TEXT-<id> · key · current → proposed · rule · evidence (spec/code) · owner`. Severity: **P1** — ложное обещание, деньги/статус/authz, юридический claim; **P2** — голос/ясность, дубль состояния, неверный термин, ошибка без действия; **P3** — полировка, ритм, опечатка. P1/P2 блокируют merge, P3 — follow-up. Reviewer не правит сам; автор применяет. Нет текста — `No text change: <причина>`.
 
@@ -124,3 +126,21 @@
 | Seed/demo      | Seed-товары и demo-магазин — вымышленные данные, не бренд-голос; demo в prod — PBI-5, owner                                                         |
 | API/код        | Ключи, enum, URL, `slug`, коды ошибок, test id — не переводить и не «улучшать»                                                                      |
 | OpenSpec/архив | `openspec/specs/` — read-only, изменения через change/archive; старые спринты и reviews не переписывать                                             |
+
+## 9. Переносы в заголовках
+
+В заголовках и CTA переносов нет по умолчанию. Исключения:
+200% + overflow — аварийный перенос по дефису (механика — toolbox);
+320 — вынужденный разрыв «локальные бренды» (`И ЛОКАЛЬНЫЕ / БРЕНДЫ`).
+Каждое исключение — с evidence и решением Designer.
+
+Смысловые границы: синтаксическая группа («локальные бренды», «в одном
+месте», «не + слово») не рвётся; строка может начинаться с «И».
+H1: 3 строки на 640–1440, 5 на 320–639; H2 — 3; последняя строка —
+≥ 50% ширины и ≥ 2 слов. Это эвристика и лимиты, не абсолют: исключение —
+с evidence и решением Designer. Известный 1024/200% — [PBI-9](copy-decisions.md).
+
+**Вето Copywriter.** Если перенос меняет смысл, смысловое ударение или обещание,
+Copywriter возвращает задачу; разбивку утверждает Designer. Читать вслух:
+ложная пауза после «и»/«в» — дефект, даже если строки ровные. Механика —
+[toolbox](typography-toolbox.md); шкала — [typography.md](typography.md).
