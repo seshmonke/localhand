@@ -1,7 +1,7 @@
 # Карта спринта
 
 > **Context:** `status: done` · `updated: 2026-11-29` · `owner: SM` ·
-> `sprint: 4` · `task: S4-1` · `change: No spec change: i18n refactor` ·
+> `sprint: 4` · `task: —` · `change: No spec change: i18n refactor` ·
 > links: [state](state.json) · [board](board.json) ·
 > [sprint](sprints/4/sprint.md) · [INDEX](../docs/tasks/INDEX.md) ·
 > [DoD](../docs/quality/dod.md)
@@ -13,29 +13,29 @@
 - Goal: все runtime JS/API/SMS и shared-тексты в одном typed
   i18next-каталоге; 100% gate в `verify`; static `index.html` meta —
   allowlist; W1/W2 copy review с evidence.
-- Next gate: S4-1 foundation — `packages/i18n`, baseline scanner,
-  `pnpm check:i18n`.
-- WIP: 1 (потолок 6).
-- Active tasks: S4-1.
-- Blocked: нет; live-ключи/юрпакет/деплой — owner-гейты, не в спринте.
+- Next gate: Sprint 5 — только по команде владельца. Кандидаты:
+  `08-order-lifecycle`, `09-orders-pagination`, Q1.1/Q1.2, Text review W3.
+- WIP: 0 (потолок 6).
+- Active tasks: нет; Sprint 4 закрыт (#100).
+- Blocked: нет; live-ключи/юрпакет/деплой — owner-гейты.
 
 ## Начни здесь (5–6 ссылок)
 
 1. [state.json](state.json) — phase, sprint, cycle, stop.
 2. [board.json](board.json) — задачи, owner, PR, статус.
 3. [sprint.md](sprints/4/sprint.md) — Goal, PBI, trace, гейты.
-4. [S4-1 brief](sprints/4/tasks/S4-1/brief.md) — foundation, AC, owns.
-5. [ADR 0006](../docs/stack/adr/0006-i18n.md) — i18next, ru, 100% gate.
-6. [DoD](../docs/quality/dod.md) — что считается Done.
+4. [review.md](sprints/4/review.md) — итог, evidence, остатки.
+5. [retro.md](sprints/4/retro.md) — что сработало, actions.
+6. [ADR 0006](../docs/stack/adr/0006-i18n.md) — i18next, ru, 100% gate.
 
 ## Вопрос → файл
 
 | Вопрос | Файл |
 |---|---|
 | Где я и какая фаза? | [state.json](state.json) |
-| Какая задача, owner, PR? | [board.json](board.json), [S4-1 brief](sprints/4/tasks/S4-1/brief.md) |
+| Какая задача, owner, PR? | [board.json](board.json), [review](sprints/4/review.md) |
 | Что меняется? | [sprint plan](../docs/tasks/04-i18n.md), [ADR 0006](../docs/stack/adr/0006-i18n.md) |
-| Где evidence? | `sprints/4/tasks/S4-1/evidence/`, `report.md` |
+| Где evidence? | `sprints/4/tasks/S4-5/evidence/`, `sprints/4/review.md` |
 | Что было раньше? | `sprints/3/`, `openspec/changes/archive/` |
 | Что считается Done? | [DoD](../docs/quality/dod.md) |
 

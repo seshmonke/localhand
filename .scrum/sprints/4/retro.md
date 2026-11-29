@@ -72,7 +72,7 @@
 
 - Merged PR: #87–#100, 14 PR.
 - Baseline: 752 → 0; 657 keys; 35 allowlisted; deadKeys 0.
-- Tests на close: web 284, shared 161, i18n 4, API 396 (DB);
+- Tests на close: web 284, shared 161, i18n 4, API 225/171 skipped + DB run 396/396;
   browser e2e 13; axe 88×0; preview LCP 544/720/888 ms.
 - Copy: W1/W2 review; 82 значения в T0 PR; slop 0.
 - Rework: S4-2 split 849→2 PR; #99 3 re-review; CI flake 2×.

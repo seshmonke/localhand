@@ -41,6 +41,7 @@ ACCEPT, change `02-seller-onboarding` заархивирован.
 - Sprint 5 — не начат, ждёт команды владельца. Кандидаты:
   `08-order-lifecycle`, `09-orders-pagination`, Q1.1/Q1.2, Text review
   W3; live-интеграции и юрпакет — owner-гейты.
+
 ## Бэклог
 
 [backlog.md](backlog.md) — весь пул задач, метки P0/P1/P2.
