@@ -32,7 +32,7 @@ Storybook и a11y-проверку, затем используется.
 | HextaUI (резерв) | https://hextaui.com | MIT | — |
 | shadcn AI Elements (base) | https://ui.shadcn.com/docs/ai-elements | MIT | — |
 | assistant-ui | https://www.assistant-ui.com | MIT | — |
-| CopilotKit (резерв/отклонён) | https://www.copilotkit.ai | MIT | — |
+| CopilotKit (отклонён) | https://www.copilotkit.ai | MIT | — |
 
 ## Реестр
 
@@ -264,7 +264,7 @@ Storybook и a11y-проверку, затем используется.
 | AI-14 | Chat UI Kit | ai | chatscope | MIT | rejected | SCSS/CSS modules, устарел |
 | AI-15 | Web Component chat | ai | DeepChat | MIT | rejected | shadow DOM, Tailwind не проходит |
 | AI-16 | Conversational UI | ai | nlux | MPL-2.0 | rejected | file-level copyleft, React 18 |
-| AI-17 | use-stick-to-bottom | ai/util | Vercel | MIT | reference | заменяется MessageScroller |
+| AI-17 | use-stick-to-bottom | ai/util | StackBlitz Labs/samdenty | MIT | reference | заменяется MessageScroller; https://github.com/stackblitz-labs/use-stick-to-bottom |
 | AI-18 | Virtualizer | ai/util | react-virtuoso | MIT | candidate | >100 сообщений |
 | AI-19 | Markdown + sanitize | ai/util | react-markdown + rehype-sanitize | MIT | candidate | безопасный markdown |
 | AI-20 | Streaming markdown | ai/util | streamdown | Apache-2.0 | reference | 161 KB gz, 16 deps |

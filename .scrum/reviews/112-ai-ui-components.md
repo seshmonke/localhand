@@ -1,6 +1,6 @@
 # 112 — готовые UI-компоненты для AI-чата/панели
 
-Дата: 2026-11-29. Статус: research memo, решение не принято.
+Дата: 2026-11-29. Статус: research recommendation; утверждение — Architect/owner. Реестр фиксирует статусы reference/candidate/rejected.
 Скоуп: только UI-слой панели агента. Код, спеки и state не менялись.
 Метод: официальные docs, npm registry (`/latest`), GitHub API, Bundlephobia.
 Все версии и лицензии проверены 2026-11-29.
