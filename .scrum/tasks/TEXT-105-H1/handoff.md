@@ -27,7 +27,7 @@ runtime; этот файл и evidence остаются.
   - `apps/web/e2e/layout.spec.ts` — 320/640/720/768/1024/1279/1280/1440,
     poster, 200 % text zoom, page assertion 640/1024/1280/1440.
   - `brief.md` — freeze note + ссылка на `typography.md`.
-- Коммит: `<SHA>`.
+- Коммит: `c68ef26` (code/evidence; docs-only commit on top).
 - PR: [#106](https://github.com/seshmonke/localhand/pull/106); base
   `04a0e8d`, status `review`.
 - Evidence: [evidence/](evidence/) — line-matrix, PNG light/dark/text-zoom,

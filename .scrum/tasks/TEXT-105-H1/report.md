@@ -8,7 +8,7 @@
 ## Итог для координатора (≤ 10 строк)
 
 - Статус: **review**; PR [#106](https://github.com/seshmonke/localhand/pull/106),
-  base `04a0e8d`, head `<SHA>` (этот коммит). Зависимости от #105 больше нет.
+  base `04a0e8d`, head `c68ef26` (code/evidence; docs-only commit on top). Зависимости от #105 больше нет.
 - Contract frozen: 320 — 34 px/5, 640 — 46/3, 768 — 56/3, 1024 — 48/3,
   1280/1440 — 60/3; NBSP 3 в `ru.ts`, без `nowrap`.
 - Закрыто: P1 1280 poster; 320 content-box 34 px; 200 % page overflow
@@ -114,7 +114,7 @@
 
 - `No doc change: docs/design/typography.md и copy-decisions — T0 gate
   Designer (#105); этот PR меняет код, тесты и task evidence.`
-- **Trace:** base `04a0e8d`, head `<SHA>`, PR #106, status `review`;
+- **Trace:** base `04a0e8d`, head `c68ef26`, PR #106, status `review`;
   pre-rebase `d79b835`/`e3f59f5`, «depends #105» и `Stale claims: none`
   удалены.
 - Stale claims: fixed — 320/768 больше не 60/5 и 36 px; 1280 poster не
