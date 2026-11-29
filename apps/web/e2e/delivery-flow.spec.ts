@@ -102,9 +102,9 @@ test("buyer checks out to a PVZ, seller creates a shipment, webhook replay is id
     const paySection = buyerPage.getByRole("region", { name: "Оплата" });
     await paySection.getByRole("button", { name: "Оплатить" }).click();
     await buyerPage.waitForURL(/\/dev\/payments\/\d+\/complete/);
-    await buyerPage.getByRole("button", { name: "Оплатить тестовым платежом" }).click();
+    await buyerPage.getByRole("button", { name: "Завершить тестовый платёж" }).click();
     await buyerPage.waitForURL(new RegExp(`/orders/${orderId}\\?payment=return`));
-    await expect(paySection.getByText("Оплачен").first()).toBeVisible({ timeout: 15_000 });
+    await expect(paySection.getByText("Оплата прошла").first()).toBeVisible({ timeout: 15_000 });
     await screenshot(buyerPage, "delivery-order-paid-1440.png");
 
     const sellerPage = await sellerContext.newPage();

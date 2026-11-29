@@ -59,10 +59,7 @@ describe("ShopPage storefront copy", () => {
       await screen.findByRole("heading", { level: 2, name: "В магазине пока нет товаров" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Продавец ещё не опубликовал ни одного товара.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Смотреть другие магазины" })).toHaveAttribute(
-      "href",
-      "/",
-    );
+    expect(screen.getByRole("link", { name: "Перейти в каталог" })).toHaveAttribute("href", "/");
   });
 
   it("shows the not-found state for an unpublished shop", async () => {

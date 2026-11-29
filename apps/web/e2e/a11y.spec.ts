@@ -15,7 +15,7 @@ import {
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
 
 const pages = [
-  { key: "catalog", path: "/", heading: /Секонд-хенд и локальные бренды/ },
+  { key: "catalog", path: "/", heading: /Секонд-хенд, винтаж и локальные бренды/ },
   { key: "cart", path: "/cart", heading: "Корзина" },
   { key: "checkout", path: "/checkout", heading: "Проверьте заказ" },
   { key: "orders", path: "/orders", heading: "Мои заказы" },

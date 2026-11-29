@@ -129,7 +129,7 @@ describe("LoginPage", () => {
     await browser.click(screen.getByRole("button", { name: "Получить код" }));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Слишком много запросов");
+    expect(alert).toHaveTextContent("Слишком много попыток входа");
   });
 
   it("uses buyer-neutral copy on the login screen", async () => {
@@ -292,11 +292,11 @@ describe("LoginPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Свой магазин в общей витрине")).toBeInTheDocument();
     expect(
-      screen.getByText("Один магазин на продавца: название, адрес и описание."),
+      screen.getByText("Один магазин на продавца: название, адрес витрины и описание."),
     ).toBeInTheDocument();
     expect(screen.getByText("Товары — в кабинете: карточки, цены и описания.")).toBeInTheDocument();
     expect(
-      screen.getByText("Публикация — в один клик, снять с витрины можно в любой момент."),
+      screen.getByText("Опубликовать магазин можно в кабинете, снять с витрины — в любой момент."),
     ).toBeInTheDocument();
 
     await browser.type(screen.getByLabelText("Телефон"), typedPhone);

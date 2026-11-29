@@ -1,0 +1,13 @@
+pnpm test:e2e (13 tests, 1 worker), review-103 rerun: 13 passed (4.2m), exit 0.
+Log: evidence/e2e.txt.
+- a11y.spec.ts: buyer axe 32/0
+- buyer-flow.spec.ts: catalog -> product -> cart -> checkout -> order
+- delivery-a11y.spec.ts: delivery axe 24/0
+- delivery-flow.spec.ts: PVZ checkout, shipment, webhook replay, manual fallback
+- layout.spec.ts: 320/768/1440 storefront+admin; admin axe 16/0
+- payments-a11y.spec.ts: payment axe 16/0
+- payments-flow.spec.ts: fake pay, 409 retry, manual_review
+- perf.spec.ts: lab LCP on dev is info-only; [lab-lcp-over-budget] /, /checkout,
+  /orders/:id (3588/3756/3860 ms) — expected on unbundled dev 5173, not a gate.
+Stack: web :5173 + API :3000 against localhand-db :5433, SMS_PROVIDER=dev,
+PAYMENTS_PROVIDER=fake / PAYMENTS_FAKE_ENABLED=true, DELIVERY_PROVIDER=fake.

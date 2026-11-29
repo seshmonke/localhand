@@ -176,7 +176,7 @@ describe("DevPaymentCompletePage", () => {
     expect(screen.getByText("Тестовый режим (fake)")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "К заказам" })).toHaveAttribute("href", "/orders");
 
-    await browser.click(screen.getByRole("button", { name: "Оплатить тестовым платежом" }));
+    await browser.click(screen.getByRole("button", { name: "Завершить тестовый платёж" }));
 
     await waitFor(() =>
       expect(screen.getByTestId("location")).toHaveTextContent("/orders/42?payment=return"),
@@ -198,7 +198,7 @@ describe("DevPaymentCompletePage", () => {
     const browser = userEvent.setup();
     renderApp(["/dev/payments/5/complete"]);
 
-    await browser.click(await screen.findByRole("button", { name: "Оплатить тестовым платежом" }));
+    await browser.click(await screen.findByRole("button", { name: "Завершить тестовый платёж" }));
 
     expect(await screen.findByText(/Платёж уже завершён или недоступен/)).toBeInTheDocument();
     expect(screen.queryByText(/invalid_order_transition|409/)).not.toBeInTheDocument();
@@ -215,7 +215,7 @@ describe("DevPaymentCompletePage", () => {
     const browser = userEvent.setup();
     renderApp(["/dev/payments/5/complete"]);
 
-    await browser.click(await screen.findByRole("button", { name: "Оплатить тестовым платежом" }));
+    await browser.click(await screen.findByRole("button", { name: "Завершить тестовый платёж" }));
 
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByText(/статус не обновился/)).toBeInTheDocument();

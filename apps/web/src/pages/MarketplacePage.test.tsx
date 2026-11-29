@@ -57,7 +57,7 @@ describe("MarketplacePage storefront copy", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Секонд-хенд и локальные бренды в одном месте",
+        name: "Секонд-хенд, винтаж и локальные бренды в одном месте",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Витрина локальных магазинов")).toBeInTheDocument();
@@ -69,7 +69,7 @@ describe("MarketplacePage storefront copy", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Категории" })).toBeInTheDocument();
     expect(screen.getByText("Винтаж")).toBeInTheDocument();
     expect(screen.getByText("Локальные бренды")).toBeInTheDocument();
-    expect(screen.getByText("Цифровое")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Цифровые товары" })).toBeInTheDocument();
     expect(screen.getByText("Дом")).toBeInTheDocument();
     expect(screen.getByText("Аксессуары")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Как это работает" })).toBeInTheDocument();

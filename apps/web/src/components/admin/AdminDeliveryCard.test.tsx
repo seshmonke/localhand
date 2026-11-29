@@ -145,7 +145,7 @@ describe("AdminDeliveryCard", () => {
     const section = screen.getByRole("region", { name: "Доставка" });
     expect(await within(section).findByText("Ожидает отправки")).toBeInTheDocument();
     const labels = [...section.querySelectorAll("dt")].map((node) => node.textContent);
-    expect(labels).toEqual(["Город", "ПВЗ получателя", "Получатель", "Доставка", "Тариф", "Срок"]);
+    expect(labels).toEqual(["Город", "ПВЗ получателя", "Получатель", "Стоимость", "Тариф", "Срок"]);
 
     await browser.click(within(section).getByRole("button", { name: "Рассчитать тарифы" }));
     const paidLabel = await within(section).findByText(/Оплаченный тариф/);
@@ -211,7 +211,7 @@ describe("AdminDeliveryCard", () => {
     );
 
     expect(
-      await within(section).findByText(/СДЭК временно недоступен\. Повторите позже/),
+      await within(section).findByText(/СДЭК временно недоступен\. Повторите попытку позже/),
     ).toBeInTheDocument();
     const retry = within(section).getByRole("button", { name: "Создать отправление" });
     await browser.click(retry);
@@ -234,15 +234,13 @@ describe("AdminDeliveryCard", () => {
     );
 
     expect(
-      await within(section).findByText(
-        "Не удалось создать отправление. Проверьте соединение и повторите.",
-      ),
+      await within(section).findByText("Не удалось создать отправление. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it.each([
     ["delivery_not_paid", "Доставка доступна после оплаты."],
-    ["delivery_snapshot_missing", "В заказе нет данных доставки."],
+    ["delivery_snapshot_missing", "В заказе нет данных доставки — трек можно ввести вручную."],
     [
       "delivery_dimensions_missing",
       "У товаров не заполнены вес и габариты. Заполните их в карточках товаров.",
@@ -276,9 +274,7 @@ describe("AdminDeliveryCard", () => {
     await browser.click(within(section).getByRole("button", { name: "Сохранить трек" }));
 
     expect(
-      await within(section).findByText(
-        "Не удалось сохранить трек. Проверьте соединение и повторите.",
-      ),
+      await within(section).findByText("Не удалось сохранить трек. Попробуйте ещё раз."),
     ).toBeInTheDocument();
     expect(within(section).getByRole("button", { name: "Сохранить трек" })).toBeEnabled();
   });
@@ -295,9 +291,7 @@ describe("AdminDeliveryCard", () => {
     await browser.click(await within(section).findByRole("button", { name: "Рассчитать тарифы" }));
 
     expect(
-      await within(section).findByText(
-        "Не удалось рассчитать тарифы. Проверьте соединение и повторите.",
-      ),
+      await within(section).findByText("Не удалось рассчитать тарифы. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
@@ -627,7 +621,7 @@ describe("AdminDeliveryCard", () => {
     const browser = userEvent.setup();
     const section = screen.getByRole("region", { name: "Доставка" });
     expect(
-      await within(section).findByText(/СДЭК временно недоступен\. Повторите позже/),
+      await within(section).findByText(/СДЭК временно недоступен\. Повторите попытку позже/),
     ).toBeInTheDocument();
     expect(within(section).getByText("Иван Тестов")).toBeInTheDocument();
 
@@ -675,7 +669,7 @@ describe("AdminDeliveryCard", () => {
     const section = screen.getByRole("region", { name: "Доставка" });
     await browser.click(await within(section).findByRole("button", { name: "Рассчитать тарифы" }));
     expect(
-      await within(section).findByText(/СДЭК временно недоступен\. Повторите позже/),
+      await within(section).findByText(/СДЭК временно недоступен\. Повторите попытку позже/),
     ).toBeInTheDocument();
 
     await browser.click(within(section).getByRole("button", { name: "Рассчитать тарифы" }));

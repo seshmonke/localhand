@@ -49,7 +49,9 @@ test("buyer and seller see the same order end-to-end", async ({
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Секонд-хенд и локальные бренды/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Секонд-хенд, винтаж и локальные бренды/ }),
+  ).toBeVisible();
 
   await page.getByLabel("Поиск по каталогу").fill(product.name);
   await page.getByRole("button", { name: "Найти" }).click();
@@ -75,7 +77,7 @@ test("buyer and seller see the same order end-to-end", async ({
   });
 
   // A guest who opens checkout is sent to login with `next=/checkout`.
-  await page.getByRole("link", { name: "Оформить" }).click();
+  await page.getByRole("link", { name: "Перейти к оформлению" }).click();
   await page.waitForURL(/\/login\?(.*)next=/);
   await loginViaUi(page, buyerPhone);
 

@@ -1,0 +1,27 @@
+## P1 untouched: current value
+456:  "marketplace.sellers.cta": "Скоро: стать продавцом",
+
+## P1 has no +/- line in base..head diff
+no changed sellers.cta line
+
+## index.html diff (title + og:title sync only; og:type/og:description untouched)
+diff --git a/apps/web/index.html b/apps/web/index.html
+index b544e78..2641ed5 100644
+--- a/apps/web/index.html
++++ b/apps/web/index.html
+@@ -4,13 +4,13 @@
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <meta name="theme-color" content="#0a0a0a" />
+-    <title>Local Hand — секонд-хенд и локальные бренды</title>
++    <title>Local Hand — секонд-хенд, винтаж и локальные бренды</title>
+     <meta
+       name="description"
+       content="Local Hand — маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин для продавца и общая витрина для покупателя."
+     />
+     <meta property="og:type" content="website" />
+-    <meta property="og:title" content="Local Hand — секонд-хенд и локальные бренды" />
++    <meta property="og:title" content="Local Hand — секонд-хенд, винтаж и локальные бренды" />
+     <meta
+       property="og:description"
+       content="Маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин и общая витрина."

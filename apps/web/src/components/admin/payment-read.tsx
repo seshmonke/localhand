@@ -49,7 +49,7 @@ export function PaymentReadStatus({
   // A paid order without a visible payment row still means the order is paid;
   // never show "payment not connected" for it.
   if (orderStatus === "paid") {
-    return <span className="text-sm">{t("payment.status.succeeded")}</span>;
+    return <span className="text-sm">{t("order.status.paid")}</span>;
   }
 
   return <span className="text-sm">{emptyLabel}</span>;

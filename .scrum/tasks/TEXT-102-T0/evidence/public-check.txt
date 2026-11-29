@@ -1,0 +1,1 @@
+Public repo check: 980 tracked files, no secrets/PII patterns found

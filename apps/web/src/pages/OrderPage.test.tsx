@@ -152,7 +152,7 @@ describe("OrderPage", () => {
     expect(screen.getByRole("link", { name: "К заказам" })).toHaveAttribute("href", "/orders");
 
     const paymentSection = screen.getByRole("region", { name: "Оплата" });
-    expect(await within(paymentSection).findByText("Оплата ещё не начата")).toBeInTheDocument();
+    expect(await within(paymentSection).findByText("Оплата не начата")).toBeInTheDocument();
     expect(within(paymentSection).getByRole("button", { name: "Оплатить" })).toBeInTheDocument();
   });
 
@@ -239,7 +239,7 @@ describe("OrderPage", () => {
     const paymentSection = await screen.findByRole("region", { name: "Оплата" });
     expect(await within(paymentSection).findByText("Оплата отменена")).toBeInTheDocument();
     await browser.click(
-      await within(paymentSection).findByRole("button", { name: "Оплатить снова" }),
+      await within(paymentSection).findByRole("button", { name: "Повторить оплату" }),
     );
 
     await waitFor(() => expect(createPaymentCalls(fetchMock)).toHaveLength(1));
@@ -268,7 +268,7 @@ describe("OrderPage", () => {
     const paymentSection = await screen.findByRole("region", { name: "Оплата" });
     expect(await within(paymentSection).findByText("Оплата отменена")).toBeInTheDocument();
     const retry = await within(paymentSection).findByRole("button", {
-      name: "Оплатить снова",
+      name: "Повторить оплату",
     });
     await browser.click(retry);
 
@@ -315,7 +315,7 @@ describe("OrderPage", () => {
     ).toBeInTheDocument();
     expect(
       within(paymentSection).getByText(
-        "Исход создания платежа неизвестен. Повторите оплату: тот же ключ не создаст второе списание.",
+        "Неизвестно, прошла ли оплата. Повторите её: новый платёж не создаст второе списание.",
       ),
     ).toBeInTheDocument();
     expect(within(paymentSection).queryByText(/Проверяем оплату/)).not.toBeInTheDocument();
@@ -364,8 +364,8 @@ describe("OrderPage", () => {
     renderApp(["/orders/42"]);
 
     const paymentSection = await screen.findByRole("region", { name: "Оплата" });
-    expect(await within(paymentSection).findByText("Требует проверки")).toBeInTheDocument();
-    expect(within(paymentSection).getByText(/Поддержка разберётся/)).toBeInTheDocument();
+    expect(await within(paymentSection).findByText("Оплата на проверке")).toBeInTheDocument();
+    expect(within(paymentSection).getByText(/Платёж проверит поддержка/)).toBeInTheDocument();
     expect(within(paymentSection).queryByText(/runbook|ops/i)).not.toBeInTheDocument();
     expect(
       within(paymentSection).queryByRole("button", { name: /Оплатить/ }),
@@ -390,7 +390,7 @@ describe("OrderPage", () => {
     renderApp(["/orders/42"]);
 
     const paymentSection = await screen.findByRole("region", { name: "Оплата" });
-    expect(await within(paymentSection).findByText("Оплачен")).toBeInTheDocument();
+    expect(await within(paymentSection).findByText("Оплата прошла")).toBeInTheDocument();
     expect(
       within(paymentSection).getByText(`Оплачен ${formatOrderDate(paidAt)}`),
     ).toBeInTheDocument();
@@ -536,7 +536,7 @@ describe("OrderPage", () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByRole("region", { name: "Оплата" })).toHaveTextContent("Оплачен"),
+      expect(screen.getByRole("region", { name: "Оплата" })).toHaveTextContent("Оплата прошла"),
     );
     expect(reads).toBeGreaterThanOrEqual(2);
   });
@@ -582,10 +582,7 @@ describe("OrderPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Заказ не найден" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "К списку заказов" })).toHaveAttribute(
-      "href",
-      "/orders",
-    );
+    expect(screen.getByRole("link", { name: "К заказам" })).toHaveAttribute("href", "/orders");
   });
 
   it("does not request an invalid order id", async () => {

@@ -1,0 +1,33 @@
+diff --git a/apps/web/index.html b/apps/web/index.html
+index b544e78..2641ed5 100644
+--- a/apps/web/index.html
++++ b/apps/web/index.html
+@@ -4,13 +4,13 @@
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <meta name="theme-color" content="#0a0a0a" />
+-    <title>Local Hand — секонд-хенд и локальные бренды</title>
++    <title>Local Hand — секонд-хенд, винтаж и локальные бренды</title>
+     <meta
+       name="description"
+       content="Local Hand — маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин для продавца и общая витрина для покупателя."
+     />
+     <meta property="og:type" content="website" />
+-    <meta property="og:title" content="Local Hand — секонд-хенд и локальные бренды" />
++    <meta property="og:title" content="Local Hand — секонд-хенд, винтаж и локальные бренды" />
+     <meta
+       property="og:description"
+       content="Маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин и общая витрина."
+diff --git a/scripts/i18n-allowlist.json b/scripts/i18n-allowlist.json
+index 3dc37f0..b378fec 100644
+--- a/scripts/i18n-allowlist.json
++++ b/scripts/i18n-allowlist.json
+@@ -48,7 +48,7 @@
+     "file": "apps/web/index.html",
+     "kinds": ["html-text"],
+     "texts": [
+-      "Local Hand — секонд-хенд и локальные бренды",
++      "Local Hand — секонд-хенд, винтаж и локальные бренды",
+       "Local Hand — маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин для продавца и общая витрина для покупателя.",
+       "Маркетплейс секонд-хенда, винтажа и локальных брендов. Свой магазин и общая витрина."
+     ],

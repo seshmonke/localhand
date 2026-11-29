@@ -52,7 +52,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /секонд-хенд и локальные бренды/i,
+        name: /секонд-хенд, винтаж и локальные бренды/i,
       }),
     ).toBeInTheDocument();
 
@@ -68,7 +68,7 @@ describe("App", () => {
     expect(screen.getByRole("link", { name: "Корзина" })).toHaveAttribute("href", "/cart");
     expect(screen.getByRole("button", { name: "Поиск" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Меню" })).toBeInTheDocument();
-    expect(screen.getByText("Секонд-хенд · Локальные бренды · Цифровое")).toBeInTheDocument();
+    expect(screen.getByText("Секонд-хенд · Винтаж · Локальные бренды")).toBeInTheDocument();
   });
 
   it("shows the session check while the buyer guard is loading", () => {
