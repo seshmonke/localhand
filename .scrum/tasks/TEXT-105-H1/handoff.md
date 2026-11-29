@@ -29,7 +29,7 @@ runtime; этот файл и evidence остаются.
   - `brief.md` — freeze note.
 - Коммит: `d252a12` (code `a919b0c`, docs on top).
 - PR: [#106](https://github.com/seshmonke/localhand/pull/106); base
-  `04a0e8d`, previous head `3887412` → current `d252a12`.
+  `6eea89f`, previous heads `3887412`/`d252a12` → current `4d81c52`.
 - Evidence: [evidence/](evidence/).
 
 ## Осталось
@@ -44,7 +44,7 @@ runtime; этот файл и evidence остаются.
 
 ## Грабли
 
-- Widow-правило AND: `words < 2 || ratio < 0.5`. 1 слово на 60 % — widow.
+- Widow-правило AND: `words < 2 || ratio < 0.5`. 1 слово на ≥50 % — widow.
 - 1024@200: «месте» 58 %, 1 слово → PBI-9 exception (cap 66 px/10-12
   колонка ломают 100 %/320/1440), assert явно.
 - 320/640/768@200: «сте»/«есте» — broken-word tails после `overflow-wrap`,

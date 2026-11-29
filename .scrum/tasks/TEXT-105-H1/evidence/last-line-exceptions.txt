@@ -1,5 +1,5 @@
 Display widow rule (AND): violation when words < 2 OR ratio < 0.5.
-Control case in layout.spec: 1 word at ~60 % of measure -> widow.
+Control case in layout.spec: 1 word at >=50 % of measure -> widow.
 
 200 % text zoom, current renders:
 - 320: last "сте" (fragment of "месте"), 130.9/256 = 51 %, 1 word ->
