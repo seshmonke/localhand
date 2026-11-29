@@ -1,0 +1,123 @@
+# Спринт 5: MVP foundation
+
+> **Context:** `status: planned` · `updated: 2026-11-30` · `owner: SM` ·
+> `sprint: 5` · `task: —` · `change: 08-order-lifecycle, 09-orders-pagination` ·
+> links: [INDEX](INDEX.md) · [backlog](backlog.md) ·
+> [quality wave](quality-wave-1.md) · [legal context](../legal/context.md)
+
+Статус: **BUILDING**, cycle 1.
+Дата планирования: 30.11.2026.
+Команда владельца: цель — MVP, включая AI-агента и юрпакет.
+
+## Sprint Goal
+
+Довести заказ до полного lifecycle, убрать долг пагинации заказов,
+включить quality-гейты Q1.1/Q1.2; начать AI-агента и юрпакет без
+прод-риска. AI-агент в этом спринте — research + OpenSpec/ADR/threat
+model, не прод-код.
+
+## PBI
+
+### S5-1a. Order lifecycle (`08-order-lifecycle`)
+
+Tier: T2 (статусы/деньги/authz).
+
+- `paid → shipped → delivered`, seller actions, buyer view, events,
+  authz 404, идемпотентность.
+- Buyer confirm delivered — только после CDEK DELIVERED; manual —
+  seller, с компенсацией/спором в 11.
+- OpenSpec change `08-order-lifecycle`; MODIFIED delta `payments`;
+  threat model для переходов.
+- Gate: contract/property, API/DB e2e, browser e2e, axe.
+
+### S5-1b. Cancel/refund (`11-order-cancel-refund`)
+
+Tier: T2.
+
+- Full cancel/refund: auto/manual matrix по состояниям заказа/доставки;
+  auto только когда безопасно (например, товар не передан в доставку);
+  in transit/delivered — человек.
+- YooKassa refund sandbox, CDEK reverse/return, таймеры, уведомления,
+  аудит, идемпотентность; edge cases (lost/damaged/returned/race/retry).
+- Sprint 5: spec/design + owner decisions; код — Sprint 6 (T2, отдельный
+  change); gate: threat model, contract/property, e2e.
+
+### S5-2. Orders pagination (`09-orders-pagination`)
+
+Tier: T1.
+
+- Пагинация `/orders/mine` и `/seller/orders`; web UI; без N+1.
+- OpenSpec change `09-orders-pagination`.
+- Gate: contract/edge, e2e, verify.
+
+### S5-3. Q1.1 TDD/ATDD enforcement
+
+Tier: T0 process.
+
+- RED/GREEN evidence, QA-аудит, 3 PR без test-after; PR-шаблон/DoD.
+
+### S5-4. Q1.2 Contract tests web↔API
+
+Tier: T1.
+
+- Shared-схемы, negative/edge, CI gate; изменение контракта без теста
+  валит CI.
+
+### S5-5. AI agent discovery
+
+Tier: T0 research/design (no prod code).
+
+- Internet research: marketplace assistants, tool-calling, guardrails,
+  UX, metrics, Russian market.
+- Council: PO, Architect, Designer, Copywriter, QA, Security,
+  Backend/Frontend, Legal, Growth/Support.
+- Выход: `docs/stack/adr/0007-ai-agent.md`, OpenSpec proposal `10-ai-agent`,
+  threat model, evaluation plan. Прод-код — Sprint 6.
+
+### S5-6. Legal package kickoff
+
+Tier: T0 docs/legal.
+
+- eztgshop как источник-основа; чек-лист: оферта, ПДн, правила
+  платформы, РКН, согласия, возвраты, цифровые лицензии, claims.
+- Выход: `docs/legal/package.md`, вопросы юристу; публикация — owner/lawyer.
+
+### S5-7. Text review W3
+
+Tier: T0 docs.
+
+- Публичные/процессные docs; Copywriter review, slop/motif; без
+  переписывания архивов.
+
+## Циклы
+
+1. Planning + 08 spec/старт.
+2. 08 code + AI research.
+3. 11 spec/design + 09 + Q1.1.
+4. Q1.2 + AI proposal/legal.
+5. 08/11 review + legal/W3.
+6. Close.
+
+## Gates
+
+- `pnpm verify`; `openspec validate --all --strict`; baseline 0.
+- T2: threat model, contract/property, e2e; review не-автора.
+- AI: no prod code, no PII, provider adapter design, audit/confirmations.
+- Legal: не публиковать без юриста/владельца.
+- E2E 13, axe 0 serious/critical 320/1440, preview LCP — где применимо.
+
+## Non-goals
+
+- Прод-код AI-агента, цифровые товары, админ-модерация — Sprint 6/7.
+- Live YooKassa/CDEK, SMS, deploy/domain — owner-гейты.
+- Field RUM/SLO — Q1.5–Q1.6.
+
+## Owner inputs
+
+- 30.11.2026: Sprint 5 подтверждён; цель — MVP, включая AI-агента и
+  юрпакет; для агента — интернет-ресерч и консилиум всех ролей.
+- 30.11.2026: buyer confirm delivered — только после CDEK DELIVERED;
+  full cancel/refund — отдельный change 11; auto-cancel только когда
+  безопасно.
+- 30.11.2026: eztgshop — источник-основа юрпакета.
+- 30.11.2026: PR limit 1000 code+tests.
