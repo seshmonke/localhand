@@ -8,11 +8,11 @@
 
 ## Состояние
 
-- Ветка: `task/S4-5-close`, база `136942e` (`docs(s4-5): add close brief`).
+- Ветка: `task/S4-5-close`, база `756b42a` (#99).
 - Коммит: **`af70f60`** `chore(sprint-4): close i18n 100%, axe surfaces and
   preview LCP`.
 - Upstream/PR: PR #100 открыт; https://github.com/seshmonke/localhand/pull/100.
-- Код и evidence готовы; review/retro Sprint 4 — зона SM и не писались.
+- Код и evidence готовы; review/retro — SM, `e5d1e98`.
 
 ## Что сделано
 
@@ -59,4 +59,4 @@
 
 ## Блокеры
 
-- Push/PR: PR #100; код и evidence в коммите `af70f60`.
+- Push/PR: PR #100; HEAD `e5d1e98`.

@@ -1,8 +1,12 @@
 # Sprint 4 review — i18n runtime copy
 
+> **Context:** `status: review` · `updated: 2026-11-29` · `owner: SM` ·
+> `sprint: 4` · `task: S4-5` · `change: No spec change: i18n refactor` ·
+> links: [sprint](sprint.md) · [retro](retro.md) · [PR #100](https://github.com/seshmonke/localhand/pull/100)
+
 Дата: 29.11.2026.
-Статус: **CLOSED**.
-Вердикт: **ACCEPT** по инкременту i18n + W1/W2 copy + strict 100%.
+Статус: **REVIEW — close pending merge #100**.
+Вердикт: **ACCEPT** по инкременту i18n + W1/W2 copy + strict 100%; закрытие — после merge #100.
 
 ## Sprint Goal
 
@@ -37,7 +41,8 @@ allowlist; W1/W2 copy review с evidence.
 ### S4-4 shared/SMS/meta + 100%
 
 - `ORDER_STATUS_LABELS` убран из shared (без импорта i18n); web-хелпер
-  статусов; SMS `sms.auth.code`; shipment `delivery.missingValue`;
+  статусов; SMS `sms.auth.code`; shipment `common.notSpecified` (S4-5
+  заменил на `delivery.missingValue`);
   `index.html` meta — allowlist; baseline 5 → 0; strict probe 0→1→0.
 - PR #98.
 
@@ -56,7 +61,8 @@ allowlist; W1/W2 copy review с evidence.
 - Tests на close: web 284, shared 161, i18n 4, API 396 (DB); browser
   e2e 13; axe 88×0; preview LCP 544/720/888.
 - `check:i18n`: 657 keys, baseline 0, 35 allowlisted, deadKeys 0.
-- Merged PR: #87–#100 (14 PR); changes не требуются (`No spec change`).
+- Merged PR: #87–#99 (13 PR); #100 — open, close pending; changes не
+  требуются (`No spec change`).
 
 ## Не вошло / отложено
 
@@ -84,7 +90,7 @@ allowlist; W1/W2 copy review с evidence.
 - Copywriter: W1/W2 review + re-review; `slop-check` 0; `motif-check`
   MOTIF 0 (REPEAT доменных слов — process-долг).
 - A11y/Perf: axe 88/0; preview LCP <2500.
-- Security: `check:public` 931/0; секретов/PII нет.
+- Security: `check:public` 954/0; секретов/PII нет.
 - SM/owner: ACCEPT по i18n и copy; Sprint 5 — lifecycle/hardening.
 
 ## Проверка владельцем

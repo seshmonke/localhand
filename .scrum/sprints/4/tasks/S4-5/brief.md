@@ -26,7 +26,7 @@
   reuse одной клавиши или тест инварианта.
 - [ ] Stored translation risk (`order_deliveries` placeholder) — строка
   в ADR 0006 или комментарий.
-- [ ] 100% отчёт: 0 findings, 658+ keys, allowlist 35, покрытие.
+- [ ] 100% отчёт: 0 findings, 657 keys, allowlist 35, покрытие.
 - [ ] Review/retro заполнены: демо, вердикты, метрики (752→0), 1–2
   действия с owner.
 

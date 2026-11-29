@@ -15,7 +15,7 @@ dist/assets/golos-text-latin-wght-normal-BS5oQT7X.woff2          37.91 kB
 dist/assets/index-DkPe992E.css                                   42.31 kB │ gzip:  11.30 kB
 dist/assets/index-_MkumHMT.js                                   709.74 kB │ gzip: 195.72 kB
 
-[plugin builtin:vite-reporter] 
+[plugin builtin:vite-reporter]
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting

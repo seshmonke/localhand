@@ -21,10 +21,10 @@
 - `pnpm verify` **0** (API 396, web 284, shared 161, i18n 4, OpenSpec 9/9);
   `check:i18n` **0**, baseline **0**, allowlist 35 вхождений; strict probe
   **0→1→0**.
-- Bundle: **+5 B raw / −3 B gzip** к HEAD — бюджет ADR 0004 пройден.
+- Bundle: **−37 B raw / −19 B gzip** к main — бюджет ADR 0004 пройден.
 - e2e dev: **13 passed**; preview perf: **1 passed**.
 - Code+tests: **102** строки — ≤ 600, split не нужен.
-- Блокеров нет. Review/retro — зона SM, не правились.
+- Блокеров нет. Review/retro добавлены SM в `e5d1e98`.
 
 ## Что изменено
 
@@ -49,7 +49,7 @@
 | `pnpm verify` 0; OpenSpec 9/9; baseline 0; strict probe; allowlist | verify + check:i18n + probe | pass: verify 0; 9/9; baseline 0; probe 1→0; allowlist только meta/tests/seed/provider | [verify](evidence/verify.txt), [check](evidence/check-i18n.txt), [probe](evidence/strict-probe.txt), [audit](evidence/allowlist-audit.txt) |
 | Split-brain reuse или invariant-тест | API DB test `shipment.manual.db.test.ts` | pass: reuse, значение `"Не указан"` сохранено, 2/2 | [verify](evidence/verify.txt), [i18n 100%](../../i18n-100.md) |
 | Stored translation risk — ADR 0006 | diff ADR | pass: строка в «Последствия» | [ADR](../../../../../docs/stack/adr/0006-i18n.md) |
-| 100% отчёт: 0 findings, 658+ keys, allowlist 35 | `i18n-100.md` | pass: 0 findings; 657 уникальных ключей (658 записей до удаления дубля); 35 | [i18n 100%](../../i18n-100.md) |
+| 100% отчёт: 0 findings, 657 keys, allowlist 35 | `i18n-100.md` | pass: 0 findings; 657 уникальных ключей (658 записей до удаления дубля); 35 | [i18n 100%](../../i18n-100.md) |
 
 ## TDD / RED-GREEN
 
@@ -81,14 +81,13 @@
 
 ## Замечания и границы
 
-- Каталог: 658 записей → 657 после удаления дубля `common.notSpecified`.
-  Требование «658+ keys» относится к состоянию до дедупликации; 658-й ключ
-  был именно дублем значения, поэтому оставлять его нельзя (dead key).
+- Каталог: 658 записей → **657** после удаления дубля `common.notSpecified`
+  (dead key того же значения). Финал — 657 keys.
 - Dev LCP (informational) выше бюджета: `/` 3448, `/checkout` 3592,
   `/orders/:id` 3732 ms; это unbundled dev server, не preview-результат.
   Preview-гейт пройден.
 - Preview LCP снят на собранном бандле через `vite preview` с прокси на
   локальный API; fake delivery, dev OTP, вымышленные данные.
-- Review/retro Sprint 4 — зона SM; в этой задаче не писались.
+- Review/retro Sprint 4 добавлены SM (`e5d1e98`).
 - Не менялись: `openspec/specs/`, state/board/README, API-контракты,
   продуктовые тексты, схемы.

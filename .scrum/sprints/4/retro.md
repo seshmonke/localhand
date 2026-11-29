@@ -1,5 +1,9 @@
 # Sprint 4 retro — i18n runtime copy
 
+> **Context:** `status: review` · `updated: 2026-11-29` · `owner: SM` ·
+> `sprint: 4` · `task: S4-5` · `change: No spec change: i18n refactor` ·
+> links: [sprint](sprint.md) · [review](review.md) · [PR #100](https://github.com/seshmonke/localhand/pull/100)
+
 Дата: 29.11.2026.
 
 ## Что сработало
@@ -39,16 +43,18 @@
 ## Действия
 
 1. **Sprint 5:** дефлейк `CheckoutPage` replay-навигации (P1 backlog):
-   детерминированное ожидание, 20 full web-suite + CI.
+   детерминированное ожидание, 20 full web-suite + CI. Owner: QA/SM,
+   старт Sprint 5.
 2. **Процесс:** шаблон evidence с base SHA, командой и exit; PR
-   report/handoff заполнять номером PR до запроса ревью.
+   report/handoff заполнять номером PR до запроса ревью. Owner: SM,
+   Sprint 5.
 3. **i18n scanner:** закрыть known limitations (type-only, `<Trans>`,
    dynamic `t`) или явно оставить warning-политику; extraction для
-   motif-check — только значения.
+   motif-check — только значения. Owner: Architect/SM, Sprint 5.
 4. **Sprint 5:** `08`/`09`, Q1.1/Q1.2, Text review W3; не смешивать с
-   live-интеграциями.
+   live-интеграциями. Owner: owner/SM, Sprint 5.
 5. **Owner-гейты:** live YooKassa/CDEK, SMS, юрпакет, deploy/domain,
-   field RUM — до публичного MVP.
+   field RUM — до публичного MVP. Owner: owner, до запуска.
 
 ## Проверка прошлых действий
 
@@ -64,7 +70,7 @@
 
 ## Метрики
 
-- Merged PR: #87–#100, 14 PR.
+- Merged PR: #87–#99 (13 PR); #100 — open, close pending.
 - Baseline: 752 → 0; 657 keys; 35 allowlisted; deadKeys 0.
 - Tests на close: web 284, shared 161, i18n 4, API 396 (DB);
   browser e2e 13; axe 88×0; preview LCP 544/720/888 ms.
