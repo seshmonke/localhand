@@ -1,156 +1,315 @@
 diff --git a/packages/i18n/src/resources/ru.ts b/packages/i18n/src/resources/ru.ts
-index 65181f2..19a42d8 100644
+index 65181f2..778486e 100644
 --- a/packages/i18n/src/resources/ru.ts
 +++ b/packages/i18n/src/resources/ru.ts
-@@ -20 +20 @@ export const ru = {
+@@ -17,11 +17,11 @@ export const ru = {
+   "common.sessionExpired.inline": "Сессия истекла. Войдите снова.",
+   "common.sessionExpired.login": "Войти",
+   "common.sessionExpired.redirecting": "Переходим…",
 -  "common.connectionError": "Проверьте соединение и попробуйте снова.",
 +  "common.connectionError": "Попробуйте ещё раз. Если не получится — проверьте соединение.",
-@@ -24 +24 @@ export const ru = {
+   "common.notSpecified": "Не указан",
+   "common.backToCatalog": "Вернуться в каталог",
+   "common.notFound.title": "Страница не найдена",
 -  "common.notFound.description": "Такой страницы нет. Вернитесь в каталог и начните оттуда.",
 +  "common.notFound.description": "Такой страницы нет. Проверьте адрес.",
-@@ -46 +46 @@ export const ru = {
+   "common.notFound.action": "В каталог",
+   "common.goToCatalog": "Перейти в каталог",
+   "common.toCatalog": "В каталог",
+@@ -43,16 +43,17 @@ export const ru = {
+   "cart.item_other": "товара",
+   "cart.title": "Корзина",
+   "cart.loading.title": "Загружаем корзину",
 -  "cart.loading.description": "Товары восстанавливаются с этого устройства.",
 +  "cart.loading.description": "Корзина хранится на этом устройстве.",
-@@ -52 +52 @@ export const ru = {
+   "cart.empty.title": "Корзина пуста",
+   "cart.empty.description": "Добавьте товары из каталога — корзина сохранится на этом устройстве.",
+   "cart.clear": "Очистить корзину",
+   "cart.groupTotal": "Итого: {{total}}",
+   "cart.summary.title": "Итог",
 -  "cart.summary.items": "Товаров",
 +  "cart.summary.items": "Состав",
-@@ -55 +55,2 @@ export const ru = {
+   "cart.summary.total": "Итого",
+   "cart.submit": "Оформить",
 -  "cart.note": "Войдите по телефону и проверьте состав — цену и наличие подтвердит продавец.",
 +  "cart.note":
 +    "Войдите по номеру телефона и проверьте состав. Цену и наличие проверим при оформлении.",
-@@ -72 +73 @@ export const ru = {
+   "cart.remove": "Удалить",
+   "cart.removeAria": "Удалить «{{name}}» из корзины",
+   "cart.add": "В корзину",
+@@ -69,7 +70,7 @@ export const ru = {
+   "auth.lead":
+     "Один вход для покупателей и продавцов. Введите номер телефона — пришлём код, пароль не нужен.",
+   "auth.phone.label": "Телефон",
 -  "auth.phone.hint": "Российский мобильный: 10 цифр после +7. Пароль не нужен.",
 +  "auth.phone.hint": "Российский мобильный номер: 10 цифр после +7.",
-@@ -81 +82 @@ export const ru = {
+   "auth.request.submit": "Получить код",
+   "auth.request.sending": "Отправляем…",
+   "auth.code.validity": "Код действует 5 минут. Введите его на следующем шаге.",
+@@ -78,19 +79,19 @@ export const ru = {
+   "auth.dev.label": "Дев-режим",
+   "auth.dev.code": "Код из SMS:",
+   "auth.code.label": "Код из сообщения",
 -  "auth.code.hint": "Шесть цифр, действуют 5 минут.",
 +  "auth.code.hint": "Шесть цифр. Код действует 5 минут.",
-@@ -88,2 +89,2 @@ export const ru = {
+   "sms.auth.code": "Local Hand: код подтверждения {{code}}. Никому не сообщайте.",
+   "auth.verify.submit": "Войти",
+   "auth.verify.pending": "Проверяем…",
+   "auth.changePhone": "Изменить номер",
+   "auth.resend": "Отправить код ещё раз",
+   "auth.aside.title": "Свой магазин в общей витрине",
 -  "auth.aside.point1": "Один магазин на продавца: имя, адрес и описание.",
 -  "auth.aside.point2": "Товары появятся в следующем обновлении кабинета.",
 +  "auth.aside.point1": "Один магазин на продавца: название, адрес и описание.",
 +  "auth.aside.point2": "Товары — в кабинете: карточки, цены и описания.",
-@@ -92,2 +93,2 @@ export const ru = {
+   "auth.aside.point3": "Публикация — в один клик, снять с витрины можно в любой момент.",
+   "auth.error.rateLimited": "Слишком много запросов. Подождите минуту и попробуйте снова.",
 -  "auth.error.phoneInvalid": "Проверьте номер телефона — нужен российский мобильный.",
 -  "auth.error.codeFormat": "Код состоит из шести цифр.",
 +  "auth.error.phoneInvalid": "Нужен российский мобильный номер: 10 цифр после +7.",
 +  "auth.error.codeFormat": "Введите шесть цифр.",
-@@ -135 +136 @@ export const ru = {
+   "auth.error.codeInvalid": "Код неверный или истёк. Запросите новый код.",
+   "auth.error.server": "Сервис временно недоступен. Попробуйте ещё раз.",
+   "auth.error.requestNetwork": "Не удалось отправить код. Проверьте соединение и попробуйте снова.",
+@@ -132,7 +133,7 @@ export const ru = {
+   "checkout.contacts.commentHint":
+     "Необязательно. До 500 символов: удобное время, вопросы по товару.",
+   "checkout.summary.title": "Итог",
 -  "checkout.summary.items": "Товаров",
 +  "checkout.summary.items": "Состав",
-@@ -225 +226 @@ export const ru = {
+   "checkout.summary.total": "Итого",
+   "checkout.unavailable": "Часть товаров уже недоступна. Уберите их из корзины и попробуйте снова.",
+   "checkout.unavailable.action": "Проверить корзину",
+@@ -222,7 +223,7 @@ export const ru = {
+   "order.loading.title": "Загружаем заказ",
+   "order.loading.description": "Секунду — проверяем детали.",
+   "order.error.title": "Заказ не загрузился",
 -  "order.error.description": "Проверьте соединение и попробуйте снова.",
 +  "order.error.description": "Попробуйте ещё раз. Если не получится — проверьте соединение.",
-@@ -284 +285 @@ export const ru = {
+   "delivery.title": "Доставка",
+   "delivery.missing": "Доставка не оформлена",
+   "delivery.city": "Город",
+@@ -281,10 +282,10 @@ export const ru = {
+   "admin.payment.status.active": "Подключено",
+   "admin.payment.status.error": "Ошибка подключения",
+   "admin.payment.status.disabled": "Отключено",
 -  "admin.payment.testShop": "Тестовый магазин",
 +  "admin.payment.testShop": "Тестовый режим",
-@@ -287 +288 @@ export const ru = {
+   "admin.payment.account": "Счёт ЮKassa",
+   "admin.payment.activeHint":
 -    "Покупатели видят кнопку оплаты в заказе. Чтобы отключить приём, сначала завершите активные платежи.",
 +    "Покупатели видят кнопку оплаты в заказе. Чтобы отключить приём, дождитесь завершения активных платежей.",
-@@ -298 +299 @@ export const ru = {
+   "admin.payment.disconnect": "Отключить приём платежей",
+   "admin.payment.disconnecting": "Отключаем…",
+   "admin.payment.errorHint":
+@@ -295,7 +296,7 @@ export const ru = {
+   "admin.payment.reconnectShort": "Подключить снова",
+   "admin.payment.error.connect": "Не удалось начать подключение. Попробуйте ещё раз.",
+   "admin.payment.error.disconnectReview":
 -    "Нельзя отключить: платёж на ручной проверке. Обратитесь в поддержку — она разберётся с платежом.",
 +    "Нельзя отключить: платёж на ручной проверке. Напишите в поддержку.",
-@@ -310 +311 @@ export const ru = {
+   "admin.payment.error.disconnectPending":
+     "Нельзя отключить: есть незавершённые платежи. Дождитесь их завершения и попробуйте снова.",
+   "admin.payment.error.connectNetwork":
+@@ -307,29 +308,28 @@ export const ru = {
+   "admin.order.payment.loading": "Загружаем оплату…",
+   "admin.order.payment.created": "Создан",
+   "admin.order.payment.notFound": "Платёж не найден. Статус взят из заказа.",
 -  "admin.order.payment.notStarted": "Платёж не начат. Покупатель ещё не оплатил.",
 +  "admin.order.payment.notStarted": "Покупатель ещё не оплатил заказ.",
-@@ -312 +313 @@ export const ru = {
+   "admin.order.payment.manualReview":
 -    "Платёж на ручной проверке. Поддержка разберётся с платежом. Заказ не станет «Оплачен» автоматически.",
 +    "Платёж проверит поддержка. Заказ не станет «Оплачен» автоматически.",
-@@ -319,2 +320 @@ export const ru = {
+   "admin.order.next.description":
+     "Свяжитесь с покупателем по телефону и согласуйте передачу товара. Статус оплаты показан отдельно от статуса заказа.",
+   "admin.order.notFound.description": "Заказ оформлен в другом магазине или ссылка устарела.",
+   "admin.order.list.title": "Заказы",
+   "admin.order.list.description.shop":
+     "Заказы покупателей вашего магазина, новые первыми. Статус оплаты показан отдельно от статуса заказа.",
 -  "admin.order.list.description.noShop":
 -    "Заказы приходят в магазин. Настройте магазин, чтобы принимать заказы.",
 +  "admin.order.list.description.noShop": "Здесь появятся заказы покупателей.",
-@@ -322 +322 @@ export const ru = {
+   "admin.order.list.loading.title": "Загружаем заказы",
 -  "admin.order.list.loading.description": "Секунду — собираем заказы магазина.",
 +  "admin.order.list.loading.description": "Показываем заказы магазина, новые первыми.",
-@@ -328 +328 @@ export const ru = {
+   "admin.order.list.empty.title": "Заказов пока нет",
+   "admin.order.list.empty.description":
+     "Когда покупатель оформит заказ, он появится здесь с составом и контактами.",
+   "admin.order.list.error.title": "Заказы не загрузились",
+   "admin.order.shop.loading.title": "Загружаем магазин",
 -  "admin.order.shop.loading.description": "Секунду — проверяем кабинет.",
 +  "admin.order.shop.loading.description": "Проверяем кабинет.",
-@@ -331,2 +331,2 @@ export const ru = {
+   "admin.order.shop.empty.title": "Сначала создайте магазин",
+   "admin.order.shop.empty.description":
 -    "Заказы приходят в магазин. Настройте витрину, опубликуйте её — и заказы покупателей появятся здесь.",
 -  "admin.order.shop.empty.action": "Настроить магазин",
 +    "Создайте магазин и опубликуйте его — заказы покупателей появятся здесь.",
 +  "admin.order.shop.empty.action": "Создать магазин",
-@@ -354 +354 @@ export const ru = {
+   "admin.order.table.caption": "Заказы вашего магазина",
+   "admin.order.table.number": "№",
+   "admin.order.table.date": "Дата",
+@@ -351,16 +351,16 @@ export const ru = {
+     "Тариф изменился. Пересчитайте тарифы. Цена доставки в заказе не изменится.",
+   "admin.delivery.conflict.snapshotMissing": "В заказе нет данных доставки.",
+   "admin.delivery.conflict.dimensionsMissing":
 -    "У товаров не заполнены вес и габариты. Заполните их в карточке товара.",
 +    "У товаров не заполнены вес и габариты. Заполните их в карточках товаров.",
-@@ -357 +357 @@ export const ru = {
+   "admin.delivery.conflict.alreadyCreated": "Отправление уже создано. Обновите данные.",
+   "admin.delivery.manualUnavailableHint":
 -    "Город, ПВЗ и получатель не сохранены в заказе. Трек можно ввести вручную: покупатель увидит перевозчика и номер.",
 +    "Город, ПВЗ и получатель не сохранены в заказе. Трек можно ввести вручную: покупатель увидит перевозчика и трек.",
-@@ -363 +363 @@ export const ru = {
+   "admin.delivery.retrying": "Повторяем…",
+   "admin.delivery.tariffs.calculating": "Считаем тарифы…",
+   "admin.delivery.tariffs.calculate": "Рассчитать тарифы",
+   "admin.delivery.tariffs.refresh": "Обновить тарифы",
+   "admin.delivery.tariffs.paid": "Оплаченный тариф:",
 -  "admin.delivery.tariffs.fallback": "тариф заказа",
 +  "admin.delivery.tariffs.fallback": "по заказу",
-@@ -372 +372 @@ export const ru = {
+   "admin.delivery.tariffs.list": "Доступные тарифы",
+   "admin.delivery.create.pending": "Создаём…",
+   "admin.delivery.create.action": "Создать отправление",
+@@ -369,7 +369,7 @@ export const ru = {
+   "admin.delivery.notice.alreadyExistsRefreshing": "Отправление уже создано. Обновляем данные.",
+   "admin.delivery.manual.title": "Ручной трек",
+   "admin.delivery.manual.description":
 -    "Если отправление СДЭК не создано, введите трек вручную. После сохранения трек не изменится.",
 +    "Если отправление СДЭК не создано, введите трек вручную. После сохранения изменить трек нельзя.",
-@@ -390 +390 @@ export const ru = {
+   "admin.delivery.manual.fieldsError": "Проверьте выделенные поля.",
+   "admin.delivery.manual.carrier": "Перевозчик",
+   "admin.delivery.manual.track": "Трек",
+@@ -387,12 +387,12 @@ export const ru = {
+   "admin.delivery.history.refresh": "Обновить",
+   "admin.delivery.history.loading": "Загружаем историю…",
+   "admin.delivery.history.empty": "Событий пока нет.",
 -  "marketplace.hero.eyebrow": "Маркетплейс нового типа",
 +  "marketplace.hero.eyebrow": "Витрина локальных магазинов",
-@@ -393 +393 @@ export const ru = {
+   "marketplace.hero.title": "Секонд-хенд и локальные бренды в одном месте",
+   "marketplace.hero.lead":
 -    "Local Hand даёт продавцу свой магазин и общую витрину, а покупателю — один вход к винтажу, локальным дизайнерам и цифровым авторам.",
 +    "Продавцу — свой магазин и общая витрина. Покупателю — секонд-хенд, винтаж, локальные бренды и цифровые товары.",
-@@ -395 +395 @@ export const ru = {
+   "marketplace.hero.viewCatalog": "Смотреть каталог",
 -  "marketplace.hero.openShop": "Открыть магазин",
 +  "marketplace.hero.openShop": "Как продавать",
-@@ -405,2 +405,2 @@ export const ru = {
+   "marketplace.stats.shops": "Магазины",
+   "marketplace.stats.products": "Товары",
+   "marketplace.stats.cities": "Города РФ",
+@@ -402,8 +402,8 @@ export const ru = {
+   "marketplace.poster.word3": "историей",
+   "marketplace.poster.tag1": "Свой магазин",
+   "marketplace.poster.tag2": "Общая витрина",
 -  "marketplace.poster.physical": "Физические",
 -  "marketplace.poster.digital": "Цифровые",
 +  "marketplace.poster.physical": "Физические товары",
 +  "marketplace.poster.digital": "Цифровые товары",
-@@ -430,2 +430 @@ export const ru = {
+   "marketplace.categories.title": "Категории",
+   "marketplace.categories.vintage": "Винтаж",
+   "marketplace.categories.localBrands": "Локальные бренды",
+@@ -427,11 +427,9 @@ export const ru = {
+     "По запросу «{{query}}» нет опубликованных товаров. Попробуйте другое название.",
+   "marketplace.empty.action": "Сбросить поиск",
+   "marketplace.emptyNoQuery.title": "Пока пусто",
 -  "marketplace.emptyNoQuery.description":
 -    "Первые товары появятся здесь, когда продавцы опубликуют магазины.",
 +  "marketplace.emptyNoQuery.description": "Товары появятся, когда продавцы их опубликуют.",
-@@ -433,2 +432 @@ export const ru = {
+   "marketplace.outOfRange.title": "На этой странице товаров нет",
 -  "marketplace.outOfRange.description":
 -    "Всего найдено товаров: {{total}}. Вернитесь на первую страницу.",
 +  "marketplace.outOfRange.description": "Всего найдено товаров: {{total}}.",
-@@ -444 +442 @@ export const ru = {
+   "marketplace.outOfRange.action": "На первую страницу",
+   "marketplace.pagination.label": "Страницы каталога",
+   "marketplace.pagination.page": "Страница",
+@@ -441,13 +439,12 @@ export const ru = {
+   "marketplace.how.title": "Как это работает",
+   "marketplace.steps.step1.title": "Найдите вещь",
+   "marketplace.steps.step1.text":
 -    "Каталог маркетплейса: поиск по названию, сортировка и страницы с товарами.",
 +    "Ищите по названию, сортируйте по цене или дате, листайте страницы.",
-@@ -447 +445 @@ export const ru = {
+   "marketplace.steps.step2.title": "Купите у продавца",
+   "marketplace.steps.step2.text":
 -    "Оплата на сайте, деньги уходят продавцу. Заказ и доставка видны в кабинете.",
 +    "Оплата на сайте, деньги получает продавец. Заказ и доставка — в «Моих заказах».",
-@@ -449,2 +447 @@ export const ru = {
+   "marketplace.steps.step3.title": "Получите заказ",
 -  "marketplace.steps.step3.text":
 -    "СДЭК или мгновенная ссылка для цифрового товара. Статус — в личном кабинете.",
 +  "marketplace.steps.step3.text": "СДЭК или ссылка на цифровой товар. Статус — в заказе.",
-@@ -468 +465 @@ export const ru = {
+   "marketplace.sellers.eyebrow": "Продавцам",
+   "marketplace.sellers.point1": "Свой магазин.",
+   "marketplace.sellers.point2": "Общая витрина.",
+@@ -465,12 +462,12 @@ export const ru = {
+   "shop.notFound.description": "Возможно, магазин ещё не опубликован или ссылка устарела.",
+   "shop.error.title": "Магазин не загрузился",
+   "shop.empty.title": "В магазине пока нет товаров",
 -  "shop.empty.description": "Продавец ещё не опубликовал ни одной вещи.",
 +  "shop.empty.description": "Продавец ещё не опубликовал ни одного товара.",
-@@ -472,2 +469,2 @@ export const ru = {
+   "shop.empty.action": "Смотреть другие магазины",
+   "product.eyebrow": "Товар",
+   "product.toShop": "В магазин",
 -  "product.deliveryNote": "Оплата и доставка появятся в следующем change.",
 -  "product.invalidLink": "Ссылка на товар выглядит некорректной.",
 +  "product.deliveryNote": "Стоимость и срок доставки рассчитаем при оформлении заказа.",
 +  "product.invalidLink": "Ссылка на товар некорректна.",
-@@ -510 +507 @@ export const ru = {
+   "product.notFound.title": "Товар не найден",
+   "product.notFound.description": "Возможно, товар снят с публикации или ссылка устарела.",
+   "product.error.title": "Товар не загрузился",
+@@ -507,9 +504,9 @@ export const ru = {
+   "admin.shop.description.settings":
+     "Обновите данные, опубликуйте магазин и проверьте, как он выглядит на витрине.",
+   "admin.shop.description.onboarding":
 -    "Один магазин на продавца. Заполните три поля, чтобы открыть витрину.",
 +    "Один магазин на продавца. Заполните название и адрес витрины — описание можно добавить позже.",
-@@ -512 +509 @@ export const ru = {
+   "admin.shop.loading.title": "Загружаем магазин",
 -  "admin.shop.loading.description": "Секунду — проверяем данные кабинета.",
 +  "admin.shop.loading.description": "Проверяем настройки и статус магазина.",
-@@ -521,2 +518 @@ export const ru = {
+   "admin.shop.loadError.title": "Магазин не загрузился",
+   "admin.shop.status.draft": "Черновик",
+   "admin.shop.status.draft.description":
+@@ -518,8 +515,7 @@ export const ru = {
+   "admin.shop.status.published.description":
+     "Магазин виден покупателям и доступен по публичной ссылке.",
+   "admin.shop.status.blocked": "Заблокирован",
 -  "admin.shop.status.blocked.description":
 -    "Платформа заблокировала магазин: правки и публикация недоступны.",
-+  "admin.shop.status.blocked.description": "Магазин заблокирован: правки и публикация недоступны.",
-@@ -534 +530 @@ export const ru = {
++  "admin.shop.status.blocked.description": "Правки и публикация недоступны.",
+   "admin.shop.status.title": "Статус",
+   "admin.shop.status.saveFirst": "Сначала сохраните изменения.",
+   "admin.shop.status.publish": "Опубликовать",
+@@ -531,13 +527,12 @@ export const ru = {
+   "admin.shop.announce.published": "Магазин опубликован.",
+   "admin.shop.announce.unpublished": "Магазин снят с публикации.",
+   "admin.shop.announce.deliverySaved": "Доставка сохранена.",
 -  "admin.shop.error.slugTaken": "Этот slug уже занят. Выберите другой.",
 +  "admin.shop.error.slugTaken": "Этот адрес витрины уже занят. Выберите другой.",
-@@ -537,2 +533 @@ export const ru = {
+   "admin.shop.error.shopExists":
+     "У вас уже есть магазин. Обновите страницу, чтобы открыть настройки.",
 -  "admin.shop.error.shopBlocked":
 -    "Магазин заблокирован платформой: правки и публикация недоступны.",
 +  "admin.shop.error.shopBlocked": "Магазин заблокирован: правки и публикация недоступны.",
-@@ -540 +535 @@ export const ru = {
+   "admin.shop.error.invalidRequest":
 -    "Проверьте поля: название до 80 символов, slug 3–40, описание до 2000.",
 +    "Проверьте поля: название — до 80 символов, адрес витрины — 3–40 символов, описание — до 2000 символов.",
-@@ -548,2 +543,2 @@ export const ru = {
+   "admin.shop.error.notFound": "Магазин не найден. Обновите страницу.",
+   "admin.shop.error.rateLimited": "Слишком много запросов. Подождите минуту.",
+   "admin.shop.error.save": "Не удалось сохранить изменения. Попробуйте ещё раз.",
+@@ -545,12 +540,12 @@ export const ru = {
+     "Не удалось сохранить изменения. Проверьте соединение и попробуйте снова.",
+   "admin.shop.field.name": "Название",
+   "admin.shop.field.nameHint": "Так магазин увидят покупатели. До 80 символов.",
 -  "admin.shop.field.slug": "Slug",
 -  "admin.shop.field.slugHint": "Адрес витрины: /shops/{{slug}}. {{rules}}",
 +  "admin.shop.field.slug": "Адрес витрины",
 +  "admin.shop.field.slugHint": "Ссылка: /shops/{{slug}}. {{rules}}",
-@@ -553 +548 @@ export const ru = {
+   "admin.shop.field.description": "Описание",
+   "admin.shop.field.descriptionHint": "Необязательно. До 2000 символов.",
+   "admin.shop.slugRules":
 -    "Латиница в нижнем регистре, цифры и дефис, 3–40 символов; без дефиса по краям.",
-+    "Латиница в нижнем регистре, цифры и дефис, 3–40 символов; без дефиса по краям. Служебные адреса (admin, api, shops) заняты.",
-@@ -562,4 +557,5 @@ export const ru = {
++    "Латиница в нижнем регистре, цифры и дефис, 3–40 символов; без дефиса по краям. Служебные адреса (например, admin, api, shops) заняты.",
+   "admin.shop.validation.nameRequired": "Введите название магазина.",
+   "admin.shop.validation.nameMax": "Название — до 80 символов.",
+   "admin.shop.validation.descriptionMax": "Описание — до 2000 символов.",
+@@ -559,13 +554,14 @@ export const ru = {
+   "admin.shop.onboarding.submitting": "Создаём…",
+   "admin.shop.onboarding.description": "Название и адрес витрины можно изменить позже.",
+   "admin.shop.onboarding.how.title": "Как это работает",
 -  "admin.shop.onboarding.how.name": "Заполните название и slug — это адрес витрины.",
 -  "admin.shop.onboarding.how.description": "Добавьте описание: что продаёте и чем отличаетесь.",
 -  "admin.shop.onboarding.how.publish": "Опубликуйте магазин — и он появится на витрине.",
@@ -160,92 +319,160 @@ index 65181f2..19a42d8 100644
 +    "Добавьте описание — по желанию: что продаёте и чем отличаетесь.",
 +  "admin.shop.onboarding.how.publish": "Опубликуйте магазин — и он появится в общей витрине.",
 +  "admin.shop.onboarding.how.slug": "Адрес витрины — часть публичной ссылки.",
-@@ -567,2 +563,2 @@ export const ru = {
+   "admin.shop.settings.title": "Настройки магазина",
 -  "admin.shop.settings.slugWarning": "Смена slug ломает старые ссылки на витрину.",
 -  "admin.shop.settings.blocked": "Платформа заблокировала магазин: изменения недоступны.",
-+  "admin.shop.settings.slugWarning": "Смена адреса витрины ломает старые ссылки на витрину.",
++  "admin.shop.settings.slugWarning": "Смена адреса витрины ломает старые ссылки.",
 +  "admin.shop.settings.blocked": "Магазин заблокирован: изменения недоступны.",
-@@ -597 +593 @@ export const ru = {
+   "admin.shop.settings.save": "Сохранить изменения",
+   "admin.shop.settings.saving": "Сохраняем…",
+   "admin.shop.public.title": "Публичная ссылка",
+@@ -594,16 +590,17 @@ export const ru = {
+   "admin.shop.delivery.pointsLoading": "Загружаем ПВЗ…",
+   "admin.shop.delivery.savedPoint": "Сохранённый ПВЗ {{code}}",
+   "admin.shop.delivery.savedPointUnavailable":
 -    "Сохранённый ПВЗ {{code}} больше не доступен. Выберите другой пункт выдачи.",
 +    "Сохранённый ПВЗ {{code}} больше недоступен. Выберите другой пункт выдачи.",
-@@ -599 +595 @@ export const ru = {
+   "admin.shop.delivery.pointStatus.empty": "В этом городе нет ПВЗ. Выберите другой город.",
 -  "admin.shop.delivery.pointStatus.found": "Доступно ПВЗ: {{count}}.",
 +  "admin.shop.delivery.pointStatus.found": "Найдено ПВЗ: {{count}}.",
-@@ -601 +597,2 @@ export const ru = {
+   "admin.shop.delivery.retryPoints": "Повторить загрузку ПВЗ",
 -  "admin.shop.delivery.pointRequired": "Выберите ПВЗ: без него заказы не смогут оформить доставку.",
 +  "admin.shop.delivery.pointRequired":
 +    "Выберите ПВЗ: без него покупатели не смогут оформить доставку.",
-@@ -606 +603 @@ export const ru = {
+   "admin.shop.delivery.save": "Сохранить доставку",
+   "admin.shop.delivery.saving": "Сохраняем…",
+   "admin.shop.delivery.removeCity": "Убрать город сдачи",
+   "admin.shop.delivery.error.invalidRequest":
 -    "Проверьте город и ПВЗ: сервер не принял данные доставки.",
 +    "Не удалось сохранить город и ПВЗ. Проверьте выбор и попробуйте снова.",
-@@ -620,2 +617 @@ export const ru = {
+   "admin.shop.delivery.error.rateLimited": "Слишком много запросов. Подождите минуту и повторите.",
+   "admin.shop.delivery.error.unavailable":
+     "Сервис доставки временно недоступен. Повторите попытку.",
+@@ -617,45 +614,43 @@ export const ru = {
+   "admin.product.list.title": "Товары",
+   "admin.product.list.description.shop":
+     "Все товары магазина: черновики, опубликованные и скрытые. Создайте карточку и управляйте публикацией.",
 -  "admin.product.list.description.noShop":
 -    "Товары живут внутри магазина. Сначала настройте магазин — потом добавляйте товары.",
 +  "admin.product.list.description.noShop": "Здесь появятся карточки вашего магазина.",
-@@ -625,2 +621,2 @@ export const ru = {
+   "admin.product.list.new": "Новый товар",
+   "admin.product.list.announce.created": "Товар «{{name}}» создан как черновик.",
+   "admin.product.list.loading.title": "Загружаем товары",
 -  "admin.product.list.loading.shop.description": "Секунду — проверяем магазин и карточки.",
 -  "admin.product.list.loading.products.description": "Секунду — собираем карточки магазина.",
 +  "admin.product.list.loading.shop.description": "Проверяем магазин и карточки.",
 +  "admin.product.list.loading.products.description": "Собираем карточки магазина.",
-@@ -630,2 +626,2 @@ export const ru = {
+   "admin.product.list.error.title": "Товары не загрузились",
+   "admin.product.list.shopRequired.title": "Сначала создайте магазин",
+   "admin.product.list.shopRequired.description":
 -    "Товары публикуются внутри магазина. Настройте магазин, а затем добавьте первую карточку.",
 -  "admin.product.list.shopRequired.action": "Настроить магазин",
 +    "Создайте магазин и опубликуйте его, затем добавьте первую карточку.",
 +  "admin.product.list.shopRequired.action": "Создать магазин",
-@@ -633,2 +629 @@ export const ru = {
+   "admin.product.list.empty.title": "Товаров пока нет",
 -  "admin.product.list.empty.description":
 -    "Создайте первую карточку. Она сохранится черновиком — опубликовать её можно после публикации магазина.",
 +  "admin.product.list.empty.description": "Создайте первую карточку. Она сохранится черновиком.",
-@@ -641 +636 @@ export const ru = {
+   "admin.product.list.table.caption": "Товары вашего магазина",
+   "admin.product.list.table.name": "Название",
+   "admin.product.list.table.price": "Цена",
+   "admin.product.list.table.status": "Статус",
+   "admin.product.list.table.actions": "Действия",
+   "admin.product.list.table.edit": "Изменить",
 -  "admin.product.list.cards.edit": "Редактировать",
 +  "admin.product.list.cards.edit": "Изменить",
-@@ -646 +641,2 @@ export const ru = {
+   "admin.product.status.draft.label": "Черновик",
+   "admin.product.status.draft.description":
+     "Черновик виден только вам. Опубликуйте товар, чтобы он появился на витрине.",
+   "admin.product.status.published.label": "Опубликован",
 -  "admin.product.status.published.description": "Товар виден покупателям на витрине магазина.",
 +  "admin.product.status.published.description":
 +    "Покупатели увидят товар на витрине, когда магазин опубликован.",
-@@ -651 +647 @@ export const ru = {
+   "admin.product.status.hidden.label": "Скрыт",
+   "admin.product.status.hidden.description": "Товар скрыт с витрины, но остаётся в кабинете.",
+   "admin.product.form.eyebrow": "Кабинет продавца",
+   "admin.product.form.loading.shop.title": "Загружаем магазин",
 -  "admin.product.form.loading.shop.description": "Секунду — проверяем, готов ли кабинет к товарам.",
 +  "admin.product.form.loading.shop.description": "Проверяем, готов ли кабинет к товарам.",
-@@ -653 +649 @@ export const ru = {
+   "admin.product.form.loading.product.title": "Загружаем товар",
 -  "admin.product.form.loading.product.description": "Секунду — ищем карточку в вашем магазине.",
 +  "admin.product.form.loading.product.description": "Ищем карточку в вашем магазине.",
-@@ -656,3 +652,2 @@ export const ru = {
+   "admin.product.form.loadError.title": "Товары не загрузились",
+   "admin.product.form.shopRequired.title": "Сначала создайте магазин",
 -  "admin.product.form.shopRequired.description":
 -    "Товары хранятся внутри магазина. Настройте магазин, а затем добавьте товар.",
 -  "admin.product.form.shopRequired.action": "Настроить магазин",
 +  "admin.product.form.shopRequired.description": "Создайте магазин, затем добавьте товар.",
 +  "admin.product.form.shopRequired.action": "Создать магазин",
-@@ -668,2 +663 @@ export const ru = {
+   "admin.product.form.shopSettings": "Настроить магазин",
+   "admin.product.form.openShopSettings": "Открыть настройки магазина",
+   "admin.product.form.backToProducts": "К товарам",
+@@ -665,23 +660,22 @@ export const ru = {
+   "admin.product.form.new.hint":
+     "Название и цена обязательны. Описание и ссылка на изображение — по желанию.",
+   "admin.product.form.edit.title": "Редактирование товара",
 -  "admin.product.form.edit.description":
 -    "Сохраняются только изменённые поля. Публикация и скрытие — отдельными действиями.",
 +  "admin.product.form.edit.description": "Публикация и скрытие — отдельными действиями.",
-@@ -674 +668 @@ export const ru = {
+   "admin.product.form.edit.hint": "Отправятся только поля, которые вы изменили.",
+   "admin.product.form.notFound.title": "Товар не найден",
+   "admin.product.form.notFound.description":
+     "Возможно, карточку удалили или ссылка устарела. Откройте список товаров магазина.",
 -  "admin.product.form.notFound.action": "К списку товаров",
 +  "admin.product.form.notFound.action": "К товарам",
-@@ -681 +675 @@ export const ru = {
+   "admin.product.form.data.title": "Данные товара",
+   "admin.product.form.create": "Создать товар",
+   "admin.product.form.creating": "Создаём…",
+   "admin.product.form.cancel": "Отмена",
+   "admin.product.form.save": "Сохранить изменения",
+   "admin.product.form.saving": "Сохраняем…",
 -  "admin.product.form.backToList": "К списку",
 +  "admin.product.form.backToList": "К товарам",
-@@ -684 +678 @@ export const ru = {
+   "admin.product.form.noChangesHint": "Изменений нет",
+   "admin.product.form.next.title": "Что дальше",
 -  "admin.product.form.next.step1": "Заполните название, цену и описание.",
 +  "admin.product.form.next.step1": "Заполните название и цену. Описание — по желанию.",
-@@ -712 +706 @@ export const ru = {
+   "admin.product.form.next.step2": "Сохраните карточку: она станет черновиком.",
+   "admin.product.form.next.step3.published": "Опубликуйте товар — он появится на витрине.",
+   "admin.product.form.next.step3.shopDraft": "Опубликуйте магазин, затем товар.",
+@@ -709,24 +703,23 @@ export const ru = {
+   "admin.product.field.descriptionHint": "Необязательно. До {{max}} символов.",
+   "admin.product.field.price": "Цена, ₽",
+   "admin.product.field.priceHint":
 -    "В рублях, например 1234,50. Ноль разрешён: товар будет бесплатным.",
 +    "В рублях, например 1234,50. Ноль разрешён: товар будет бесплатным, доставка оплачивается отдельно.",
-@@ -715 +709 @@ export const ru = {
+   "admin.product.field.dimensions.title": "Габариты для доставки",
+   "admin.product.field.dimensions.hint":
 -    "Необязательно. Без веса и габаритов покупатель не сможет оформить доставку СДЭК.",
 +    "Можно заполнить позже. Без веса и габаритов покупатель не сможет оформить доставку СДЭК.",
-@@ -722 +716 @@ export const ru = {
+   "admin.product.field.weight": "Вес, г",
+   "admin.product.field.length": "Длина, см",
+   "admin.product.field.width": "Ширина, см",
+   "admin.product.field.height": "Высота, см",
+   "admin.product.field.imageUrl": "Ссылка на изображение",
+   "admin.product.field.imageHint":
 -    "Необязательно. Прямая ссылка на изображение; загрузка файлов появится позже.",
 +    "Необязательно. Сейчас можно указать только прямую ссылку на изображение.",
-@@ -725,3 +719,2 @@ export const ru = {
+   "admin.product.error.invalidRequest":
+     "Проверьте поля: название, цену, описание и ссылку на изображение.",
 -  "admin.product.error.shopRequired": "Сначала создайте магазин: товары хранятся внутри магазина.",
 -  "admin.product.error.shopNotPublished":
 -    "Магазин ещё не опубликован. Опубликуйте магазин, чтобы публиковать товары.",
 +  "admin.product.error.shopRequired": "Сначала создайте магазин.",
 +  "admin.product.error.shopNotPublished": "Магазин не опубликован. Сначала опубликуйте магазин.",
-@@ -729 +722 @@ export const ru = {
+   "admin.product.error.statusShopNotPublished":
 -    "Магазин не опубликован. Опубликуйте магазин, чтобы публиковать товары.",
 +    "Магазин не опубликован. Сначала опубликуйте магазин.",
-@@ -753 +746 @@ export const ru = {
+   "admin.product.error.notFound": "Товар не найден. Возможно, он был удалён.",
+   "admin.product.error.conflict":
+     "Сейчас товар нельзя изменить. Обновите страницу и попробуйте снова.",
+@@ -750,7 +743,7 @@ export const ru = {
+   "admin.shell.skipToContent": "К содержимому",
+   "admin.shell.logout": "Выйти",
+   "admin.shell.loggingOut": "Выходим…",
 -  "admin.shell.nav.label": "Разделы админки",
 +  "admin.shell.nav.label": "Разделы кабинета",
+   "admin.shell.nav.shop": "Магазин",
+   "admin.shell.nav.products": "Товары",
+   "admin.shell.nav.orders": "Заказы",

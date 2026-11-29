@@ -178,3 +178,10 @@ e2e не менялся; `payments-flow` обновлён только под ad
 без ослабления, `check-i18n`/web-тесты зелёные, e2e 13/13 и axe 72/0 по
 evidence. Остаётся один P3 process/trace (push/PR в report/handoff) —
 не блокирует copy-merge.
+
+## Correction (SM, 2026-11-29)
+
+- Строка PBI-1…7 в таблице выше неточна для PBI-6: сами PBI не закрыты,
+  но три строки (`marketplace.hero.lead`, `steps.step3.text`,
+  `poster.digital`) изменены в рамках P2.3/P2.6/P3.10. PBI-6 (реализация
+  цифровых товаров/выдачи ссылки) остаётся открытым и в PR не входит.
