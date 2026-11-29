@@ -1,53 +1,56 @@
 # Handoff: TEXT-102-T0 — copy audit P2/P3 (values-only)
 
-> **Context:** `status: ready-for-review` · `updated: 2026-11-29` ·
-> `owner: scrum-worker` · `sprint: — (post-sprint T0)` · `task: TEXT-102-T0` ·
-> `change: No spec change: copy only` · `tier: T0` ·
-> links: [report](report.md) · [brief](brief.md) · [audit](audit.md) ·
-> [evidence](evidence/) · [editorial](../../reviews/102-editorial-system.md)
+> **Context:** `status: ready-for-review` (review 103 addressed) ·
+> `updated: 2026-11-29` · `owner: scrum-worker` ·
+> `sprint: — (post-sprint T0)` · `task: TEXT-102-T0` ·
+> `change: No spec change: copy only` · `tier: T0` · `base: a6c24fa` ·
+> links: [report](report.md) · [review 103](../../reviews/103-text-102-t0-copy.md) ·
+> [reply](evidence/review-103-reply.md) · [evidence](evidence/) ·
+> [audit](audit.md)
 
 ## Состояние
 
-- Ветка: `task/TEXT-102-t0` от `main@a6c24fa` (в ветке 3 коммита:
-  `8edbec2` brief+audit, `f2a7c6a` copy-правки, docs-коммит с этим
-  отчётом).
-- **Push недоступен в песочнице** (`Permission denied: shell` на
-  `git push` в сессии worker, PR #103 открыт координатором.
-  Мержить некому: задача T0, ревьюер — не автор.
-- Правки только значений: `packages/i18n/src/resources/ru.ts` (69
-  значений), `apps/web/index.html` (`<title>`), exact allowlist; плюс
-  тесты/e2e-локаторы. Ключи, структура, API, компоненты, поведение не
-  менялись.
+- Ветка `task/TEXT-102-t0`; PR **#103**. Коммиты:
+  `8edbec2` brief+audit, `f2a7c6a` аудит P2/P3, `07ced95` первичная
+  запись PR, **`1f890b1` правки по review 103**, docs-коммит — head.
+- Review 103 (CHANGES, P2-1 + P3-1…P3-7) закрыт в `1f890b1`:
+  [reply](evidence/review-103-reply.md). P1 seller CTA и PBI не
+  тронуты.
+- Правки только значений и одной admin-fallback ветки:
+  `packages/i18n/src/resources/ru.ts` (65 значений к базе),
+  `apps/web/index.html` (`<title>` + `og:title`), allowlist, 16
+  test-файлов, 5 e2e-спеков, `payment-read.tsx` + `AdminOrderPage.tsx`
+  (paid-order fallback → `order.status.paid`).
+- Ключи/структура: 657 → 657, порядок идентичен. Новых ключей нет.
 
 ## Что проверять ревьюеру
 
-1. **Соответствие audit 1:1** — [values-diff](evidence/values-diff.txt): 9
-   P2 + 60 P3 значений и title; 5 P3-ключей были no-op
-   (`orders.payment.empty`, `order.back`, `order.payment.retryPay`,
-   `admin.payment.reconnectShort`, `dev.complete.toOrders`).
-2. **CONSIDER P3.27** `admin.product.error.conflict` не применён:
-   product PATCH 409 = `shop_not_published`, optimistic version/ETag в
-   `seller-product`/`seller-shop` нет. [proof](evidence/conflict-proof.txt).
-   Если ревьюер знает другой источник 409 — вернуть.
-3. **Cross-surface остатки** (см. report §Риски): `order.eyebrow` и
-   `order.all` на seller `AdminOrderPage` теперь «Мои заказы»;
-   `payment.status.succeeded` используется как order-paid fallback в
-   `payment-read.tsx`/`AdminOrderPage.tsx`. Оба — класс PBI-7, не T0.
-4. **Не ослаблены ли assertions**: правки тестов 1:1; где badge
-   сменился, проверка уточнена до «Оплата прошла» (было общее
-   «Оплачен»). См. diff тестов.
-5. **P1/og/PBI**: `marketplace.sellers.cta` не менялся, og-теги не
-   менялись, `ScreenState kind`/digital-скоуп не трогались —
-   [not-touched](evidence/not-touched.txt).
+1. **P2-1:** `order.eyebrow` = «Заказ», `order.all` = «Все заказы» —
+   нейтральны и на buyer `OrderPage`, и на seller `AdminOrderPage`.
+   `orders.title` остаётся «Мои заказы» для buyer.
+   `AdminOrdersPage.test.tsx` проверяет seller-ссылку «Все заказы».
+2. **P3-4:** order-paid fallback в `payment-read.tsx` и
+   `AdminOrderPage.tsx` использует `order.status.paid`; payment-бейдж
+   остаётся `payment.status.succeeded` = «Оплата прошла». Тест
+   fallback'а ждёт «Оплачен».
+3. **P3-6:** `og:title` = `<title>` («Local Hand — секонд-хенд, винтаж
+   и локальные бренды»), allowlist — снова 3 фрагмента.
+4. **Review-исключения:** `order.eyebrow`/`order.all` и `codeInvalid`/
+   `codeFormat` возвращены к базовым значениям; `confirmFailed` и
+   `hidden` — новые формулировки review; всё в
+   [values-diff](evidence/values-diff.txt).
+5. **Не ослаблены ли assertions:** targeted 94/94, web 284/284; где
+   fallback сменился, проверка уточнена до «Оплачен» (было «Оплата
+   прошла»).
 
 ## Как воспроизвести
 
 ```bash
-# код и тесты
 pnpm verify                    # exit 0
 node scripts/check-i18n.mjs    # exit 0, baseline 0
+git diff --check a6c24fa       # exit 0 (evidence без trailing whitespace)
 
-# e2e (нужен стек: localhand-db :5433, API :3000, web :5173)
+# e2e (localhand-db :5433, API :3000, web :5173)
 pnpm db:migrate
 SMS_PROVIDER=dev \
 PAYMENTS_PROVIDER=fake PAYMENTS_ENV=test PAYMENTS_FAKE_ENABLED=true \
@@ -63,7 +66,7 @@ pnpm test:e2e                 # 13 passed
 
 e2e/axe evidence — [e2e.txt](evidence/e2e.txt),
 [axe-summary.txt](evidence/axe-summary.txt). Lab LCP на dev — info-only,
-над бюджетом; это не CI/field-доказательство.
+над бюджетом; не CI/field-доказательство.
 
 ## Гейты
 
@@ -73,17 +76,19 @@ e2e/axe evidence — [e2e.txt](evidence/e2e.txt),
 | `check:i18n` | 0, 657 keys, baseline 0 |
 | e2e | 13/13 passed |
 | axe | 88 scans / 0 serious-critical (baseline 72/0 + payments 16/0) |
-| slop / motif | 0 / `MOTIF 0`, `REPEAT 114` доменных; meta 0 |
-| size | 303 строки ≤ 600 |
-| bundle | −180 B raw / −160 B gzip |
+| slop / motif | 0 / `MOTIF 0`, `REPEAT 115` доменных; meta 0 |
+| `git diff --check a6c24fa` | 0 |
+| size | 296 строк ≤ 600 |
+| bundle | −140 B raw / −140 B gzip |
 
 ## Блокеры
 
 - Нет блокеров по коду/тексту.
-- **Push/PR:** PR #103 открыт; https://github.com/seshmonke/localhand/pull/103.
-- Не мержить без ревью не-автора; `main` не трогался.
+- Нужен повторный review не-автора и merge; `main` не трогался.
+- Push: ветка пушится без force в `origin/task/TEXT-102-t0`, PR #103
+  обновляется.
 
 ## SHA
 
-- Ветка `task/TEXT-102-t0`; code commit `f2a7c6a`; head — docs-коммит,
-  выдаётся после записи этого файла (см. `git log -1`).
+- Аудит: `f2a7c6a`; review 103: `1f890b1`; head — docs-коммит после
+  записи этого файла (см. `git log -1`).

@@ -4,8 +4,6 @@ cart.note
 auth.aside.point1
 auth.aside.point3
 auth.error.rateLimited
-auth.error.codeFormat
-auth.error.codeInvalid
 auth.error.codeEmpty
 checkout.success.description
 checkout.delivery.intro
@@ -21,7 +19,6 @@ checkout.error.deliveryStarted
 checkout.quoteError.dimensionsMissing
 checkout.quoteError.shopCityMissing
 checkout.quoteError.pointInvalid
-order.eyebrow
 order.payment.notStarted.title
 order.payment.confirmFailed.description
 order.payment.manualReview.description
@@ -31,7 +28,6 @@ order.payment.payAgain
 order.payment.error.inProgress
 order.contacts.title
 order.next.description
-order.all
 order.notFound.description
 order.notFound.action
 order.loading.description

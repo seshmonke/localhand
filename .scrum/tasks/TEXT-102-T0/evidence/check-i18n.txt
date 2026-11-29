@@ -1,4 +1,4 @@
 i18n scan: 126 production files, 96 test files; 657 keys, 652 production usages
 cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
 i18n check passed (baseline: 0 findings)
-check_i18n_exit=0
+exit=0

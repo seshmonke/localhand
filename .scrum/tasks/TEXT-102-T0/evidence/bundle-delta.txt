@@ -1,3 +1,3 @@
-baseline build (HEAD, stash isolate): index-DGtI7CBY.js 709.70 kB / gzip 195.72 kB
-branch build (this change):       index-BuoT8qnE.js 709.52 kB / gzip 195.56 kB
-delta: -0.18 kB raw / -0.16 kB gzip (decrease)
+baseline build (a6c24fa, stash isolate): index-DGtI7CBY.js 709.70 kB / gzip 195.72 kB
+branch build (review-103 head):           index-BsqxYBiR.js 709.56 kB / gzip 195.58 kB
+delta: -0.14 kB raw / -0.14 kB gzip (decrease)

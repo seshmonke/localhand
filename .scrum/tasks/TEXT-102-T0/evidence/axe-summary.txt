@@ -1,4 +1,4 @@
-axe (e2e JSON artifacts in apps/web/test-results/, 2026-11-29):
+axe (e2e JSON artifacts in apps/web/test-results/, 2026-11-29, review-103 rerun):
 - a11y.spec.ts (buyer pages, 320/1440, light/dark):            32 scans / 0 serious-critical
 - delivery-a11y.spec.ts (checkout/orders/admin delivery):      24 scans / 0 serious-critical
 - layout.spec.ts (admin pages, 320/768/1440, light/dark):      16 scans / 0 serious-critical

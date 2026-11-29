@@ -3,39 +3,43 @@
  apps/web/e2e/delivery-flow.spec.ts                 |   4 +-
  apps/web/e2e/layout.spec.ts                        |   2 +-
  apps/web/e2e/payments-flow.spec.ts                 |  18 +--
- apps/web/index.html                                |   2 +-
+ apps/web/index.html                                |   4 +-
  apps/web/src/App.test.tsx                          |   4 +-
  .../components/admin/AdminDeliveryCard.test.tsx    |  22 ++--
  .../components/admin/PaymentStatusBadge.test.tsx   |   4 +-
  .../components/admin/SellerPaymentsCard.test.tsx   |   4 +-
- .../web/src/components/admin/payment-read.test.tsx |   4 +-
+ .../web/src/components/admin/payment-read.test.tsx |   2 +-
+ apps/web/src/components/admin/payment-read.tsx     |   2 +-
  .../components/orders/DeliverySummaryCard.test.tsx |   2 +-
- apps/web/src/pages/AdminOrdersPage.test.tsx        |  12 +-
+ apps/web/src/pages/AdminOrderPage.tsx              |   4 +-
+ apps/web/src/pages/AdminOrdersPage.test.tsx        |   8 +-
  apps/web/src/pages/AdminShopPage.test.tsx          |   4 +-
  apps/web/src/pages/CartPage.test.tsx               |   8 +-
  apps/web/src/pages/CheckoutPage.test.tsx           |   6 +-
  apps/web/src/pages/DevPaymentsPages.test.tsx       |   6 +-
  apps/web/src/pages/LoginPage.test.tsx              |   6 +-
  apps/web/src/pages/MarketplacePage.test.tsx        |   4 +-
- apps/web/src/pages/OrderPage.test.tsx              |  21 ++-
+ apps/web/src/pages/OrderPage.test.tsx              |  21 ++--
  apps/web/src/pages/OrdersPage.test.tsx             |   8 +-
  apps/web/src/pages/ShopPage.test.tsx               |   5 +-
- packages/i18n/src/resources/ru.ts                  | 146 ++++++++++-----------
- scripts/i18n-allowlist.json                        |   3 +-
- 24 files changed, 145 insertions(+), 158 deletions(-)
+ packages/i18n/src/resources/ru.ts                  | 138 ++++++++++-----------
+ scripts/i18n-allowlist.json                        |   2 +-
+ 26 files changed, 140 insertions(+), 156 deletions(-)
 1	1	apps/web/e2e/a11y.spec.ts
 4	2	apps/web/e2e/buyer-flow.spec.ts
 2	2	apps/web/e2e/delivery-flow.spec.ts
 1	1	apps/web/e2e/layout.spec.ts
 10	8	apps/web/e2e/payments-flow.spec.ts
-1	1	apps/web/index.html
+2	2	apps/web/index.html
 2	2	apps/web/src/App.test.tsx
 8	14	apps/web/src/components/admin/AdminDeliveryCard.test.tsx
 2	2	apps/web/src/components/admin/PaymentStatusBadge.test.tsx
 2	2	apps/web/src/components/admin/SellerPaymentsCard.test.tsx
-2	2	apps/web/src/components/admin/payment-read.test.tsx
+1	1	apps/web/src/components/admin/payment-read.test.tsx
+1	1	apps/web/src/components/admin/payment-read.tsx
 1	1	apps/web/src/components/orders/DeliverySummaryCard.test.tsx
-6	6	apps/web/src/pages/AdminOrdersPage.test.tsx
+1	3	apps/web/src/pages/AdminOrderPage.tsx
+4	4	apps/web/src/pages/AdminOrdersPage.test.tsx
 1	3	apps/web/src/pages/AdminShopPage.test.tsx
 4	4	apps/web/src/pages/CartPage.test.tsx
 3	3	apps/web/src/pages/CheckoutPage.test.tsx
@@ -45,5 +49,5 @@
 9	12	apps/web/src/pages/OrderPage.test.tsx
 3	5	apps/web/src/pages/OrdersPage.test.tsx
 1	4	apps/web/src/pages/ShopPage.test.tsx
-72	74	packages/i18n/src/resources/ru.ts
-2	1	scripts/i18n-allowlist.json
+68	70	packages/i18n/src/resources/ru.ts
+1	1	scripts/i18n-allowlist.json
