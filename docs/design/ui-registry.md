@@ -30,6 +30,9 @@ Storybook и a11y-проверку, затем используется.
 | Kokonut UI | https://kokonutui.com | MIT | 5 |
 | Cult UI (резерв) | https://cult-ui.com | MIT | — |
 | HextaUI (резерв) | https://hextaui.com | MIT | — |
+| shadcn AI Elements (base) | https://ui.shadcn.com/docs/ai-elements | MIT | — |
+| assistant-ui | https://www.assistant-ui.com | MIT | — |
+| CopilotKit (резерв/отклонён) | https://www.copilotkit.ai | MIT | — |
 
 ## Реестр
 
@@ -236,6 +239,37 @@ Storybook и a11y-проверку, затем используется.
 | 199 | File Upload | form | Kokonut UI | MIT |
 | 200 | Loader | feedback | Kokonut UI | MIT |
 
+## AI/чат (референс)
+
+Референсные записи для панели агента; в счёт 200 не входят. Статус:
+`reference` — изучить/взять идею, `candidate` — можно копировать в
+`packages/ui` после Storybook/a11y, `rejected` — не берём. Исследование:
+[112-ai-ui-components](../../.scrum/reviews/112-ai-ui-components.md).
+
+| # | Компонент | Категория | Источник | Лицензия | Статус | Заметка |
+|---|---|---|---|---|---|---|
+| AI-1 | Chat / Conversation | ai | shadcn AI Elements (base) | MIT | reference | контейнер треда, Base UI |
+| AI-2 | MessageScroller | ai | shadcn AI Elements (base) | MIT | reference | streaming-скролл, `role=log` |
+| AI-3 | Message / Bubble | ai | shadcn AI Elements (base) | MIT | reference | ходы user/assistant |
+| AI-4 | Trace / Reasoning | ai | shadcn AI Elements (base) | MIT | reference | tool-call строки, Collapsible |
+| AI-5 | Tool | ai | shadcn AI Elements (base) | MIT | reference | input/output/error/approval |
+| AI-6 | Confirmation | ai | Item + Button (base) | MIT | candidate | `prepare → confirm`, TTL |
+| AI-7 | Sources / Inline Citation | ai | shadcn AI Elements (base) | MIT | reference | citations, HoverCard/Popover |
+| AI-8 | Prompt Input | ai | shadcn AI Elements (base) | MIT | reference | composer, Enter/Shift+Enter |
+| AI-9 | Suggestion / Empty | ai | shadcn AI Elements (base) | MIT | reference | стартовые промпты |
+| AI-10 | Thread / Composer | ai | assistant-ui | MIT | reference | fallback: threads/branching |
+| AI-11 | AssistantModal | ai | assistant-ui | MIT | reference | fallback: modal runtime |
+| AI-12 | CopilotChat / Sidebar | ai | CopilotKit | MIT | rejected | чужой runtime/AG-UI, тяжёлый |
+| AI-13 | Chat blocks | ai | Prompt Kit | MIT | reference | Radix `asChild`, точечно |
+| AI-14 | Chat UI Kit | ai | chatscope | MIT | rejected | SCSS/CSS modules, устарел |
+| AI-15 | Web Component chat | ai | DeepChat | MIT | rejected | shadow DOM, Tailwind не проходит |
+| AI-16 | Conversational UI | ai | nlux | MPL-2.0 | rejected | file-level copyleft, React 18 |
+| AI-17 | use-stick-to-bottom | ai/util | Vercel | MIT | reference | заменяется MessageScroller |
+| AI-18 | Virtualizer | ai/util | react-virtuoso | MIT | candidate | >100 сообщений |
+| AI-19 | Markdown + sanitize | ai/util | react-markdown + rehype-sanitize | MIT | candidate | безопасный markdown |
+| AI-20 | Streaming markdown | ai/util | streamdown | Apache-2.0 | reference | 161 KB gz, 16 deps |
+| AI-21 | Autosize textarea | ai/util | react-textarea-autosize | MIT | candidate | или CSS `field-sizing` |
+
 ## Как пополнять
 
 - Новый компонент — строка в таблице + ссылка на источник + лицензия.
@@ -252,3 +286,5 @@ Storybook и a11y-проверку, затем используется.
 3. Origin UI: формы, фильтры, data table.
 4. Magic/Motion: только точечно — hero, появление секций, number
    ticker; не на карточках товаров и не в админке.
+5. AI-панель: shadcn AI Elements (base) как основа; assistant-ui — только
+   fallback для threads/branching; CopilotKit/chatscope/DeepChat/nlux — нет.
