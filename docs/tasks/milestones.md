@@ -82,3 +82,9 @@
 - 28.11.2026. Sprint 4: i18n runtime copy (ADR 0006, packages/i18n,
   i18next, 100% gate). 08/09, Q1.1/Q1.2 — Sprint 5; Q1.3–Q1.6
   сдвинуты на один спринт. Sprint 4 planning.
+
+- 29.11.2026. Sprint 4 закрыт: i18n runtime copy — baseline 752 → 0,
+  657 keys, W1/W2 Copywriter review, strict 100% gate, axe 88/0,
+  preview LCP 544/720/888; PR #87–#100, review ACCEPT. `08`/`09`,
+  Q1.1/Q1.2, Text review W3 — Sprint 5; live YooKassa/CDEK, SMS,
+  юрпакет, deploy — owner-гейты.

@@ -1,10 +1,15 @@
 # Sprint 4: i18n runtime copy
 
-> **Context:** `status: active` · `updated: 2026-11-28` · `owner: SM` ·
+> **Context:** `status: done` · `updated: 2026-11-29` · `owner: SM` ·
 > `sprint: 4` · `task: —` · `change: No spec change: i18n refactor` ·
 > links: [plan](../../../docs/tasks/04-i18n.md) ·
 > [ADR 0006](../../../docs/stack/adr/0006-i18n.md) ·
 > [review](review.md) · [retro](retro.md)
+
+## Статус
+
+**CLOSED** 29.11.2026; вердикт **ACCEPT**. PR #87–#100;
+baseline 752 → 0; axe 88/0; preview LCP 544/720/888.
 
 ## Goal
 

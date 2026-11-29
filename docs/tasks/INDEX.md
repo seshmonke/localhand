@@ -34,13 +34,13 @@ ACCEPT, change `02-seller-onboarding` заархивирован.
   реальных денег и адресов. S3-3 lifecycle и S3-4 hardening перенесены
   в Sprint 4; 28.11.2026 re-deferred в Sprint 5. Durable workspace:
   [.scrum/sprints/3/sprint.md](../../.scrum/sprints/3/sprint.md).
-- [Спринт 4: i18n runtime copy](04-i18n.md) — BUILDING, cycle 1;
-  S4-1 foundation, затем W1/W2 migration и 100% gate. `08`/`09`,
-  Q1.1/Q1.2 — Sprint 5.
-- Sprint 5 — не начат. Кандидаты: `08-order-lifecycle`,
-  `09-orders-pagination`, Q1.1/Q1.2, Text review W3; live-интеграции и
-  юрпакет — owner-гейты.
-
+- [Спринт 4: i18n runtime copy](04-i18n.md) — CLOSED 29.11.2026;
+  S4-1…S4-5 (PR #87–#100), baseline 752 → 0, W1/W2 copy, strict 100%
+  gate, axe 88/0, preview LCP 544/720/888. Durable workspace:
+  [.scrum/sprints/4/sprint.md](../../.scrum/sprints/4/sprint.md).
+- Sprint 5 — не начат, ждёт команды владельца. Кандидаты:
+  `08-order-lifecycle`, `09-orders-pagination`, Q1.1/Q1.2, Text review
+  W3; live-интеграции и юрпакет — owner-гейты.
 ## Бэклог
 
 [backlog.md](backlog.md) — весь пул задач, метки P0/P1/P2.

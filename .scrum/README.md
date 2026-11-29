@@ -1,6 +1,6 @@
 # Карта спринта
 
-> **Context:** `status: active` · `updated: 2026-11-28` · `owner: SM` ·
+> **Context:** `status: done` · `updated: 2026-11-29` · `owner: SM` ·
 > `sprint: 4` · `task: S4-1` · `change: No spec change: i18n refactor` ·
 > links: [state](state.json) · [board](board.json) ·
 > [sprint](sprints/4/sprint.md) · [INDEX](../docs/tasks/INDEX.md) ·
@@ -8,7 +8,7 @@
 
 ## Сейчас
 
-- Phase: BUILDING
+- Phase: CLOSED
 - Sprint: 4
 - Goal: все runtime JS/API/SMS и shared-тексты в одном typed
   i18next-каталоге; 100% gate в `verify`; static `index.html` meta —

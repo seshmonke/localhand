@@ -1,6 +1,6 @@
 # Sprint 4 retro — i18n runtime copy
 
-> **Context:** `status: review` · `updated: 2026-11-29` · `owner: SM` ·
+> **Context:** `status: done` · `updated: 2026-11-29` · `owner: SM` ·
 > `sprint: 4` · `task: S4-5` · `change: No spec change: i18n refactor` ·
 > links: [sprint](sprint.md) · [review](review.md) · [PR #100](https://github.com/seshmonke/localhand/pull/100)
 
@@ -70,7 +70,7 @@
 
 ## Метрики
 
-- Merged PR: #87–#99 (13 PR); #100 — open, close pending.
+- Merged PR: #87–#100, 14 PR.
 - Baseline: 752 → 0; 657 keys; 35 allowlisted; deadKeys 0.
 - Tests на close: web 284, shared 161, i18n 4, API 396 (DB);
   browser e2e 13; axe 88×0; preview LCP 544/720/888 ms.

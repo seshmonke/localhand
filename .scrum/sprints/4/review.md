@@ -1,11 +1,11 @@
 # Sprint 4 review — i18n runtime copy
 
-> **Context:** `status: review` · `updated: 2026-11-29` · `owner: SM` ·
+> **Context:** `status: done` · `updated: 2026-11-29` · `owner: SM` ·
 > `sprint: 4` · `task: S4-5` · `change: No spec change: i18n refactor` ·
 > links: [sprint](sprint.md) · [retro](retro.md) · [PR #100](https://github.com/seshmonke/localhand/pull/100)
 
 Дата: 29.11.2026.
-Статус: **REVIEW — close pending merge #100**.
+Статус: **CLOSED** 29.11.2026 — #100 merged `44468b5`.
 Вердикт: **ACCEPT** по инкременту i18n + W1/W2 copy + strict 100%; закрытие — после merge #100.
 
 ## Sprint Goal
@@ -61,8 +61,7 @@ allowlist; W1/W2 copy review с evidence.
 - Tests на close: web 284, shared 161, i18n 4, API 396 (DB); browser
   e2e 13; axe 88×0; preview LCP 544/720/888.
 - `check:i18n`: 657 keys, baseline 0, 35 allowlisted, deadKeys 0.
-- Merged PR: #87–#99 (13 PR); #100 — open, close pending; changes не
-  требуются (`No spec change`).
+- Merged PR: #87–#100 (14 PR); changes не требуются (`No spec change`).
 
 ## Не вошло / отложено
 
