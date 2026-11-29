@@ -1,0 +1,16 @@
+== shared package deps ==
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
+
+== i18n references in shared src ==
+none
+
+== ORDER_STATUS_LABELS references in code ==
+apps/web/src/components/orders/order-status.ts:18:const ORDER_STATUS_LABELS: Record<OrderStatusKey, () => string> = {
+apps/web/src/components/orders/order-status.ts:29:  return ORDER_STATUS_LABELS[orderStatusKey(status)]();

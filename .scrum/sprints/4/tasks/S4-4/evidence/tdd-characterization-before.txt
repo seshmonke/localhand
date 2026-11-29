@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 ./apps/api
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  15:34:10
+   Duration  1.65s (tests 85%, import 9%, transform 6%, worker 1%)
+

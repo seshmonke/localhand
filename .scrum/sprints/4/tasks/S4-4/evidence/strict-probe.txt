@@ -1,0 +1,8 @@
+--- probe file: apps/web/src/i18n-probe.ts
+$ node scripts/check-i18n.mjs
+i18n scan: 127 production files, 96 test files; 658 keys, 653 production usages
+cyrillic: 1 baselined findings / 1 occurrences; 35 allowlisted occurrences
+new i18n violations (move text to the catalog or allowlist):
+  + apps/web/src/i18n-probe.ts (string): Кириллица вне каталога
+[ELIFECYCLE] Command failed with exit code 1.
+EXIT:1
