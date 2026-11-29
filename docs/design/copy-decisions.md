@@ -96,9 +96,9 @@ legal/trust принят владельцем. В T1 строка не меня�
 | PBI-5 | Stats, чипы категорий и demo не выдаём за данные; demo — не бренд-голос                                                                                               | Считать stats, фильтр или убрать; судьба demo           | PO/data             | `pending` |
 | PBI-6 | «Поддержка» в тексте только при наличии канала; иначе — действие без обещания                                                                                         | Канал поддержки                                         | Product/Support     | `pending` |
 | PBI-7 | Дедуп ключей с cross-key assertion; `payment.status.succeeded` не использовать как статус заказа — только `order.status.paid`                                         | Архитектура i18n                                        | Architect/S4-5      | `pending` |
-| PBI-8 | `marketplace.sellers.point3` «Без комиссии с продаж.» остаётся как PBI/open: условия комиссии не подтверждены, строка не меняется; риск legal/trust принят владельцем | Подтвердить условия комиссии или убрать обещание; не T1 | Владелец/legal      | `pending` |
+| PBI-8 | `marketplace.sellers.point3` «Без комиссии с продаж.» остаётся как PBI/open: условия комиссии не подтверждены, строка не меняется; риск legal/trust принят владельцем | Подтвердить условия комиссии или убрать обещание; не T1; срок — до публичного запуска | Владелец/legal      | `pending` |
 | PBI-9 | H1 витрины: 60 px/3 строки на 1440 (8/12), 48 px/8 на 1024, 3 строки, NBSP в `ru.ts`, без `nowrap`; 1024/200% и exact-тест 1:1; срок — до Planning Sprint 5           | Шкала и вёрстка H1; board/backlog — SM                  | Frontend + Designer | `pending` |
-| PBI-10 | 320/768 @200% page overflow: catalog/how-it-works cards дают scrollWidth 390/794; H1/hero pass; page-level reflow 320/768 | Full-page reflow вне H1; owner Frontend/Designer; срок — Sprint 5 | Frontend + Designer | `pending` |
+| PBI-10 | 320/768 @200% page overflow: catalog/how-it-works cards дают scrollWidth 390/794; H1/hero pass; page-level reflow 320/768 | Full-page reflow вне H1; owner Frontend/Designer; срок — Sprint 5; tracked in backlog | Frontend + Designer | `pending` |
 
 ## Формат и границы
 

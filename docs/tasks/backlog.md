@@ -120,12 +120,25 @@
 
 ## P2
 
-- [ ] P2. **PBI-9**: H1 1024@200% last line «месте» — 1 слово (58%). Known exception from #106; нужно получить ≥2 слов или утвердить исключение в copywriting/typography. Owner: Frontend + Designer. Срок: Sprint 5. Источник: `copy-decisions.md`, `typography.md §3/§5`.
-- [ ] P2. **PBI-10**: page overflow 320/768@200% — catalog/how cards (390/794 px), H1/hero без overflow. Owner: Frontend + Designer. Срок: Sprint 5. Источник: #106 review, `copy-decisions.md`.
-- [ ] P2. **PBI-8**: `marketplace.sellers.point3` «Без комиссии с продаж» — обещание без подтверждённых условий; owner/legal, риск принят. Решить: подтвердить 0% в v1 или убрать строку. Owner: owner/legal. Срок: до публичного запуска. Источник: copy audit 102, `copy-decisions.md`.
+- [ ] P2. **PBI-9 (аудит 102)**: шкала/вёрстка H1 на 1024; known exception
+  1024@200% («месте», 1 слово, 58%) уже `accepted` Designer (#106 P2-A),
+  тест assert’ит его явно. Критерий: 1024 100% — 48/8/3, 200% — либо
+  ≥2 слов/≥50%, либо датированное исключение. Owner: Frontend + Designer.
+  Источник: `copy-decisions.md`, `typography.md §3/§5`. Срок: до Planning
+  Sprint 5.
+- [ ] P2. **PBI-10 (аудит 102)**: page `scrollWidth` 390/794 на 320/768@200% —
+  catalog/how-it-works cards вне H1/hero (H1/hero без overflow).
+  Критерий: page `scrollWidth === clientWidth` на 320/768@200%, full-page
+  evidence; или датированное исключение. Owner: Frontend + Designer.
+  Источник: #106 review, `copy-decisions.md`. Срок: Sprint 5.
+- [ ] P2. **PBI-8 (аудит 102; ранее PBI-4)**: `marketplace.sellers.point3`
+  «Без комиссии с продаж» — обещание без подтверждённых условий; owner/legal,
+  риск принят. Критерий: подтвердить 0% в v1 или убрать строку. Owner:
+  owner/legal. Источник: copy audit 102, `copy-decisions.md`. Срок: до
+  публичного запуска.
 - [ ] P2. W2 behavior/owner/legal: кнопки категорий, захардкоженные stats,
-  demo-ссылка, «Без комиссии»/«приведёт покупателей». Не T0 copy; решить
-  поведение/допустимость с владельцем, затем PBI. Источник: W2 audit
+  demo-ссылка, «приведёт покупателей». «Без комиссии» — см. PBI-8
+  (аудит 102). Не T0 copy; решить поведение/допустимость с владельцем. Источник: W2 audit
   `.scrum/reviews/text-site-audit.md`. Спринт: — (после Sprint 4).
 - [ ] P2. Delivery webhook subscription: distributed lock для нескольких
   реплик API. Критерий: два инстанса одновременно проверяют
