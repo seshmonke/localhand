@@ -21,14 +21,13 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3e/handoff.md`. Worktree, ветк�
 - Ветка: `task/S4-3e-copy-edits` от `main@004182b`.
 - Evidence: [evidence/](evidence/) — applied/skipped findings, values
   diff, check:i18n, verify, e2e, axe, slop/motif, size, bundle, grep.
-- Push: **не выполнен** — среда исполнителя отклонила `git push`
+- PR #99: https://github.com/seshmonke/localhand/pull/99; push выполнен
   (`Permission denied: shell`). Ветка и два коммита локальны; координатору
-  нужно запушить `task/S4-3e-copy-edits` и открыть PR.
+  координатором.
 
 ## Осталось
 
-- Следующий шаг: открыть PR и позвать Copywriter на повторный review
-  не-автора (отдельный шаг после PR); merge делает не worker.
+- Следующий шаг: Copywriter re-review не-автора (PR #99); merge делает не worker.
 - Что не делать: не менять значения повторно без review; не трогать
   компоненты/поведение/authz/API/спеки/state/board.
 - P3.2 (`ScreenState` empty/not-found) — follow-up Frontend/Designer.
@@ -65,7 +64,7 @@ Durable-путь: `.scrum/sprints/4/tasks/S4-3e/handoff.md`. Worktree, ветк�
 
 - `#task-S4-3e`: вопросов нет.
 - `#spec`: No spec change: copy only; конфликтов со спеками нет.
-- Review: повторный Copywriter review — после PR.
+- Review: повторный Copywriter review PR #99 — в работе.
 
 ## Doc change
 

@@ -169,12 +169,11 @@ API :3000 (`SMS_PROVIDER=dev`, fake payments/delivery), web dev :5173.
 
 ## Handoff
 
-- Что осталось: push ветки (если не сделан), PR, повторный Copywriter
-  review не-автора (отдельный шаг после PR), merge — не worker.
+- Что осталось: Copywriter re-review не-автора (PR #99), merge — не worker.
 - Грабли: e2e-строки `payments-flow` («Тестовый режим»,
   `/платёж проверит поддержка/`) обновлены; `ScreenState` не трогали.
 - Открытые треды: `#task-S4-3e`, `#spec` — вопросов нет.
-- Следующий шаг: review PR.
+- Следующий шаг: Copywriter re-review PR #99, затем scrum review.
 
 ## Блокеры
 
