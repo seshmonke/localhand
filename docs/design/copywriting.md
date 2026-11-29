@@ -2,7 +2,8 @@
 
 > **Context:** `status: active` · `updated: 2026-11-29` · `owner: Copywriter` ·
 > `tier: T0` · `change: No spec change: voice/glossary` ·
-> links: [content](content.md) · [decisions](copy-decisions.md) · [motifs](motifs.md) ·
+> links: [content](content.md) · [typography](typography.md) ·
+> [decisions](copy-decisions.md) · [motifs](motifs.md) ·
 > [codex](../../.opencode/skills/scrum-crew/references/copywriting.md) ·
 > [product](../concept/product.md) · [ru.ts](../../packages/i18n/src/resources/ru.ts) ·
 > [editorial system](../../.scrum/reviews/102-editorial-system.md) ·
@@ -111,6 +112,7 @@
 8. Ошибка/пустое/загрузка дают следующий шаг, без вины и ложной теплоты?
 9. `slop-check` + `motif-check` чисто; нет чёрного списка, слов-подписей, повторов?
 10. Формат и a11y: SMS ≤ 160, meta 60/155, UI 1–2 предложения; label/aria называют то же действие?
+11. Заголовок проверен на 320/768/1024/1440: нет висячих предлогов/союзов, разрыва групп и одинокого слова? Механизм — [typography.md](typography.md).
 
 **Формат записи.** `TEXT-<id> · key · current → proposed · rule · evidence (spec/code) · owner`. Severity: **P1** — ложное обещание, деньги/статус/authz, юридический claim; **P2** — голос/ясность, дубль состояния, неверный термин, ошибка без действия; **P3** — полировка, ритм, опечатка. P1/P2 блокируют merge, P3 — follow-up. Reviewer не правит сам; автор применяет. Нет текста — `No text change: <причина>`.
 
@@ -124,3 +126,21 @@
 | Seed/demo      | Seed-товары и demo-магазин — вымышленные данные, не бренд-голос; demo в prod — PBI-5, owner                                                         |
 | API/код        | Ключи, enum, URL, `slug`, коды ошибок, test id — не переводить и не «улучшать»                                                                      |
 | OpenSpec/архив | `openspec/specs/` — read-only, изменения через change/archive; старые спринты и reviews не переписывать                                             |
+
+## 9. Переносы в заголовках
+
+H1/H2 не переносим по слогам и не рвём дефисные слова. Предлог, союз и
+частица прикрепляются к следующему слову и не стоят в конце строки; строка
+может начинаться с «И» — это нормально. Синтаксическая группа («локальные
+бренды», «в одном месте», «не + слово») не рвётся. Запятая, точка, тире и
+закрывающая скобка не начинают строку. Последняя строка — не одно слово.
+H1: до 3 строк на 640–1023 и 1280–1440, до 5 на 320–639 и 1024–1279;
+H2 — до 3. Ручной перенос — только по смысловой границе (после запятой,
+перед «и»/«в») и только как исключение.
+
+**Вето Copywriter.** Если перенос меняет смысл, ударение или обещание,
+Copywriter возвращает задачу; разбивку утверждает Designer. Читать вслух:
+ложная пауза после «и»/«в» — дефект, даже если строки ровные.
+CSS-оптимизатор (`text-wrap`) не отменяет проверку 320/768/1024/1440.
+Механизм — [typography.md](typography.md): шкала, NBSP, `hyphens`,
+`text-wrap`; здесь — смысл и лимиты.

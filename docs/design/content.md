@@ -2,13 +2,14 @@
 
 > **Context:** `status: active` · `updated: 2026-11-29` · `owner: Copywriter` ·
 > `sprint: —` · `task: TEXT-102-DOCS` · `change: No spec change: voice/glossary` ·
-> links: [copywriting](copywriting.md) · [decisions](copy-decisions.md) ·
-> [motifs](motifs.md) · [text review](../tasks/text-review.md)
+> links: [copywriting](copywriting.md) · [typography](typography.md) ·
+> [decisions](copy-decisions.md) · [motifs](motifs.md) · [text review](../tasks/text-review.md)
 
 Профиль голоса и канонические термины. Правила, столпы, шаблоны,
 анти-слоп и чек-лист ревью — [copywriting.md](copywriting.md); принятые
 решения и PBI — [copy-decisions.md](copy-decisions.md); образы и
-слова-подписи — [motifs.md](motifs.md).
+слова-подписи — [motifs.md](motifs.md); display-шкала, переносы и
+проверка заголовков — [typography.md](typography.md).
 
 ## Голос
 
