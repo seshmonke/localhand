@@ -1,0 +1,10 @@
+$ vitest run --passWithNoTests
+
+ RUN  v5.1.2 ./packages/shared
+
+
+ Test Files  12 passed (12)
+      Tests  161 passed (161)
+   Start at  15:33:06
+   Duration  936ms (import 54%, transform 29%, tests 14%, worker 3%)
+

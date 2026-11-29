@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { t } from "@localhand/i18n";
 import { SELLER_DELIVERY_EVENTS_MAX } from "@localhand/shared";
 import type {
   DeliveryEvent,
@@ -512,6 +513,7 @@ export async function saveManualTrack(
 
     const occurredAt = new Date();
     if (!context.delivery) {
+      const notSpecified = t("common.notSpecified");
       const [inserted] = await tx
         .insert(orderDeliveries)
         .values({
@@ -519,10 +521,10 @@ export async function saveManualTrack(
           provider: "manual",
           status: "manual",
           cityCode: 0,
-          cityName: "Не указан",
+          cityName: notSpecified,
           pointCode: "manual",
-          pointAddress: "Не указан",
-          recipientName: "Не указан",
+          pointAddress: notSpecified,
+          recipientName: notSpecified,
           recipientPhone: context.buyerPhone,
           priceKopecks: 0,
           carrier: input.carrier,

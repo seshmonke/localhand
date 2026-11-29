@@ -1,0 +1,3 @@
+index.html: unchanged
+48:    "file": "apps/web/index.html",
+55:    "reason": "static HTML meta/title (3 fragments) in apps/web/index.html; ADR 0006 exception, not runtime JS copy; kept after the strict gate because static HTML cannot call t()"

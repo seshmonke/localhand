@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 ./apps/web
+
+ ❯ src/components/orders/order-status.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/orders/order-status.test.ts [ src/components/orders/order-status.test.ts ]
+Error: Failed to resolve import "./order-status.js" from "src/components/orders/order-status.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: ./apps/web/src/components/orders/order-status.test.ts:3:49
+  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { orderStatusKey, orderStatusLabel } from "./order-status.js";
+     |                                                    ^
+  3  |  const statuses = [
+  4  |  	"new",
+ ❯ TransformPluginContext._formatLog ../../node_modules/.pnpm/vite@8.4.0_@types+node@26.6.11_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.15_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:8993:39
+ ❯ TransformPluginContext.error ../../node_modules/.pnpm/vite@8.4.0_@types+node@26.6.11_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.15_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:8990:14
+ ❯ resolveId ../../node_modules/.pnpm/vite@8.4.0_@types+node@26.6.11_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.15_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:27938:18
+ ❯ ../../node_modules/.pnpm/vite@8.4.0_@types+node@26.6.11_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.15_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:28037:23
+ ❯ TransformPluginContext.transform ../../node_modules/.pnpm/vite@8.4.0_@types+node@26.6.11_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.15_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:28010:4
+ ❯ EnvironmentPluginContainer.transform ../../node_modules/.pnpm/vite@8.4.0_@types+node@26.6.11_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.15_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:8764:14
+ ❯ loadAndTransform ../../node_modules/.pnpm/vite@8.4.0_@types+node@26.6.11_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.15_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:19302:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  15:34:22
+   Duration  752ms (environment 77%, setup 19%, transform 3%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in ./apps/web
+

@@ -1,0 +1,2 @@
+axe: 72 scans / 0 pages with serious/critical violations
+sources: apps/web/test-results/**/axe*results.json, **/layout-axe-results.json

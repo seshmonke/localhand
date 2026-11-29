@@ -1,0 +1,12 @@
+removed baseline text -> catalog key/value
+file | kind | removed | match | catalog value
+apps/api/src/auth/sms/smsru.provider.ts | template | Local Hand: код подтверждения ${…}. Никому не сообщайте. | exact | Local Hand: код подтверждения 123456. Никому не сообщайте.
+apps/api/src/delivery/shipment.service.ts | string | Не указан | exact | Не указан
+packages/shared/src/contracts/order.ts | string | Новый | exact | Новый
+packages/shared/src/contracts/order.ts | string | Ожидает оплаты | exact | Ожидает оплаты
+packages/shared/src/contracts/order.ts | string | Оплачен | exact | Оплачен
+
+sms.auth.code template match: true
+common.notSpecified match: true
+order.status.* match: true
+baseline removed: 5 findings / 7 occurrences -> 0

@@ -1,0 +1,18 @@
+tracked diff (numstat):
+1	0	apps/api/package.json
+23	0	apps/api/src/auth/sms/sms-provider.test.ts
+2	1	apps/api/src/auth/sms/smsru.provider.ts
+34	10	apps/api/src/delivery/shipment.manual.db.test.ts
+5	3	apps/api/src/delivery/shipment.service.ts
+2	4	apps/web/src/pages/OrdersPage.tsx
+5	0	packages/i18n/src/resources/ru.ts
+0	2	packages/shared/src/contracts/order.test.ts
+2	7	packages/shared/src/contracts/order.ts
+3	0	pnpm-lock.yaml
+1	1	scripts/i18n-allowlist.json
+1	32	scripts/i18n-baseline.json
+
+new files (wc -l):
+  30 apps/web/src/components/orders/order-status.ts
+  19 apps/web/src/components/orders/order-status.test.ts
+  49 total

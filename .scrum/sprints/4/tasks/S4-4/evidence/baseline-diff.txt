@@ -1,0 +1,12 @@
+baseline before:
+5 findings / 7 occurrences; deadKeys 0
+baseline after:
+0 findings / 0 occurrences; deadKeys 0
+delta: -5 findings / -7 occurrences; 0 added; deadKeys 0
+
+removed entries:
+- apps/api/src/auth/sms/smsru.provider.ts (template) Local Hand: код подтверждения ${…}. Никому не сообщайте. x1
+- apps/api/src/delivery/shipment.service.ts (string) Не указан x3
+- packages/shared/src/contracts/order.ts (string) Новый x1
+- packages/shared/src/contracts/order.ts (string) Ожидает оплаты x1
+- packages/shared/src/contracts/order.ts (string) Оплачен x1

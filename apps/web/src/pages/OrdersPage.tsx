@@ -1,7 +1,6 @@
 import {
   formatRubles,
   kopecks,
-  ORDER_STATUS_LABELS,
   type OrderItem,
   type OrderStatus,
   type OrderSummary,
@@ -12,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { Announcer } from "../components/FormField.js";
 import { DeliveryListLine } from "../components/orders/DeliverySummaryCard.js";
+import { orderStatusLabel } from "../components/orders/order-status.js";
 import { ScreenState } from "../components/ScreenState.js";
 import { PaymentReadStatus, type PaymentRead } from "../components/admin/payment-read.js";
 import { SessionExpiredState } from "../components/admin/SessionExpiredState.js";
@@ -19,8 +19,6 @@ import { PageHeader, PageShell, Stack } from "../components/layout/index.js";
 import { ApiError, fetchOrderPayment } from "../lib/api.js";
 import { orderKeys, useMyOrdersQuery } from "../lib/queries.js";
 import { pluralizeItems } from "../cart/item-count.js";
-
-const statusLabels: Record<OrderStatus, string> = ORDER_STATUS_LABELS;
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   dateStyle: "long",
@@ -44,7 +42,7 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   return (
     <span className="inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]">
       <span aria-hidden="true" className="size-2.5 bg-accent-green" />
-      {statusLabels[status]}
+      {orderStatusLabel(status)}
     </span>
   );
 }

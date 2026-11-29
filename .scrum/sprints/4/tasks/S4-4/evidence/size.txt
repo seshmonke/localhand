@@ -1,0 +1,14 @@
+1+/0- apps/api/package.json = 1
+23+/0- apps/api/src/auth/sms/sms-provider.test.ts = 23
+2+/1- apps/api/src/auth/sms/smsru.provider.ts = 3
+34+/10- apps/api/src/delivery/shipment.manual.db.test.ts = 44
+5+/3- apps/api/src/delivery/shipment.service.ts = 8
+2+/4- apps/web/src/pages/OrdersPage.tsx = 6
+5+/0- packages/i18n/src/resources/ru.ts = 5
+0+/2- packages/shared/src/contracts/order.test.ts = 2
+2+/7- packages/shared/src/contracts/order.ts = 9
+3+/0- pnpm-lock.yaml = 3
+1+/1- scripts/i18n-allowlist.json = 2
+30+/0- apps/web/src/components/orders/order-status.ts = 30
+19+/0- apps/web/src/components/orders/order-status.test.ts = 19
+code+tests total (baseline excluded, evidence excluded): 155 lines

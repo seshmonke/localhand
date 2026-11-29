@@ -49,14 +49,9 @@ export const OrderStatusSchema = z.enum(ORDER_STATUSES);
 /**
  * Checkout always creates `new`. `payment_pending` appears while a payment is
  * waiting for provider confirmation; `paid` is terminal. The payment status
- * `manual_review` is a badge on the payment, never an order status.
+ * `manual_review` is a badge on the payment, never an order status. Copy for
+ * these statuses lives in the web catalog, not in shared (ADR 0006).
  */
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  new: "Новый",
-  payment_pending: "Ожидает оплаты",
-  paid: "Оплачен",
-};
-
 export const OrderItemSchema = z.object({
   productId: z.number().int().positive().max(ORDER_ID_MAX).nullable(),
   name: z.string().min(1).max(ORDER_ITEM_NAME_MAX_LENGTH),

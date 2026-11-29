@@ -5,7 +5,6 @@ import {
   ORDER_COMMENT_MAX_LENGTH,
   ORDER_ID_MAX,
   ORDER_MAX_ITEMS,
-  ORDER_STATUS_LABELS,
   ORDER_TOTAL_MAX_KOPECKS,
   OrderItemSchema,
   OrderListResponseSchema,
@@ -51,7 +50,6 @@ describe("OrderStatusSchema", () => {
     expect(OrderStatusSchema.options).toEqual(["new", "payment_pending", "paid"]);
     for (const status of OrderStatusSchema.options) {
       expect(OrderStatusSchema.parse(status)).toBe(status);
-      expect(ORDER_STATUS_LABELS[status]).toBeTruthy();
     }
   });
 

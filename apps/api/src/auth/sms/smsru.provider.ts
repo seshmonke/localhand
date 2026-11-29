@@ -1,3 +1,4 @@
+import { t } from "@localhand/i18n";
 import type { SmsProvider } from "./sms-provider.js";
 
 const SMSRU_ENDPOINT = "https://sms.ru/sms/send";
@@ -21,7 +22,7 @@ export function createSmsruProvider(input: {
         body: JSON.stringify({
           api_id: input.apiId,
           to: phone.replace(/^\+/, ""),
-          msg: `Local Hand: код подтверждения ${code}. Никому не сообщайте.`,
+          msg: t("sms.auth.code", { code }),
           json: 1,
         }),
         signal: AbortSignal.timeout(SMSRU_TIMEOUT_MS),
