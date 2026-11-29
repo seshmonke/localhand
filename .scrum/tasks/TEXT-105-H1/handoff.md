@@ -25,7 +25,7 @@ runtime; этот файл и evidence остаются.
     разорванного слова на 200 %.
   - `apps/web/e2e/layout.spec.ts` — 320/768/1024/1440 + 200 % (1024/1440),
     точные строки/кегли, overflow, light/dark покрыты axe.
-- Коммит: `<SHA>`.
+- Коммит: `e3f59f5` (первый объём — `d79b835`).
 - PR: **не открыт** — contract freeze; зависит от merge #105.
 - Evidence: [evidence/](evidence/) — RED/GREEN, PNG light/dark/200 %,
   verify, e2e, axe, bundle.

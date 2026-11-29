@@ -15,7 +15,7 @@
 - Сделано: `lg:col-span-8` + `lg:text-5xl xl:text-6xl`; H1
   `text-pretty break-words`; постер `lg:col-span-4` и `lg`-масштаб;
   `lg:min-w-0`; exact-тесты и line-box e2e 320/768/1024/1440 + 200 %.
-- Commit: `<SHA>` (ветка `task/TEXT-105-h1`).
+- Commit: `e3f59f5` — code/evidence freeze (ветка `task/TEXT-105-h1`; первый объём — `d79b835`).
 - PR: не открывать до merge #105; после — rebase на main, verify/e2e/axe,
   затем PR.
 - Evidence: [evidence/](evidence/) — RED/GREEN, PNG light/dark/200 %,
