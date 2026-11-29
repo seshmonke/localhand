@@ -22,8 +22,9 @@
 Прод-код, `ru.ts`, state/board и существующие specs не менялись. Код
 Sprint 6 не начат; все задачи реализации в `tasks.md` — не отмечены.
 
-PR — 10 md/yaml, 0 строк кода и тестов. Merge не выполняется: автор ≠
-ревьюер, нужен label `reviewed`.
+PR — 20 md/yaml: 10 memos/brief, закоммиченных в ветку до этого
+среза, и 10 новых артефактов; 0 строк кода и тестов. Merge не
+выполняется: автор ≠ ревьюер, нужен label `reviewed`.
 
 ## Файлы
 
@@ -75,14 +76,14 @@ PR — 10 md/yaml, 0 строк кода и тестов. Merge не выпол�
 
 ## Проверки
 
-| Команда                                                   | Exit | Результат                                           |
-| --------------------------------------------------------- | ---: | --------------------------------------------------- |
-| `openspec validate 10-ai-agent --strict`                  |    0 | `Change '10-ai-agent' is valid`                     |
-| `npx prettier --check --ignore-path /dev/null` (8 файлов) |    0 | All matched files use Prettier code style           |
-| `node scripts/check-public-repo.mjs`                      |    0 | 1093 tracked files, no secrets/PII patterns found   |
-| `git diff --check` / `git diff --cached --check`          |    0 | clean                                               |
-| link-check по report/handoff и новым docs                 |    0 | все относительные ссылки ведут в существующие файлы |
-| `pnpm verify`                                             |    — | docs-only PR; полный verify запускает CI            |
+| Команда                                                    | Exit | Результат                                                       |
+| ---------------------------------------------------------- | ---: | --------------------------------------------------------------- |
+| `openspec validate 10-ai-agent --strict`                   |    0 | `Change '10-ai-agent' is valid`                                 |
+| `npx prettier --check --ignore-path /dev/null` (10 файлов) |    0 | All matched files use Prettier code style                       |
+| `node scripts/check-public-repo.mjs`                       |    0 | 1095 tracked files, no secrets/PII patterns found               |
+| `git diff --check` / `git diff --cached --check`           |    0 | clean                                                           |
+| link-check по report/handoff и новым docs                  |    0 | 19 относительных ссылок, 0 битых                                |
+| CI `verify` (PR #110)                                      |    0 | typecheck/lint/format/check:public/test/build/openspec — passed |
 
 ## AC
 
@@ -109,8 +110,9 @@ PR — 10 md/yaml, 0 строк кода и тестов. Merge не выпол�
   трафике; nightly и бюджет/hard-stop обязательны.
 - **Eval** — judge требует калибровки; без транскриптов и review
   не-автора «зелёный» набор не считается доказательством.
-- `pnpm verify` локально не запускался: docs-only, зависимости не
-  устанавливались; CI — источник полного verify.
+- `pnpm verify` локально не запускался (docs-only, зависимости не
+  устанавливались); CI `verify` по PR #110 прошёл — это полный
+  typecheck/lint/format/check:public/test/build/openspec.
 
 ## Ревью
 

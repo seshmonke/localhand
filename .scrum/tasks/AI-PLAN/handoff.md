@@ -62,6 +62,8 @@
 - `report.md` — файлы, решения, проверки, AC, риски.
 - `openspec validate 10-ai-agent --strict` — `Change '10-ai-agent' is
 valid`.
-- `prettier --check` 8/8 — clean; `check-public-repo` — 1093 files,
-  0 secrets/PII; `git diff --check` — clean.
+- `prettier --check` 10/10 — clean; `check-public-repo` — 1095
+  files, 0 secrets/PII; `git diff --check` — clean.
+- CI `verify` по PR #110 — passed (typecheck/lint/format/check:public/
+  test/build/openspec). Review-gate ждёт label `reviewed`.
 - PR #110; merge — после `reviewed`, автор не мержит.
