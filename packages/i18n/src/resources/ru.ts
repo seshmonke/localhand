@@ -545,7 +545,7 @@ export const ru = {
   "admin.shop.field.description": "Описание",
   "admin.shop.field.descriptionHint": "Необязательно. До 2000 символов.",
   "admin.shop.slugRules":
-    "Латиница в нижнем регистре, цифры и дефис, 3–40 символов; без дефиса по краям. Служебные адреса (admin, api, shops) заняты.",
+    "Латиница в нижнем регистре, цифры и дефис, 3–40 символов; без дефиса по краям. Служебные адреса (например, admin, api, shops) заняты.",
   "admin.shop.validation.nameRequired": "Введите название магазина.",
   "admin.shop.validation.nameMax": "Название — до 80 символов.",
   "admin.shop.validation.descriptionMax": "Описание — до 2000 символов.",

@@ -14,7 +14,7 @@
 - Пропущены: buyer **P3.2** (нужен `ScreenState` kind — компонент) и все
   **PBI/behavior/owner/legal** (buyer 7, admin 8) — списки в
   [evidence/skipped-findings.md](evidence/skipped-findings.md).
-- Коммит **`5a47ee5`** (code+tests); P3-хвосты, evidence и verification — **`7139c96`**. Ветка `task/S4-3e-copy-edits` от `main@004182b`; PR #99 открыт.
+- Коммит **`5a47ee5`** (code+tests); P3-хвосты, evidence и verification — финальный docs-коммит ветки. Ветка `task/S4-3e-copy-edits` от `main@004182b`; PR #99 открыт.
 - `pnpm verify` **0**; `check:i18n` **0** (baseline 0, 658 keys);
   web **284/284**; e2e **13 passed**; axe **72 scans / 0** serious/critical.
 - Slop: **0** на buyer/admin/all values. Motif: **MOTIF 0** во всех
@@ -166,7 +166,7 @@ API :3000 (`SMS_PROVIDER=dev`, fake payments/delivery), web dev :5173.
 
 ## Handoff
 
-- Copywriter re-review: buyer APPROVE, admin APPROVE; 3 P3-хвоста применены, evidence синхронизирован.
+- Copywriter re-review: buyer APPROVE, admin APPROVE; 3 P3-хвоста применены, evidence синхронизирован с финальным HEAD.
 - Что осталось: scrum review PR #99, merge — не worker.
 - Грабли: e2e-строки `payments-flow` («Тестовый режим»,
   `/платёж проверит поддержка/`) обновлены; `ScreenState` не трогали.

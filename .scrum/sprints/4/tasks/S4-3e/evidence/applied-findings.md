@@ -46,7 +46,7 @@ Source: `buyer-copy-review.md`, `admin-copy-review.md`. Values are the exact pro
 | P2 | `admin.order.shop.empty.action` | Создать магазин |
 | P2 | `admin.shop.field.slug` | Адрес витрины |
 | P2 | `admin.shop.field.slugHint` | Ссылка: /shops/{{slug}}. {{rules}} |
-| P2 | `admin.shop.slugRules` | Латиница в нижнем регистре, цифры и дефис, 3–40 символов; без дефиса по краям. Служебные адреса (admin, api, shops) заняты. |
+| P2 | `admin.shop.slugRules` | Латиница в нижнем регистре, цифры и дефис, 3–40 символов; без дефиса по краям. Служебные адреса (например, admin, api, shops) заняты. |
 | P2 | `admin.shop.error.slugTaken` | Этот адрес витрины уже занят. Выберите другой. |
 | P2 | `admin.shop.settings.slugWarning` | Смена адреса витрины ломает старые ссылки на витрину. |
 | P2 | `admin.shop.onboarding.how.name` | Заполните название и адрес витрины. |
@@ -96,4 +96,4 @@ Source: `buyer-copy-review.md`, `admin-copy-review.md`. Values are the exact pro
 
 Ключи/структура не менялись; значения — точные proposed-замены из отчётов.
 
-> Sync note (admin-verification P3-4): исходный `admin-copy-review.md` — снимок до финальных правок. Три P3-отклонения закрыты в этом PR: `slugRules` (+ «например»), `slugWarning` (без «на витрину»), `blocked.description` (без дубля статуса). Значения ниже — финальные.
+> Sync note (admin-verification P3-4): исходный `admin-copy-review.md` — снимок до финальных правок. Три P3-отклонения закрыты в этом PR: `slugRules` (+ «например»), `slugWarning` (без «на витрину»), `blocked.description` (без дубля статуса). Значения ниже сверены с HEAD ветки.

@@ -4,7 +4,7 @@
 > `sprint: 4` · `task: S4-3e` · `change: No spec change: copy only` ·
 > links: [sprint](../../sprint.md) · [plan](../../../../../docs/tasks/text-review.md) ·
 > [voice](../../../../../docs/design/content.md) ·
-> [W1 review](../../../reviews/83-text-review-w1.md)
+> [W1 review](../../../../reviews/83-text-review-w1.md)
 
 ## Objective
 

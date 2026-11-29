@@ -9,4 +9,3 @@ exit=0
 ## slop-check tmp/w2/all-values.txt
 OK: slop not found
 exit=0
-
