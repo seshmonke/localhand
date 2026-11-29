@@ -24,7 +24,7 @@
 - Bundle: **−37 B raw / −19 B gzip** к main — бюджет ADR 0004 пройден.
 - e2e dev: **13 passed**; preview perf: **1 passed**.
 - Code+tests: **102** строки — ≤ 600, split не нужен.
-- Блокеров нет. Review/retro добавлены SM в `e5d1e98`.
+- Блокеров нет. Review/retro добавлены SM в `e5d1e98`; close packet fixes — `a10717c`.
 
 ## Что изменено
 
