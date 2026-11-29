@@ -3,7 +3,7 @@
 > **Context:** `status: ready-for-review` · `updated: 2026-11-29` ·
 > `owner: Designer + Copywriter` · `task: TEXT-105-GATE` · `tier: T0` ·
 > `change: No spec change: typography process` · branch `task/TEXT-105-gate` ·
-> base `main@f40d541` · PR: —
+> base `main@f40d541` · PR [#105](https://github.com/seshmonke/localhand/pull/105).
 > links: [brief](brief.md) · [handoff](handoff.md) ·
 > [H1 design](../../reviews/105-hero-linebreak-designer.md) ·
 > [H1 copy](../../reviews/105-hero-linebreak-copywriter.md) ·
