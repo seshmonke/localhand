@@ -86,8 +86,10 @@ type HeroLineExpectation = {
   /** Omit at 200 % text zoom: the break is allowed to avoid overflow. */
   texts?: string[];
   allowBrokenHyphen?: boolean;
-  /** Display widow rule: last line needs 2 words or 50 % of the measure. */
+  /** Display widow rule: last line needs 2 words and 50 % of the measure. */
   lastLine?: boolean;
+  /** Known PBI-9/broken-word exception: last-line text, asserted explicitly. */
+  lastLineException?: string;
 };
 
 const wideTextLines = ["Секонд-хенд, винтаж", "и локальные бренды", "в одном месте"];
@@ -223,7 +225,18 @@ async function expectHeroLineBoxes(
   expect(geometry.sectionScrollWidth, `${label}: hero section scrollWidth`).toBeLessThanOrEqual(
     geometry.sectionClientWidth + 1,
   );
-  expect(violations, `${label}: hero line-box violations`).toEqual([]);
+
+  const widowViolations = violations.filter((violation) => violation.includes("is a widow"));
+  const otherViolations = violations.filter((violation) => !violation.includes("is a widow"));
+  expect(otherViolations, `${label}: non-widow line-box violations`).toEqual([]);
+  if (expected.lastLineException) {
+    expect(widowViolations, `${label}: asserted widow exception`).toHaveLength(1);
+    expect(widowViolations[0], `${label}: widow exception text`).toContain(
+      `"${expected.lastLineException}"`,
+    );
+  } else {
+    expect(widowViolations, `${label}: hero line-box violations`).toEqual([]);
+  }
 
   if (expected.texts) {
     expect(
@@ -268,7 +281,12 @@ async function expectHeroPosterFits(page: Page, label: string): Promise<void> {
  * must reject a hanging one-letter word and pass a clean two-line pair.
  */
 function expectLineBoxAnalyzerControl(): void {
-  const synthetic = (text: string, top: number, startIndex: number): HeroCharBox[] => {
+  const synthetic = (
+    text: string,
+    top: number,
+    startIndex: number,
+    charWidth = 20,
+  ): HeroCharBox[] => {
     let left = 0;
     return [...text].map((char, offset) => {
       const box = {
@@ -277,9 +295,9 @@ function expectLineBoxAnalyzerControl(): void {
         top,
         bottom: top + 40,
         left,
-        right: left + 20,
+        right: left + charWidth,
       };
-      left += 20;
+      left += charWidth;
       return box;
     });
   };
@@ -325,6 +343,20 @@ function expectLineBoxAnalyzerControl(): void {
   ]);
   expect(
     findHeroLineViolations(widow, {
+      expectedLines: 2,
+      containerLeft: 0,
+      containerRight: 1000,
+      lastLine: true,
+    }),
+  ).toEqual(expect.arrayContaining([expect.stringContaining("widow")]));
+
+  // AND rule: one word covering 60 % of the measure is still a widow.
+  const oneWordWide = groupHeroLines([
+    ...synthetic("секонд-хенд, винтаж", 0, 0),
+    ...synthetic("винтаж", 48, 21, 86),
+  ]);
+  expect(
+    findHeroLineViolations(oneWordWide, {
       expectedLines: 2,
       containerLeft: 0,
       containerRight: 1000,
@@ -674,12 +706,36 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
     // is asserted by expectHeroLineBoxes. Rename deliberately: text zoom, not
     // browser page zoom (P3 review).
     const zoomCases = [
-      { width: 320, height: 900, fontSize: "68px", page: false, lastLine: false },
-      { width: 640, height: 900, fontSize: "92px", page: true, lastLine: false },
-      { width: 768, height: 1024, fontSize: "112px", page: false, lastLine: false },
-      { width: 1024, height: 900, fontSize: "96px", page: true, lastLine: true },
-      { width: 1280, height: 900, fontSize: "86px", page: true, lastLine: true },
-      { width: 1440, height: 900, fontSize: "86px", page: true, lastLine: true },
+      {
+        width: 320,
+        height: 900,
+        fontSize: "68px",
+        page: false,
+        lastLineException: "сте",
+      },
+      {
+        width: 640,
+        height: 900,
+        fontSize: "92px",
+        page: true,
+        lastLineException: "есте",
+      },
+      {
+        width: 768,
+        height: 1024,
+        fontSize: "112px",
+        page: false,
+        lastLineException: "есте",
+      },
+      {
+        width: 1024,
+        height: 900,
+        fontSize: "96px",
+        page: true,
+        lastLineException: "месте",
+      },
+      { width: 1280, height: 900, fontSize: "86px", page: true, lastLineException: undefined },
+      { width: 1440, height: 900, fontSize: "86px", page: true, lastLineException: undefined },
     ];
 
     for (const zoom of zoomCases) {
@@ -703,7 +759,8 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
         height: zoom.height,
         fontSize: zoom.fontSize,
         allowBrokenHyphen: true,
-        lastLine: zoom.lastLine,
+        lastLine: true,
+        lastLineException: zoom.lastLineException,
       });
       await page.evaluate(() => {
         document.documentElement.style.fontSize = "";

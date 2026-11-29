@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T18:42:06.414Z",
+  "generated_at": "2026-11-29T18:58:11.443Z",
   "base": "http://localhost:5175",
   "viewports": [
     "320x900",
@@ -89,8 +89,8 @@
           "text": "Секонд-хенд,",
           "startIndex": 0,
           "endIndex": 11,
-          "top": 109,
-          "bottom": 149,
+          "top": 82,
+          "bottom": 122,
           "left": 16,
           "right": 278.84375
         },
@@ -98,8 +98,8 @@
           "text": "винтаж",
           "startIndex": 13,
           "endIndex": 18,
-          "top": 141.296875,
-          "bottom": 181.296875,
+          "top": 114.296875,
+          "bottom": 154.296875,
           "left": 16,
           "right": 168.921875
         },
@@ -107,8 +107,8 @@
           "text": "и локальные",
           "startIndex": 20,
           "endIndex": 30,
-          "top": 173.59375,
-          "bottom": 213.59375,
+          "top": 146.59375,
+          "bottom": 186.59375,
           "left": 16,
           "right": 275.53125
         },
@@ -116,8 +116,8 @@
           "text": "бренды",
           "startIndex": 32,
           "endIndex": 37,
-          "top": 205.890625,
-          "bottom": 245.890625,
+          "top": 178.890625,
+          "bottom": 218.890625,
           "left": 16,
           "right": 163.921875
         },
@@ -125,8 +125,8 @@
           "text": "в одном месте",
           "startIndex": 39,
           "endIndex": 51,
-          "top": 238.1875,
-          "bottom": 278.1875,
+          "top": 211.1875,
+          "bottom": 251.1875,
           "left": 16,
           "right": 301.171875
         }
@@ -811,7 +811,7 @@
     }
   },
   "fixture": {
-    "shopSlug": "e2e-mx26r22r17",
-    "productId": 828
+    "shopSlug": "e2e-mx27boxf17",
+    "productId": 846
   }
 }

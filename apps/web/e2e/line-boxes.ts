@@ -196,7 +196,7 @@ export function findHeroLineViolations(lines: HeroLine[], rules: HeroLineRules):
       const words = last.text.trim().split(/\s+/u).filter(Boolean).length;
       const measure = rules.measureWidth ?? rules.containerRight - rules.containerLeft;
       const ratio = measure > 0 ? (last.right - last.left) / measure : 0;
-      if (words < 2 && ratio < 0.5) {
+      if (words < 2 || ratio < 0.5) {
         violations.push(
           `last line is a widow: ${words} word(s), ${Math.round(ratio * 100)} % of measure: "${last.text.trim()}"`,
         );
