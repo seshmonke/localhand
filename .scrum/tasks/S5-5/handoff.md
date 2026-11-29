@@ -4,7 +4,7 @@
 > `owner: Architect + DevSecOps` · `sprint: 5` · `task: S5-5` ·
 > `change: 10-ai-agent (proposal)` · `tier: T0 (planning); change T2` ·
 > branch `task/10-ai-agent-plan` · base `main@e3ed0ba` ·
-> fix commit `3702d66` · PR [#110](https://github.com/seshmonke/localhand/pull/110) ·
+> head `cf25b18` · PR [#110](https://github.com/seshmonke/localhand/pull/110) ·
 > links: [report](report.md) · [brief](brief.md) ·
 > [ADR](../../../docs/stack/adr/0007-ai-agent.md) ·
 > [proposal](../../../openspec/changes/10-ai-agent/proposal.md) ·
@@ -73,5 +73,5 @@
   10 passed, 0 failed.
 - Prettier 23/23 (включая memos/brief) — clean; `check-public-repo` —
   1095 files, 0 secrets/PII; `git diff --check` — clean.
-- Link-check 22 md — 0 битых; CI `verify` и `review-gate` — в PR #110.
+- Link-check 22 md — 0 битых; CI `verify` — pass, `review-gate` ждёт `reviewed`.
 - PR #110; merge — после `reviewed`, автор не мержит.

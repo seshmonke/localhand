@@ -4,7 +4,7 @@
 > `owner: Architect + DevSecOps` · `sprint: 5` · `task: S5-5` ·
 > `change: 10-ai-agent (proposal)` · `tier: T0 (planning); change T2` ·
 > branch `task/10-ai-agent-plan` · base `main@e3ed0ba` ·
-> fix commit `3702d66` · PR [#110](https://github.com/seshmonke/localhand/pull/110) ·
+> head `cf25b18` · PR [#110](https://github.com/seshmonke/localhand/pull/110) ·
 > links: [brief](brief.md) · [handoff](handoff.md) ·
 > [synthesis](../../reviews/111-ai-council-synthesis.md) ·
 > [research](../../reviews/110-ai-agent-research.md) ·
@@ -90,16 +90,16 @@ buyer S6 без draft, schema/`pass^3`, UI components, trace/evidence.
 
 ## Проверки
 
-| Команда                                                                                         | Exit | Результат                                |
-| ----------------------------------------------------------------------------------------------- | ---: | ---------------------------------------- |
-| `openspec validate 10-ai-agent --strict`                                                        |    0 | `Change '10-ai-agent' is valid`          |
-| `openspec validate --all --strict`                                                              |    0 | 10 passed, 0 failed                      |
-| `npx prettier --check --ignore-path /dev/null` (23 файла, включая memos/brief и .openspec.yaml) |    0 | clean                                    |
-| `node scripts/check-public-repo.mjs`                                                            |    0 | 1095 tracked files, no secrets/PII       |
-| `git diff --check`                                                                              |    0 | clean                                    |
-| link-check по 22 md                                                                             |    0 | все относительные ссылки существуют      |
-| CI `verify` (PR #110)                                                                           |    — | запускается после push; см. PR checks    |
-| `review-gate`                                                                                   |    — | ждёт label `reviewed` (автор не ревьюит) |
+| Команда                                                                                         | Exit | Результат                            |
+| ----------------------------------------------------------------------------------------------- | ---: | ------------------------------------ |
+| `openspec validate 10-ai-agent --strict`                                                        |    0 | `Change '10-ai-agent' is valid`      |
+| `openspec validate --all --strict`                                                              |    0 | 10 passed, 0 failed                  |
+| `npx prettier --check --ignore-path /dev/null` (23 файла, включая memos/brief и .openspec.yaml) |    0 | clean                                |
+| `node scripts/check-public-repo.mjs`                                                            |    0 | 1095 tracked files, no secrets/PII   |
+| `git diff --check`                                                                              |    0 | clean                                |
+| link-check по 22 md                                                                             |    0 | все относительные ссылки существуют  |
+| CI `verify` (PR #110)                                                                           |    0 | pass, 1m35s                          |
+| `review-gate`                                                                                   |    — | fail: нет label `reviewed`; ожидаемо |
 
 ## AC
 
