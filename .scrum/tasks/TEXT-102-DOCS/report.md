@@ -45,9 +45,23 @@ T0-copy PR. `ru.ts`, код, state/board и specs не менялись.
 | Copywriter P2.4 — manualReview          | «…пока идёт проверка, новый платёж создать нельзя» в каноне и memo                                                                                 |
 | Copywriter P2.5 — `applied`             | `applied` — внесено в код/`ru.ts`/docs/evidence; `accepted` — решено, не внесено; `pending` — ждёт owner/волны                                     |
 | Copywriter P2.6 — исключения slop/motif | `slop-check` по 6 докам — exit 0; memo/audit — source review, exit 1 ожидаем; motif — диагностика, REPEAT/MOTIF на доках ложные; evidence разделён |
-| Scrum P2.1 — ложный evidence            | prettier с `--ignore-path /dev/null` по 12 файлам — exit 0; link-check включает brief/memo/audit — 94 ссылки; brief исправлен                      |
+| Scrum P2.1 — ложный evidence            | prettier с `--ignore-path /dev/null` по 12 файлам — exit 0; link-check включает brief/memo/audit — 96 ссылок; brief исправлен                      |
 | Scrum P2.2 — future as current          | seller CTA — `accepted`: включить и применить в T0-copy PR, сейчас disabled; переписывания — `pending`, T0-copy PR                                 |
 | Scrum P2.3 — два источника правды       | codex — чёрный список; copywriting — ссылка + продуктовые правила; content без дублей; «полная таблица» включает товар/вещь; «дублей нет» убрано   |
+
+## P3 quick wins — Scrum re-review
+
+- `AGENTS.md`: «Selectel VM + S3 + Token Factory» снова одной фразой.
+- `report.md`: число ссылок приведено к 96.
+- `text-review.md`: `openspec validate --all --strict`; caveat «если ключи
+  меняются — отдельный PBI/миграция и cross-key проверка».
+- `copywriting.md`/`content.md`: дубль про «Вы»/эмодзи убран, в каноне —
+  ссылка на профиль `content.md`.
+- «Без комиссии с продаж» — `owner/legal`, без PBI в каноне.
+- Motif-исключение в каноне согласовано с `copy-decisions.md`.
+- `102-docs-copy-review.md`: `superseded`, `addressed in: 6fb5173`,
+  P2.2 — `copywriting.md:35 / memo:38`.
+- P3.2/P3.7 не трогали — follow-up.
 
 ## Проверки
 

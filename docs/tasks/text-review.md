@@ -80,7 +80,8 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
 6. **Ongoing gate.** Новый/изменённый user-facing текст — Copywriter
    review не-автора + `slop-check` + `motif-check`; в PR — `Text:` или
    `No text change: <причина>`. Для `ru.ts` diff только значений, ключи
-   не меняются; тесты/e2e 1:1; парные ключи правятся вместе.
+   не меняются; если меняются — отдельный PBI/миграция и cross-key
+   проверка; тесты/e2e 1:1; парные ключи правятся вместе.
 
 Правила PR: только текст/разметка, без изменения поведения; если текст
 меняет смысл статуса/ошибки — сверить спеку и тесты; скриншоты 320/1440
@@ -101,7 +102,7 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
       связаны из `docs/design/README.md` и `AGENTS.md`.
 - [x] Гейт действует: `slop-check` + `motif-check`;
       `No text change: <причина>` допустим.
-- [x] PR TEXT-102-DOCS: `pnpm verify` 0, `openspec validate --all` 9/9.
+- [x] PR TEXT-102-DOCS: `pnpm verify` 0, `openspec validate --all --strict` 9/9.
 - [ ] W3: `pnpm verify` + `openspec validate --all --strict` на W3.
 
 ## Роли

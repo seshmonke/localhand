@@ -47,6 +47,10 @@
   нет» заменено на «пересечения — только ссылки».
 - P3: 11 из 12 закрыты; P3.2 — частично (3 поверхности в §3, 3 примера
   ещё пересекаются с §6).
+- P3 quick wins Scrum re-review: AGENTS-стек одной фразой, report 96,
+  text-review `--all --strict` и PBI/cross-key caveat, дубль «Вы» убран,
+  «Без комиссии» — owner/legal, motif-исключение синхронизировано,
+  review `superseded`/`addressed in 6fb5173`.
 
 ## Открытые решения
 

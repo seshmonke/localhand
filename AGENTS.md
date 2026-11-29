@@ -48,9 +48,7 @@ pnpm preview        # собранный web на 4173
 ```
 
 Стек: Node 26, pnpm 12.23, React 19.3 + Vite 8.4 + Base UI 1.9 +
-Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3
-
-- Token Factory. Версии — `docs/stack/versions.md`.
+Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3 + Token Factory. Версии — `docs/stack/versions.md`.
 
 Не считать команду выполненной, если она не запускалась. Вывод и exit code —
 в файл спринта или PR.
