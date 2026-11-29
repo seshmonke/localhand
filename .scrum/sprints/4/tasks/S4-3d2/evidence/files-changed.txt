@@ -1,0 +1,17 @@
+production:
+  apps/web/src/pages/AdminProductsPage.tsx
+  apps/web/src/components/admin/ProductStatusBadge.tsx
+  apps/web/src/components/admin/ProductTable.tsx
+  apps/web/src/components/admin/ProductCards.tsx
+catalog/data:
+  packages/i18n/src/resources/ru.ts
+  scripts/i18n-baseline.json
+tests:
+  apps/web/src/pages/AdminProductsPage.test.tsx
+  apps/web/src/components/admin/ProductStatusBadge.test.tsx (new)
+artifacts:
+  .scrum/sprints/4/tasks/S4-3d2/{report.md,handoff.md,evidence/}
+not touched:
+  AdminProductFormPage/ProductFormFields/product-form/product-errors (d1),
+  AdminShopPage/AdminShell/AdminGuard, cart/auth/storefront,
+  packages/shared/src/contracts/order.ts, SMS/index.html, state/board/specs

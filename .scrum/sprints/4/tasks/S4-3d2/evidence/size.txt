@@ -1,0 +1,12 @@
+code+tests (baseline excluded):
+ 4	1	apps/web/src/components/admin/ProductCards.tsx
+ 9	6	apps/web/src/components/admin/ProductStatusBadge.tsx
+ 9	6	apps/web/src/components/admin/ProductTable.tsx
+25	19	apps/web/src/pages/AdminProductsPage.tsx
+77	2	apps/web/src/pages/AdminProductsPage.test.tsx
+33	0	packages/i18n/src/resources/ru.ts
+33	0	apps/web/src/components/admin/ProductStatusBadge.test.tsx (new)
+modified add+del: 157+34=191; new test: 33; TOTAL: 224
+budget <600: pass; split: none
+
+baseline (data, excluded by PR size rule): 0 added / 180 deleted lines

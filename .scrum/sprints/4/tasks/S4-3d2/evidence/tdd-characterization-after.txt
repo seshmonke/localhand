@@ -1,0 +1,19 @@
+$ pnpm --filter @localhand/web test   # migrated
+
+ Test Files  36 passed (36)
+      Tests  282 passed (282)
+   Start at  15:12:25
+   Duration  17.44s (tests 38%, environment 33%, import 19%, setup 8%, transform 2%)
+
+Environment  jsdom was created 36 times · 36.14s total, 33% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+$ pnpm --filter @localhand/web exec vitest run src/pages/AdminProductsPage.test.tsx src/components/admin/ProductStatusBadge.test.tsx   # same characterization, migrated
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  15:12:43
+   Duration  1.83s (environment 43%, tests 21%, import 19%, setup 10%, transform 6%)
+

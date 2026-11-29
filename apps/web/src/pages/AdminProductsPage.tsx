@@ -1,4 +1,5 @@
 import { Button, buttonVariants } from "@localhand/ui";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { Announcer } from "../components/FormField.js";
 import { ProductCards } from "../components/admin/ProductCards.js";
@@ -14,6 +15,7 @@ type ProductsLocationState = {
 };
 
 export function AdminProductsPage() {
+  const { t } = useTranslation();
   const shopQuery = useSellerShopQuery();
   const shop = shopQuery.data?.shop ?? null;
   const productsQuery = useSellerProductsQuery(shop !== null);
@@ -27,12 +29,12 @@ export function AdminProductsPage() {
       <Stack gap={6}>
         <PageHeader
           size="admin"
-          eyebrow="Кабинет продавца"
-          title="Товары"
+          eyebrow={t("admin.product.list.eyebrow")}
+          title={t("admin.product.list.title")}
           description={
             shop
-              ? "Все товары магазина: черновики, опубликованные и скрытые. Создайте карточку и управляйте публикацией."
-              : "Товары живут внутри магазина. Сначала настройте магазин — потом добавляйте товары."
+              ? t("admin.product.list.description.shop")
+              : t("admin.product.list.description.noShop")
           }
           actions={
             shop ? (
@@ -40,22 +42,24 @@ export function AdminProductsPage() {
                 to="/admin/products/new"
                 className={buttonVariants({ size: "md", className: "w-full sm:w-auto" })}
               >
-                Новый товар
+                {t("admin.product.list.new")}
               </Link>
             ) : undefined
           }
         />
 
         <Announcer
-          message={createdProduct ? `Товар «${createdProduct}» создан как черновик.` : ""}
+          message={
+            createdProduct ? t("admin.product.list.announce.created", { name: createdProduct }) : ""
+          }
         />
 
         <div>
           {shopQuery.isPending ? (
             <ScreenState
               kind="loading"
-              title="Загружаем товары"
-              description="Секунду — проверяем магазин и карточки."
+              title={t("admin.product.list.loading.title")}
+              description={t("admin.product.list.loading.shop.description")}
             />
           ) : null}
 
@@ -70,11 +74,11 @@ export function AdminProductsPage() {
           {shopQuery.isSuccess && !shop ? (
             <ScreenState
               kind="empty"
-              title="Сначала создайте магазин"
-              description="Товары публикуются внутри магазина. Настройте магазин, а затем добавьте первую карточку."
+              title={t("admin.product.list.shopRequired.title")}
+              description={t("admin.product.list.shopRequired.description")}
               action={
                 <Link to="/admin/shop" className={buttonVariants({ variant: "outline" })}>
-                  Настроить магазин
+                  {t("admin.product.list.shopRequired.action")}
                 </Link>
               }
             />
@@ -85,8 +89,8 @@ export function AdminProductsPage() {
               {productsQuery.isPending ? (
                 <ScreenState
                   kind="loading"
-                  title="Загружаем товары"
-                  description="Секунду — собираем карточки магазина."
+                  title={t("admin.product.list.loading.title")}
+                  description={t("admin.product.list.loading.products.description")}
                 />
               ) : null}
 
@@ -101,11 +105,11 @@ export function AdminProductsPage() {
               {productsQuery.isSuccess && products.length === 0 ? (
                 <ScreenState
                   kind="empty"
-                  title="Товаров пока нет"
-                  description="Создайте первую карточку. Она сохранится черновиком — опубликовать её можно после публикации магазина."
+                  title={t("admin.product.list.empty.title")}
+                  description={t("admin.product.list.empty.description")}
                   action={
                     <Link to="/admin/products/new" className={buttonVariants()}>
-                      Новый товар
+                      {t("admin.product.list.new")}
                     </Link>
                   }
                 />
@@ -134,6 +138,8 @@ function ProductsLoadError({
   onRetry: () => void;
   next: string;
 }) {
+  const { t } = useTranslation();
+
   if (error instanceof ApiError && error.status === 401) {
     return <SessionExpiredState next={next} />;
   }
@@ -141,9 +147,9 @@ function ProductsLoadError({
   return (
     <ScreenState
       kind="error"
-      title="Товары не загрузились"
-      description="Проверьте соединение и попробуйте снова."
-      action={<Button onClick={onRetry}>Повторить</Button>}
+      title={t("admin.product.list.error.title")}
+      description={t("common.connectionError")}
+      action={<Button onClick={onRetry}>{t("common.retry")}</Button>}
     />
   );
 }

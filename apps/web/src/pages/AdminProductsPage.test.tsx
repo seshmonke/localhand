@@ -1,10 +1,12 @@
-import { QueryClient } from "@tanstack/react-query";
-import { cleanup, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { authKeys, sellerKeys } from "../lib/queries.js";
 import { installFetchMock } from "../test/mock-api.js";
 import { renderApp } from "../test/render-app.js";
+import { AdminProductsPage } from "./AdminProductsPage.js";
 
 function phone(...parts: string[]): string {
   return parts.join("");
@@ -120,6 +122,11 @@ describe("AdminProductsPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Товаров пока нет" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Создайте первую карточку. Она сохранится черновиком — опубликовать её можно после публикации магазина.",
+      ),
+    ).toBeInTheDocument();
 
     const createLinks = screen.getAllByRole("link", { name: "Новый товар" });
     expect(createLinks.length).toBeGreaterThan(0);
@@ -140,7 +147,32 @@ describe("AdminProductsPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Товары не загрузились" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Проверьте соединение и попробуйте снова.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Повторить" })).toBeInTheDocument();
+  });
+
+  it("shows loading copy while the shop is being checked", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/shop": () => new Promise<never>(() => {}),
+    });
+
+    renderApp(["/admin/products"]);
+
+    expect(await screen.findByText("Секунду — проверяем магазин и карточки.")).toBeInTheDocument();
+    expect(screen.getAllByText("Загружаем товары").length).toBeGreaterThan(0);
+  });
+
+  it("shows loading copy while the product list is being fetched", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/shop": { body: { shop: publishedShop } },
+      "GET /seller/products": () => new Promise<never>(() => {}),
+    });
+
+    renderApp(["/admin/products"]);
+
+    expect(await screen.findByText("Секунду — собираем карточки магазина.")).toBeInTheDocument();
   });
 
   it("clears the cached session and seller data before opening login on 401", async () => {
@@ -186,6 +218,16 @@ describe("AdminProductsPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Сначала создайте магазин" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Товары публикуются внутри магазина. Настройте магазин, а затем добавьте первую карточку.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Товары живут внутри магазина. Сначала настройте магазин — потом добавляйте товары.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Настроить магазин" })).toHaveAttribute(
       "href",
       "/admin/shop",
@@ -215,5 +257,38 @@ describe("AdminProductsPage", () => {
       "href",
       "/admin/products",
     );
+  });
+
+  it("keeps the page copy and created-product announcement", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/shop": { body: { shop: publishedShop } },
+      "GET /seller/products": { body: { products: [] } },
+    });
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 0 } },
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter
+          initialEntries={[
+            { pathname: "/admin/products", state: { createdProduct: "Куртка 90-х" } },
+          ]}
+        >
+          <AdminProductsPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText("Товар «Куртка 90-х» создан как черновик.")).toBeInTheDocument();
+    expect(screen.getByText("Кабинет продавца")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Товары" })).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "Все товары магазина: черновики, опубликованные и скрытые. Создайте карточку и управляйте публикацией.",
+      ),
+    ).toBeInTheDocument();
   });
 });

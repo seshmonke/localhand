@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "cyrillic": [
+    {
+      "file": "apps/api/src/auth/sms/smsru.provider.ts",
+      "kind": "template",
+      "text": "Local Hand: код подтверждения ${…}. Никому не сообщайте.",
+      "count": 1
+    },
+    {
+      "file": "apps/api/src/delivery/shipment.service.ts",
+      "kind": "string",
+      "text": "Не указан",
+      "count": 3
+    },
+    {
+      "file": "packages/shared/src/contracts/order.ts",
+      "kind": "string",
+      "text": "Новый",
+      "count": 1
+    },
+    {
+      "file": "packages/shared/src/contracts/order.ts",
+      "kind": "string",
+      "text": "Ожидает оплаты",
+      "count": 1
+    },
+    {
+      "file": "packages/shared/src/contracts/order.ts",
+      "kind": "string",
+      "text": "Оплачен",
+      "count": 1
+    }
+  ],
+  "deadKeys": []
+}

@@ -1,0 +1,36 @@
+exact  apps/web/src/components/admin/ProductCards.tsx (jsx-text) -> admin.product.list.cards.edit
+exact  apps/web/src/components/admin/ProductStatusBadge.tsx (string) -> admin.shop.status.published, admin.product.status.published.label
+exact  apps/web/src/components/admin/ProductStatusBadge.tsx (string) -> admin.product.status.hidden.label
+exact  apps/web/src/components/admin/ProductStatusBadge.tsx (string) -> admin.product.status.published.description
+exact  apps/web/src/components/admin/ProductStatusBadge.tsx (string) -> admin.product.status.hidden.description
+exact  apps/web/src/components/admin/ProductStatusBadge.tsx (string) -> admin.shop.status.draft, admin.product.status.draft.label
+exact  apps/web/src/components/admin/ProductStatusBadge.tsx (string) -> admin.product.status.draft.description
+exact  apps/web/src/components/admin/ProductTable.tsx (jsx-text) -> admin.order.table.actions, admin.product.list.table.actions
+exact  apps/web/src/components/admin/ProductTable.tsx (jsx-text) -> admin.product.list.table.edit
+exact  apps/web/src/components/admin/ProductTable.tsx (jsx-text) -> admin.shop.field.name, admin.product.list.table.name, admin.product.field.name
+exact  apps/web/src/components/admin/ProductTable.tsx (jsx-text) -> admin.payment.statusLabel, admin.order.table.status, admin.shop.status.title, admin.product.list.table.status, admin.product.form.status.title
+exact  apps/web/src/components/admin/ProductTable.tsx (jsx-text) -> admin.product.list.table.caption
+exact  apps/web/src/components/admin/ProductTable.tsx (jsx-text) -> admin.product.list.table.price
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> admin.product.list.loading.title
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> admin.order.eyebrow, admin.shop.eyebrow, admin.product.list.eyebrow, admin.product.form.eyebrow, admin.shell.eyebrow
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> common.connectionError, order.error.description
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> admin.product.list.loading.shop.description
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> admin.product.list.loading.products.description
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> admin.order.shop.empty.title, admin.product.list.shopRequired.title, admin.product.form.shopRequired.title
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> admin.product.list.empty.description
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> admin.product.list.empty.title
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> marketplace.stats.products, admin.product.list.title, admin.shell.nav.products
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> admin.product.list.error.title, admin.product.form.loadError.title
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-attribute) -> admin.product.list.shopRequired.description
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-text) -> admin.order.shop.empty.action, admin.product.list.shopRequired.action, admin.product.form.shopRequired.action, admin.product.form.shopSettings
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-text) -> admin.product.list.new, admin.product.form.new.title
+exact  apps/web/src/pages/AdminProductsPage.tsx (jsx-text) -> common.retry
+exact  apps/web/src/pages/AdminProductsPage.tsx (string) -> admin.product.list.description.shop
+exact  apps/web/src/pages/AdminProductsPage.tsx (string) -> admin.product.list.description.noShop
+tmpl   apps/web/src/pages/AdminProductsPage.tsx (template) -> admin.product.list.announce.created
+
+target findings: 30
+matched: 30
+  exact-value: 29
+  interpolated-template: 1
+unmatched: 0
