@@ -142,14 +142,13 @@
 
 ## Handoff
 
-- Что осталось до PR: merge #105 → `git rebase origin/main` →
-  `pnpm verify` + `pnpm test:e2e` + axe → открыть PR.
+- PR #106 открыт после merge #105; rebase на main, `verify` 0.
 - Грабли: литеральный пробел в regex не матчит NBSP — `[\s\u00A0]`/`\s`;
   `text-balance` + NBSP рвёт «Секонд-хенд»; 4-колоночный постер на 1024
   требует меньше padding/кегля, иначе page overflow 1063 px.
 - Открытые треды: `#task-TEXT-105-H1`, `#spec` не требовался.
-- Следующий шаг: после #105 — rebase и PR.
+- Следующий шаг: review PR #106, merge.
 
 ## Блокеры
 
-- Нет. Внешняя зависимость: merge #105 (PR #106 открыт).
+- Нет. #105 merged; PR #106 открыт.

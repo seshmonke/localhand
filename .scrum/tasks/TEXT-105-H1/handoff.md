@@ -26,15 +26,15 @@ runtime; этот файл и evidence остаются.
   - `apps/web/e2e/layout.spec.ts` — 320/768/1024/1440 + 200 % (1024/1440),
     точные строки/кегли, overflow, light/dark покрыты axe.
 - Коммит: `e3f59f5` (первый объём — `d79b835`).
-- PR: **не открыт** — contract freeze; зависит от merge #105.
+- PR #106 открыт: https://github.com/seshmonke/localhand/pull/106.
 - Evidence: [evidence/](evidence/) — RED/GREEN, PNG light/dark/200 %,
   verify, e2e, axe, bundle.
 
 ## Осталось
 
 - Следующий шаг: после merge #105 — rebase `task/TEXT-105-h1` на main,
-  прогнать `pnpm verify`, `pnpm test:e2e`, axe, затем открыть PR.
-- Что не делать: не открывать отдельный PR до #105; не возвращать
+  прогнать `pnpm verify`, `pnpm test:e2e`, axe; PR #106 открыт.
+- Что не делать: не возвращать
   `text-balance`/`lg:text-7xl`, не ставить `nowrap` на «Секонд-хенд»,
   не менять текст/ключ H1, не трогать PBI/og/CTA/другие экраны.
 - Зависимости/блокеры: #105; других нет.
