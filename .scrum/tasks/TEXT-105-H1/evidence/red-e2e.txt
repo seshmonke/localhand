@@ -1,0 +1,90 @@
+
+Running 2 tests using 1 worker
+
+{"width":320,"fontSize":"36px","measured":["Секонд-хенд,","винтаж и","локальные","бренды в","одном месте"],"violations":["line 2 ends with a hanging word: \"винтаж и\"","line 4 ends with a hanging word: \"бренды в\""]}
+  ✘  1 [chromium] › e2e/zz-red-hero.spec.ts:10:3 › hero line boxes at 320 (1.4s)
+{"width":1440,"fontSize":"72px","measured":["Секонд-хенд,","винтаж и","локальные","бренды в","одном месте"],"violations":["expected 3 lines, measured 5","line 2 ends with a hanging word: \"винтаж и\"","line 4 ends with a hanging word: \"бренды в\""]}
+  ✘  2 [chromium] › e2e/zz-red-hero.spec.ts:10:3 › hero line boxes at 1440 (1.1s)
+
+
+  1) [chromium] › e2e/zz-red-hero.spec.ts:10:3 › hero line boxes at 320 ────────────────────────────
+
+    Error: line-box violations
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "line 2 ends with a hanging word: \"винтаж и\"",
+    +   "line 4 ends with a hanging word: \"бренды в\"",
+    + ]
+
+      40 |     );
+      41 |     expect(geometry.fontSize, "font size").toBe(expected.fontSize);
+    > 42 |     expect(violations, "line-box violations").toEqual([]);
+         |                                               ^
+      43 |   });
+      44 | }
+      45 |
+        at ./apps/web/e2e/zz-red-hero.spec.ts:42:47
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/zz-red-hero-hero-line-boxes-at-320-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/zz-red-hero-hero-line-boxes-at-320-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/zz-red-hero-hero-line-boxes-at-320-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/zz-red-hero-hero-line-boxes-at-320-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/zz-red-hero-hero-line-boxes-at-320-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/zz-red-hero.spec.ts:10:3 › hero line boxes at 1440 ───────────────────────────
+
+    Error: font size
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "60px"
+    Received: "72px"
+
+      39 |       }),
+      40 |     );
+    > 41 |     expect(geometry.fontSize, "font size").toBe(expected.fontSize);
+         |                                            ^
+      42 |     expect(violations, "line-box violations").toEqual([]);
+      43 |   });
+      44 | }
+        at ./apps/web/e2e/zz-red-hero.spec.ts:41:44
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/zz-red-hero-hero-line-boxes-at-1440-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/zz-red-hero-hero-line-boxes-at-1440-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/zz-red-hero-hero-line-boxes-at-1440-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/zz-red-hero-hero-line-boxes-at-1440-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/zz-red-hero-hero-line-boxes-at-1440-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › e2e/zz-red-hero.spec.ts:10:3 › hero line boxes at 320 ─────────────────────────────
+    [chromium] › e2e/zz-red-hero.spec.ts:10:3 › hero line boxes at 1440 ────────────────────────────

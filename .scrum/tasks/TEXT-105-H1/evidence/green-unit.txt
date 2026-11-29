@@ -1,0 +1,8 @@
+
+ RUN  v5.1.2 ./apps/web
+
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  22:01:41
+   Duration  2.14s (tests 34%, environment 27%, import 24%, setup 8%, transform 7%)

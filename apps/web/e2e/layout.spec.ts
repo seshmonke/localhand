@@ -14,6 +14,13 @@ import {
   type ApiSession,
   type CatalogFixture,
 } from "./helpers.js";
+import {
+  findHeroLineViolations,
+  groupHeroLines,
+  readHeroCharBoxes,
+  type HeroCharBox,
+  type HeroLine,
+} from "./line-boxes.js";
 
 const viewports = [
   { key: "320", width: 320, height: 900 },
@@ -68,6 +75,294 @@ async function firstHeadingLeft(page: Page): Promise<number> {
     throw new Error("main h1 has no layout box");
   }
   return box.x;
+}
+
+type HeroLineExpectation = {
+  width: number;
+  height: number;
+  /** Omit at 200 % text zoom: measure and record the reflowed count. */
+  lines?: number;
+  fontSize: string;
+  /** Omit at 200 % text zoom: the break is allowed to avoid overflow. */
+  texts?: string[];
+  allowBrokenHyphen?: boolean;
+  /** Display widow rule: last line needs 2 words and 50 % of the measure. */
+  lastLine?: boolean;
+  /** Known PBI-9/broken-word exception: last-line text, asserted explicitly. */
+  lastLineException?: string;
+};
+
+const wideTextLines = ["Секонд-хенд, винтаж", "и локальные бренды", "в одном месте"];
+
+const heroLineExpectations: HeroLineExpectation[] = [
+  {
+    width: 320,
+    height: 900,
+    lines: 5,
+    fontSize: "34px",
+    texts: ["Секонд-хенд,", "винтаж", "и локальные", "бренды", "в одном месте"],
+  },
+  {
+    width: 640,
+    height: 900,
+    lines: 3,
+    fontSize: "46px",
+    texts: wideTextLines,
+  },
+  {
+    width: 720,
+    height: 900,
+    lines: 3,
+    fontSize: "46px",
+    texts: wideTextLines,
+  },
+  {
+    width: 768,
+    height: 1024,
+    lines: 3,
+    fontSize: "56px",
+    texts: wideTextLines,
+  },
+  {
+    width: 1024,
+    height: 900,
+    lines: 3,
+    fontSize: "48px",
+    texts: wideTextLines,
+  },
+  {
+    width: 1279,
+    height: 900,
+    lines: 3,
+    fontSize: "48px",
+    texts: wideTextLines,
+  },
+  {
+    width: 1280,
+    height: 900,
+    lines: 3,
+    fontSize: "60px",
+    texts: wideTextLines,
+  },
+  {
+    width: 1440,
+    height: 900,
+    lines: 3,
+    fontSize: "60px",
+    texts: wideTextLines,
+  },
+];
+
+async function expectHeroLineBoxes(
+  page: Page,
+  label: string,
+  expected: HeroLineExpectation,
+): Promise<{ fontSize: string; lines: HeroLine[] }> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
+  const geometry = await page
+    .locator("main h1")
+    .first()
+    .evaluate((element) => {
+      const column = element.parentElement;
+      const shell = element.closest("[data-page-shell]");
+      const section = element.closest("section");
+      if (!column || !shell || !section) {
+        throw new Error("hero heading has no column, shell or section");
+      }
+      const rect = element.getBoundingClientRect();
+      const columnRect = column.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      const shellStyle = getComputedStyle(shell);
+      const style = getComputedStyle(element);
+      return {
+        fontSize: style.fontSize,
+        whiteSpace: style.whiteSpace,
+        overflowWrap: style.overflowWrap,
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        left: rect.left,
+        right: rect.right,
+        columnLeft: columnRect.left,
+        columnRight: columnRect.right,
+        contentLeft: shellRect.left + Number.parseFloat(shellStyle.paddingLeft),
+        contentRight: shellRect.right - Number.parseFloat(shellStyle.paddingRight),
+        sectionClientWidth: section.clientWidth,
+        sectionScrollWidth: section.scrollWidth,
+      };
+    });
+
+  const lines = groupHeroLines(await readHeroCharBoxes(page));
+  const violations = findHeroLineViolations(lines, {
+    expectedLines: expected.lines,
+    containerLeft: geometry.contentLeft,
+    containerRight: geometry.contentRight,
+    allowBrokenHyphen: expected.allowBrokenHyphen,
+    lastLine: expected.lastLine,
+    measureWidth: geometry.right - geometry.left,
+  });
+
+  expect(geometry.fontSize, `${label}: hero font size`).toBe(expected.fontSize);
+  expect(geometry.whiteSpace, `${label}: hero white-space`).toBe("normal");
+  expect(geometry.overflowWrap, `${label}: hero overflow-wrap`).toBe("break-word");
+  expect(geometry.scrollWidth, `${label}: hero scrollWidth`).toBeLessThanOrEqual(
+    geometry.clientWidth + 1,
+  );
+  expect(geometry.left, `${label}: hero left edge`).toBeGreaterThanOrEqual(
+    geometry.contentLeft - 1,
+  );
+  expect(geometry.right, `${label}: hero right edge`).toBeLessThanOrEqual(
+    geometry.contentRight + 1,
+  );
+  expect(geometry.columnLeft, `${label}: column left edge`).toBeGreaterThanOrEqual(
+    geometry.contentLeft - 1,
+  );
+  expect(geometry.columnRight, `${label}: column right edge`).toBeLessThanOrEqual(
+    geometry.contentRight + 1,
+  );
+  expect(geometry.sectionScrollWidth, `${label}: hero section scrollWidth`).toBeLessThanOrEqual(
+    geometry.sectionClientWidth + 1,
+  );
+
+  const widowViolations = violations.filter((violation) => violation.includes("is a widow"));
+  const otherViolations = violations.filter((violation) => !violation.includes("is a widow"));
+  expect(otherViolations, `${label}: non-widow line-box violations`).toEqual([]);
+  if (expected.lastLineException) {
+    expect(widowViolations, `${label}: asserted widow exception`).toHaveLength(1);
+    expect(widowViolations[0], `${label}: widow exception text`).toContain(
+      `"${expected.lastLineException}"`,
+    );
+  } else {
+    expect(widowViolations, `${label}: hero line-box violations`).toEqual([]);
+  }
+
+  if (expected.texts) {
+    expect(
+      lines.map((line) => line.text.replace(/\u00A0/gu, " ")),
+      `${label}: hero line text`,
+    ).toEqual(expected.texts);
+  }
+
+  return { fontSize: geometry.fontSize, lines };
+}
+
+async function expectHeroPosterFits(page: Page, label: string): Promise<void> {
+  const poster = page.locator("[data-hero-poster]").first();
+  await expect(poster, `${label}: hero poster`).toBeVisible();
+
+  const geometry = await poster.evaluate((element) => {
+    const shell = element.closest("[data-page-shell]");
+    if (!shell) {
+      throw new Error("hero poster has no page shell");
+    }
+    const rect = element.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    const shellStyle = getComputedStyle(shell);
+    return {
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+      right: rect.right,
+      contentRight: shellRect.right - Number.parseFloat(shellStyle.paddingRight),
+    };
+  });
+
+  expect(geometry.scrollWidth, `${label}: poster scrollWidth`).toBeLessThanOrEqual(
+    geometry.clientWidth + 1,
+  );
+  expect(geometry.right, `${label}: poster inside content box`).toBeLessThanOrEqual(
+    geometry.contentRight + 1,
+  );
+}
+
+/**
+ * Positive/negative control for the line-box rules themselves: the detector
+ * must reject a hanging one-letter word and pass a clean two-line pair.
+ */
+function expectLineBoxAnalyzerControl(): void {
+  const synthetic = (
+    text: string,
+    top: number,
+    startIndex: number,
+    charWidth = 20,
+  ): HeroCharBox[] => {
+    let left = 0;
+    return [...text].map((char, offset) => {
+      const box = {
+        index: startIndex + offset,
+        char,
+        top,
+        bottom: top + 40,
+        left,
+        right: left + charWidth,
+      };
+      left += charWidth;
+      return box;
+    });
+  };
+
+  const hanging = groupHeroLines([
+    ...synthetic("винтаж и", 0, 0),
+    ...synthetic("бренды в", 48, 10),
+  ]);
+  expect(
+    findHeroLineViolations(hanging, {
+      expectedLines: 2,
+      containerLeft: 0,
+      containerRight: 1000,
+    }),
+  ).toEqual(expect.arrayContaining([expect.stringContaining("hanging word")]));
+
+  const clean = groupHeroLines([
+    ...synthetic("секонд-хенд, винтаж", 0, 0),
+    ...synthetic("и локальные бренды", 48, 23),
+  ]);
+  expect(
+    findHeroLineViolations(clean, {
+      expectedLines: 2,
+      containerLeft: 0,
+      containerRight: 1000,
+    }),
+  ).toEqual([]);
+
+  // A 1–2 letter fragment continued on the next line is a broken word, not a
+  // hanging word: legal at 200 % text zoom with `overflow-wrap: break-word`.
+  const fragment = groupHeroLines([...synthetic("в одном ме", 0, 0), ...synthetic("сте", 48, 10)]);
+  expect(
+    findHeroLineViolations(fragment, {
+      expectedLines: 2,
+      containerLeft: 0,
+      containerRight: 1000,
+    }),
+  ).toEqual([]);
+
+  const widow = groupHeroLines([
+    ...synthetic("секонд-хенд, винтаж", 0, 0),
+    ...synthetic("сте", 48, 21),
+  ]);
+  expect(
+    findHeroLineViolations(widow, {
+      expectedLines: 2,
+      containerLeft: 0,
+      containerRight: 1000,
+      lastLine: true,
+    }),
+  ).toEqual(expect.arrayContaining([expect.stringContaining("widow")]));
+
+  // AND rule: one word covering 60 % of the measure is still a widow.
+  const oneWordWide = groupHeroLines([
+    ...synthetic("секонд-хенд, винтаж", 0, 0),
+    ...synthetic("винтаж", 48, 21, 86),
+  ]);
+  expect(
+    findHeroLineViolations(oneWordWide, {
+      expectedLines: 2,
+      containerLeft: 0,
+      containerRight: 1000,
+      lastLine: true,
+    }),
+  ).toEqual(expect.arrayContaining([expect.stringContaining("widow")]));
 }
 
 async function expectHeaderControls(page: Page, label: string): Promise<void> {
@@ -303,6 +598,9 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
   const screenshots: string[] = [];
   const leftEdges: Record<string, number[]> = {};
   const controlChecks: string[] = [];
+  const heroLines: Record<string, { fontSize: string; lines: HeroLine[] }> = {};
+
+  expectLineBoxAnalyzerControl();
 
   function recordLeftEdge(key: string, value: number): void {
     const values = leftEdges[key];
@@ -342,6 +640,18 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
             await expectCardFocusRing(page, `catalog ${viewport.key}`);
           }
 
+          const heroExpectation = heroLineExpectations.find(
+            (candidate) => candidate.width === viewport.width,
+          );
+          if (!heroExpectation) {
+            throw new Error(`no hero line-box expectation for ${viewport.width}px`);
+          }
+          heroLines[viewport.key] = await expectHeroLineBoxes(
+            page,
+            `catalog ${viewport.key}`,
+            heroExpectation,
+          );
+
           controlChecks.push(`${target.key}-${viewport.key}`);
         }
 
@@ -368,6 +678,93 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
       const path = testInfo.outputPath(`layout-shop-${viewport.key}.png`);
       await page.screenshot({ path, fullPage: true, animations: "disabled" });
       screenshots.push(path);
+    }
+
+    for (const width of [640, 720, 1024, 1279, 1280]) {
+      const expectation = heroLineExpectations.find((candidate) => candidate.width === width);
+      if (!expectation) {
+        throw new Error(`no hero line-box expectation for ${width}px`);
+      }
+      await page.setViewportSize({ width: expectation.width, height: expectation.height });
+      await page.goto("/");
+      await expect(
+        page
+          .getByRole("heading", { level: 1, name: /Секонд-хенд, винтаж и локальные бренды/ })
+          .first(),
+      ).toBeVisible();
+      await waitForStablePage(page);
+      await expectNoHorizontalOverflow(page, `catalog ${width}`);
+      heroLines[String(width)] = await expectHeroLineBoxes(page, `catalog ${width}`, expectation);
+      if (width >= 1024) {
+        await expectHeroPosterFits(page, `catalog ${width}`);
+      }
+    }
+
+    // Page-level reflow is asserted where the hero owns the overflow (640,
+    // 1024, 1280, 1440). At 320/768 the remaining document overflow comes from
+    // catalog/how-it-works cards outside the H1 owns; the hero section itself
+    // is asserted by expectHeroLineBoxes. Rename deliberately: text zoom, not
+    // browser page zoom (P3 review).
+    const zoomCases = [
+      {
+        width: 320,
+        height: 900,
+        fontSize: "68px",
+        page: false,
+        lastLineException: "сте",
+      },
+      {
+        width: 640,
+        height: 900,
+        fontSize: "92px",
+        page: true,
+        lastLineException: "есте",
+      },
+      {
+        width: 768,
+        height: 1024,
+        fontSize: "112px",
+        page: false,
+        lastLineException: "есте",
+      },
+      {
+        width: 1024,
+        height: 900,
+        fontSize: "96px",
+        page: true,
+        lastLineException: "месте",
+      },
+      { width: 1280, height: 900, fontSize: "86px", page: true, lastLineException: undefined },
+      { width: 1440, height: 900, fontSize: "86px", page: true, lastLineException: undefined },
+    ];
+
+    for (const zoom of zoomCases) {
+      await page.setViewportSize({ width: zoom.width, height: zoom.height });
+      await page.goto("/");
+      await expect(
+        page
+          .getByRole("heading", { level: 1, name: /Секонд-хенд, винтаж и локальные бренды/ })
+          .first(),
+      ).toBeVisible();
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
+      });
+      await waitForStablePage(page);
+      const key = `${zoom.width}@text-zoom-200`;
+      if (zoom.page) {
+        await expectNoHorizontalOverflow(page, `catalog ${key}`);
+      }
+      heroLines[key] = await expectHeroLineBoxes(page, `catalog ${key}`, {
+        width: zoom.width,
+        height: zoom.height,
+        fontSize: zoom.fontSize,
+        allowBrokenHyphen: true,
+        lastLine: true,
+        lastLineException: zoom.lastLineException,
+      });
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "";
+      });
     }
   } finally {
     await buyerContext.close();
@@ -423,6 +820,7 @@ test("layout holds at 320/768/1440 across storefront and admin", async ({
     screenshots,
     headerControlsChecked: controlChecks,
     headingLeftEdges: leftEdges,
+    heroLines,
     fixture: {
       shopSlug: catalog.shop.slug,
       productId: product.id,

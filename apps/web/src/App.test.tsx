@@ -52,7 +52,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /секонд-хенд, винтаж и локальные бренды/i,
+        name: /секонд-хенд,[\s\u00A0]+винтаж[\s\u00A0]+и[\s\u00A0]+локальные[\s\u00A0]+бренды/iu,
       }),
     ).toBeInTheDocument();
 

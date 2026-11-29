@@ -1,0 +1,5 @@
+axe-results.json: scans=32, serious/critical=0
+axe-results.json: scans=24, serious/critical=0
+layout-axe-results.json: scans=16, serious/critical=0
+axe-payments-results.json: scans=16, serious/critical=0
+TOTAL: scans=88, serious/critical=0

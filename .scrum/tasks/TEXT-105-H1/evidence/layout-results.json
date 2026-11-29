@@ -1,0 +1,817 @@
+{
+  "generated_at": "2026-11-29T18:58:11.443Z",
+  "base": "http://localhost:5175",
+  "viewports": [
+    "320x900",
+    "768x1024",
+    "1440x900"
+  ],
+  "screenshots": [
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-catalog-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-cart-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-checkout-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-orders-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-catalog-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-cart-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-checkout-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-orders-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-catalog-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-cart-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-checkout-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-orders-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-shop-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-shop-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-shop-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-shop-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-product-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-products-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-orders-320.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-shop-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-product-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-products-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-orders-768.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-shop-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-product-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-products-1440.png",
+    "./apps/web/test-results/layout-layout-holds-at-320-35281-across-storefront-and-admin-chromium/layout-admin-orders-1440.png"
+  ],
+  "headerControlsChecked": [
+    "catalog-320",
+    "catalog-768",
+    "catalog-1440"
+  ],
+  "headingLeftEdges": {
+    "storefront-320": [
+      16,
+      16,
+      16,
+      16,
+      16
+    ],
+    "storefront-768": [
+      24,
+      24,
+      24,
+      24,
+      24
+    ],
+    "storefront-1440": [
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    "admin-320": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "admin-768": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "admin-1440": [
+      300,
+      300,
+      300,
+      300
+    ]
+  },
+  "heroLines": {
+    "320": {
+      "fontSize": "34px",
+      "lines": [
+        {
+          "text": "Секонд-хенд,",
+          "startIndex": 0,
+          "endIndex": 11,
+          "top": 82,
+          "bottom": 122,
+          "left": 16,
+          "right": 278.84375
+        },
+        {
+          "text": "винтаж",
+          "startIndex": 13,
+          "endIndex": 18,
+          "top": 114.296875,
+          "bottom": 154.296875,
+          "left": 16,
+          "right": 168.921875
+        },
+        {
+          "text": "и локальные",
+          "startIndex": 20,
+          "endIndex": 30,
+          "top": 146.59375,
+          "bottom": 186.59375,
+          "left": 16,
+          "right": 275.53125
+        },
+        {
+          "text": "бренды",
+          "startIndex": 32,
+          "endIndex": 37,
+          "top": 178.890625,
+          "bottom": 218.890625,
+          "left": 16,
+          "right": 163.921875
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 211.1875,
+          "bottom": 251.1875,
+          "left": 16,
+          "right": 301.171875
+        }
+      ]
+    },
+    "640": {
+      "fontSize": "46px",
+      "lines": [
+        {
+          "text": "Секонд-хенд, винтаж",
+          "startIndex": 0,
+          "endIndex": 18,
+          "top": 157,
+          "bottom": 212,
+          "left": 24,
+          "right": 598.53125
+        },
+        {
+          "text": "и локальные бренды",
+          "startIndex": 20,
+          "endIndex": 37,
+          "top": 200.6875,
+          "bottom": 255.6875,
+          "left": 24,
+          "right": 583.453125
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 244.375,
+          "bottom": 299.375,
+          "left": 24,
+          "right": 410.046875
+        }
+      ]
+    },
+    "720": {
+      "fontSize": "46px",
+      "lines": [
+        {
+          "text": "Секонд-хенд, винтаж",
+          "startIndex": 0,
+          "endIndex": 18,
+          "top": 157,
+          "bottom": 212,
+          "left": 24,
+          "right": 598.53125
+        },
+        {
+          "text": "и локальные бренды",
+          "startIndex": 20,
+          "endIndex": 37,
+          "top": 200.6875,
+          "bottom": 255.6875,
+          "left": 24,
+          "right": 583.453125
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 244.375,
+          "bottom": 299.375,
+          "left": 24,
+          "right": 410.046875
+        }
+      ]
+    },
+    "768": {
+      "fontSize": "56px",
+      "lines": [
+        {
+          "text": "Секонд-хенд, винтаж",
+          "startIndex": 0,
+          "endIndex": 18,
+          "top": 156,
+          "bottom": 223,
+          "left": 24,
+          "right": 723.734375
+        },
+        {
+          "text": "и локальные бренды",
+          "startIndex": 20,
+          "endIndex": 37,
+          "top": 209.1875,
+          "bottom": 276.1875,
+          "left": 24,
+          "right": 704.84375
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 262.375,
+          "bottom": 329.375,
+          "left": 24,
+          "right": 494.453125
+        }
+      ]
+    },
+    "1024": {
+      "fontSize": "48px",
+      "lines": [
+        {
+          "text": "Секонд-хенд, винтаж",
+          "startIndex": 0,
+          "endIndex": 18,
+          "top": 156,
+          "bottom": 214,
+          "left": 40,
+          "right": 636.765625
+        },
+        {
+          "text": "и локальные бренды",
+          "startIndex": 20,
+          "endIndex": 37,
+          "top": 201.59375,
+          "bottom": 259.59375,
+          "left": 40,
+          "right": 622.734375
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 247.1875,
+          "bottom": 305.1875,
+          "left": 40,
+          "right": 442.53125
+        }
+      ]
+    },
+    "1279": {
+      "fontSize": "48px",
+      "lines": [
+        {
+          "text": "Секонд-хенд, винтаж",
+          "startIndex": 0,
+          "endIndex": 18,
+          "top": 156,
+          "bottom": 214,
+          "left": 40,
+          "right": 636.765625
+        },
+        {
+          "text": "и локальные бренды",
+          "startIndex": 20,
+          "endIndex": 37,
+          "top": 201.59375,
+          "bottom": 259.59375,
+          "left": 40,
+          "right": 622.734375
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 247.1875,
+          "bottom": 305.1875,
+          "left": 40,
+          "right": 442.53125
+        }
+      ]
+    },
+    "1280": {
+      "fontSize": "60px",
+      "lines": [
+        {
+          "text": "Секонд-хенд, винтаж",
+          "startIndex": 0,
+          "endIndex": 18,
+          "top": 155,
+          "bottom": 227,
+          "left": 40,
+          "right": 789.203125
+        },
+        {
+          "text": "и локальные бренды",
+          "startIndex": 20,
+          "endIndex": 37,
+          "top": 212,
+          "bottom": 284,
+          "left": 40,
+          "right": 766.40625
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 269,
+          "bottom": 341,
+          "left": 40,
+          "right": 543.40625
+        }
+      ]
+    },
+    "1440": {
+      "fontSize": "60px",
+      "lines": [
+        {
+          "text": "Секонд-хенд, винтаж",
+          "startIndex": 0,
+          "endIndex": 18,
+          "top": 155,
+          "bottom": 227,
+          "left": 40,
+          "right": 789.203125
+        },
+        {
+          "text": "и локальные бренды",
+          "startIndex": 20,
+          "endIndex": 37,
+          "top": 212,
+          "bottom": 284,
+          "left": 40,
+          "right": 766.40625
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 269,
+          "bottom": 341,
+          "left": 40,
+          "right": 543.40625
+        }
+      ]
+    },
+    "320@text-zoom-200": {
+      "fontSize": "68px",
+      "lines": [
+        {
+          "text": "Секон",
+          "startIndex": 0,
+          "endIndex": 4,
+          "top": 329,
+          "bottom": 411,
+          "left": 32,
+          "right": 269.203125
+        },
+        {
+          "text": "д-",
+          "startIndex": 5,
+          "endIndex": 6,
+          "top": 393.59375,
+          "bottom": 475.59375,
+          "left": 32,
+          "right": 107.28125
+        },
+        {
+          "text": "хенд,",
+          "startIndex": 7,
+          "endIndex": 11,
+          "top": 458.1875,
+          "bottom": 540.1875,
+          "left": 32,
+          "right": 244.203125
+        },
+        {
+          "text": "винта",
+          "startIndex": 13,
+          "endIndex": 17,
+          "top": 522.78125,
+          "bottom": 604.78125,
+          "left": 32,
+          "right": 268.203125
+        },
+        {
+          "text": "ж",
+          "startIndex": 18,
+          "endIndex": 18,
+          "top": 587.375,
+          "bottom": 669.375,
+          "left": 32,
+          "right": 102.640625
+        },
+        {
+          "text": "и лок",
+          "startIndex": 20,
+          "endIndex": 24,
+          "top": 651.96875,
+          "bottom": 733.96875,
+          "left": 32,
+          "right": 246.203125
+        },
+        {
+          "text": "альн",
+          "startIndex": 25,
+          "endIndex": 28,
+          "top": 716.5625,
+          "bottom": 798.5625,
+          "left": 32,
+          "right": 224.5625
+        },
+        {
+          "text": "ые",
+          "startIndex": 29,
+          "endIndex": 30,
+          "top": 781.15625,
+          "bottom": 863.15625,
+          "left": 32,
+          "right": 136.28125
+        },
+        {
+          "text": "бренд",
+          "startIndex": 32,
+          "endIndex": 36,
+          "top": 845.75,
+          "bottom": 927.75,
+          "left": 32,
+          "right": 264.203125
+        },
+        {
+          "text": "ы",
+          "startIndex": 37,
+          "endIndex": 37,
+          "top": 910.34375,
+          "bottom": 992.34375,
+          "left": 32,
+          "right": 95.640625
+        },
+        {
+          "text": "в одн",
+          "startIndex": 39,
+          "endIndex": 43,
+          "top": 974.9375,
+          "bottom": 1056.9375,
+          "left": 32,
+          "right": 245.203125
+        },
+        {
+          "text": "ом ме",
+          "startIndex": 44,
+          "endIndex": 48,
+          "top": 1039.53125,
+          "bottom": 1121.53125,
+          "left": 32,
+          "right": 258.203125
+        },
+        {
+          "text": "сте",
+          "startIndex": 49,
+          "endIndex": 51,
+          "top": 1104.125,
+          "bottom": 1186.125,
+          "left": 32,
+          "right": 162.921875
+        }
+      ]
+    },
+    "640@text-zoom-200": {
+      "fontSize": "92px",
+      "lines": [
+        {
+          "text": "Секонд-",
+          "startIndex": 0,
+          "endIndex": 6,
+          "top": 391,
+          "bottom": 501,
+          "left": 48,
+          "right": 470.125
+        },
+        {
+          "text": "хенд,",
+          "startIndex": 7,
+          "endIndex": 11,
+          "top": 478.390625,
+          "bottom": 588.390625,
+          "left": 48,
+          "right": 334.8125
+        },
+        {
+          "text": "винтаж",
+          "startIndex": 13,
+          "endIndex": 18,
+          "top": 565.78125,
+          "bottom": 675.78125,
+          "left": 48,
+          "right": 463.96875
+        },
+        {
+          "text": "и локаль",
+          "startIndex": 20,
+          "endIndex": 27,
+          "top": 653.171875,
+          "bottom": 763.171875,
+          "left": 48,
+          "right": 531.28125
+        },
+        {
+          "text": "ные",
+          "startIndex": 28,
+          "endIndex": 30,
+          "top": 740.5625,
+          "bottom": 850.5625,
+          "left": 48,
+          "right": 257.484375
+        },
+        {
+          "text": "бренды",
+          "startIndex": 32,
+          "endIndex": 37,
+          "top": 827.953125,
+          "bottom": 937.953125,
+          "left": 48,
+          "right": 446.96875
+        },
+        {
+          "text": "в одном м",
+          "startIndex": 39,
+          "endIndex": 47,
+          "top": 915.34375,
+          "bottom": 1025.34375,
+          "left": 48,
+          "right": 587.453125
+        },
+        {
+          "text": "есте",
+          "startIndex": 48,
+          "endIndex": 51,
+          "top": 1002.734375,
+          "bottom": 1112.734375,
+          "left": 48,
+          "right": 279.640625
+        }
+      ]
+    },
+    "768@text-zoom-200": {
+      "fontSize": "112px",
+      "lines": [
+        {
+          "text": "Секонд-",
+          "startIndex": 0,
+          "endIndex": 6,
+          "top": 580,
+          "bottom": 715,
+          "left": 48,
+          "right": 561.328125
+        },
+        {
+          "text": "хенд,",
+          "startIndex": 7,
+          "endIndex": 11,
+          "top": 686.390625,
+          "bottom": 821.390625,
+          "left": 48,
+          "right": 397.8125
+        },
+        {
+          "text": "винтаж",
+          "startIndex": 13,
+          "endIndex": 18,
+          "top": 792.78125,
+          "bottom": 927.78125,
+          "left": 48,
+          "right": 552.5625
+        },
+        {
+          "text": "и локаль",
+          "startIndex": 20,
+          "endIndex": 27,
+          "top": 899.171875,
+          "bottom": 1034.171875,
+          "left": 48,
+          "right": 638.09375
+        },
+        {
+          "text": "ные",
+          "startIndex": 28,
+          "endIndex": 30,
+          "top": 1005.5625,
+          "bottom": 1140.5625,
+          "left": 48,
+          "right": 302.28125
+        },
+        {
+          "text": "бренды",
+          "startIndex": 32,
+          "endIndex": 37,
+          "top": 1111.953125,
+          "bottom": 1246.953125,
+          "left": 48,
+          "right": 533.5625
+        },
+        {
+          "text": "в одном м",
+          "startIndex": 39,
+          "endIndex": 47,
+          "top": 1218.34375,
+          "bottom": 1353.34375,
+          "left": 48,
+          "right": 704.84375
+        },
+        {
+          "text": "есте",
+          "startIndex": 48,
+          "endIndex": 51,
+          "top": 1324.734375,
+          "bottom": 1459.734375,
+          "left": 48,
+          "right": 328.046875
+        }
+      ]
+    },
+    "1024@text-zoom-200": {
+      "fontSize": "96px",
+      "lines": [
+        {
+          "text": "Секонд-",
+          "startIndex": 0,
+          "endIndex": 6,
+          "top": 511,
+          "bottom": 626,
+          "left": 80,
+          "right": 520.5625
+        },
+        {
+          "text": "хенд,",
+          "startIndex": 7,
+          "endIndex": 11,
+          "top": 602.1875,
+          "bottom": 717.1875,
+          "left": 80,
+          "right": 380.40625
+        },
+        {
+          "text": "винтаж",
+          "startIndex": 13,
+          "endIndex": 18,
+          "top": 693.375,
+          "bottom": 808.375,
+          "left": 80,
+          "right": 512.484375
+        },
+        {
+          "text": "и локаль",
+          "startIndex": 20,
+          "endIndex": 27,
+          "top": 784.5625,
+          "bottom": 899.5625,
+          "left": 80,
+          "right": 584.640625
+        },
+        {
+          "text": "ные",
+          "startIndex": 28,
+          "endIndex": 30,
+          "top": 875.75,
+          "bottom": 990.75,
+          "left": 80,
+          "right": 299.25
+        },
+        {
+          "text": "бренды",
+          "startIndex": 32,
+          "endIndex": 37,
+          "top": 966.9375,
+          "bottom": 1081.9375,
+          "left": 80,
+          "right": 497.484375
+        },
+        {
+          "text": "в одном ",
+          "startIndex": 39,
+          "endIndex": 46,
+          "top": 1058.125,
+          "bottom": 1173.125,
+          "left": 80,
+          "right": 557.640625
+        },
+        {
+          "text": "месте",
+          "startIndex": 47,
+          "endIndex": 51,
+          "top": 1149.3125,
+          "bottom": 1264.3125,
+          "left": 80,
+          "right": 406.40625
+        }
+      ]
+    },
+    "1280@text-zoom-200": {
+      "fontSize": "86px",
+      "lines": [
+        {
+          "text": "Секонд-хенд,",
+          "startIndex": 0,
+          "endIndex": 11,
+          "top": 360,
+          "bottom": 463,
+          "left": 80,
+          "right": 744.375
+        },
+        {
+          "text": "винтаж",
+          "startIndex": 13,
+          "endIndex": 18,
+          "top": 441.6875,
+          "bottom": 544.6875,
+          "left": 80,
+          "right": 467.6875
+        },
+        {
+          "text": "и локальные",
+          "startIndex": 20,
+          "endIndex": 30,
+          "top": 523.375,
+          "bottom": 626.375,
+          "left": 80,
+          "right": 728.09375
+        },
+        {
+          "text": "бренды",
+          "startIndex": 32,
+          "endIndex": 37,
+          "top": 605.0625,
+          "bottom": 708.0625,
+          "left": 80,
+          "right": 452.6875
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 686.75,
+          "bottom": 789.75,
+          "left": 80,
+          "right": 802.640625
+        }
+      ]
+    },
+    "1440@text-zoom-200": {
+      "fontSize": "86px",
+      "lines": [
+        {
+          "text": "Секонд-хенд,",
+          "startIndex": 0,
+          "endIndex": 11,
+          "top": 360,
+          "bottom": 463,
+          "left": 80,
+          "right": 744.375
+        },
+        {
+          "text": "винтаж",
+          "startIndex": 13,
+          "endIndex": 18,
+          "top": 441.6875,
+          "bottom": 544.6875,
+          "left": 80,
+          "right": 467.6875
+        },
+        {
+          "text": "и локальные",
+          "startIndex": 20,
+          "endIndex": 30,
+          "top": 523.375,
+          "bottom": 626.375,
+          "left": 80,
+          "right": 728.09375
+        },
+        {
+          "text": "бренды",
+          "startIndex": 32,
+          "endIndex": 37,
+          "top": 605.0625,
+          "bottom": 708.0625,
+          "left": 80,
+          "right": 452.6875
+        },
+        {
+          "text": "в одном месте",
+          "startIndex": 39,
+          "endIndex": 51,
+          "top": 686.75,
+          "bottom": 789.75,
+          "left": 80,
+          "right": 802.640625
+        }
+      ]
+    }
+  },
+  "fixture": {
+    "shopSlug": "e2e-mx27boxf17",
+    "productId": 846
+  }
+}
