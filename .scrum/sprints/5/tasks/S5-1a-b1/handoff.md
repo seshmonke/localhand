@@ -29,7 +29,7 @@
 | B2a manual ship tx | да (`seller_reported`) | — |
 | B3 deliver | buyer core + seller CDEK | seller manual evidence/ack — B2 |
 | B4 events API | да | — |
-| B5 errors/rate/no-store/logs | API core + rate/body/logs | no-store edge-тесты — B2 |
+| B5 errors/rate/no-store/logs | API core + rate/body/logs/no-store | binary cookie — B2 |
 | B3a manual deliver | нет | B2 (`markManualDelivered`) |
 | B4a ack/upload/read | нет | B2 |
 | B4b seller_reported edge | частично: ship без evidence | manual delivered/evidence — B2 |
@@ -53,13 +53,13 @@
   event/status после 429, deliveredAt).
 - Scrum P2-1: body-check после transition-гейтов; no delivery/manual no
   track/canceled + body → 409; manual mismatch → 400.
-- Scrum P3-1: lock poll до pg_locks waiter с timeout, unlock в finally.
+- Scrum P3-1: lock poll до pg_locks waiter с timeout, unlock/release в finally.
 - Scrum P2-2: CI flake CheckoutPage:374 локально 0; web 287/287,
   verify 0; перегон CI — оркестратор.
-- Scrum P3-4: P3-edge тесты перенесены в
-  B2: no-store 200/404/409/413, binary cookie, max 50, payment_pending,
-  seller `order_not_shipped`, 404-до-lock. Events max 2 по DB invariant,
-  contract max 50 в A1.
+- Scrum P3-4: no-store 200/401/404/409/413 проверяется wrapper-helper `call`
+  на каждом lifecycle-ответе (реальные assertions, не имена тестов); 404-до-lock, payment_pending и
+  seller `order_not_shipped` восстановлены. В B2 только binary cookie
+  и max 50 (contract A1). Events max 2 по DB invariant.
 
 ## Остаточные риски / owner
 
@@ -105,12 +105,12 @@
 
 | Команда | Exit | Результат |
 |---|---:|---|
-| `pnpm verify` (DATABASE_URL_TEST) | 0 | api 433+, shared 170, web 287 |
-| lifecycle core DB test | 0 | 11 passed |
+| `pnpm verify` (DATABASE_URL_TEST) | 0 | api 435, shared 170, web 287 |
+| lifecycle core DB test | 0 | 13 passed |
 | `openspec validate 08 --strict` | 0 | valid |
 | `pnpm check:i18n` | 0 | baseline 0 |
 | `git diff --check main...HEAD` | 0 | clean |
-| size additions | — | 1196 |
+| size additions | — | 1192 |
 
 ## Открытые треды
 

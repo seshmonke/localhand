@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import type { QueryResultRow } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_COOKIE_NAME } from "../auth/session.js";
 
@@ -115,68 +116,89 @@ async function createOrder(
   return orderId;
 }
 
-function call(user: Session | null, method: "GET" | "POST", url: string, payload?: unknown) {
-  return app.inject({
+async function setup(status = "paid", delivery?: DeliveryFixture) {
+  const seller = await createSeller();
+  const buyer = await createUser();
+  const orderId = await createOrder(buyer, seller.shopId, status, delivery);
+  return { seller, buyer, orderId };
+}
+
+async function call(user: Session | null, method: "GET" | "POST", url: string, payload?: unknown) {
+  const response = await app.inject({
     method,
     url,
     ...(user ? { headers: { cookie: user.cookie } } : {}),
     ...(payload === undefined ? {} : { payload: payload as Record<string, unknown> }),
   });
+  expect(response.headers["cache-control"]).toBe("no-store");
+  return response;
 }
 
-async function orderRow(orderId: number) {
-  const result = await pool().query<{
-    status: string;
-    shipped_at: Date | null;
-    delivered_at: Date | null;
-  }>("SELECT status, shipped_at, delivered_at FROM orders WHERE id = $1", [orderId]);
+async function repeat(times: number, run: (index: number) => Promise<unknown>): Promise<void> {
+  for (let index = 0; index < times; index += 1) {
+    await run(index);
+  }
+}
+
+async function hitLimit<T extends { statusCode: number }>(
+  run: () => Promise<T>,
+  priorStatus: number,
+  max = 30,
+): Promise<T> {
+  await repeat(max, async () => expect((await run()).statusCode).toBe(priorStatus));
+  return run();
+}
+
+async function queryRow<T extends QueryResultRow>(
+  sql: string,
+  orderId: number,
+): Promise<T | undefined> {
+  const result = await pool().query<T>(sql, [orderId]);
   return result.rows[0];
 }
 
-async function deliveryRow(orderId: number) {
-  const result = await pool().query<{ status: string; track_number: string | null }>(
+const orderRow = (orderId: number) =>
+  queryRow<{ status: string; shipped_at: Date | null; delivered_at: Date | null }>(
+    "SELECT status, shipped_at, delivered_at FROM orders WHERE id = $1",
+    orderId,
+  );
+
+const deliveryRow = (orderId: number) =>
+  queryRow<{ status: string; track_number: string | null }>(
     "SELECT status, track_number FROM order_deliveries WHERE order_id = $1",
-    [orderId],
+    orderId,
   );
-  return result.rows[0];
-}
 
-async function count(table: string, orderId: number, extra = ""): Promise<number> {
-  const result = await pool().query<{ count: number }>(
+const count = (table: string, orderId: number, extra = "") =>
+  queryRow<{ count: number }>(
     `SELECT count(*)::int AS count FROM ${table} WHERE order_id = $1 ${extra}`,
-    [orderId],
-  );
-  return result.rows[0]?.count ?? 0;
-}
+    orderId,
+  ).then((row) => row?.count ?? 0);
 
-async function countDeliveryEvents(orderId: number, extra = ""): Promise<number> {
-  const result = await pool().query<{ count: number }>(
+const countDeliveryEvents = (orderId: number, extra = "") =>
+  queryRow<{ count: number }>(
     `SELECT count(*)::int AS count
        FROM delivery_events event
        JOIN order_deliveries delivery ON delivery.id = event.delivery_id
       WHERE delivery.order_id = $1 ${extra}`,
-    [orderId],
-  );
-  return result.rows[0]?.count ?? 0;
-}
+    orderId,
+  ).then((row) => row?.count ?? 0);
 
-/** Advisory lock `order:{id}` held (granted) or awaited (not granted). */
-async function countOrderAdvisoryLocks(orderId: number, granted: boolean): Promise<number> {
+/** Advisory lock `order:{id}` awaited by a transaction right now. */
+async function countOrderAdvisoryLocks(orderId: number): Promise<number> {
   const result = await pool().query<{ count: number }>(
     `SELECT count(*)::int AS count
        FROM pg_locks
       WHERE locktype = 'advisory'
-        AND granted = $2
+        AND NOT granted
         AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
         AND ((classid::bigint << 32) | objid::bigint) = hashtextextended($1, 0)`,
-    [`order:${orderId}`, granted],
+    [`order:${orderId}`],
   );
   return result.rows[0]?.count ?? 0;
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 async function waitFor(predicate: () => Promise<boolean>, timeoutMs = 2_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
@@ -215,21 +237,8 @@ describeWithDb("order lifecycle API core", () => {
   });
 
   it("rejects missing sessions and foreign orders with 401/404 and no-store", async () => {
-    const seller = await createSeller();
+    const { orderId } = await setup("paid", manualDelivery());
     const intruder = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "paid", manualDelivery());
-
-    for (const [method, url] of [
-      ["POST", `/seller/orders/${orderId}/ship`],
-      ["GET", `/seller/orders/${orderId}/events`],
-      ["POST", `/orders/${orderId}/deliver`],
-      ["GET", `/orders/${orderId}/events`],
-    ] as const) {
-      const response = await call(null, method, url);
-      expect(response.statusCode).toBe(401);
-    }
-
     for (const [method, url] of [
       ["POST", `/seller/orders/${orderId}/ship`],
       ["POST", `/seller/orders/${orderId}/deliver`],
@@ -237,17 +246,33 @@ describeWithDb("order lifecycle API core", () => {
       ["POST", `/orders/${orderId}/deliver`],
       ["GET", `/orders/${orderId}/events`],
     ] as const) {
-      const response = await call(intruder, method, url);
+      expect((await call(null, method, url)).statusCode).toBe(401);
+      const foreign = await call(intruder, method, url);
+      expect(foreign.statusCode).toBe(404);
+      expect(foreign.json()).toEqual({ error: "not_found" });
+    }
+  });
+
+  it("returns 404 before waiting on the order lock", async () => {
+    const { orderId } = await setup("paid", manualDelivery());
+    const intruder = await createSeller();
+    const blocker = await pool().connect();
+    try {
+      await blocker.query("SELECT pg_advisory_lock(hashtextextended($1, 0))", [`order:${orderId}`]);
+      const started = Date.now();
+      const response = await call(intruder, "POST", `/seller/orders/${orderId}/ship`);
       expect(response.statusCode).toBe(404);
-      expect(response.json()).toEqual({ error: "not_found" });
+      expect(Date.now() - started).toBeLessThan(1_000);
+    } finally {
+      await blocker
+        .query("SELECT pg_advisory_unlock(hashtextextended($1, 0))", [`order:${orderId}`])
+        .catch(() => undefined);
+      blocker.release();
     }
   });
 
   it("ships a manual order in one transaction, binds the track and replays as a no-op", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "paid", manualDelivery());
-
+    const { seller, orderId } = await setup("paid", manualDelivery());
     const mismatch = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
       trackNumber: "OTHER",
     });
@@ -255,7 +280,6 @@ describeWithDb("order lifecycle API core", () => {
     expect(mismatch.json()).toEqual({ error: "track_mismatch" });
     expect((await orderRow(orderId))?.status).toBe("paid");
     expect(await count("order_status_events", orderId)).toBe(0);
-
     const shipped = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
       trackNumber: "TRACK-1",
     });
@@ -268,7 +292,6 @@ describeWithDb("order lifecycle API core", () => {
     expect((await deliveryRow(orderId))?.track_number).toBe("TRACK-1");
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await countDeliveryEvents(orderId, "AND event.status_code = 'seller_reported'")).toBe(1);
-
     const replay = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
       trackNumber: "TRACK-1",
     });
@@ -279,20 +302,16 @@ describeWithDb("order lifecycle API core", () => {
   });
 
   it("takes the order advisory lock before FOR UPDATE on ship", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "paid", manualDelivery());
+    const { seller, orderId } = await setup("paid", manualDelivery());
     const blocker = await pool().connect();
-
     try {
       await blocker.query("SELECT pg_advisory_lock(hashtextextended($1, 0))", [`order:${orderId}`]);
       const pending = call(seller, "POST", `/seller/orders/${orderId}/ship`, {
         trackNumber: "TRACK-1",
       });
       pending.catch(() => undefined);
-      await waitFor(async () => (await countOrderAdvisoryLocks(orderId, false)) > 0);
+      await waitFor(async () => (await countOrderAdvisoryLocks(orderId)) > 0);
       expect((await orderRow(orderId))?.status).toBe("paid");
-
       await blocker.query("SELECT pg_advisory_unlock(hashtextextended($1, 0))", [
         `order:${orderId}`,
       ]);
@@ -308,11 +327,8 @@ describeWithDb("order lifecycle API core", () => {
   });
 
   it("serializes two ships and ship+deliver without a second event", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "paid", manualDelivery());
+    const { seller, buyer, orderId } = await setup("paid", manualDelivery());
     const body = { trackNumber: "TRACK-1" };
-
     const [first, second] = await Promise.all([
       call(seller, "POST", `/seller/orders/${orderId}/ship`, body),
       call(seller, "POST", `/seller/orders/${orderId}/ship`, body),
@@ -323,7 +339,6 @@ describeWithDb("order lifecycle API core", () => {
       second.json<{ order: { shippedAt: string } }>().order.shippedAt,
     );
     expect(await count("order_status_events", orderId)).toBe(1);
-
     const mixedOrder = await createOrder(buyer, seller.shopId, "paid", manualDelivery());
     const [shipped, delivered] = await Promise.all([
       call(seller, "POST", `/seller/orders/${mixedOrder}/ship`, body),
@@ -336,20 +351,38 @@ describeWithDb("order lifecycle API core", () => {
   });
 
   it("rejects manual ship without a track, from unpaid states and with a client status", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const cases: Array<{ status: string; delivery: DeliveryFixture | null; code: string }> = [
+    const { seller, buyer } = await setup("paid", manualDelivery());
+    const trackBody = { trackNumber: "TRACK-1" };
+    const cases: Array<{
+      status: string;
+      delivery: DeliveryFixture | null;
+      code: string;
+      body?: unknown;
+    }> = [
       { status: "paid", delivery: null, code: "shipment_required" },
+      { status: "paid", delivery: null, code: "shipment_required", body: trackBody },
       { status: "paid", delivery: manualDelivery("canceled"), code: "shipment_required" },
       { status: "paid", delivery: manualDelivery("failed"), code: "shipment_required" },
+      {
+        status: "paid",
+        delivery: manualDelivery("manual", null),
+        code: "shipment_required",
+        body: trackBody,
+      },
+      {
+        status: "paid",
+        delivery: manualDelivery("canceled"),
+        code: "shipment_required",
+        body: trackBody,
+      },
       { status: "new", delivery: manualDelivery(), code: "order_not_paid" },
+      { status: "payment_pending", delivery: manualDelivery(), code: "order_not_paid" },
       {
         status: "delivered",
         delivery: cdekDelivery("delivered"),
         code: "invalid_order_transition",
       },
     ];
-
     for (const item of cases) {
       const orderId = await createOrder(
         buyer,
@@ -357,23 +390,12 @@ describeWithDb("order lifecycle API core", () => {
         item.status,
         item.delivery ?? undefined,
       );
-      const response = await call(seller, "POST", `/seller/orders/${orderId}/ship`);
+      const response = await call(seller, "POST", `/seller/orders/${orderId}/ship`, item.body);
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({ error: item.code });
       expect((await orderRow(orderId))?.status).toBe(item.status);
       expect(await count("order_status_events", orderId)).toBe(0);
     }
-
-    for (const delivery of [null, manualDelivery("manual", null), manualDelivery("canceled")]) {
-      const orderId = await createOrder(buyer, seller.shopId, "paid", delivery ?? undefined);
-      const response = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
-        trackNumber: "TRACK-1",
-      });
-      expect(response.statusCode).toBe(409);
-      expect(response.json()).toEqual({ error: "shipment_required" });
-      expect(await count("order_status_events", orderId)).toBe(0);
-    }
-
     const orderId = await createOrder(buyer, seller.shopId, "paid", manualDelivery());
     const body = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
       status: "delivered",
@@ -384,14 +406,10 @@ describeWithDb("order lifecycle API core", () => {
   });
 
   it("ships CDEK only after a real handoff and never accepts a body track", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "paid", cdekDelivery("created"));
-
+    const { seller, orderId } = await setup("paid", cdekDelivery("created"));
     const created = await call(seller, "POST", `/seller/orders/${orderId}/ship`);
     expect(created.statusCode).toBe(409);
     expect(created.json()).toEqual({ error: "delivery_not_in_transit" });
-
     const withBody = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
       trackNumber: "OTHER",
     });
@@ -405,11 +423,9 @@ describeWithDb("order lifecycle API core", () => {
     expect(shipped.json().order.status).toBe("shipped");
     expect((await deliveryRow(orderId))?.status).toBe("in_transit");
     expect(await count("order_status_events", orderId)).toBe(1);
-
     const replay = await call(seller, "POST", `/seller/orders/${orderId}/ship`);
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);
-
     const replayWithBody = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
       trackNumber: "OTHER",
     });
@@ -419,14 +435,10 @@ describeWithDb("order lifecycle API core", () => {
   });
 
   it("lets the buyer confirm only a tracked delivery marked delivered", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "shipped", cdekDelivery("in_transit"));
-
+    const { seller, buyer, orderId } = await setup("shipped", cdekDelivery("in_transit"));
     const early = await call(buyer, "POST", `/orders/${orderId}/deliver`);
     expect(early.statusCode).toBe(409);
     expect(early.json()).toEqual({ error: "delivery_not_delivered" });
-
     const manualOrder = await createOrder(
       buyer,
       seller.shopId,
@@ -436,12 +448,10 @@ describeWithDb("order lifecycle API core", () => {
     const manual = await call(buyer, "POST", `/orders/${manualOrder}/deliver`);
     expect(manual.statusCode).toBe(409);
     expect(manual.json()).toEqual({ error: "buyer_confirm_unavailable" });
-
     const paidOrder = await createOrder(buyer, seller.shopId, "paid", cdekDelivery("delivered"));
     const notShipped = await call(buyer, "POST", `/orders/${paidOrder}/deliver`);
     expect(notShipped.statusCode).toBe(409);
     expect(notShipped.json()).toEqual({ error: "order_not_shipped" });
-
     await pool().query("UPDATE order_deliveries SET status = 'delivered' WHERE order_id = $1", [
       orderId,
     ]);
@@ -450,20 +460,23 @@ describeWithDb("order lifecycle API core", () => {
     expect(delivered.json().order.status).toBe("delivered");
     expect(delivered.json().order.deliveredAt).toEqual(expect.any(String));
     expect(await count("order_status_events", orderId)).toBe(1);
-
     const replay = await call(buyer, "POST", `/orders/${orderId}/deliver`);
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);
   });
 
+  it("rejects seller deliver before shipment", async () => {
+    const { seller, orderId } = await setup("paid", cdekDelivery("delivered"));
+    const response = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: "order_not_shipped" });
+  });
+
   it("lets the seller confirm a carrier delivery", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "shipped", cdekDelivery("in_transit"));
+    const { seller, orderId } = await setup("shipped", cdekDelivery("in_transit"));
     const early = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
     expect(early.statusCode).toBe(409);
     expect(early.json()).toEqual({ error: "delivery_not_delivered" });
-
     await pool().query("UPDATE order_deliveries SET status = 'delivered' WHERE order_id = $1", [
       orderId,
     ]);
@@ -472,22 +485,18 @@ describeWithDb("order lifecycle API core", () => {
     expect(delivered.json().order.status).toBe("delivered");
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await count("order_status_events", orderId, "AND actor_role = 'seller'")).toBe(1);
-
     const replay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);
   });
 
   it("returns the same PII-free history to buyer and seller in ascending order", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "paid", cdekDelivery("in_transit"));
+    const { seller, buyer, orderId } = await setup("paid", cdekDelivery("in_transit"));
     expect((await call(seller, "POST", `/seller/orders/${orderId}/ship`)).statusCode).toBe(200);
     await pool().query("UPDATE order_deliveries SET status = 'delivered' WHERE order_id = $1", [
       orderId,
     ]);
     expect((await call(buyer, "POST", `/orders/${orderId}/deliver`)).statusCode).toBe(200);
-
     const buyerEvents = await call(buyer, "GET", `/orders/${orderId}/events`);
     const sellerEvents = await call(seller, "GET", `/seller/orders/${orderId}/events`);
     expect(sellerEvents.json()).toEqual(buyerEvents.json());
@@ -509,45 +518,36 @@ describeWithDb("order lifecycle API core", () => {
     });
     const serialized = JSON.stringify(buyerEvents.json());
     expect(serialized).not.toMatch(/actorUserId|phone|comment|track|address/i);
-
     const oldOrder = await createOrder(buyer, seller.shopId, "paid");
     expect((await call(buyer, "GET", `/orders/${oldOrder}/events`)).json()).toEqual({ events: [] });
   });
 
   it("rate limits by user after auth, keeps state and never caches", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "paid");
-
+    const { seller, buyer, orderId } = await setup("paid");
     for (let index = 0; index < 31; index += 1) {
       expect((await call(null, "POST", `/seller/orders/${orderId}/ship`)).statusCode).toBe(401);
     }
-
-    for (let index = 0; index < 30; index += 1) {
-      const response = await call(seller, "POST", `/seller/orders/${orderId}/ship`);
-      expect(response.statusCode).toBe(409);
-    }
-    const limited = await call(seller, "POST", `/seller/orders/${orderId}/ship`);
+    const limited = await hitLimit(
+      () => call(seller, "POST", `/seller/orders/${orderId}/ship`),
+      409,
+    );
     expect(limited.statusCode).toBe(429);
     expect(limited.json()).toEqual({ error: "rate_limited" });
     expect((await orderRow(orderId))?.status).toBe("paid");
     expect(await count("order_status_events", orderId)).toBe(0);
-
-    for (let index = 0; index < 60; index += 1) {
-      const response = await call(buyer, "GET", `/orders/${orderId}/events`);
-      expect(response.statusCode).toBe(200);
-    }
+    await repeat(60, async () => {
+      expect((await call(buyer, "GET", `/orders/${orderId}/events`)).statusCode).toBe(200);
+    });
     expect((await call(buyer, "GET", `/orders/${orderId}/events`)).statusCode).toBe(429);
-
     const deliverOrder = await createOrder(buyer, seller.shopId, "paid");
-    for (let index = 0; index < 10; index += 1) {
-      expect((await call(buyer, "POST", `/orders/${deliverOrder}/deliver`)).statusCode).toBe(409);
-    }
-    const buyerLimited = await call(buyer, "POST", `/orders/${deliverOrder}/deliver`);
+    const buyerLimited = await hitLimit(
+      () => call(buyer, "POST", `/orders/${deliverOrder}/deliver`),
+      409,
+      10,
+    );
     expect(buyerLimited.statusCode).toBe(429);
     expect((await orderRow(deliverOrder))?.status).toBe("paid");
     expect(await count("order_status_events", deliverOrder)).toBe(0);
-
     const mixedSeller = await createSeller();
     const mixedOrder = await createOrder(
       await createUser(),
@@ -555,27 +555,25 @@ describeWithDb("order lifecycle API core", () => {
       "paid",
       cdekDelivery("created"),
     );
-    for (let index = 0; index < 30; index += 1) {
-      const response = await call(
-        mixedSeller,
-        "POST",
-        index % 2 === 0
-          ? `/seller/orders/${mixedOrder}/ship`
-          : `/seller/orders/${mixedOrder}/deliver`,
-      );
-      expect(response.statusCode).toBe(409);
-    }
-    const mixedLimited = await call(mixedSeller, "POST", `/seller/orders/${mixedOrder}/ship`);
+    let mixedIndex = 0;
+    const mixedLimited = await hitLimit(
+      () =>
+        call(
+          mixedSeller,
+          "POST",
+          mixedIndex++ % 2 === 0
+            ? `/seller/orders/${mixedOrder}/ship`
+            : `/seller/orders/${mixedOrder}/deliver`,
+        ),
+      409,
+    );
     expect(mixedLimited.statusCode).toBe(429);
     expect((await orderRow(mixedOrder))?.status).toBe("paid");
     expect(await count("order_status_events", mixedOrder)).toBe(0);
   });
 
   it("rejects strict bodies, oversized bodies and logs without PII", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "paid", manualDelivery());
-
+    const { seller, buyer, orderId } = await setup("paid", manualDelivery());
     for (const response of [
       await call(seller, "POST", `/seller/orders/${orderId}/ship`, { status: "shipped" }),
       await call(buyer, "POST", `/orders/${orderId}/deliver`, { status: "delivered" }),
@@ -584,14 +582,12 @@ describeWithDb("order lifecycle API core", () => {
       expect(response.statusCode).toBe(400);
       expect(response.json()).toEqual({ error: "invalid_request" });
     }
-
     const oversized = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
       trackNumber: "TRACK-1",
       padding: "x".repeat(20_000),
     });
     expect(oversized.statusCode).toBe(413);
     expect(oversized.json()).toEqual({ error: "invalid_request" });
-
     const guardedOrder = await createOrder(buyer, seller.shopId, "paid");
     const warnSpy = vi.spyOn(app.log, "warn");
     const guarded = await call(seller, "POST", `/seller/orders/${guardedOrder}/ship`);

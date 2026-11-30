@@ -1,230 +1,282 @@
 
  RUN  v5.1.2 <worktree>/apps/api
 
- ❯ src/orders/order-lifecycle.route.db.test.ts (11 tests | 11 failed) 3299ms
-   ❯ order lifecycle API core (11)
+ ❯ src/orders/order-lifecycle.route.db.test.ts (13 tests | 13 failed) 3468ms
+   ❯ order lifecycle API core (13)
      × rejects missing sessions and foreign orders with 401/404 and no-store 83ms
-     × ships a manual order in one transaction, binds the track and replays as a no-op 52ms
-     × takes the order advisory lock before FOR UPDATE on ship 2050ms
-     × serializes two ships and ship+deliver without a second event 50ms
-     × rejects manual ship without a track, from unpaid states and with a client status 42ms
-     × ships CDEK only after a real handoff and never accepts a body track 42ms
-     × lets the buyer confirm only a tracked delivery marked delivered 45ms
+     × returns 404 before waiting on the order lock 54ms
+     × ships a manual order in one transaction, binds the track and replays as a no-op 49ms
+     × takes the order advisory lock before FOR UPDATE on ship 2054ms
+     × serializes two ships and ship+deliver without a second event 58ms
+     × rejects manual ship without a track, from unpaid states and with a client status 54ms
+     × ships CDEK only after a real handoff and never accepts a body track 49ms
+     × lets the buyer confirm only a tracked delivery marked delivered 46ms
+     × rejects seller deliver before shipment 45ms
      × lets the seller confirm a carrier delivery 44ms
-     × returns the same PII-free history to buyer and seller in ascending order 50ms
-     × rate limits by user after auth, keeps state and never caches 41ms
-     × rejects strict bodies, oversized bodies and logs without PII 43ms
+     × returns the same PII-free history to buyer and seller in ascending order 45ms
+     × rate limits by user after auth, keeps state and never caches 46ms
+     × rejects strict bodies, oversized bodies and logs without PII 45ms
 
-⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > rejects missing sessions and foreign orders with 401/404 and no-store
-AssertionError: expected 404 to be 401 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 401
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:230:35
-    228|     ] as const) {
-    229|       const response = await call(null, method, url);
-    230|       expect(response.statusCode).toBe(401);
-       |                                   ^
-    231|     }
-    232|
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:249:15
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > returns 404 before waiting on the order lock
+AssertionError: expected undefined to be 'no-store' // Object.is equality
+
+- Expected:
+"no-store"
+
++ Received:
+undefined
+
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:263:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ships a manual order in one transaction, binds the track and replays as a no-op
-AssertionError: expected 404 to be 400 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 400
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:254:33
-    252|       trackNumber: "OTHER",
-    253|     });
-    254|     expect(mismatch.statusCode).toBe(400);
-       |                                 ^
-    255|     expect(mismatch.json()).toEqual({ error: "track_mismatch" });
-    256|     expect((await orderRow(orderId))?.status).toBe("paid");
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:276:22
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > takes the order advisory lock before FOR UPDATE on ship
 Error: condition was not met before timeout
- ❯ waitFor src/orders/order-lifecycle.route.db.test.ts:189:9
-    187|     await sleep(20);
-    188|   }
-    189|   throw new Error("condition was not met before timeout");
+ ❯ waitFor src/orders/order-lifecycle.route.db.test.ts:211:9
+    209|     await sleep(20);
+    210|   }
+    211|   throw new Error("condition was not met before timeout");
        |         ^
-    190| }
-    191|
- ❯ src/orders/order-lifecycle.route.db.test.ts:293:7
+    212| }
+    213|
+ ❯ src/orders/order-lifecycle.route.db.test.ts:313:7
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > serializes two ships and ship+deliver without a second event
-AssertionError: expected 404 to be 200 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 200
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:320:30
-    318|       call(seller, "POST", `/seller/orders/${orderId}/ship`, body),
-    319|     ]);
-    320|     expect(first.statusCode).toBe(200);
-       |                              ^
-    321|     expect(second.statusCode).toBe(200);
-    322|     expect(first.json<{ order: { shippedAt: string } }>().order.shippe…
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:332:29
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > rejects manual ship without a track, from unpaid states and with a client status
-AssertionError: expected 404 to be 409 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 409
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:361:35
-    359|       );
-    360|       const response = await call(seller, "POST", `/seller/orders/${or…
-    361|       expect(response.statusCode).toBe(409);
-       |                                   ^
-    362|       expect(response.json()).toEqual({ error: item.code });
-    363|       expect((await orderRow(orderId))?.status).toBe(item.status);
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:393:24
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ships CDEK only after a real handoff and never accepts a body track
-AssertionError: expected 404 to be 409 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 409
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:392:32
-    390|
-    391|     const created = await call(seller, "POST", `/seller/orders/${order…
-    392|     expect(created.statusCode).toBe(409);
-       |                                ^
-    393|     expect(created.json()).toEqual({ error: "delivery_not_in_transit" …
-    394|
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:410:21
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > lets the buyer confirm only a tracked delivery marked delivered
-AssertionError: expected 404 to be 409 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 409
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:427:30
-    425|
-    426|     const early = await call(buyer, "POST", `/orders/${orderId}/delive…
-    427|     expect(early.statusCode).toBe(409);
-       |                              ^
-    428|     expect(early.json()).toEqual({ error: "delivery_not_delivered" });
-    429|
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:439:19
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > rejects seller deliver before shipment
+AssertionError: expected undefined to be 'no-store' // Object.is equality
+
+- Expected:
+"no-store"
+
++ Received:
+undefined
+
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:470:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > lets the seller confirm a carrier delivery
-AssertionError: expected 404 to be 409 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 409
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:464:30
-    462|     const orderId = await createOrder(buyer, seller.shopId, "shipped",…
-    463|     const early = await call(seller, "POST", `/seller/orders/${orderId…
-    464|     expect(early.statusCode).toBe(409);
-       |                              ^
-    465|     expect(early.json()).toEqual({ error: "delivery_not_delivered" });
-    466|
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:477:19
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > returns the same PII-free history to buyer and seller in ascending order
-AssertionError: expected 404 to be 200 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 200
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:485:87
-    483|     const buyer = await createUser();
-    484|     const orderId = await createOrder(buyer, seller.shopId, "paid", cd…
-    485|     expect((await call(seller, "POST", `/seller/orders/${orderId}/ship…
-       |                                                                                       ^
-    486|     await pool().query("UPDATE order_deliveries SET status = 'delivere…
-    487|       orderId,
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:495:13
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > rate limits by user after auth, keeps state and never caches
-AssertionError: expected 404 to be 401 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 401
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:523:87
-    521|
-    522|     for (let index = 0; index < 31; index += 1) {
-    523|       expect((await call(null, "POST", `/seller/orders/${orderId}/ship…
-       |                                                                                       ^
-    524|     }
-    525|
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:528:15
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
 
  FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > rejects strict bodies, oversized bodies and logs without PII
-AssertionError: expected 404 to be 400 // Object.is equality
+AssertionError: expected undefined to be 'no-store' // Object.is equality
 
-- Expected
-+ Received
+- Expected:
+"no-store"
 
-- 400
-+ 404
++ Received:
+undefined
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:584:35
-    582|       await call(seller, "POST", `/seller/orders/${orderId}/deliver`, …
-    583|     ]) {
-    584|       expect(response.statusCode).toBe(400);
-       |                                   ^
-    585|       expect(response.json()).toEqual({ error: "invalid_request" });
-    586|     }
+ ❯ call src/orders/order-lifecycle.route.db.test.ts:133:45
+    131|     ...(payload === undefined ? {} : { payload: payload as Record<stri…
+    132|   });
+    133|   expect(response.headers["cache-control"]).toBe("no-store");
+       |                                             ^
+    134|   return response;
+    135| }
+ ❯ src/orders/order-lifecycle.route.db.test.ts:578:7
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
 
 
  Test Files  1 failed (1)
-      Tests  11 failed (11)
-   Start at  19:01:33
-   Duration  3.44s (tests 99%)
+      Tests  13 failed (13)
+   Start at  19:12:16
+   Duration  3.61s (tests 99%)
 
 Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
 
