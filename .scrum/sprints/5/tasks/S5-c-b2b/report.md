@@ -59,8 +59,8 @@ photo; track работает всегда; handover скрыт до генер�
 | CDEK deliver: только delivery `delivered`; иначе disabled/hint; 409/429 | pass | `evidence/green-web.txt` |
 | Flag `VITE_SELLER_DELIVER_ACTIONS_ENABLED=false` скрывает все deliver/evidence/ack actions; ship не тронут; tests off/on | pass | `evidence/green-web.txt`, `apps/web/.env.example` |
 | C6 a11y: labels/fieldset/focus/disabled/aria-live; axe 320/1440 light/dark off/on | pass | `evidence/axe-lifecycle-off.txt`, `evidence/axe-lifecycle-on.txt` |
-| C2 copy — draft `copy_pending`, legal OPEN; `Text:` | pass (draft) | `evidence/copy-draft.txt` |
-| Не менять API/spec/11/state/board; verify 0; i18n 0; size ≤1200 | pass | `evidence/verify.txt`, `evidence/i18n.txt`, `evidence/size.txt` |
+| C2 copy — `copy_pending` (legal OPEN), Copywriter APPROVE copy-only; `Text:` | pass | `evidence/copy-review.md` |
+| API/spec 08 изменены owner-approved ship-blocker fix (buyer/seller ack versions); 11/state/board не тронуты; verify 0; i18n 0; size ≤1200 | pass | `evidence/verify.txt`, `evidence/i18n.txt`, `evidence/size.txt` |
 
 ## RED → GREEN
 
@@ -121,7 +121,7 @@ photo; track работает всегда; handover скрыт до генер�
   lawyer.
 - `slop-check`: OK; `motif-check`: «доставки» — false positive
   (доменное слово в отдельных строках), `evidence/motif.txt`.
-- `Text: .scrum/sprints/5/tasks/S5-c-b2b/evidence/copy-draft.txt`.
+- `Text: .scrum/sprints/5/tasks/S5-c-b2b/evidence/copy-review.md`.
 
 ## a11y (C6)
 
@@ -156,7 +156,7 @@ photo; track работает всегда; handover скрыт до генер�
   review.
 - Browser e2e deliver — D4, не в этом PR; evidence jsdom + axe.
 - `delivery card hidden new/payment_pending` — PO/brief решение.
-- API/spec/11 не менялись; trace board/state/sprint — внешний SM-коммит
+- API/spec 08 изменены ship-blocker fix; change 11 не тронут; trace board/state/sprint — внешний SM-коммит
   `02f7de9`, не код C-B2b.
 
 ## Files

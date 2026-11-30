@@ -16,7 +16,7 @@
 - Web **354/354**; `pnpm verify` 0; i18n baseline 0 (748 keys);
   size **911** additions / 25 deletions (≤1200); axe off/on pass.
 - Copy keys — `copy_pending`, legal OPEN; `SELLER_ACK_VERSION/HASH` draft, handover PBI.
-- API/spec/11 не тронуты.
+- API/spec 08 изменены owner-approved ship-blocker fix (buyer/seller ack versions); change 11 не тронут.
 
 ## Flags
 
@@ -52,12 +52,12 @@
 3. CDEK: deliver доступен только при delivery `delivered`; иначе hint;
    409/429 показывают сообщение и перезапрашивают order/events/delivery.
 4. После delivered: actions исчезают, badge «Доставлен».
-5. Copy: `evidence/copy-draft.txt` — `copy_pending`, legal OPEN;
+5. Copy: `evidence/copy-review.md` — Copywriter APPROVE (copy), `copy_pending`, legal OPEN;
    `SELLER_ACK_VERSION/HASH` draft не выдан за оферту; handover PBI.
 6. Legal OPEN: seller ack не покрывает памятку/срок; owner lawyer/PO;
    path — памятка/clause + SLA/{{deadline}}/опоздавшая отправка; snapshot/
    version в UI — до launch lawyer.
-6. Size 772 ≤1200.
+6. Size 911 ≤1200.
 
 ## Команды
 
