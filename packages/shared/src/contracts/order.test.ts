@@ -3,6 +3,7 @@ import {
   AcknowledgeOrderBodySchema,
   CheckoutResponseSchema,
   CheckoutSchema,
+  ManualEvidenceReadSchema,
   ManualEvidenceSchema,
   ManualEvidenceUploadRequestSchema,
   ManualEvidenceUploadResponseSchema,
@@ -15,6 +16,7 @@ import {
   OrderItemSchema,
   OrderLifecycleErrorCodeSchema,
   OrderListResponseSchema,
+  OrderManualEvidenceResponseSchema,
   OrderResponseSchema,
   OrderStatusEventSchema,
   OrderStatusEventsResponseSchema,
@@ -350,6 +352,32 @@ describe("manual evidence contract", () => {
     ).toBe(true);
     expect(
       devSchema.safeParse({ ...response, uploadUrl: "http://s3.example/presigned" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("manual evidence read contract", () => {
+  it("exposes only type, createdAt and an optional signed preview URL", () => {
+    const item = {
+      type: "receipt",
+      createdAt: "2026-11-30T10:00:00.000Z",
+      previewUrl: "https://s3.example/manual-evidence/7/x?signature=1",
+    };
+    expect(ManualEvidenceReadSchema.parse(item)).toEqual(item);
+    expect(ManualEvidenceReadSchema.parse({ ...item, previewUrl: null }).previewUrl).toBeNull();
+    expect(ManualEvidenceReadSchema.safeParse({ ...item, previewUrl: "not-a-url" }).success).toBe(
+      false,
+    );
+    expect(
+      ManualEvidenceReadSchema.safeParse({ ...item, storageKey: "manual-evidence/7/x" }).success,
+    ).toBe(false);
+    expect(OrderManualEvidenceResponseSchema.parse({ evidence: [item] })).toEqual({
+      evidence: [item],
+    });
+    expect(
+      OrderManualEvidenceResponseSchema.safeParse({
+        evidence: Array.from({ length: 51 }, () => item),
+      }).success,
     ).toBe(false);
   });
 });

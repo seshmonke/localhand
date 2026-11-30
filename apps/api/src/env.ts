@@ -92,6 +92,11 @@ const EnvSchema = z
     // Private receipt/photo evidence is off until S3/AV quarantine exists.
     // track/handover_code work regardless of this flag.
     MANUAL_EVIDENCE_FILES_ENABLED: BooleanFlagSchema,
+    S3_ENDPOINT: z.preprocess(emptyToUndefined, z.url().optional()),
+    S3_REGION: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    S3_BUCKET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    S3_ACCESS_KEY_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    S3_SECRET_ACCESS_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     CDEK_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     CDEK_CLIENT_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     CDEK_API_URL: z.preprocess(emptyToUndefined, WebhookUrlSchema.optional()),
@@ -487,9 +492,36 @@ export function resolveDeliverySettings(parsed: ParsedEnv): DeliverySettings | n
   };
 }
 
+export type EvidenceStorageSettings = {
+  endpoint: string;
+  region: string;
+  bucket: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+};
+
+/**
+ * Private evidence storage is optional: without a complete credential set the
+ * receipt/photo contour stays closed (track/handover_code do not need it).
+ */
+export function resolveEvidenceStorageSettings(parsed: ParsedEnv): EvidenceStorageSettings | null {
+  const { S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = parsed;
+  if (!S3_ENDPOINT || !S3_REGION || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
+    return null;
+  }
+  return {
+    endpoint: S3_ENDPOINT,
+    region: S3_REGION,
+    bucket: S3_BUCKET,
+    accessKeyId: S3_ACCESS_KEY_ID,
+    secretAccessKey: S3_SECRET_ACCESS_KEY,
+  };
+}
+
 export const env = parseEnv(process.env);
 export const paymentsSettings = resolvePaymentsSettings(env);
 export const deliverySettings = resolveDeliverySettings(env);
+export const evidenceStorageSettings = resolveEvidenceStorageSettings(env);
 
 function parseProxyEntry(entry: string): string {
   const [address, prefix, extra] = entry.split("/");

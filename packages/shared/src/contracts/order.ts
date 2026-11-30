@@ -142,6 +142,26 @@ export const ManualEvidenceSchema = z
   });
 export type ManualEvidence = z.infer<typeof ManualEvidenceSchema>;
 
+export const MANUAL_EVIDENCE_READ_MAX = 50;
+
+/**
+ * Read DTO for the order's manual evidence. `storageKey`, `sha256` and the
+ * actor stay server-side; files are exposed only as a short-lived signed URL.
+ */
+export const ManualEvidenceReadSchema = z
+  .object({
+    type: ManualEvidenceTypeSchema,
+    createdAt: z.iso.datetime({ offset: true }),
+    previewUrl: z.url().nullable(),
+  })
+  .strict();
+export type ManualEvidenceRead = z.infer<typeof ManualEvidenceReadSchema>;
+
+export const OrderManualEvidenceResponseSchema = z.object({
+  evidence: z.array(ManualEvidenceReadSchema).max(MANUAL_EVIDENCE_READ_MAX),
+});
+export type OrderManualEvidenceResponse = z.infer<typeof OrderManualEvidenceResponseSchema>;
+
 export const ORDER_ACK_SCOPES = [
   "platform_role",
   "seller_terms",

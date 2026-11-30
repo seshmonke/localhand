@@ -1,17 +1,41 @@
 import {
+  MANUAL_EVIDENCE_CONTENT_TYPES,
+  MANUAL_EVIDENCE_FILE_MAX_BYTES,
+  MANUAL_EVIDENCE_READ_MAX,
+  MANUAL_EVIDENCE_STORAGE_KEY_PATTERN,
   ORDER_STATUS_EVENTS_MAX,
+  REQUIRED_MANUAL_DELIVERY_ACK_SCOPES,
   type DeliveryProvider,
   type DeliveryStatus,
+  type ManualEvidence,
+  type ManualEvidenceRead,
+  type ManualEvidenceType,
   type OrderActorRole,
+  type OrderAckScope,
   type OrderLifecycleErrorCode,
   type OrderStatus,
   type OrderStatusEvent,
   type OrderSummary,
+  type TermsAcknowledgment,
 } from "@localhand/shared";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { requireDb } from "../db/client.js";
-import { orderDeliveries, orderStatusEvents, orders, sellers, shops } from "../db/schema.js";
-import { markManualSellerReported } from "../delivery/shipment.service.js";
+import {
+  orderDeliveries,
+  orderManualEvidence,
+  orderStatusEvents,
+  orderTermsAcknowledgments,
+  orders,
+  sellers,
+  shops,
+} from "../db/schema.js";
+import { markManualDelivered, markManualSellerReported } from "../delivery/shipment.service.js";
+import {
+  canReadManualEvidence,
+  canRequestManualEvidenceUpload,
+  type ManualEvidenceGateError,
+} from "./manual-evidence.files.js";
+import { createManualEvidenceStorageKey, type EvidenceStorage } from "./manual-evidence.storage.js";
 import { recordOrderStatusEvent, type OrderDbTransaction } from "./order-lifecycle.audit.js";
 import { canTransition, type LifecycleDelivery } from "./order-lifecycle.state.js";
 import { getBuyerOrder, getSellerOrder } from "./orders.service.js";
@@ -31,6 +55,34 @@ type FailureContext = {
 export type LifecycleFailure = { ok: false; code: OrderLifecycleErrorCode } & FailureContext;
 export type OrderLifecycleResult = { ok: true; order: OrderSummary } | LifecycleFailure;
 export type OrderEventsResult = { ok: true; events: OrderStatusEvent[] } | LifecycleFailure;
+export type AcknowledgeResult =
+  { ok: true; acknowledgment: TermsAcknowledgment } | LifecycleFailure;
+export type UploadResult =
+  { ok: true; storageKey: string; uploadUrl: string; expiresAt: string } | LifecycleFailure;
+export type EvidenceResult = { ok: true; evidence: ManualEvidenceRead[] } | LifecycleFailure;
+
+export type SellerDeliverInput = {
+  evidenceType?: ManualEvidenceType;
+  evidenceRef?: string;
+  evidenceSha256?: string;
+  sellerAcknowledged?: boolean;
+  termsVersion?: string;
+  termsHash?: string;
+  returnPolicyVersion?: string;
+};
+
+export type AcknowledgeInput = {
+  scope: OrderAckScope;
+  termsVersion: string;
+  termsHash: string;
+  returnPolicyVersion?: string;
+};
+
+export type UploadInput = {
+  type: "receipt" | "photo";
+  contentType: string;
+  sizeBytes: number;
+};
 
 function fail(code: OrderLifecycleErrorCode, context: FailureContext = {}): LifecycleFailure {
   return { ok: false, code, ...context };
@@ -75,6 +127,7 @@ async function findScopedOrder(
 async function loadDelivery(db: QueryExecutor, orderId: number, forUpdate = false) {
   const query = db
     .select({
+      id: orderDeliveries.id,
       provider: orderDeliveries.provider,
       status: orderDeliveries.status,
       trackNumber: orderDeliveries.trackNumber,
@@ -96,6 +149,91 @@ function toLifecycleDelivery(
     provider: delivery.provider as DeliveryProvider,
     status: delivery.status as DeliveryStatus,
     trackNumber: delivery.trackNumber,
+  };
+}
+
+async function hasBuyerAcknowledged(
+  tx: OrderDbTransaction,
+  orderId: number,
+  termsVersion: string,
+): Promise<boolean> {
+  const rows = await tx
+    .select({ scope: orderTermsAcknowledgments.scope })
+    .from(orderTermsAcknowledgments)
+    .where(
+      and(
+        eq(orderTermsAcknowledgments.orderId, orderId),
+        eq(orderTermsAcknowledgments.party, "buyer"),
+        eq(orderTermsAcknowledgments.termsVersion, termsVersion),
+        inArray(orderTermsAcknowledgments.scope, [...REQUIRED_MANUAL_DELIVERY_ACK_SCOPES]),
+      ),
+    );
+  return REQUIRED_MANUAL_DELIVERY_ACK_SCOPES.every((scope) =>
+    rows.some((row) => row.scope === scope),
+  );
+}
+
+type EvidencePlan = {
+  evidence: ManualEvidence;
+  storageKey: string | null;
+  contentType: string | null;
+  sizeBytes: number | null;
+};
+
+async function resolveEvidence(
+  orderId: number,
+  input: SellerDeliverInput,
+  storage: EvidenceStorage | null,
+  filesEnabled: boolean,
+): Promise<EvidencePlan | LifecycleFailure> {
+  if (!input.evidenceType || !input.evidenceRef || !input.evidenceSha256) {
+    return fail("manual_evidence_required");
+  }
+  if (!/^[0-9a-f]{64}$/.test(input.evidenceSha256)) {
+    return fail("manual_evidence_invalid");
+  }
+
+  const type = input.evidenceType;
+  const base = { type, ref: input.evidenceRef, sha256: input.evidenceSha256 };
+  if (type === "track" || type === "handover_code") {
+    return {
+      evidence: { ...base, storageKey: null },
+      storageKey: null,
+      contentType: null,
+      sizeBytes: null,
+    };
+  }
+
+  const gate = canRequestManualEvidenceUpload(type, filesEnabled);
+  if (!gate.allowed) {
+    return fail(gate.code);
+  }
+  if (!storage) {
+    return fail("manual_evidence_files_disabled");
+  }
+  if (
+    !input.evidenceRef.startsWith(`manual-evidence/${orderId}/`) ||
+    !MANUAL_EVIDENCE_STORAGE_KEY_PATTERN.test(input.evidenceRef)
+  ) {
+    return fail("manual_evidence_invalid");
+  }
+  const object = await storage.head(input.evidenceRef);
+  if (
+    !object ||
+    !(MANUAL_EVIDENCE_CONTENT_TYPES as readonly string[]).includes(object.contentType) ||
+    object.sizeBytes <= 0 ||
+    object.sizeBytes > MANUAL_EVIDENCE_FILE_MAX_BYTES
+  ) {
+    return fail("manual_evidence_invalid");
+  }
+  if (!canReadManualEvidence(type, filesEnabled, object.scanStatus)) {
+    return fail("manual_evidence_files_disabled");
+  }
+  return {
+    evidence: { ...base, storageKey: input.evidenceRef },
+    storageKey: input.evidenceRef,
+    contentType: object.contentType,
+    sizeBytes: object.sizeBytes,
   };
 }
 
@@ -208,6 +346,9 @@ async function applyDeliver(
   delivery: Awaited<ReturnType<typeof loadDelivery>>,
   actor: Actor,
   actorUserId: number,
+  input: SellerDeliverInput | null,
+  storage: EvidenceStorage | null,
+  filesEnabled: boolean,
 ): Promise<TransactionOutcome> {
   const context = {
     orderId,
@@ -215,16 +356,62 @@ async function applyDeliver(
     toStatus: "delivered" as const,
     actorRole: actor,
   };
-  const decision = canTransition({
-    action: actor === "buyer" ? "buyer_deliver" : "seller_deliver",
-    orderStatus: currentStatus,
-    delivery: toLifecycleDelivery(delivery),
-  });
-  if (!decision.ok) {
-    return fail(decision.code, context);
-  }
-  if (decision.outcome === "replay") {
-    return { ok: true };
+
+  let plan: EvidencePlan | null = null;
+  let buyerAcknowledged = false;
+  if (actor === "buyer") {
+    const decision = canTransition({
+      action: "buyer_deliver",
+      orderStatus: currentStatus,
+      delivery: toLifecycleDelivery(delivery),
+    });
+    if (!decision.ok) {
+      return fail(decision.code, context);
+    }
+    if (decision.outcome === "replay") {
+      return { ok: true };
+    }
+  } else {
+    if (currentStatus === "delivered") {
+      return { ok: true };
+    }
+    if (currentStatus !== "shipped") {
+      return fail("order_not_shipped", context);
+    }
+    if (!delivery) {
+      return fail("shipment_required", context);
+    }
+    if (delivery.provider === "manual") {
+      if (delivery.status !== "seller_reported" || !delivery.trackNumber) {
+        return fail("shipment_required", context);
+      }
+      const resolved = await resolveEvidence(orderId, input ?? {}, storage, filesEnabled);
+      if ("ok" in resolved) {
+        return { ...resolved, ...context };
+      }
+      plan = resolved;
+      if (!input?.sellerAcknowledged || !input.termsVersion || !input.termsHash) {
+        return fail("acknowledgment_required", context);
+      }
+      buyerAcknowledged = await hasBuyerAcknowledged(tx, orderId, input.termsVersion);
+      if (!buyerAcknowledged) {
+        return fail("acknowledgment_required", context);
+      }
+    } else if (delivery.status !== "delivered") {
+      return fail("delivery_not_delivered", context);
+    }
+
+    const decision = canTransition({
+      action: "seller_deliver",
+      orderStatus: currentStatus,
+      delivery: toLifecycleDelivery(delivery),
+      evidence: plan?.evidence ?? null,
+      buyerAcknowledged,
+      sellerAcknowledged: input?.sellerAcknowledged === true,
+    });
+    if (!decision.ok || decision.outcome === "replay") {
+      return decision.ok ? { ok: true } : fail(decision.code, context);
+    }
   }
 
   const occurredAt = new Date();
@@ -236,6 +423,36 @@ async function applyDeliver(
   if (!updated) {
     throw new LifecycleAbort("invalid_order_transition", context);
   }
+
+  if (plan && delivery) {
+    const marked = await markManualDelivered(tx, orderId);
+    if (!marked) {
+      throw new LifecycleAbort("invalid_order_transition", context);
+    }
+    await tx.insert(orderManualEvidence).values({
+      orderId,
+      deliveryId: delivery.id,
+      type: plan.evidence.type,
+      storageKey: plan.storageKey,
+      contentType: plan.contentType,
+      sizeBytes: plan.sizeBytes,
+      sha256: plan.evidence.sha256,
+      actorUserId,
+    });
+    await tx
+      .insert(orderTermsAcknowledgments)
+      .values({
+        orderId,
+        party: "seller",
+        userId: actorUserId,
+        scope: "manual_delivery",
+        termsVersion: input?.termsVersion as string,
+        termsHash: input?.termsHash as string,
+        returnPolicyVersion: input?.returnPolicyVersion ?? null,
+      })
+      .onConflictDoNothing();
+  }
+
   await recordOrderStatusEvent(tx, {
     orderId,
     fromStatus: "shipped",
@@ -251,6 +468,9 @@ export async function deliver(
   userId: number,
   orderId: number,
   actor: Actor,
+  input: SellerDeliverInput | null = null,
+  storage: EvidenceStorage | null = null,
+  filesEnabled = false,
 ): Promise<OrderLifecycleResult> {
   const scope: Scope = actor === "buyer" ? { buyerUserId: userId } : { sellerUserId: userId };
   if (!(await findScopedOrder(requireDb(), orderId, scope))) {
@@ -266,7 +486,17 @@ export async function deliver(
         return fail("not_found", { orderId });
       }
       const delivery = await loadDelivery(tx, orderId, true);
-      return applyDeliver(tx, orderId, current.status, delivery, actor, userId);
+      return applyDeliver(
+        tx,
+        orderId,
+        current.status,
+        delivery,
+        actor,
+        userId,
+        input,
+        storage,
+        filesEnabled,
+      );
     });
   } catch (error) {
     if (error instanceof LifecycleAbort) {
@@ -315,4 +545,149 @@ export async function listOrderEvents(
       occurredAt: row.occurredAt.toISOString(),
     })),
   };
+}
+
+export async function acknowledge(
+  userId: number,
+  orderId: number,
+  input: AcknowledgeInput,
+): Promise<AcknowledgeResult> {
+  if (!(await findScopedOrder(requireDb(), orderId, { buyerUserId: userId }))) {
+    return fail("not_found", { orderId });
+  }
+
+  const row = await requireDb().transaction(async (tx) => {
+    await lockOrder(tx, orderId);
+    await tx
+      .insert(orderTermsAcknowledgments)
+      .values({
+        orderId,
+        party: "buyer",
+        userId,
+        scope: input.scope,
+        termsVersion: input.termsVersion,
+        termsHash: input.termsHash,
+        returnPolicyVersion: input.returnPolicyVersion ?? null,
+      })
+      .onConflictDoNothing();
+
+    const [acknowledgment] = await tx
+      .select({
+        party: orderTermsAcknowledgments.party,
+        scope: orderTermsAcknowledgments.scope,
+        termsVersion: orderTermsAcknowledgments.termsVersion,
+        termsHash: orderTermsAcknowledgments.termsHash,
+        returnPolicyVersion: orderTermsAcknowledgments.returnPolicyVersion,
+        acknowledgedAt: orderTermsAcknowledgments.acknowledgedAt,
+      })
+      .from(orderTermsAcknowledgments)
+      .where(
+        and(
+          eq(orderTermsAcknowledgments.orderId, orderId),
+          eq(orderTermsAcknowledgments.party, "buyer"),
+          eq(orderTermsAcknowledgments.scope, input.scope),
+          eq(orderTermsAcknowledgments.termsVersion, input.termsVersion),
+        ),
+      )
+      .limit(1);
+    return acknowledgment;
+  });
+
+  if (!row) {
+    throw new Error("acknowledgment insert returned no row");
+  }
+  return {
+    ok: true,
+    acknowledgment: {
+      party: "buyer",
+      scope: row.scope as OrderAckScope,
+      termsVersion: row.termsVersion,
+      termsHash: row.termsHash,
+      returnPolicyVersion: row.returnPolicyVersion,
+      acknowledgedAt: row.acknowledgedAt.toISOString(),
+    },
+  };
+}
+
+export async function createManualEvidenceUpload(
+  userId: number,
+  orderId: number,
+  input: UploadInput,
+  storage: EvidenceStorage | null,
+  filesEnabled: boolean,
+): Promise<UploadResult> {
+  if (!(await findScopedOrder(requireDb(), orderId, { sellerUserId: userId }))) {
+    return fail("not_found", { orderId });
+  }
+
+  const gate = canRequestManualEvidenceUpload(input.type, filesEnabled);
+  if (!gate.allowed) {
+    return fail(gate.code as ManualEvidenceGateError, { orderId });
+  }
+  if (!storage) {
+    return fail("manual_evidence_files_disabled", { orderId });
+  }
+
+  try {
+    const storageKey = createManualEvidenceStorageKey(orderId);
+    const uploaded = await storage.createUploadUrl(storageKey, input.contentType);
+    return {
+      ok: true,
+      storageKey,
+      uploadUrl: uploaded.url,
+      expiresAt: uploaded.expiresAt,
+    };
+  } catch {
+    return fail("manual_evidence_files_disabled", { orderId });
+  }
+}
+
+export async function listManualEvidence(
+  userId: number,
+  orderId: number,
+  actor: Actor,
+  storage: EvidenceStorage | null,
+  filesEnabled: boolean,
+): Promise<EvidenceResult> {
+  const scope: Scope = actor === "buyer" ? { buyerUserId: userId } : { sellerUserId: userId };
+  if (!(await findScopedOrder(requireDb(), orderId, scope))) {
+    return fail("not_found", { orderId });
+  }
+
+  const rows = await requireDb()
+    .select({
+      type: orderManualEvidence.type,
+      storageKey: orderManualEvidence.storageKey,
+      createdAt: orderManualEvidence.createdAt,
+    })
+    .from(orderManualEvidence)
+    .where(and(eq(orderManualEvidence.orderId, orderId), isNull(orderManualEvidence.deletedAt)))
+    .orderBy(desc(orderManualEvidence.createdAt), desc(orderManualEvidence.id))
+    .limit(MANUAL_EVIDENCE_READ_MAX);
+
+  const evidence: ManualEvidenceRead[] = [];
+  for (const row of rows) {
+    let previewUrl: string | null = null;
+    if (
+      (row.type === "receipt" || row.type === "photo") &&
+      row.storageKey !== null &&
+      filesEnabled &&
+      storage
+    ) {
+      try {
+        const object = await storage.head(row.storageKey);
+        if (object && canReadManualEvidence(row.type, filesEnabled, object.scanStatus)) {
+          previewUrl = await storage.createReadUrl(row.storageKey);
+        }
+      } catch {
+        previewUrl = null;
+      }
+    }
+    evidence.push({
+      type: row.type,
+      createdAt: row.createdAt.toISOString(),
+      previewUrl,
+    });
+  }
+  return { ok: true, evidence };
 }

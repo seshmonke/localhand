@@ -653,6 +653,47 @@ export async function markManualSellerReported(tx: Transaction, orderId: number)
   return true;
 }
 
+export async function markManualDelivered(tx: Transaction, orderId: number): Promise<boolean> {
+  const [delivery] = await tx
+    .select({
+      id: orderDeliveries.id,
+      provider: orderDeliveries.provider,
+      status: orderDeliveries.status,
+    })
+    .from(orderDeliveries)
+    .where(eq(orderDeliveries.orderId, orderId))
+    .for("update");
+  if (!delivery || delivery.provider !== "manual" || delivery.status !== "seller_reported") {
+    return false;
+  }
+
+  const occurredAt = new Date();
+  const [updated] = await tx
+    .update(orderDeliveries)
+    .set({
+      status: "delivered",
+      lastStatusCode: "delivered",
+      lastStatusAt: occurredAt,
+      updatedAt: occurredAt,
+    })
+    .where(and(eq(orderDeliveries.id, delivery.id), eq(orderDeliveries.status, "seller_reported")))
+    .returning({ id: orderDeliveries.id });
+  if (!updated) {
+    return false;
+  }
+  await tx
+    .insert(deliveryEvents)
+    .values({
+      deliveryId: delivery.id,
+      statusCode: "delivered",
+      statusName: "delivered",
+      occurredAt,
+      payloadHash: statusEventHash("delivered", occurredAt),
+    })
+    .onConflictDoNothing();
+  return true;
+}
+
 export type WebhookResult =
   | { ok: true }
   | { ok: false; error: "not_found" | "delivery_unavailable" | "delivery_provider_error" };

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { OrderStatusEventsResponseSchema } from "@localhand/shared";
 import type { QueryResultRow } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_COOKIE_NAME } from "../auth/session.js";
@@ -17,6 +18,25 @@ let appModule!: AppModule;
 let app!: TestApp;
 let dbClient!: DbClientModule;
 let userSequence = 0;
+
+const objects = new Map<
+  string,
+  { contentType: string; sizeBytes: number; scanStatus: "pending" | "clean" | "infected" }
+>();
+const fakeStorage = {
+  async createUploadUrl(key: string, contentType: string) {
+    return {
+      url: `https://s3.example/${key}?x-amz-sig=put&content-type=${encodeURIComponent(contentType)}`,
+      expiresAt: new Date(Date.now() + 600_000).toISOString(),
+    };
+  },
+  async createReadUrl(key: string) {
+    return `https://s3.example/${key}?x-amz-sig=get`;
+  },
+  async head(key: string) {
+    return objects.get(key) ?? null;
+  },
+};
 
 function pool() {
   return dbClient.requirePool();
@@ -116,6 +136,23 @@ async function createOrder(
   return orderId;
 }
 
+const sha = "a".repeat(64);
+
+async function acknowledgeBuyer(buyer: Session, orderId: number, version = "v1") {
+  for (const scope of ["platform_role", "seller_terms", "pii_transfer"] as const) {
+    const body = {
+      scope,
+      termsVersion: version,
+      termsHash: sha,
+      acknowledged: true,
+    };
+    const response = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
+    expect(response.statusCode).toBe(200);
+    const replay = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
+    expect(replay.json()).toEqual(response.json());
+  }
+}
+
 async function setup(status = "paid", delivery?: DeliveryFixture) {
   const seller = await createSeller();
   const buyer = await createUser();
@@ -123,8 +160,14 @@ async function setup(status = "paid", delivery?: DeliveryFixture) {
   return { seller, buyer, orderId };
 }
 
-async function call(user: Session | null, method: "GET" | "POST", url: string, payload?: unknown) {
-  const response = await app.inject({
+async function call(
+  user: Session | null,
+  method: "GET" | "POST",
+  url: string,
+  payload?: unknown,
+  target: TestApp = app,
+) {
+  const response = await target.inject({
     method,
     url,
     ...(user ? { headers: { cookie: user.cookie } } : {}),
@@ -221,7 +264,12 @@ describeWithDb("order lifecycle API core", () => {
     const { migrate } = await import("drizzle-orm/node-postgres/migrator");
     await migrate(dbClient.requireDb(), { migrationsFolder });
     appModule = await import("../app.js");
-    app = appModule.buildApp({ reconcile: false, deliveryReconcile: false });
+    app = appModule.buildApp({
+      evidenceStorage: fakeStorage,
+      manualEvidenceFilesEnabled: false,
+      reconcile: false,
+      deliveryReconcile: false,
+    });
     await app.ready();
   });
 
@@ -231,6 +279,7 @@ describeWithDb("order lifecycle API core", () => {
   });
 
   beforeEach(async () => {
+    objects.clear();
     await pool().query(
       "TRUNCATE TABLE order_terms_acknowledgments, order_manual_evidence, order_status_events, delivery_events, order_deliveries, payments, seller_payment_accounts, order_items, orders, products, shops, sellers, users, otp_codes CASCADE",
     );
@@ -472,6 +521,222 @@ describeWithDb("order lifecycle API core", () => {
     expect(response.json()).toEqual({ error: "order_not_shipped" });
   });
 
+  it("lets the seller finish a manual delivery only with evidence and all acks", async () => {
+    const seller = await createSeller();
+    const buyer = await createUser();
+    const orderId = await createOrder(
+      buyer,
+      seller.shopId,
+      "shipped",
+      manualDelivery("seller_reported"),
+    );
+    const evidenceBody = {
+      evidenceType: "track",
+      evidenceRef: "TRACK-1",
+      evidenceSha256: sha,
+      sellerAcknowledged: true,
+      termsVersion: "v1",
+      termsHash: sha,
+    };
+
+    const noEvidence = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
+    expect(noEvidence.statusCode).toBe(409);
+    expect(noEvidence.json()).toEqual({ error: "manual_evidence_required" });
+
+    const noAcks = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+      evidenceType: "track",
+      evidenceRef: "TRACK-1",
+      evidenceSha256: sha,
+      sellerAcknowledged: true,
+      termsVersion: "v1",
+      termsHash: sha,
+    });
+    expect(noAcks.statusCode).toBe(409);
+    expect(noAcks.json()).toEqual({ error: "acknowledgment_required" });
+
+    await acknowledgeBuyer(buyer, orderId);
+    const filesDisabled = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+      ...evidenceBody,
+      evidenceType: "receipt",
+      evidenceRef: `manual-evidence/${orderId}/${randomUUID()}`,
+    });
+    expect(filesDisabled.statusCode).toBe(409);
+    expect(filesDisabled.json()).toEqual({ error: "manual_evidence_files_disabled" });
+
+    const delivered = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, evidenceBody);
+    expect(delivered.statusCode).toBe(200);
+    expect(delivered.json().order.status).toBe("delivered");
+    expect((await deliveryRow(orderId))?.status).toBe("delivered");
+    expect(await countDeliveryEvents(orderId, "AND event.status_code = 'delivered'")).toBe(1);
+    expect(await count("order_status_events", orderId)).toBe(1);
+    expect(await count("order_manual_evidence", orderId)).toBe(1);
+    expect(await count("order_terms_acknowledgments", orderId, "AND party = 'seller'")).toBe(1);
+    expect(await count("order_terms_acknowledgments", orderId, "AND party = 'buyer'")).toBe(3);
+
+    const replay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, evidenceBody);
+    expect(replay.statusCode).toBe(200);
+    expect(await count("order_status_events", orderId)).toBe(1);
+    expect(await count("order_manual_evidence", orderId)).toBe(1);
+  });
+
+  it("serves upload-url and evidence reads without leaking storage keys", async () => {
+    const seller = await createSeller();
+    const buyer = await createUser();
+    const otherBuyer = await createUser();
+    const orderId = await createOrder(buyer, seller.shopId, "paid", manualDelivery());
+
+    const disabled = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/manual-evidence/upload-url`,
+      { type: "receipt", contentType: "image/png", sizeBytes: 100 },
+    );
+    expect(disabled.statusCode).toBe(409);
+    expect(disabled.json()).toEqual({ error: "manual_evidence_files_disabled" });
+
+    const enabled = appModule.buildApp({
+      evidenceStorage: fakeStorage,
+      manualEvidenceFilesEnabled: true,
+      reconcile: false,
+      deliveryReconcile: false,
+    });
+    await enabled.ready();
+    try {
+      const upload = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/manual-evidence/upload-url`,
+        { type: "receipt", contentType: "image/png", sizeBytes: 100 },
+        enabled,
+      );
+      expect(upload.statusCode).toBe(200);
+      const body = upload.json<{
+        storageKey: string;
+        uploadUrl: string;
+        expiresAt: string;
+      }>();
+      expect(body.storageKey).toMatch(new RegExp(`^manual-evidence/${orderId}/`));
+      expect(body.uploadUrl).toContain("x-amz-sig=put");
+      expect(new Date(body.expiresAt).getTime()).toBeGreaterThan(Date.now() + 500_000);
+
+      const foreign = await call(
+        otherBuyer,
+        "POST",
+        `/seller/orders/${orderId}/manual-evidence/upload-url`,
+        { type: "receipt", contentType: "image/png", sizeBytes: 100 },
+        enabled,
+      );
+      expect(foreign.statusCode).toBe(404);
+
+      expect(
+        (
+          await call(
+            seller,
+            "POST",
+            `/seller/orders/${orderId}/ship`,
+            { trackNumber: "TRACK-1" },
+            enabled,
+          )
+        ).statusCode,
+      ).toBe(200);
+      await acknowledgeBuyer(buyer, orderId);
+      const deliverBody = {
+        evidenceType: "receipt" as const,
+        evidenceRef: body.storageKey,
+        evidenceSha256: sha,
+        sellerAcknowledged: true,
+        termsVersion: "v1",
+        termsHash: sha,
+      };
+      objects.set(body.storageKey, {
+        contentType: "image/png",
+        sizeBytes: 100,
+        scanStatus: "pending",
+      });
+      const pending = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        deliverBody,
+        enabled,
+      );
+      expect(pending.statusCode).toBe(409);
+      expect(pending.json()).toEqual({ error: "manual_evidence_files_disabled" });
+
+      objects.set(body.storageKey, {
+        contentType: "image/png",
+        sizeBytes: 100,
+        scanStatus: "clean",
+      });
+      expect(
+        (await call(seller, "POST", `/seller/orders/${orderId}/deliver`, deliverBody, enabled))
+          .statusCode,
+      ).toBe(200);
+
+      const read = await call(
+        buyer,
+        "GET",
+        `/orders/${orderId}/manual-evidence`,
+        undefined,
+        enabled,
+      );
+      expect(read.statusCode).toBe(200);
+      const evidence = read.json<{ evidence: Array<Record<string, string>> }>().evidence;
+      expect(evidence).toHaveLength(1);
+      expect(Object.keys(evidence[0] ?? {}).sort()).toEqual(["createdAt", "previewUrl", "type"]);
+      expect(evidence[0]?.previewUrl).toContain("x-amz-sig=get");
+      expect(JSON.stringify(read.json())).not.toMatch(/storageKey|sha256|actorUserId/);
+      const sellerRead = await call(
+        seller,
+        "GET",
+        `/seller/orders/${orderId}/manual-evidence`,
+        undefined,
+        enabled,
+      );
+      expect(sellerRead.json()).toEqual(read.json());
+
+      objects.set(body.storageKey, {
+        contentType: "image/png",
+        sizeBytes: 100,
+        scanStatus: "pending",
+      });
+      const notClean = await call(
+        buyer,
+        "GET",
+        `/orders/${orderId}/manual-evidence`,
+        undefined,
+        enabled,
+      );
+      expect(
+        notClean.json<{ evidence: Array<{ previewUrl: string | null }> }>().evidence[0]?.previewUrl,
+      ).toBeNull();
+
+      const foreignRead = await call(
+        otherBuyer,
+        "GET",
+        `/orders/${orderId}/manual-evidence`,
+        undefined,
+        enabled,
+      );
+      expect(foreignRead.statusCode).toBe(404);
+
+      await pool().query(
+        "UPDATE order_manual_evidence SET deleted_at = now() WHERE order_id = $1",
+        [orderId],
+      );
+      const deleted = await call(
+        buyer,
+        "GET",
+        `/orders/${orderId}/manual-evidence`,
+        undefined,
+        enabled,
+      );
+      expect(deleted.json()).toEqual({ evidence: [] });
+    } finally {
+      await enabled.close();
+    }
+  });
+
   it("lets the seller confirm a carrier delivery", async () => {
     const { seller, orderId } = await setup("shipped", cdekDelivery("in_transit"));
     const early = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
@@ -522,10 +787,30 @@ describeWithDb("order lifecycle API core", () => {
     expect((await call(buyer, "GET", `/orders/${oldOrder}/events`)).json()).toEqual({ events: [] });
   });
 
+  it("caps event history at 50 rows in the API contract", () => {
+    const event = {
+      fromStatus: "paid",
+      toStatus: "shipped",
+      actorRole: "seller",
+      occurredAt: new Date().toISOString(),
+    };
+    expect(
+      OrderStatusEventsResponseSchema.safeParse({
+        events: Array.from({ length: 51 }, () => event),
+      }).success,
+    ).toBe(false);
+  });
+
   it("rate limits by user after auth, keeps state and never caches", async () => {
     const { seller, buyer, orderId } = await setup("paid");
     for (let index = 0; index < 31; index += 1) {
       expect((await call(null, "POST", `/seller/orders/${orderId}/ship`)).statusCode).toBe(401);
+      const broken = await app.inject({
+        method: "POST",
+        url: `/seller/orders/${orderId}/ship`,
+        headers: { cookie: `${SESSION_COOKIE_NAME}=broken` },
+      });
+      expect(broken.statusCode).toBe(401);
     }
     const limited = await hitLimit(
       () => call(seller, "POST", `/seller/orders/${orderId}/ship`),

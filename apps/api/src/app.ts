@@ -18,8 +18,16 @@ import { startDeliveryReconcile } from "./delivery/delivery.reconcile.scheduler.
 import type { DeliveryProvider } from "./delivery/provider.js";
 import { getDeliveryProvider } from "./delivery/provider-factory.js";
 import { shipmentRoutes } from "./delivery/shipment.route.js";
-import { env, jwtSecret, paymentsSettings, trustProxy, type TrustProxyConfig } from "./env.js";
+import {
+  env,
+  evidenceStorageSettings,
+  jwtSecret,
+  paymentsSettings,
+  trustProxy,
+  type TrustProxyConfig,
+} from "./env.js";
 import { healthRoutes } from "./health/health.route.js";
+import { createEvidenceStorage, type EvidenceStorage } from "./orders/manual-evidence.storage.js";
 import { orderLifecycleRoutes } from "./orders/order-lifecycle.route.js";
 import { ordersRoutes } from "./orders/orders.route.js";
 import { createPaymentsRuntime } from "./payments/context.js";
@@ -47,6 +55,10 @@ export type BuildAppOptions = {
   deliveryReconcile?: boolean;
   /** Test hook: replace the real DB-backed reconcile pass. */
   deliveryReconcileRunner?: typeof runDeliveryReconcile;
+  /** Test hook: replace the private S3 evidence storage. */
+  evidenceStorage?: EvidenceStorage;
+  /** Test hook: override the `MANUAL_EVIDENCE_FILES_ENABLED` gate. */
+  manualEvidenceFilesEnabled?: boolean;
 };
 
 export function buildApp(options: BuildAppOptions = {}) {
@@ -96,7 +108,11 @@ export function buildApp(options: BuildAppOptions = {}) {
   app.register(deliveryRoutes);
   app.register(shipmentRoutes);
   app.register(ordersRoutes);
-  app.register(orderLifecycleRoutes);
+  app.register(orderLifecycleRoutes, {
+    evidenceStorage: options.evidenceStorage ?? createEvidenceStorage(evidenceStorageSettings),
+    manualEvidenceFilesEnabled:
+      options.manualEvidenceFilesEnabled ?? env.MANUAL_EVIDENCE_FILES_ENABLED,
+  });
   app.register(paymentsRoutes);
 
   const reconcileEnabled =
