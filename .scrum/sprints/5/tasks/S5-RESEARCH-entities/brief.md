@@ -2,9 +2,10 @@
 
 > **Context:** `status: ready-for-council` · `updated: 2026-11-30` ·
 > `owner: SM + PO` · `sprint: 5 (post-close)` · `task: S5-RESEARCH-entities` ·
-> `change: no spec change` ·
-> links: [research](research.md) · [backlog](../../../../docs/tasks/backlog.md) ·
-> [product](../../../../docs/concept/product.md) · [08 design](../../../../openspec/changes/08-order-lifecycle/design.md)
+> `change: no spec change` — поведение не меняется; это research и
+> agenda для консилиума ·
+> links: [research](research.md) · [backlog](../../../../../docs/tasks/backlog.md) ·
+> [product](../../../../../docs/concept/product.md) · [08 design](../../../../../openspec/changes/08-order-lifecycle/design.md)
 
 ## Objective
 
@@ -28,7 +29,8 @@
    `status_reason_code`/partial/lost; деньги напрямую продавцу.
 5. **Условия продавца**: два слоя (B2B-договор с платформой + B2C-оферта
    продавца), фиксированный законный baseline + ограниченные опции
-   «лучше закона»; версия/hash/acceptance/re-ack; platform не сторона.
+   «лучше закона»; версия/hash/acceptance/re-ack; platform не сторона
+   купли-продажи; сторона договора перевозки/CDEK-claim — OPEN.
 6. **UI/оферта**: роль платформы, доставка, ПДн, возврат, evidence,
    safe wording; legal OPEN.
 7. **Миграции/совместимость**: существующие товары/заказы, snapshot,

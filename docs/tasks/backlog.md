@@ -42,7 +42,9 @@
   модели товара/варианта. Критерий: протокол; ADR product/variant,
   order completion, seller terms; OpenSpec changes по capability;
   PBI/миграционный план; research по completion/seller terms приложен.
-  Источник: owner 30.11.2026; `.scrum/sprints/5/tasks/S5-RESEARCH-entities/`.
+  Источник: owner 30.11.2026;
+  [research](.scrum/sprints/5/tasks/S5-RESEARCH-entities/research.md) и
+  [brief](.scrum/sprints/5/tasks/S5-RESEARCH-entities/brief.md).
   Спринт: — (post-Sprint 5).
 - [ ] P1. Text review wave: инвентаризация и ревью всех пользовательских/
   публичных текстов по `docs/tasks/text-review.md`; W1 checkout/payment/
