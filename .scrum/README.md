@@ -9,7 +9,7 @@
 ## Сейчас
 
 - Phase: BUILDING
-- Sprint: 5 · cycle 2
+- Sprint: 5 · cycle 3
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.1/Q1.2; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.

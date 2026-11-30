@@ -188,3 +188,4 @@
 {"ts":"2026-11-30T20:15:00Z","type":"task_started","sprint":5,"task":"S5-c-b2a","scope":"08_lifecycle_seller_ship"}
 {"ts":"2026-11-30T21:04:47Z","type":"merge","sprint":5,"task":"S5-c-b2a","pr":126,"merge_commit":"5755672","scope":"08_lifecycle_seller_ship","status":"done"}
 {"ts":"2026-12-01T00:05:00Z","type":"task_started","sprint":5,"task":"S5-c-b2b","scope":"08_lifecycle_seller_deliver_evidence_ack"}
+{"ts":"2026-12-01T00:30:00Z","type":"cycle_started","sprint":5,"cycle":3,"scope":"C-B2b final, D e2e, archive 08"}

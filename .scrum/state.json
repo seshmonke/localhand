@@ -3,9 +3,9 @@
   "phase": "BUILDING",
   "init_closed": true,
   "sprint": 5,
-  "cycle": 2,
-  "updated_at": "2026-12-01T00:10:00Z",
+  "cycle": 3,
+  "updated_at": "2026-12-01T00:30:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, 01.12.2026. C-A/C-B1/C-B2a merged; C-B2b seller deliver/evidence/ack in progress (flag off). Next D e2e, archive 08, PR 11. Legal/DPA/S3 live owner gates."
+  "notes": "Sprint 5, cycle 3. C-A/C-B1/C-B2a merged; C-B2b seller deliver final copy check. Next D e2e, archive 08, PR 11. Legal/DPA/S3 live owner gates."
 }
