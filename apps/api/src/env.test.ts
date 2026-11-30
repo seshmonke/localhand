@@ -33,12 +33,20 @@ describe("parseEnv", () => {
     expect(parsed.OTP_SECRET).toBeUndefined();
   });
 
-  it("keeps manual evidence files disabled by default and accepts an explicit true", () => {
+  it("keeps manual evidence files disabled by default and requires private S3 to enable", () => {
+    const e = {
+      NODE_ENV: "test",
+      MANUAL_EVIDENCE_FILES_ENABLED: "true",
+      S3_ENDPOINT: "https://s3.example",
+      S3_REGION: "ru-1",
+      S3_EVIDENCE_BUCKET: "private-evidence",
+      S3_ACCESS_KEY_ID: "key",
+      S3_SECRET_ACCESS_KEY: "secret",
+    } as const;
     expect(parseEnv({ NODE_ENV: "test" }).MANUAL_EVIDENCE_FILES_ENABLED).toBe(false);
-    expect(
-      parseEnv({ NODE_ENV: "test", MANUAL_EVIDENCE_FILES_ENABLED: "true" })
-        .MANUAL_EVIDENCE_FILES_ENABLED,
-    ).toBe(true);
+    expect(parseEnv(e).MANUAL_EVIDENCE_FILES_ENABLED).toBe(true);
+    expect(() => parseEnv({ NODE_ENV: "test", MANUAL_EVIDENCE_FILES_ENABLED: "true" })).toThrow();
+    expect(() => parseEnv({ ...e, S3_BUCKET: e.S3_EVIDENCE_BUCKET })).toThrow(/private/);
     expect(() => parseEnv({ NODE_ENV: "test", MANUAL_EVIDENCE_FILES_ENABLED: "yes" })).toThrow();
   });
 

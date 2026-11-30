@@ -27,9 +27,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
 
 ## A. Schema/contracts/events (PR A)
 
-- [ ] A1 RED: contract/state-тесты падают на `shipped`/`delivered`,
+- [x] A1 RED: contract/state-тесты падают на `shipped`/`delivered`,
       `shippedAt`/`deliveredAt`, событии и допустимых переходах.
-- [ ] A2 Миграция `0007`: `order_status += shipped|delivered`;
+- [x] A2 Миграция `0007`: `order_status += shipped|delivered`;
       `delivery_status += seller_reported`;
       `orders.shipped_at/delivered_at`; checks статус↔время и
       `shipped_at <= delivered_at`
@@ -37,7 +37,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `order_status_events`, `order_manual_evidence` (private storage/
       sha256/retention), `order_terms_acknowledgments` (version/hash/
       scope, без PII); unique/indexes.
-- [ ] A2a Migration test PG18/Drizzle: существующие заказы + все
+- [x] A2a Migration test PG18/Drizzle: существующие заказы + все
       pending-миграции в одной транзакции; `ALTER TYPE ADD VALUE` +
       checks не дают `unsafe use of new value`; новые значения не
       используются в `INSERT/UPDATE/DEFAULT` этой миграции.
@@ -45,7 +45,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       default, track/handover allowed; receipt/photo 409; when enabled —
       AV/quarantine scan, infected delete/manual_review, GET only clean;
       tests/config.
-- [ ] A3 Shared contracts: `ORDER_STATUSES`, `PAID_ORDER_STATUSES`,
+- [x] A3 Shared contracts: `ORDER_STATUSES`, `PAID_ORDER_STATUSES`,
       `isPaidOrderStatus`, `OrderSummary.shippedAt/deliveredAt`,
       `OrderStatusEvent`, `OrderStatusEventsResponse`,
       `DeliveryStatusSchema += seller_reported`,
@@ -57,14 +57,14 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `acknowledgment_required`, `evidence_not_found`; обновить
       комментарий «`paid` терминален» (теперь терминален только для
       платежей), exhaustive `Record<OrderStatus,...>` и contract-тесты.
-- [ ] A4 Pure state machine: `canTransition`/`assertTransition`, guards
+- [x] A4 Pure state machine: `canTransition`/`assertTransition`, guards
       ship (track/delivery), buyer/seller deliver; unit/property-тесты
       без БД.
-- [ ] A5 Audit helper: событие в той же транзакции с `RETURNING id`;
+- [x] A5 Audit helper: событие в той же транзакции с `RETURNING id`;
       unique conflict после rollback/reset — abort transaction, не
       `ON CONFLICT DO NOTHING`; DB-инвариант «не более одного события
       на целевой статус».
-- [ ] A6 Аудит всех `status === "paid"`: payments create/retry/
+- [x] A6 Аудит всех `status === "paid"`: payments create/retry/
       manual_review, delivery UI/read fallbacks, web payment fallback;
       заменить на `isPaidOrderStatus`; MODIFIED delta `payments` и
       тесты «новый платёж на shipped/delivered → 409
@@ -80,35 +80,35 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [ ] A7a Retention/erasure/audit FK policy: срок audit/orders —
       owner/legal; erasure PII не удаляет audit; `actor_user_id`
       restrict, no cascade; runbook/ADR. Owner decision OPEN.
-- [ ] A8 `pnpm verify`; PR A evidence; размер code+tests ≤ 1200
+- [x] A8 `pnpm verify`; PR A evidence; размер code+tests ≤ 1200
       (1000±200) или split.
 
 ## B. API (PR B)
 
-- [ ] B1 RED: API/DB-тесты падают на ship/deliver/events, authz,
+- [x] B1 RED: API/DB-тесты падают на ship/deliver/events, authz,
       replay, 409/429/no-store.
-- [ ] B2 `POST /seller/orders/:id/ship` body `{trackNumber}`: scoped
+- [x] B2 `POST /seller/orders/:id/ship` body `{trackNumber}`: scoped
       authz → advisory lock `order:{id}` → `FOR UPDATE` → manual:
       existing `provider=manual`+`track_number`, body match/409 no
       delivery/400 `track_mismatch`; CDEK: body → 400, `in_transit`/
       `delivered` only, `created` → 409; legacy manual PATCH first;
       conditional update/event; replay 200.
-- [ ] B2a Manual ship transaction: order-lock → `FOR UPDATE` order/
+- [x] B2a Manual ship transaction: order-lock → `FOR UPDATE` order/
       delivery → matching `{trackNumber}` 200 (`seller_reported`);
       delivery `manual→seller_reported` + `delivery_events` + order
       ship/event в одной транзакции; delivery service owner; CDEK не
       вызывается; body не authoritative, track не меняется.
-- [ ] B3 `POST /orders/:id/deliver` (buyer) и
+- [x] B3 `POST /orders/:id/deliver` (buyer) и
       `POST /seller/orders/:id/deliver` (seller): buyer — только
       delivery с трекингом `delivered`, иначе `delivery_not_delivered`/
       `buyer_confirm_unavailable`; seller — delivered/manual с
       `evidenceType/ref/sha256/sellerAck/terms/hash`; buyer ack
       обязателен; без evidence/ack 409; 409-коды; replay 200.
-- [ ] B3a Manual deliver: order-lock → evidence/ack → seller_reported→
+- [x] B3a Manual deliver: order-lock → evidence/ack → seller_reported→
       delivered + `delivery_events` + order deliver/event в одной
       транзакции; delivery service owner; CDEK не вызывается; без
       evidence/ack 409.
-- [ ] B4 `GET /orders/:id/events` и `GET /seller/orders/:id/events`:
+- [x] B4 `GET /orders/:id/events` и `GET /seller/orders/:id/events`:
       scoped authz, ascending, max 50, только
       `fromStatus/toStatus/actorRole/occurredAt`.
 - [ ] B4a `POST /orders/:id/acknowledge` buyer: 3 required scopes
@@ -117,11 +117,11 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `GET .../manual-evidence` buyer/own seller; private S3 signed URL
       TTL, 404 foreign, no storage_key/hash/actor in DTO; retention/PII
       tests.
-- [ ] B4b `seller_reported`: manual ship без evidence → delivery
+- [x] B4b `seller_reported`: manual ship без evidence → delivery
       `seller_reported`; delivered только после evidence+ack; paid
       auto-deliver → 409 `order_not_shipped`; 429 не меняет state (UI
       hint/refetch).
-- [ ] B5 Общий error handler lifecycle: 400/401/404/409/429,
+- [x] B5 Общий error handler lifecycle: 400/401/404/409/429,
       `no-store`, body limit, rate limit ship/deliver/upload 30, buyer
       ack 10, evidence/history 60; custom hook после JWT-проверки,
       keyGenerator `sub`

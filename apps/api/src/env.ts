@@ -92,6 +92,13 @@ const EnvSchema = z
     // Private receipt/photo evidence is off until S3/AV quarantine exists.
     // track/handover_code work regardless of this flag.
     MANUAL_EVIDENCE_FILES_ENABLED: BooleanFlagSchema,
+    S3_ENDPOINT: z.preprocess(emptyToUndefined, z.url().optional()),
+    S3_REGION: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    S3_BUCKET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    S3_EVIDENCE_BUCKET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    S3_FORCE_PATH_STYLE: BooleanFlagSchema,
+    S3_ACCESS_KEY_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    S3_SECRET_ACCESS_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     CDEK_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     CDEK_CLIENT_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     CDEK_API_URL: z.preprocess(emptyToUndefined, WebhookUrlSchema.optional()),
@@ -134,6 +141,33 @@ const EnvSchema = z
           message: "SMSRU_API_ID is required when SMS_PROVIDER=smsru",
         });
       }
+    }
+
+    if (value.S3_ENDPOINT) {
+      const endpoint = new URL(value.S3_ENDPOINT);
+      const local = value.NODE_ENV !== "production" && isLocalhost(endpoint.hostname);
+      if (endpoint.protocol !== "https:" && !local) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["S3_ENDPOINT"],
+          message: "S3_ENDPOINT must use https (localhost http allowed outside production)",
+        });
+      }
+    }
+
+    const s3Ready =
+      value.S3_ENDPOINT &&
+      value.S3_REGION &&
+      value.S3_ACCESS_KEY_ID &&
+      value.S3_SECRET_ACCESS_KEY &&
+      value.S3_EVIDENCE_BUCKET &&
+      value.S3_EVIDENCE_BUCKET !== value.S3_BUCKET;
+    if (value.MANUAL_EVIDENCE_FILES_ENABLED && !s3Ready) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["S3_EVIDENCE_BUCKET"],
+        message: "private_dedicated_s3_required",
+      });
     }
 
     if (value.PAYMENTS_STATE_SECRET && isForbiddenSecret(value.PAYMENTS_STATE_SECRET)) {
@@ -487,9 +521,39 @@ export function resolveDeliverySettings(parsed: ParsedEnv): DeliverySettings | n
   };
 }
 
+export type EvidenceStorageSettings = {
+  endpoint: string;
+  region: string;
+  bucket: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  forcePathStyle: boolean;
+};
+
+/**
+ * Private evidence storage is optional: without a complete credential set the
+ * receipt/photo contour stays closed (track/handover_code do not need it).
+ */
+export function resolveEvidenceStorageSettings(parsed: ParsedEnv): EvidenceStorageSettings | null {
+  const { S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = parsed;
+  const bucket = parsed.S3_EVIDENCE_BUCKET;
+  if (!S3_ENDPOINT || !S3_REGION || !bucket || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
+    return null;
+  }
+  return {
+    endpoint: S3_ENDPOINT,
+    region: S3_REGION,
+    bucket,
+    accessKeyId: S3_ACCESS_KEY_ID,
+    secretAccessKey: S3_SECRET_ACCESS_KEY,
+    forcePathStyle: parsed.S3_FORCE_PATH_STYLE,
+  };
+}
+
 export const env = parseEnv(process.env);
 export const paymentsSettings = resolvePaymentsSettings(env);
 export const deliverySettings = resolveDeliverySettings(env);
+export const evidenceStorageSettings = resolveEvidenceStorageSettings(env);
 
 function parseProxyEntry(entry: string): string {
   const [address, prefix, extra] = entry.split("/");

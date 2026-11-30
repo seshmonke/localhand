@@ -3,6 +3,7 @@ import {
   AcknowledgeOrderBodySchema,
   CheckoutResponseSchema,
   CheckoutSchema,
+  ManualEvidenceReadSchema,
   ManualEvidenceSchema,
   ManualEvidenceUploadRequestSchema,
   ManualEvidenceUploadResponseSchema,
@@ -15,6 +16,7 @@ import {
   OrderItemSchema,
   OrderLifecycleErrorCodeSchema,
   OrderListResponseSchema,
+  OrderManualEvidenceResponseSchema,
   OrderResponseSchema,
   OrderStatusEventSchema,
   OrderStatusEventsResponseSchema,
@@ -23,6 +25,7 @@ import {
   PAID_ORDER_STATUSES,
   REQUIRED_MANUAL_DELIVERY_ACK_SCOPES,
   TermsAcknowledgmentSchema,
+  createManualEvidenceReadSchema,
   createManualEvidenceUploadResponseSchema,
   isPaidOrderStatus,
 } from "./order.js";
@@ -354,6 +357,34 @@ describe("manual evidence contract", () => {
   });
 });
 
+describe("manual evidence read contract", () => {
+  it("exposes only type, createdAt and an optional signed preview URL", () => {
+    const item = {
+      type: "receipt",
+      createdAt: "2026-11-30T10:00:00.000Z",
+      previewUrl: "https://s3.example/manual-evidence/7/x?signature=1",
+    };
+    expect(ManualEvidenceReadSchema.parse(item)).toEqual(item);
+    expect(ManualEvidenceReadSchema.parse({ ...item, previewUrl: null }).previewUrl).toBeNull();
+    expect(ManualEvidenceReadSchema.safeParse({ ...item, previewUrl: "not-a-url" }).success).toBe(
+      false,
+    );
+    expect(
+      ManualEvidenceReadSchema.safeParse({ ...item, storageKey: "manual-evidence/7/x" }).success,
+    ).toBe(false);
+    expect(OrderManualEvidenceResponseSchema.parse({ evidence: [item] })).toEqual({
+      evidence: [item],
+    });
+    const localPreview = { ...item, previewUrl: "http://localhost:9000/x" };
+    expect(createManualEvidenceReadSchema("development").safeParse(localPreview).success).toBe(
+      true,
+    );
+    expect(createManualEvidenceReadSchema("production").safeParse(localPreview).success).toBe(
+      false,
+    );
+  });
+});
+
 describe("terms acknowledgment contract", () => {
   it("keeps version/hash/timestamp without PII and requires three manual scopes", () => {
     expect(REQUIRED_MANUAL_DELIVERY_ACK_SCOPES).toEqual([
@@ -379,6 +410,14 @@ describe("terms acknowledgment contract", () => {
       status: "delivered",
     };
     expect(AcknowledgeOrderBodySchema.safeParse(body).success).toBe(false);
+    expect(
+      AcknowledgeOrderBodySchema.safeParse({
+        scope: "manual_delivery",
+        termsVersion: body.termsVersion,
+        termsHash: body.termsHash,
+        acknowledged: true,
+      }).success,
+    ).toBe(false);
     expect(
       AcknowledgeOrderBodySchema.parse({
         scope: body.scope,

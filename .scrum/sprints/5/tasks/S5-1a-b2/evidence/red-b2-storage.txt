@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 <worktree>-red/apps/api
+
+ ❯ src/orders/manual-evidence.storage.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/manual-evidence.storage.test.ts [ src/orders/manual-evidence.storage.test.ts ]
+Error: Cannot find module './manual-evidence.storage.js' imported from <worktree>-red/apps/api/src/orders/manual-evidence.storage.test.ts
+ ❯ src/orders/manual-evidence.storage.test.ts:2:1
+      1| import { expect, it } from "vitest";
+      2| import { createEvidenceStorage } from "./manual-evidence.storage.js";
+       | ^
+      3| it("signs upload ContentLength and short TTLs", async () => {
+      4|   const storage = createEvidenceStorage({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  20:14:08
+   Duration  190ms (worker 97%, environment 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>-red/apps/api

@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (16 tests | 2 failed) 2676ms
+   ❯ order lifecycle API core (16)
+     × lets the seller finish a manual delivery only with evidence and all acks 57ms
+     × serves upload-url and evidence reads without leaking storage keys 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > lets the seller finish a manual delivery only with evidence and all acks
+AssertionError: expected 400 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 400
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:553:31
+    551|       termsHash: sha,
+    552|     });
+    553|     expect(noAcks.statusCode).toBe(409);
+       |                               ^
+    554|     expect(noAcks.json()).toEqual({ error: "acknowledgment_required" }…
+    555|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > serves upload-url and evidence reads without leaking storage keys
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:593:33
+    591|       { type: "receipt", contentType: "image/png", sizeBytes: 100 },
+    592|     );
+    593|     expect(disabled.statusCode).toBe(409);
+       |                                 ^
+    594|     expect(disabled.json()).toEqual({ error: "manual_evidence_files_di…
+    595|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+   Start at  19:26:22
+   Duration  2.99s (tests 94%, import 3%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
