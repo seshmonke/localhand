@@ -189,11 +189,13 @@ describe("DeliveryStatusSchema", () => {
       "quoted",
       "created",
       "in_transit",
+      "seller_reported",
       "delivered",
       "canceled",
       "manual",
       "failed",
     ]);
+    expect(DeliveryStatusSchema.safeParse("seller_reported").success).toBe(true);
     expect(DeliveryStatusSchema.safeParse("paid").success).toBe(false);
   });
 });
@@ -225,13 +227,13 @@ describe("DeliverySnapshotSchema", () => {
       DeliverySnapshotSchema.parse({
         ...snapshot,
         provider: "manual",
-        status: "manual",
+        status: "seller_reported",
         providerOrderId: null,
         providerNumber: null,
         carrier: "СДЭК",
         trackNumber: "1234567890",
       }),
-    ).toMatchObject({ provider: "manual", status: "manual" });
+    ).toMatchObject({ provider: "manual", status: "seller_reported" });
     expect(DeliverySnapshotSchema.safeParse({ ...snapshot, provider: "ozon" }).success).toBe(false);
   });
 });

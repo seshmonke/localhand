@@ -1,0 +1,206 @@
+import { randomUUID } from "node:crypto";
+import { cp, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { Pool } from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const testDatabaseUrl = process.env.DATABASE_URL_TEST;
+const describeWithDb = testDatabaseUrl ? describe : describe.skip;
+const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
+
+function assertTestDatabase(connectionString: string): void {
+  const databaseName = decodeURIComponent(new URL(connectionString).pathname);
+  if (!databaseName.includes("_test")) {
+    throw new Error('DATABASE_URL_TEST must point to a database whose name contains "_test"');
+  }
+}
+
+let admin: Pool;
+let databaseName: string;
+let databaseUrl: string;
+let tempMigrations: string;
+
+async function applyPendingLifecycleMigration(pool: Pool): Promise<string> {
+  const files = await readdir(migrationsFolder);
+  const lifecycleFile = files.find((file) => file.startsWith("0007_") && file.endsWith(".sql"));
+  if (!lifecycleFile) {
+    throw new Error("drizzle/0007_*.sql is missing");
+  }
+  const sql = await readFile(join(migrationsFolder, lifecycleFile), "utf8");
+  expect(sql).not.toMatch(/^\s*(INSERT|UPDATE|DELETE)\b/im);
+  expect(sql).not.toMatch(/DEFAULT\s+'(shipped|delivered|seller_reported)'/i);
+  expect(sql).toMatch(/status"::text/);
+  expect(sql).toMatch(/from_status"::text/);
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    for (const statement of sql.split("--> statement-breakpoint")) {
+      if (statement.trim().length > 0) {
+        await client.query(statement);
+      }
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+  return sql;
+}
+
+async function enumLabels(pool: Pool, type: string): Promise<string[]> {
+  const result = await pool.query<{ label: string }>(
+    `SELECT e.enumlabel AS label
+       FROM pg_enum e
+       JOIN pg_type t ON t.oid = e.enumtypid
+      WHERE t.typname = $1
+      ORDER BY e.enumsortorder`,
+    [type],
+  );
+  return result.rows.map((row) => row.label);
+}
+
+describeWithDb("order lifecycle migration 0007 on PG18", () => {
+  beforeAll(async () => {
+    if (!testDatabaseUrl) {
+      return;
+    }
+    assertTestDatabase(testDatabaseUrl);
+    admin = new Pool({ connectionString: testDatabaseUrl });
+    databaseName = `lifecycle_${randomUUID().replaceAll("-", "")}_test`;
+    await admin.query(`CREATE DATABASE "${databaseName}"`);
+    const url = new URL(testDatabaseUrl);
+    url.pathname = `/${databaseName}`;
+    databaseUrl = url.toString();
+
+    // Upgrade a database that already has orders: apply 0000–0006, insert a
+    // paid order, then apply 0007 in one transaction exactly like Drizzle does.
+    tempMigrations = await mkdtemp(join(tmpdir(), "lifecycle-migrations-"));
+    await cp(migrationsFolder, tempMigrations, { recursive: true });
+    const journalPath = join(tempMigrations, "meta", "_journal.json");
+    const journal = JSON.parse(await readFile(journalPath, "utf8")) as {
+      entries: Array<{ idx: number }>;
+    };
+    journal.entries = journal.entries.filter((entry) => entry.idx <= 6);
+    await writeFile(journalPath, JSON.stringify(journal));
+  });
+
+  afterAll(async () => {
+    if (!testDatabaseUrl) {
+      return;
+    }
+    await admin.query(
+      "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()",
+      [databaseName],
+    );
+    await admin.query(`DROP DATABASE IF EXISTS "${databaseName}"`);
+    await admin.end();
+    if (tempMigrations) {
+      await rm(tempMigrations, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps existing orders and adds lifecycle columns, values, events and checks", async () => {
+    const pool = new Pool({ connectionString: databaseUrl });
+    try {
+      await migrate(drizzle(pool), { migrationsFolder: tempMigrations });
+      const user = await pool.query<{ id: number }>(
+        "INSERT INTO users (phone) VALUES ('legacy-test-user') RETURNING id",
+      );
+      const seller = await pool.query<{ id: number }>(
+        "INSERT INTO sellers (display_name) VALUES ('Тестовый продавец') RETURNING id",
+      );
+      const shop = await pool.query<{ id: number }>(
+        "INSERT INTO shops (seller_id, slug, name) VALUES ($1, 'legacy-shop', 'Тестовый магазин') RETURNING id",
+        [seller.rows[0]?.id],
+      );
+      const order = await pool.query<{ id: number }>(
+        `INSERT INTO orders (buyer_user_id, shop_id, status, total_kopecks, buyer_phone, client_checkout_id)
+         VALUES ($1, $2, 'paid', 100000, 'legacy-test-phone', $3) RETURNING id`,
+        [user.rows[0]?.id, shop.rows[0]?.id, randomUUID()],
+      );
+      const orderId = order.rows[0]?.id as number;
+
+      await applyPendingLifecycleMigration(pool);
+
+      expect(await enumLabels(pool, "order_status")).toEqual([
+        "new",
+        "payment_pending",
+        "paid",
+        "shipped",
+        "delivered",
+      ]);
+      expect(await enumLabels(pool, "delivery_status")).toContain("seller_reported");
+
+      const columns = await pool.query<{ column_name: string }>(
+        `SELECT column_name FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name IN ('orders', 'order_status_events', 'order_manual_evidence', 'order_terms_acknowledgments')
+            AND column_name IN ('shipped_at', 'delivered_at', 'from_status', 'to_status', 'actor_role', 'storage_key', 'terms_hash', 'retention_until')`,
+      );
+      expect(columns.rows.map((row) => row.column_name).sort()).toEqual([
+        "actor_role",
+        "delivered_at",
+        "from_status",
+        "retention_until",
+        "shipped_at",
+        "storage_key",
+        "terms_hash",
+        "to_status",
+      ]);
+
+      const constraints = await pool.query<{ conname: string }>(
+        "SELECT conname FROM pg_constraint WHERE conname LIKE 'orders_lifecycle%'",
+      );
+      expect(constraints.rows.map((row) => row.conname)).toEqual(
+        expect.arrayContaining([
+          "orders_lifecycle_timestamps_check",
+          "orders_lifecycle_time_order_check",
+        ]),
+      );
+
+      const legacy = await pool.query<{
+        status: string;
+        shipped_at: Date | null;
+        delivered_at: Date | null;
+      }>("SELECT status, shipped_at, delivered_at FROM orders WHERE id = $1", [orderId]);
+      expect(legacy.rows[0]).toEqual({ status: "paid", shipped_at: null, delivered_at: null });
+
+      await pool.query("UPDATE orders SET status = 'shipped', shipped_at = now() WHERE id = $1", [
+        orderId,
+      ]);
+      const event = await pool.query<{ id: number }>(
+        `INSERT INTO order_status_events (order_id, from_status, to_status, actor_role, actor_user_id)
+         VALUES ($1, 'paid', 'shipped', 'seller', $2) RETURNING id`,
+        [orderId, user.rows[0]?.id],
+      );
+      expect(event.rows[0]?.id).toBeGreaterThan(0);
+
+      await expect(
+        pool.query(
+          `INSERT INTO order_status_events (order_id, from_status, to_status, actor_role, actor_user_id)
+           VALUES ($1, 'paid', 'shipped', 'seller', $2)`,
+          [orderId, user.rows[0]?.id],
+        ),
+      ).rejects.toMatchObject({ code: "23505" });
+      await expect(
+        pool.query(
+          `INSERT INTO order_status_events (order_id, from_status, to_status, actor_role, actor_user_id)
+           VALUES ($1, 'paid', 'delivered', 'seller', $2)`,
+          [orderId, user.rows[0]?.id],
+        ),
+      ).rejects.toMatchObject({ code: "23514" });
+      await expect(
+        pool.query("UPDATE orders SET status = 'delivered' WHERE id = $1", [orderId]),
+      ).rejects.toMatchObject({ code: "23514" });
+    } finally {
+      await pool.end();
+    }
+  });
+});

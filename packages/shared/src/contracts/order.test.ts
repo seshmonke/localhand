@@ -1,16 +1,28 @@
 import { describe, expect, it } from "vitest";
 import {
+  AcknowledgeOrderBodySchema,
   CheckoutResponseSchema,
   CheckoutSchema,
+  ManualEvidenceSchema,
+  ManualEvidenceUploadRequestSchema,
+  ManualEvidenceUploadResponseSchema,
   ORDER_COMMENT_MAX_LENGTH,
   ORDER_ID_MAX,
   ORDER_MAX_ITEMS,
+  ORDER_STATUSES,
   ORDER_TOTAL_MAX_KOPECKS,
   OrderItemSchema,
+  OrderLifecycleErrorCodeSchema,
   OrderListResponseSchema,
   OrderResponseSchema,
+  OrderStatusEventSchema,
+  OrderStatusEventsResponseSchema,
   OrderStatusSchema,
   OrderSummarySchema,
+  PAID_ORDER_STATUSES,
+  REQUIRED_MANUAL_DELIVERY_ACK_SCOPES,
+  TermsAcknowledgmentSchema,
+  isPaidOrderStatus,
 } from "./order.js";
 
 const clientCheckoutId = "6f9619ff-8b86-4d01-b42d-00cf4fc964ff";
@@ -34,6 +46,8 @@ const summary = {
   buyerPhone: testPhone(),
   comment: "Позвонить перед доставкой",
   createdAt: "2026-11-27T10:00:00.000Z",
+  shippedAt: null,
+  deliveredAt: null,
   delivery: null,
   items: [
     {
@@ -46,8 +60,9 @@ const summary = {
 };
 
 describe("OrderStatusSchema", () => {
-  it("accepts the payment-aware order statuses", () => {
-    expect(OrderStatusSchema.options).toEqual(["new", "payment_pending", "paid"]);
+  it("accepts the lifecycle order statuses", () => {
+    expect(ORDER_STATUSES).toEqual(["new", "payment_pending", "paid", "shipped", "delivered"]);
+    expect(OrderStatusSchema.options).toEqual(ORDER_STATUSES);
     for (const status of OrderStatusSchema.options) {
       expect(OrderStatusSchema.parse(status)).toBe(status);
     }
@@ -60,6 +75,17 @@ describe("OrderStatusSchema", () => {
   it("rejects unknown order statuses", () => {
     expect(OrderStatusSchema.safeParse("confirmed").success).toBe(false);
     expect(OrderStatusSchema.safeParse("").success).toBe(false);
+  });
+});
+
+describe("isPaidOrderStatus", () => {
+  it("treats money-received statuses as paid and earlier statuses as not paid", () => {
+    expect(PAID_ORDER_STATUSES).toEqual(["paid", "shipped", "delivered"]);
+    for (const status of PAID_ORDER_STATUSES) {
+      expect(isPaidOrderStatus(status)).toBe(true);
+    }
+    expect(isPaidOrderStatus("new")).toBe(false);
+    expect(isPaidOrderStatus("payment_pending")).toBe(false);
   });
 });
 
@@ -146,10 +172,24 @@ describe("OrderSummarySchema", () => {
     ).toBe(false);
   });
 
-  it("accepts an order in every payment-aware status", () => {
-    for (const status of ["new", "payment_pending", "paid"] as const) {
+  it("accepts an order in every lifecycle status and carries transition times", () => {
+    for (const status of ORDER_STATUSES) {
       expect(OrderSummarySchema.parse({ ...summary, status }).status).toBe(status);
     }
+    const shipped = OrderSummarySchema.parse({
+      ...summary,
+      status: "shipped",
+      shippedAt: "2026-11-28T10:00:00.000Z",
+    });
+    expect(shipped.shippedAt).toBe("2026-11-28T10:00:00.000Z");
+    expect(shipped.deliveredAt).toBeNull();
+    expect(
+      OrderSummarySchema.safeParse({
+        ...summary,
+        status: "shipped",
+        shippedAt: "2026-11-28",
+      }).success,
+    ).toBe(false);
   });
 
   it.each([
@@ -163,6 +203,137 @@ describe("OrderSummarySchema", () => {
     { ...summary, items: [{ ...summary.items[0], productId: null, name: "" }] },
   ])("rejects invalid order %#", (input) => {
     expect(OrderSummarySchema.safeParse(input).success).toBe(false);
+  });
+});
+
+const statusEvent = {
+  fromStatus: "paid",
+  toStatus: "shipped",
+  actorRole: "seller",
+  occurredAt: "2026-11-28T10:00:00.000Z",
+};
+
+const sha256 = "a".repeat(64);
+const acknowledgment = {
+  party: "buyer",
+  scope: "platform_role",
+  termsVersion: "2026-11-30",
+  termsHash: sha256,
+  returnPolicyVersion: null,
+  acknowledgedAt: "2026-11-30T10:00:00.000Z",
+};
+
+describe("order status events contract", () => {
+  it("returns only the public transition fields", () => {
+    expect(OrderStatusEventSchema.parse(statusEvent)).toEqual(statusEvent);
+    const parsed = OrderStatusEventSchema.parse({ ...statusEvent, actorUserId: 7, track: "x" });
+    expect(Object.keys(parsed)).toEqual(["fromStatus", "toStatus", "actorRole", "occurredAt"]);
+    expect(OrderStatusEventsResponseSchema.parse({ events: [statusEvent] })).toEqual({
+      events: [statusEvent],
+    });
+  });
+
+  it("rejects unknown roles, statuses and more than 50 events", () => {
+    expect(OrderStatusEventSchema.safeParse({ ...statusEvent, actorRole: "admin" }).success).toBe(
+      false,
+    );
+    expect(OrderStatusEventSchema.safeParse({ ...statusEvent, toStatus: "canceled" }).success).toBe(
+      false,
+    );
+    expect(
+      OrderStatusEventsResponseSchema.safeParse({
+        events: Array.from({ length: 51 }, () => statusEvent),
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("manual evidence contract", () => {
+  it("accepts a private file reference and rejects malformed hashes", () => {
+    const evidence = {
+      type: "receipt",
+      ref: "manual-evidence/7/8",
+      sha256,
+      storageKey: "manual-evidence/7/8",
+    };
+    expect(ManualEvidenceSchema.parse(evidence)).toEqual(evidence);
+    expect(ManualEvidenceSchema.safeParse({ ...evidence, sha256: "A".repeat(64) }).success).toBe(
+      false,
+    );
+    expect(ManualEvidenceSchema.safeParse({ ...evidence, type: "video" }).success).toBe(false);
+    expect(ManualEvidenceSchema.safeParse({ ...evidence, ref: "a\u0000b" }).success).toBe(false);
+  });
+
+  it("requires a supported upload type, size and https URL", () => {
+    const request = { type: "photo", contentType: "image/png", sizeBytes: 1024 };
+    expect(ManualEvidenceUploadRequestSchema.parse(request)).toEqual(request);
+    expect(
+      ManualEvidenceUploadRequestSchema.safeParse({ ...request, contentType: "text/html" }).success,
+    ).toBe(false);
+    expect(ManualEvidenceUploadRequestSchema.safeParse({ ...request, sizeBytes: 0 }).success).toBe(
+      false,
+    );
+    const response = {
+      storageKey: "manual-evidence/7/8",
+      uploadUrl: "https://s3.example/presigned",
+      expiresAt: "2026-11-30T10:10:00.000Z",
+    };
+    expect(ManualEvidenceUploadResponseSchema.parse(response)).toEqual(response);
+    expect(
+      ManualEvidenceUploadResponseSchema.safeParse({ ...response, uploadUrl: "javascript:x" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("terms acknowledgment contract", () => {
+  it("keeps version/hash/timestamp without PII and requires three manual scopes", () => {
+    expect(REQUIRED_MANUAL_DELIVERY_ACK_SCOPES).toEqual([
+      "platform_role",
+      "seller_terms",
+      "pii_transfer",
+    ]);
+    expect(TermsAcknowledgmentSchema.parse(acknowledgment)).toEqual(acknowledgment);
+    expect(TermsAcknowledgmentSchema.safeParse({ ...acknowledgment, party: "admin" }).success).toBe(
+      false,
+    );
+    expect(
+      TermsAcknowledgmentSchema.safeParse({ ...acknowledgment, termsHash: "short" }).success,
+    ).toBe(false);
+  });
+
+  it("strictly rejects a client-supplied order status", () => {
+    const body = {
+      scope: "seller_terms",
+      termsVersion: "2026-11-30",
+      termsHash: sha256,
+      acknowledged: true,
+      status: "delivered",
+    };
+    expect(AcknowledgeOrderBodySchema.safeParse(body).success).toBe(false);
+    expect(
+      AcknowledgeOrderBodySchema.parse({
+        scope: body.scope,
+        termsVersion: body.termsVersion,
+        termsHash: body.termsHash,
+        acknowledged: true,
+      }).acknowledged,
+    ).toBe(true);
+  });
+});
+
+describe("order lifecycle errors contract", () => {
+  it("names the lifecycle-specific errors", () => {
+    for (const code of [
+      "manual_evidence_required",
+      "manual_evidence_invalid",
+      "acknowledgment_required",
+      "evidence_not_found",
+      "invalid_order_transition",
+    ]) {
+      expect(OrderLifecycleErrorCodeSchema.parse(code)).toBe(code);
+    }
+    expect(OrderLifecycleErrorCodeSchema.safeParse("payment_requires_review").success).toBe(false);
   });
 });
 

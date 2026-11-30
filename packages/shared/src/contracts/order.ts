@@ -42,15 +42,168 @@ export const CheckoutSchema = z.object({
   delivery: DeliveryCheckoutSchema.optional(),
 });
 
-export const ORDER_STATUSES = ["new", "payment_pending", "paid"] as const;
+export const ORDER_STATUSES = ["new", "payment_pending", "paid", "shipped", "delivered"] as const;
 
 export const OrderStatusSchema = z.enum(ORDER_STATUSES);
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+/**
+ * Money is received for `paid` and every later lifecycle status. Use this
+ * helper instead of `status === "paid"` for payment gates: `paid` is terminal
+ * for payments, not for the order.
+ */
+export const PAID_ORDER_STATUSES = ["paid", "shipped", "delivered"] as const;
+export type PaidOrderStatus = (typeof PAID_ORDER_STATUSES)[number];
+
+export function isPaidOrderStatus(status: OrderStatus): status is PaidOrderStatus {
+  return (PAID_ORDER_STATUSES as readonly OrderStatus[]).includes(status);
+}
+
+export const ORDER_ACTOR_ROLES = ["buyer", "seller"] as const;
+export const OrderActorRoleSchema = z.enum(ORDER_ACTOR_ROLES);
+export type OrderActorRole = z.infer<typeof OrderActorRoleSchema>;
+
+export const ORDER_STATUS_EVENTS_MAX = 50;
+
+/** Public history row: actorUserId, PII and track never leave the database. */
+export const OrderStatusEventSchema = z.object({
+  fromStatus: OrderStatusSchema,
+  toStatus: OrderStatusSchema,
+  actorRole: OrderActorRoleSchema,
+  occurredAt: z.iso.datetime({ offset: true }),
+});
+export type OrderStatusEvent = z.infer<typeof OrderStatusEventSchema>;
+
+export const OrderStatusEventsResponseSchema = z.object({
+  events: z.array(OrderStatusEventSchema).max(ORDER_STATUS_EVENTS_MAX),
+});
+export type OrderStatusEventsResponse = z.infer<typeof OrderStatusEventsResponseSchema>;
+
+const SHA256_HEX_PATTERN = /^[0-9a-f]{64}$/;
+export const Sha256HexSchema = z.string().regex(SHA256_HEX_PATTERN, { message: "sha256_hex" });
+
+const BoundedText = (max: number) =>
+  z.string().trim().min(1).max(max).refine(hasNoNulByte, NUL_BYTE_MESSAGE);
+
+export const MANUAL_EVIDENCE_REF_MAX_LENGTH = 512;
+export const MANUAL_EVIDENCE_STORAGE_KEY_MAX_LENGTH = 512;
+export const MANUAL_EVIDENCE_FILE_MAX_BYTES = 10 * 1024 * 1024;
+export const MANUAL_EVIDENCE_TYPES = ["track", "receipt", "photo", "handover_code"] as const;
+export const ManualEvidenceTypeSchema = z.enum(MANUAL_EVIDENCE_TYPES);
+export type ManualEvidenceType = z.infer<typeof ManualEvidenceTypeSchema>;
+
+export const ManualEvidenceSchema = z.object({
+  type: ManualEvidenceTypeSchema,
+  ref: BoundedText(MANUAL_EVIDENCE_REF_MAX_LENGTH),
+  sha256: Sha256HexSchema,
+  storageKey: BoundedText(MANUAL_EVIDENCE_STORAGE_KEY_MAX_LENGTH).optional(),
+});
+export type ManualEvidence = z.infer<typeof ManualEvidenceSchema>;
+
+export const ORDER_ACK_SCOPES = [
+  "platform_role",
+  "seller_terms",
+  "pii_transfer",
+  "return_policy",
+  "manual_delivery",
+] as const;
+export const OrderAckScopeSchema = z.enum(ORDER_ACK_SCOPES);
+export type OrderAckScope = z.infer<typeof OrderAckScopeSchema>;
+
+/** Three unchecked scopes are required before a manual order can be delivered. */
+export const REQUIRED_MANUAL_DELIVERY_ACK_SCOPES = [
+  "platform_role",
+  "seller_terms",
+  "pii_transfer",
+] as const;
+
+export const TERMS_VERSION_MAX_LENGTH = 64;
+
+export const TermsAcknowledgmentSchema = z.object({
+  party: OrderActorRoleSchema,
+  scope: OrderAckScopeSchema,
+  termsVersion: BoundedText(TERMS_VERSION_MAX_LENGTH),
+  termsHash: Sha256HexSchema,
+  returnPolicyVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).nullable(),
+  acknowledgedAt: z.iso.datetime({ offset: true }),
+});
+export type TermsAcknowledgment = z.infer<typeof TermsAcknowledgmentSchema>;
+
+export const AcknowledgeOrderBodySchema = z
+  .object({
+    scope: OrderAckScopeSchema,
+    termsVersion: BoundedText(TERMS_VERSION_MAX_LENGTH),
+    termsHash: Sha256HexSchema,
+    returnPolicyVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),
+    acknowledged: z.literal(true),
+  })
+  .strict();
+export type AcknowledgeOrderBody = z.infer<typeof AcknowledgeOrderBodySchema>;
+
+export const AcknowledgeOrderResponseSchema = z.object({
+  acknowledgment: TermsAcknowledgmentSchema,
+});
+export type AcknowledgeOrderResponse = z.infer<typeof AcknowledgeOrderResponseSchema>;
+
+export const MANUAL_EVIDENCE_FILE_TYPES = ["receipt", "photo"] as const;
+export const ManualEvidenceFileTypeSchema = z.enum(MANUAL_EVIDENCE_FILE_TYPES);
+export const MANUAL_EVIDENCE_CONTENT_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "application/pdf",
+] as const;
+
+/** Upload-url is a strict request: the server derives the key, never the client. */
+export const ManualEvidenceUploadRequestSchema = z
+  .object({
+    type: ManualEvidenceFileTypeSchema,
+    contentType: z.enum(MANUAL_EVIDENCE_CONTENT_TYPES),
+    sizeBytes: z.number().int().positive().max(MANUAL_EVIDENCE_FILE_MAX_BYTES),
+  })
+  .strict();
+export type ManualEvidenceUploadRequest = z.infer<typeof ManualEvidenceUploadRequestSchema>;
+
+const HttpUrlSchema = z.url().refine((value) => /^https?:\/\//i.test(value), {
+  message: "http_url",
+});
+
+export const ManualEvidenceUploadResponseSchema = z.object({
+  storageKey: BoundedText(MANUAL_EVIDENCE_STORAGE_KEY_MAX_LENGTH),
+  uploadUrl: HttpUrlSchema,
+  expiresAt: z.iso.datetime({ offset: true }),
+});
+export type ManualEvidenceUploadResponse = z.infer<typeof ManualEvidenceUploadResponseSchema>;
+
+export const ORDER_LIFECYCLE_ERROR_CODES = [
+  "invalid_request",
+  "unauthorized",
+  "not_found",
+  "rate_limited",
+  "order_not_paid",
+  "shipment_required",
+  "delivery_not_in_transit",
+  "order_not_shipped",
+  "delivery_not_delivered",
+  "buyer_confirm_unavailable",
+  "manual_evidence_required",
+  "manual_evidence_invalid",
+  "manual_evidence_files_disabled",
+  "acknowledgment_required",
+  "evidence_not_found",
+  "invalid_order_transition",
+  "track_mismatch",
+] as const;
+export const OrderLifecycleErrorCodeSchema = z.enum(ORDER_LIFECYCLE_ERROR_CODES);
+export const OrderLifecycleErrorSchema = z.object({ error: OrderLifecycleErrorCodeSchema });
+export type OrderLifecycleErrorCode = z.infer<typeof OrderLifecycleErrorCodeSchema>;
 
 /**
  * Checkout always creates `new`. `payment_pending` appears while a payment is
- * waiting for provider confirmation; `paid` is terminal. The payment status
- * `manual_review` is a badge on the payment, never an order status. Copy for
- * these statuses lives in the web catalog, not in shared (ADR 0006).
+ * waiting for provider confirmation; `paid` means money received; `shipped`
+ * and `delivered` are supplier/buyer-confirmed lifecycle transitions. The
+ * payment status `manual_review` is a badge on the payment, never an order
+ * status. Copy for these statuses lives in the web catalog, not in shared
+ * (ADR 0006).
  */
 export const OrderItemSchema = z.object({
   productId: z.number().int().positive().max(ORDER_ID_MAX).nullable(),
@@ -67,6 +220,8 @@ export const OrderSummarySchema = z.object({
   buyerPhone: z.string().regex(/^\+7\d{10}$/),
   comment: z.string().max(ORDER_COMMENT_MAX_LENGTH).nullable(),
   createdAt: z.iso.datetime({ offset: true }),
+  shippedAt: z.iso.datetime({ offset: true }).nullable(),
+  deliveredAt: z.iso.datetime({ offset: true }).nullable(),
   delivery: DeliverySnapshotSchema.nullable(),
   items: z.array(OrderItemSchema).min(1),
 });
@@ -85,7 +240,6 @@ export const OrderResponseSchema = z.object({
 
 export type CheckoutItem = z.infer<typeof CheckoutItemSchema>;
 export type Checkout = z.infer<typeof CheckoutSchema>;
-export type OrderStatus = z.infer<typeof OrderStatusSchema>;
 export type OrderItem = z.infer<typeof OrderItemSchema>;
 export type OrderSummary = z.infer<typeof OrderSummarySchema>;
 export type CheckoutResponse = z.infer<typeof CheckoutResponseSchema>;

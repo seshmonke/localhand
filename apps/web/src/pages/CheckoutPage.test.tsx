@@ -107,6 +107,8 @@ function orderFor(item: CartItem, id = 101): OrderSummary {
     buyerPhone: demoUser.phone,
     comment: null,
     createdAt,
+    shippedAt: null,
+    deliveredAt: null,
     delivery: null,
     items: [
       {

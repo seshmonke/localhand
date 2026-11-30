@@ -61,6 +61,7 @@ describe("DeliverySummaryCard", () => {
       quoted: "Ожидает отправки",
       created: "Отправление создано",
       in_transit: "В пути",
+      seller_reported: "Продавец сообщил об отправке",
       delivered: "Доставлено",
       canceled: "Отменено",
       manual: "Ручной трек",

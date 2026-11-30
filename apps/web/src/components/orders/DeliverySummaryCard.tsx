@@ -13,6 +13,7 @@ export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
   quoted: t("delivery.status.quoted"),
   created: t("delivery.status.created"),
   in_transit: t("delivery.status.inTransit"),
+  seller_reported: t("delivery.status.sellerReported"),
   delivered: t("delivery.status.delivered"),
   canceled: t("delivery.status.canceled"),
   manual: t("delivery.status.manual"),

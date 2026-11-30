@@ -35,6 +35,8 @@ const order: OrderSummary = {
   buyerPhone: demoUser.phone,
   comment: "Позвоните после 18:00",
   createdAt,
+  shippedAt: null,
+  deliveredAt: null,
   delivery: null,
   items: [
     {
