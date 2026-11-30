@@ -11,8 +11,8 @@
   review** — ветка `task/S5-1a-a2-runtime-v2` от fixed A1.
 - A1: схема/`0007`, shared-контракты статусов/event/evidence/ack/errors,
   read-path `shippedAt`/`deliveredAt`, compile-only web mapping. API 398.
-- A2v2: state/property, files gate, audit `RETURNING`/abort, payments
-  `isPaidOrderStatus`, late webhook; + runtime commit `9cc4604` на A1 `2fc61b1`.
+- A2v2: PR #117, state/property, files gate, audit `RETURNING`/abort,
+  payments `isPaidOrderStatus`, late webhook; runtime `9cc4604` на A1.
 - Проверки A2v2: `pnpm verify` 0; API **417** (48 files), web 287, shared 170,
   i18n 4, 0 skipped; A2v2 migration/audit/payments DB зелёные.
 - Текст: production strings для `shipped`/`delivered`/`seller_reported`
