@@ -9,15 +9,18 @@
 ## Сейчас
 
 - Phase: BUILDING
-- Sprint: 5
+- Sprint: 5 · cycle 1
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.1/Q1.2; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: 08 lifecycle spec review + 11 cancel/refund design; AI plan
-  #110 review; then 08 code, 09, Q1.1/Q1.2.
-- WIP: 4 (08/11 spec, AI plan, plan #113, research #113).
-- Active tasks: S5-1a (08 spec), S5-1b (11 design), S5-5 (AI plan #110), S5-PLAN (#113).
-- Blocked: DPA Selectel/live AI; live-ключи/юрпакет/деплой — owner-гейты.
+- Next gate: 08 B API (ship/deliver/ack/evidence/events) review+merge →
+  C UI → D e2e → archive 08 → PR 11.
+- WIP: 2 (S5-1a 08 code, S5-1b 11 spec waiting 08 archive).
+- Active tasks: S5-1a (08 code), S5-1b (11 spec), S5-6 (legal kickoff).
+- Blocked: DPA Selectel/live AI; lawyer/ToS/retention; live-ключи/деплой —
+  owner-гейты.
+- Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
+  [methodologies](../docs/quality/methodologies.md) §2.
 
 ## Начни здесь (5–6 ссылок)
 
@@ -25,8 +28,8 @@
 2. [board.json](board.json) — задачи, owner, PR, статус.
 3. [sprint.md](sprints/5/sprint.md) — Goal, PBI, trace, гейты.
 4. [Sprint 5 plan](../docs/tasks/05-mvp-foundation.md) — PBI, cycles, gates.
-5. [AI plan #110](https://github.com/seshmonke/localhand/pull/110) — ADR/OpenSpec/threat/eval.
-6. [ADR 0007 (PR #110)](https://github.com/seshmonke/localhand/pull/110) — AI agent.
+5. [08-order-lifecycle](../openspec/changes/08-order-lifecycle/) — spec/design/tasks.
+6. [ADR 0007](../docs/stack/adr/0007-ai-agent.md) — AI agent.
 
 ## Вопрос → файл
 
@@ -34,8 +37,8 @@
 |---|---|
 | Где я и какая фаза? | [state.json](state.json) |
 | Какая задача, owner, PR? | [board.json](board.json), [sprint](sprints/5/sprint.md) |
-| Что меняется? | [Sprint 5 plan](../docs/tasks/05-mvp-foundation.md), [ADR 0007 (PR #110)](https://github.com/seshmonke/localhand/pull/110), `openspec/changes/` |
-| Где evidence? | `sprints/5/tasks/`, `.scrum/reviews/110-113` |
+| Что меняется? | [Sprint 5 plan](../docs/tasks/05-mvp-foundation.md), [08](../openspec/changes/08-order-lifecycle/), [11](../openspec/changes/11-order-cancel-refund/), [ADR 0007](../docs/stack/adr/0007-ai-agent.md) |
+| Где evidence? | `sprints/5/tasks/`, `.scrum/reviews/` |
 | Что было раньше? | `sprints/4/`, `sprints/3/`, `openspec/changes/archive/` |
 | Что считается Done? | [DoD](../docs/quality/dod.md) |
 

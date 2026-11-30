@@ -16,12 +16,12 @@ prod risk.
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #112 | review |
-| S5-1b Cancel/refund | 11-order-cancel-refund | Architect | #112 | review |
+| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119 | in_progress (B API) |
+| S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |
 | S5-2 Orders pagination | 09-orders-pagination | scrum-worker | — | pending |
 | S5-3 Q1.1 TDD/ATDD | No spec change | QA (SM consultant) | — | pending |
 | S5-4 Q1.2 Contract tests | No spec change | Backend (Frontend consultant) | — | pending |
-| S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect (roles consultants) | #110 | review |
+| S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect (roles consultants) | #110 | merged |
 | S5-6 Legal kickoff | No spec change | SM (Legal consultant) | — | pending |
 | S5-7 Text review W3 | No spec change | Copywriter | — | pending |
 | S5-8 Hardening debt | No spec change | QA (Architect consultant) | — | pending |
@@ -31,10 +31,10 @@ Tier: S5-1a T2, S5-1b T2, S5-2 T1, S5-3 T0, S5-4 T1, S5-5 T0, S5-6 T0, S5-7 T0, 
 ## Cycles
 
 1. Planning + 08 spec (done) + AI research/council (done).
-2. 08 code + 11 split/spec review.
-3. 09 + Q1.1 + 11 owner decisions.
+2. 08 code A1/A2 (done) + B API + 11 split/spec review (done).
+3. 08 C UI/D e2e; 09 + Q1.1 + 11 owner decisions.
 4. Q1.2 + AI proposal review + legal.
-5. 08/11 merge + W3 + S5-8.
+5. 08 archive + 11 PR/merge + W3 + S5-8.
 6. Close.
 
 ## Gates
