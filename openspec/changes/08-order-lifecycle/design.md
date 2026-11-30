@@ -95,7 +95,7 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 
 | Method | Path                                            | Actor                  | Body                                                                                | Success                                | Errors              |
 | ------ | ----------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------- | -------------------------------------- | ------------------- |
-| `POST` | `/seller/orders/:id/ship`                       | seller своего магазина | пустой                                                                              | `200 {order}`                          | 400/401/404/409/429 |
+| `POST` | `/seller/orders/:id/ship`                       | seller своего магазина | `{trackNumber}`                                                                     | `200 {order}`                          | 400/401/404/409/429 |
 | `POST` | `/orders/:id/deliver`                           | buyer своего заказа    | пустой                                                                              | `200 {order}`                          | 400/401/404/409/429 |
 | `POST` | `/seller/orders/:id/deliver`                    | seller своего магазина | `evidenceType/evidenceRef/evidenceSha256/sellerAcknowledged/termsVersion/termsHash` | `200 {order}`                          | 400/401/404/409/429 |
 | `POST` | `/orders/:id/acknowledge`                       | buyer своего заказа    | `{scope,termsVersion,termsHash,returnPolicyVersion?,acknowledged:true}`             | `200 {ack}`                            | 400/401/404/409/429 |
@@ -335,11 +335,10 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   payments/order payment-переходы. Отдельный invariant-тест.
 - `seller_reported` — только manual; CDEK `created` не используется как
   manual evidence. Новых провайдеров/полей трека нет.
-- Manual ship **без evidence** (только track) — 200, delivery
-  `seller_reported`, order `shipped`; ship **с evidence** — тоже
-  `seller_reported`, evidence сохранён. Только deliver требует
-  evidence/ack; deliver без них — 409, delivery остаётся
-  `seller_reported`.
+- Manual ship — только `{trackNumber}` (body), без evidence: 200,
+  delivery `seller_reported`, order `shipped`; evidence/ack не
+  принимаются на ship. Только deliver требует evidence/ack; deliver без
+  них — 409, delivery остаётся `seller_reported`.
 
 ### Payments integration
 
@@ -391,10 +390,9 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   Seller acknowledgment: данные, срок, памятка, ПДн, ЗоЗПП.
 - Seller terms: не ниже 7 дней/3 месяца/10 дней; брак — seller; можно
   лучше, нельзя хуже; «возврат по решению продавца» запрещён.
-- Seller ack timing: обязателен при включении manual/seller-managed
-  delivery и подтверждается в deliver body (`sellerAcknowledged`,
-  текущие `termsVersion/hash`); при смене версии — re-ack. Buyer ack
-  обязателен до deliver; старый/чужой ack → 409.
+- Seller ack timing: **только в deliver body** (`sellerAcknowledged`,
+  текущие `termsVersion/hash`); отдельного enable-ack нет. При смене
+  версии — re-ack. Buyer ack обязателен до deliver; старый/чужой ack → 409.
 - Legal source/review: terms/ack version/hash сохраняются; точные
   формулировки — legal review OPEN (owner/legal), research 114 — не
   финальная оферта/не юрконсультация; blanket disclaimer запрещён.

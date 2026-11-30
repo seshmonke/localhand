@@ -22,9 +22,11 @@ Tier: **T2** — критические переходы заказов, authz, 
 - Manual delivery: продавец — сторона/организатор, платформа не
   перевозчик/не сторона, деньги напрямую; seller terms не ниже закона,
   buyer/seller acknowledgments, dispute; без blanket disclaimer.
-- API: `POST /seller/orders/:id/ship`,
-  `POST /orders/:id/deliver`, `POST /seller/orders/:id/deliver`;
-  `GET /orders/:id/events`, `GET /seller/orders/:id/events`.
+- API: `POST /seller/orders/:id/ship` `{trackNumber}`,
+  `POST /orders/:id/deliver`, `POST /seller/orders/:id/deliver`
+  (evidence/ack), `POST /orders/:id/acknowledge`,
+  `POST /seller/orders/:id/manual-evidence/upload-url`,
+  `GET .../manual-evidence`, `GET .../events`.
 - Аудит: `order_status_events` — кто/когда/из какого статуса; событие
   пишется в одной транзакции с переходом; повтор идемпотентен.
 - Схема `0007`: значения enum `order_status`/`delivery_status`,

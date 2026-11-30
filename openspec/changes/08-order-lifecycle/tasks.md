@@ -87,16 +87,17 @@ worker-PR после review этой спеки; в spec-PR ни один код
 
 - [ ] B1 RED: API/DB-тесты падают на ship/deliver/events, authz,
       replay, 409/429/no-store.
-- [ ] B2 `POST /seller/orders/:id/ship`: scoped authz → advisory lock
-      `order:{id}` (тот же, что payments) → `FOR UPDATE` → guard
-      `paid`+handoff (CDEK `in_transit`/`delivered` или manual track;
-      `created` → 409 `delivery_not_in_transit`) → conditional update →
-      событие; replay 200.
+- [ ] B2 `POST /seller/orders/:id/ship` body `{trackNumber}`: scoped
+      authz → advisory lock `order:{id}` (тот же, что payments) →
+      `FOR UPDATE` → guard `paid`+handoff (CDEK `in_transit`/`delivered`
+      или manual track; `created` → 409 `delivery_not_in_transit`;
+      evidence/ack в body → 400) → conditional update → событие;
+      replay 200.
 - [ ] B2a Manual ship: order-lock → `FOR UPDATE` order/delivery →
-      track-only 200 (`seller_reported`) или evidence 200 (evidence
-      saved); delivery `manual→seller_reported` + `delivery_events` +
-      order ship/event в одной транзакции; delivery service owner,
-      CDEK не вызывается.
+      `{trackNumber}` 200 (`seller_reported`); delivery
+      `manual→seller_reported` + `delivery_events` + order ship/event в
+      одной транзакции; delivery service owner, CDEK не вызывается;
+      evidence на ship не принимается.
 - [ ] B3 `POST /orders/:id/deliver` (buyer) и
       `POST /seller/orders/:id/deliver` (seller): buyer — только
       delivery с трекингом `delivered`, иначе `delivery_not_delivered`/

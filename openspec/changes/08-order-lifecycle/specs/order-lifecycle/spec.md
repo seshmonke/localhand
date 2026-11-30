@@ -216,12 +216,6 @@ acknowledgments для manual delivered; без evidence статус
 - **THEN** 200, delivery `seller_reported`, order `shipped`; UI
   «Продавец сообщил об отправке»; delivered не ставится
 
-#### Scenario: Manual ship с evidence
-
-- **WHEN** seller отправляет manual-заказ `paid` с track и evidence
-- **THEN** 200, delivery `seller_reported`, evidence сохранён; order
-  `shipped`; delivered не ставится
-
 #### Scenario: Deliver без evidence/ack
 
 - **WHEN** seller подтверждает delivered без evidence/buyer ack
