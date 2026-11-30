@@ -181,3 +181,5 @@
 {"ts":"2026-11-30T16:20:00Z","type":"task_started","sprint":5,"task":"S5-1a-B2","scope":"08_lifecycle_evidence_ack_s3"}
 {"ts":"2026-11-30T17:42:11Z","type":"merge","sprint":5,"task":"S5-1a-B2","pr":122,"merge_commit":"1280123","scope":"08_lifecycle_evidence_ack_s3","status":"done"}
 {"ts":"2026-11-30T17:45:00Z","type":"task_started","sprint":5,"task":"S5-c-a","scope":"08_lifecycle_ui_read"}
+{"ts":"2026-11-30T18:48:11Z","type":"merge","sprint":5,"task":"S5-c-a","pr":123,"merge_commit":"661335a","scope":"08_lifecycle_ui_read","status":"done"}
+{"ts":"2026-11-30T18:50:00Z","type":"task_started","sprint":5,"task":"S5-c-b1","scope":"08_lifecycle_buyer_actions"}

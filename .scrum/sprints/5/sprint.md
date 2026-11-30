@@ -33,7 +33,7 @@ Tier: S5-1a T2, S5-1b T2, S5-2 T1, S5-3 T0, S5-4 T1, S5-5 T0, S5-6 T0, S5-7 T0, 
 ## Cycles
 
 1. Planning + 08 spec (done) + AI research/council (done).
-2. 08 code A1/A2 + B1/B2 (done) + C UI read + 11 split/spec review (done).
+2. 08 code A1/A2 + B1/B2 + C-A (done) + C-B1 review + 11 split/spec review (done).
 3. 08 C UI/D e2e; 09 + Q1.1 + 11 owner decisions.
 4. Q1.2 + AI proposal review + legal.
 5. 08 archive + 11 PR/merge + W3 + S5-8.
