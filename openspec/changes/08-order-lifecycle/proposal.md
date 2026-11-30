@@ -37,7 +37,7 @@ Tier: **T2** — критические переходы заказов, authz, 
 
 Отмена, возврат и refund в этот change не входят: владелец 30.11.2026
 решил вынести full cancel/refund в отдельный change
-`11-order-cancel-refund`; 08 остаётся lifecycle до `delivered`.
+отдельный change (не в #112); 08 остаётся lifecycle до `delivered`.
 
 ## Capabilities
 
@@ -73,7 +73,7 @@ lifecycle читает delivery как evidence отправки/доставк�
 ## Non-goals
 
 - Отмена/возврат/refund, `canceled`/`refunded`, споры, обратная
-  логистика — change `11-order-cancel-refund`.
+  логистика — отдельный change (не в #112).
 - Автоматическое завершение заказа по вебхуку CDEK или созданию
   отправления.
 - Новые перевозчики, новые внешние вызовы, выплаты продавцу.
@@ -94,7 +94,7 @@ PII/трек не в логах; `openspec validate 08-order-lifecycle --strict`
 ## References
 
 - `.scrum/sprints/5/tasks/S5-1-spec/brief.md`
-- отдельная ветка `task/11-order-cancel-refund` — full cancel/refund;
+- отдельная ветка (не в #112) — full cancel/refund;
   в #112 её нет
 - `openspec/specs/checkout-orders/spec.md`,
   `openspec/specs/payments/spec.md`, `openspec/specs/delivery/spec.md`

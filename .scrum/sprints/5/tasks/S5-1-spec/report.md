@@ -15,7 +15,7 @@
 ## Итог
 
 - PR **#112** содержит **только 08**; 11 вынесен в отдельную ветку
-  `task/11-order-cancel-refund`, PR 11 не открывается до merge 08.
+  отдельная ветка (не в #112), PR не открывается до merge 08.
 - 08: buyer confirm только после CDEK `DELIVERED`; manual завершает
   продавец; manual deliver — self-attestation с owner guard, не
   fraud-митигация.
@@ -52,7 +52,8 @@
 | P1/P2 | state gap: CDEK DELIVERED/вебхук | R2 scenario: delivery `delivered`, заказ остаётся `shipped`, событие не создаётся; завершение — buyer/seller |
 | P2 | rollback + unique event silent | A5 insert `RETURNING`/abort; A7 export+delete events; D1 reset→re-ship test |
 | P2 | a11y disabled/history | `aria-disabled`+`aria-describedby` hint, `<ol>/<time>`, a11y tests |
-| P3 | rate/FK/strict/self-purchase/CDEK created/lifecycle-money | 60/min history, strict body, FK/retention, self-purchase test, CDEK `created` evidence, lifecycle не трогает деньги |
+| P3 | rate/FK/strict/self-purchase/CDEK created/lifecycle-money | JWT `user.id` keyGenerator без IP fallback; 60/min history; strict body; self-purchase test; CDEK `created` не handoff → 409; lifecycle не трогает деньги |
+| P3 | retention/erasure/audit FK | A7a: срок audit/orders — owner/legal; erasure PII не удаляет audit; `actor_user_id` restrict/no cascade; owner OPEN |
 | split | one capability one active change | 11 удалён из #112; отдельная ветка; PR 11 после merge 08 |
 | ADR | 0007 занят | 08 — ADR 0008 (tasks D6) |
 
@@ -67,7 +68,9 @@
 
 1. Manual seller deliver guard — delay/evidence; сейчас self-attestation
    + track; owner decision OPEN.
-2. Cancel/refund — отдельная ветка `task/11-order-cancel-refund`, не
+2. Cancel/refund — отдельная ветка (не в #112), не
    входит в #112; owner decisions 11 открыты.
 3. `paid`/`shipped`/`delivered` платёжный гейт должен быть обновлён в
    коде PR A/B, не только в тексте.
+4. Retention/erasure/audit FK policy — owner/legal: срок хранения,
+   анонимизация, запрет cascade; A7a OPEN.

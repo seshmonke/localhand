@@ -11,20 +11,29 @@
 ### Requirement: Отправка заказа продавцом
 
 Система SHALL переводить заказ из `paid` в `shipped` только по действию
-продавца этого магазина и только при наличии трека или отправления.
+продавца этого магазина и только при подтверждённом handoff: CDEK
+`in_transit`/`delivered` или manual `trackNumber`.
 
 #### Scenario: Успешная отправка
 
-- **WHEN** продавец своего оплаченного заказа с треком или
-  CDEK-отправлением отправляет `POST /seller/orders/:id/ship`
+- **WHEN** продавец своего оплаченного заказа с CDEK delivery
+  `in_transit`/`delivered` или manual `trackNumber` отправляет
+  `POST /seller/orders/:id/ship`
 - **THEN** система возвращает 200, ставит заказу `shipped`,
   заполняет `shippedAt` и сохраняет событие `paid → shipped` с ролью
   `seller`
 
+#### Scenario: CDEK created — не handoff
+
+- **WHEN** продавец отправляет `paid` заказ, а CDEK delivery только
+  `created` (`providerOrderId` есть, движения нет)
+- **THEN** система возвращает 409 `delivery_not_in_transit`, оставляет
+  `paid`; ship — после `in_transit`/reconcile или manual track
+
 #### Scenario: Нет трека
 
 - **WHEN** продавец отправляет заказ из `paid`, у которого delivery
-  `quoted` или нет `providerOrderId`/`trackNumber`
+  `quoted` или нет manual `trackNumber`/подтверждённого CDEK handoff
 - **THEN** система возвращает 409 `shipment_required`, оставляет статус
   `paid` и не создаёт событие
 
@@ -134,7 +143,7 @@
 
 Система SHALL отклонять переходы, которые пропускают шаг, идут назад
 или выходят из `delivered` в lifecycle 08, и не принимать статус от
-клиента; cancel/refund-переходы — change `11`.
+клиента; cancel/refund-переходы — отдельный change (не в #112).
 
 #### Scenario: Обратный переход
 

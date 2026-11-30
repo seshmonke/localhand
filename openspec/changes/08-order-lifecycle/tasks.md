@@ -16,7 +16,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [x] 0.4 TDD-трассировка AC→RED-тест: state/API/DB/UI/e2e перечислены в
       D1–D5.
 - [x] 0.5 Owner decision 30.11.2026: full cancel/refund — отдельный
-      change `11-order-cancel-refund`; 08 ссылается на него, не
+      отдельный change (не в #112); 08 ссылается на него, не
       раздувается. Buyer confirm — только после CDEK `DELIVERED`;
       manual завершает продавец.
 
@@ -58,6 +58,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
       lifecycle-событий этих заказов**, только ops/owner; enum-значения
       не удаляются. Тест reset→re-ship: ровно одно новое событие; без
       cleanup — abort/409, не silent.
+- [ ] A7a Retention/erasure/audit FK policy: срок audit/orders —
+      owner/legal; erasure PII не удаляет audit; `actor_user_id`
+      restrict, no cascade; runbook/ADR. Owner decision OPEN.
 - [ ] A8 `pnpm verify`; PR A evidence; размер code+tests ≤ 1000 или
       split.
 
@@ -67,7 +70,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
       replay, 409/429/no-store.
 - [ ] B2 `POST /seller/orders/:id/ship`: scoped authz → advisory lock
       `order:{id}` (тот же, что payments) → `FOR UPDATE` → guard
-      `paid`+track → conditional update → событие; replay 200.
+      `paid`+handoff (CDEK `in_transit`/`delivered` или manual track;
+      `created` → 409 `delivery_not_in_transit`) → conditional update →
+      событие; replay 200.
 - [ ] B3 `POST /orders/:id/deliver` (buyer) и
       `POST /seller/orders/:id/deliver` (seller): buyer — только
       delivery с трекингом `delivered`, иначе `delivery_not_delivered`/
@@ -78,7 +83,8 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `fromStatus/toStatus/actorRole/occurredAt`.
 - [ ] B5 Общий error handler lifecycle: 400/401/404/409/429,
       `no-store`, body limit, rate limit 30/10 в минуту, history
-      60/мин; логи без PII/трека/тела; strict empty body.
+      60/мин; keyGenerator из JWT `sub` (`user.id`), **не** IP fallback;
+      401 до rate-limit; логи без PII/трека/тела; strict empty body.
 - [ ] B6 Payment integration: поздний/повторный вебхук не меняет
       `shipped/delivered`; canceled не возвращает в `new`; новый ключ
       на shipped/delivered — 409; reconcile/manual_review не трогают
@@ -135,5 +141,5 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [ ] D6 ADR 0008 `order-lifecycle` (0007 занят AI), runbook rollback, docs; OpenSpec
       `verify-change` + archive + `openspec validate --all --strict`.
 - [ ] D7 Preview smoke; после merge — повторный `pnpm verify`; owner
-      open questions (manual-deliver guard, cancel/refund в `11`)
-      остаются внешним гейтом.
+      open questions (manual-deliver guard, cancel/refund — отдельный
+      change, не в #112) остаются внешним гейтом.

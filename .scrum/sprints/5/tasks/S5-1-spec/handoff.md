@@ -13,7 +13,7 @@
 ## Состояние
 
 - Ветка `task/08-order-lifecycle`; PR **#112** содержит только 08.
-- 11 вынесен в `task/11-order-cancel-refund`; PR 11 не открыт до merge
+- 11 вынесен в отдельную ветку (не в #112); PR не открыт до merge
   08. В #112 11 файлов нет.
 - 08: buyer confirm CDEK-only, manual seller; payments MODIFIED delta;
   PG18 `::text`; event abort; rollback events; a11y; security review.

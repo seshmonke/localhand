@@ -260,9 +260,9 @@
 | L1  | IDOR: чужой заказ                               | Перебор `id` в ship/deliver/events             | Buyer-scope `buyer_user_id`, seller-scope `shops.seller_id → sellers.user_id`; чужие/неизвестные → 404; нет 403 и утечки существования; scoped-чтение до lock; authz-тесты buyer/seller                            | Нет; ошибка scope — P1-дефект                                                  |
 | L2  | Replay/дубли перехода                           | Повтор, потерянный ответ, параллельные запросы | Общий order-lock `order:{id}` с payments; advisory lock до row-lock; conditional update `WHERE status=from`; unique `(order_id,to_status)`; event insert `RETURNING`, conflict → abort; повтор целевого статуса — 200 no-op без события/времени | Сбой БД/ручная правка; инвариант-тесты; rollback удаляет события |
 | L3  | Status confusion: назад/через шаг/client status | Прямой API, старый клиент, подмена тела        | Только явные action-ручки; статус не принимается из тела (400); серверный state machine; enum + DB check допустимых пар; 409 `invalid_order_transition`/`order_not_shipped`/`order_not_paid`/`buyer_confirm_unavailable`; exhaustive contracts | Ошибка в guard — тесты/property |
-| L4  | Manual self-attestation `delivered`             | Seller confirm без carrier evidence            | Manual deliver требует `trackNumber`; это self-attestation, **не** fraud-митигация; аудит роли/времени; dispute/return/refund — change `11`; owner решает guard | Продавец может ложно подтвердить; компенсация только 11/manual |
+| L4  | Manual self-attestation `delivered`             | Seller confirm без carrier evidence            | Manual deliver требует `trackNumber`; это self-attestation, **не** fraud-митигация; аудит роли/времени; dispute/return/refund — отдельный change (не в #112); owner решает guard | Продавец может ложно подтвердить; компенсация — отдельный change/manual |
 | L4b | Buyer confirm без carrier `DELIVERED`           | Buyer подтверждает `shipped` до вручения       | Buyer confirm только delivery с трекингом `delivered`; manual/`created`/`in_transit` → 409; seller confirm по evidence/manual; тесты | Ошибка guard/подделка CDEK webhook; provider verify |
-| L5  | Отправка без трека/фиктивный трек               | Ship из `paid` без отправления                 | Guard `shipment_required`; трек только из `order_deliveries`; CDEK `created` — регистрация, не handoff; manual — после paid и при отсутствии CDEK-заказа; новых провайдеров нет; legacy путь — manual PATCH | Продавец может ввести неверный manual-трек; проверка — поддержка |
+| L5  | Отправка без трека/фиктивный трек               | Ship из `paid` без handoff                     | Guard: CDEK `in_transit`/`delivered` или manual `trackNumber`; `created` → 409 `delivery_not_in_transit`; `shipment_required` без трека; manual после paid и отсутствия CDEK; новых провайдеров нет; legacy manual PATCH | Продавец может ввести неверный manual-трек; поддержка |
 | L6  | Гонка оплаты и отправки | Вебхук `paid`/`canceled` одновременно с ship | Один order-lock; ship требует `paid` под lock; payment gate `paid/shipped/delivered`; вебхук условно меняет только `payment_pending → paid`; поздний canceled не возвращает в `new` | Внешний провайдер может прислать событие позже; reconcile |
 | L7  | Delivery webhook завершает заказ                | CDEK `DELIVERED` как команда lifecycle         | Вебхук меняет только delivery status; buyer confirm — только после `DELIVERED`; seller confirm — по evidence/manual; UI не показывает auto-кнопку                                                                  | Заказ может остаться `paid`/`shipped`, если актор не подтвердил; UI напоминает |
 | L8  | PII/трек в событиях/логах                       | История, error log, ответ                      | Event DTO только `fromStatus/toStatus/actorRole/occurredAt`; `actorUserId` не отдаётся; логи без телефона/комментария/адреса/трека/тела; `no-store`; redaction-тест                                                | DBA/ops видит БД; retention                                                    |
@@ -332,10 +332,10 @@
 
 ### Остаточные риски
 
-- Full cancel/refund — отдельный change (не входит в #112); 08 не
+- Full cancel/refund — отдельный change (не в #112); 08 не
   обещает возврат денег. До его реализации спор — ручной разбор.
 - Manual seller deliver — self-attestation, не fraud-митигация; аудит
-  не доказывает вручение. Компенсация — dispute/return/refund в 11;
+  не доказывает вручение. Компенсация — dispute/return/refund в отдельном change;
   owner решает guard (задержка/доказательство).
 - Buyer confirm теперь только после CDEK `DELIVERED`; manual завершает
   продавец. Это не устраняет подделку manual-трека/ложное подтверждение.

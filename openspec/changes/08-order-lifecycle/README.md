@@ -15,5 +15,5 @@ Sprint 5, S5-1 spec. Order lifecycle `paid → shipped → delivered` для
 
 Код не входит в этот change-PR: spec пишет не реализатор. Реализация —
 отдельными PR A–D после review. Full cancel/refund — отдельный change
-(ветка `task/11-order-cancel-refund`) по решению владельца 30.11.2026;
+(отдельная ветка, не в #112) по решению владельца 30.11.2026;
 в #112 его нет, здесь только non-goals и dependency.
