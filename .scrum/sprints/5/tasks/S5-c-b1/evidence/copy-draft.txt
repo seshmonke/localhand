@@ -1,4 +1,4 @@
-# status: copy_pending — Copywriter review, not final
+# status: copy_pending — Copywriter values applied 2026-11-30; lawyer/legal OPEN; flags default false
 # legal OPEN: termsVersion/termsHash draft in apps/web/src/lib/terms.ts
 order.lifecycle.actionsTitle: Получение
 order.lifecycle.confirm: Подтвердить получение
@@ -6,28 +6,28 @@ order.lifecycle.confirmPrompt: Подтвердите, что получили �
 order.lifecycle.confirmYes: Да, получил
 order.lifecycle.confirming: Подтверждаем…
 order.lifecycle.cancel: Отмена
-order.lifecycle.manualConfirmHint: Заказ подтверждает продавец после передачи товара.
-order.lifecycle.waitingDelivered: Подтверждение появится, когда перевозчик отметит доставку.
+order.lifecycle.manualConfirmHint: Подтверждение получения недоступно: после передачи товара заказ завершает продавец.
+order.lifecycle.waitingDelivered: Подтверждение появится, когда перевозчик сообщит о доставке.
 order.lifecycle.conflict: Статус заказа изменился. Обновите страницу.
-order.lifecycle.actionError: Не удалось выполнить действие. Попробуйте ещё раз.
-order.lifecycle.rateLimitedAction: Слишком много запросов. Подождите минуту и попробуйте снова.
-order.ack.title: Условия передачи
-order.ack.description: Отметьте три пункта о передаче заказа продавцу.
-order.ack.platform_role: Продавец сам организует доставку и отвечает по договору.
-order.ack.seller_terms: Условия продавца прочитаны.
-order.ack.pii_transfer: Передача продавцу имени, телефона и адреса согласована.
-order.ack.return_policy: Правила возврата продавца (необязательно)
-order.ack.submit: Подтвердить передачу
+order.lifecycle.actionError: Не удалось подтвердить получение. Попробуйте ещё раз.
+order.lifecycle.rateLimitedAction: Слишком много попыток. Подождите минуту и повторите.
+order.ack.title: Условия доставки продавцом
+order.ack.description: Отметьте три обязательных пункта: без них продавец не сможет подтвердить доставку.
+order.ack.platform_role: Я понимаю, что доставку организует продавец. Он — сторона договора доставки, а Local Hand не перевозчик и не сторона этого договора.
+order.ack.seller_terms: Я прочитал условия продавца: срок отправки, порядок возврата и стоимость доставки.
+order.ack.pii_transfer: Даю согласие на передачу продавцу имени получателя, телефона для связи и адреса доставки для выполнения заказа.
+order.ack.return_policy: Я прочитал правила возврата продавца (необязательно).
+order.ack.submit: Подтвердить условия
 order.ack.submitting: Сохраняем…
-order.ack.success: Условия подтверждены.
+order.ack.success: Подтверждение сохранено.
 order.ack.error: Не удалось сохранить. Попробуйте ещё раз.
-order.ack.rateLimited: Слишком много запросов. Подождите минуту и повторите.
+order.ack.rateLimited: Слишком много попыток. Подождите минуту и повторите.
 order.evidence.title: Доказательства доставки
 order.evidence.loading: Загружаем доказательства доставки…
-order.evidence.empty: Доказательств пока нет.
+order.evidence.empty: Доказательств пока нет. Продавец добавляет их при подтверждении доставки.
 order.evidence.error: Доказательства не загрузились. Попробуйте ещё раз.
 order.evidence.rateLimited: Доказательства временно недоступны. Подождите минуту и повторите.
-order.evidence.preview: Открыть
+order.evidence.preview: Открыть файл
 order.evidence.type.track: Трек
 order.evidence.type.receipt: Квитанция
 order.evidence.type.photo: Фото

@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, acknowledgeOrder } from "../../lib/api.js";
+import { isManualDeliveryAckEnabled } from "../../lib/features.js";
 import { BUYER_TERMS_HASH, BUYER_TERMS_VERSION } from "../../lib/terms.js";
 import { Card } from "../layout/index.js";
 import { FormError } from "../FormField.js";
@@ -21,6 +22,11 @@ function ackError(error: unknown, t: ReturnType<typeof useTranslation>["t"]): st
 }
 
 export function ManualDeliveryAck({ order }: { order: OrderSummary }) {
+  if (!isManualDeliveryAckEnabled()) return null;
+  return <ManualDeliveryAckInner order={order} />;
+}
+
+function ManualDeliveryAckInner({ order }: { order: OrderSummary }) {
   const { t } = useTranslation();
   const [checked, setChecked] = useState<Record<RequiredScope, boolean>>({
     platform_role: false,

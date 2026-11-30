@@ -87,6 +87,7 @@ export function OrderEvidenceCard({ orderId, enabled }: { orderId: number; enabl
                     href={item.previewUrl}
                     target="_blank"
                     rel="noreferrer"
+                    aria-label={`${t("order.evidence.preview")}: ${typeLabel(item, t)}`}
                     className="underline decoration-[3px] underline-offset-4"
                   >
                     {t("order.evidence.preview")}

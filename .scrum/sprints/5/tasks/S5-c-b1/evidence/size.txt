@@ -1,11 +1,15 @@
-code+tests additions vs 661335a (staged):
-113	0	apps/web/src/components/orders/BuyerDeliveryActions.tsx
-136	0	apps/web/src/components/orders/ManualDeliveryAck.tsx
-102	0	apps/web/src/components/orders/OrderEvidenceCard.tsx
+code+tests additions vs 661335a (HEAD):
+5	0	apps/web/.env.example
+22	1	apps/web/e2e/a11y.spec.ts
+119	0	apps/web/src/components/orders/BuyerDeliveryActions.tsx
+142	0	apps/web/src/components/orders/ManualDeliveryAck.tsx
+103	0	apps/web/src/components/orders/OrderEvidenceCard.tsx
 27	0	apps/web/src/lib/api.ts
+27	0	apps/web/src/lib/features.test.ts
+16	0	apps/web/src/lib/features.ts
 11	0	apps/web/src/lib/queries.ts
 6	0	apps/web/src/lib/terms.ts
-384	0	apps/web/src/pages/OrderPage.test.tsx
+451	1	apps/web/src/pages/OrderPage.test.tsx
 11	0	apps/web/src/pages/OrderPage.tsx
-34	0	packages/i18n/src/resources/ru.ts
-additions 824 deletions 0
+40	0	packages/i18n/src/resources/ru.ts
+additions 980 deletions 2

@@ -110,12 +110,15 @@ function idempotencyKey(init?: RequestInit): string | undefined {
 
 beforeEach(() => {
   window.sessionStorage.clear();
+  vi.stubEnv("VITE_BUYER_CONFIRM_DELIVERED_ENABLED", "true");
+  vi.stubEnv("VITE_MANUAL_DELIVERY_ACK_ENABLED", "true");
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.mocked(goToExternal).mockReset();
 });
 
@@ -274,7 +277,7 @@ describe("OrderPage", () => {
 
     renderApp(["/orders/42"]);
 
-    expect(await screen.findByText("Доставлен")).toBeInTheDocument();
+    expect(await screen.findByText("Доставлено")).toBeInTheDocument();
     const history = screen.getByRole("region", { name: "История заказа" });
     expect(await within(history).findByText("Отправлен → Доставлен")).toBeInTheDocument();
     expect(within(history).getByText(/Покупатель/)).toBeInTheDocument();
@@ -361,6 +364,61 @@ describe("OrderPage", () => {
     expect(within(history).queryByText("Заказ не найден")).not.toBeInTheDocument();
   });
 
+  it("hides the confirm flow when the confirm flag is off", async () => {
+    vi.unstubAllEnvs();
+    const shippedOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: deliveredDelivery,
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: shippedOrder } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    expect(await screen.findByText("Доставлено")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Получение" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Подтвердить получение")).not.toBeInTheDocument();
+  });
+
+  it("hides the manual ack when its flag is off and keeps evidence read-only", async () => {
+    vi.unstubAllEnvs();
+    const manualOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: {
+        ...deliveredDelivery,
+        provider: "manual",
+        status: "seller_reported",
+        carrier: "Почта России",
+        trackNumber: "RA123456789RU",
+      },
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: manualOrder } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+      "GET /orders/42/manual-evidence": { body: { evidence: [] } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    expect(
+      await screen.findByRole("region", { name: "Доказательства доставки" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Условия доставки продавцом" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Подтвердить условия")).not.toBeInTheDocument();
+  });
+
   it("confirms a CDEK delivery with a two-step action and refetches", async () => {
     let delivered = false;
     const shippedOrder: OrderSummary = {
@@ -397,7 +455,9 @@ describe("OrderPage", () => {
 
     const actions = await screen.findByRole("region", { name: "Получение" });
     expect(
-      within(actions).queryByText("Заказ подтверждает продавец после передачи товара."),
+      within(actions).queryByText(
+        "Подтверждение получения недоступно: после передачи товара заказ завершает продавец.",
+      ),
     ).toBeNull();
     await browser.click(within(actions).getByRole("button", { name: "Подтвердить получение" }));
     expect(within(actions).getByText("Подтвердите, что получили заказ.")).toBeInTheDocument();
@@ -412,7 +472,7 @@ describe("OrderPage", () => {
         ),
       ).toHaveLength(1),
     );
-    expect(await screen.findByText("Доставлен")).toBeInTheDocument();
+    expect(await screen.findByText("Доставлено")).toBeInTheDocument();
     expect(orderReads).toBeGreaterThan(1);
   });
 
@@ -470,7 +530,7 @@ describe("OrderPage", () => {
 
     expect(await within(evidence).findByText("Квитанция")).toBeInTheDocument();
     expect(within(evidence).getByText("Трек")).toBeInTheDocument();
-    const preview = within(evidence).getByRole("link", { name: "Открыть" });
+    const preview = within(evidence).getByRole("link", { name: "Открыть файл: Квитанция" });
     expect(preview).toHaveAttribute("href", "https://s3.example/manual-evidence/42/receipt");
     expect(within(evidence).getAllByRole("link")).toHaveLength(1);
     expect(evidence.textContent).not.toMatch(/storageKey|storage_key/);
@@ -507,7 +567,11 @@ describe("OrderPage", () => {
     ).toBeInTheDocument();
     fail = false;
     await browser.click(within(evidence).getByRole("button", { name: "Повторить" }));
-    expect(await within(evidence).findByText("Доказательств пока нет.")).toBeInTheDocument();
+    expect(
+      await within(evidence).findByText(
+        "Доказательств пока нет. Продавец добавляет их при подтверждении доставки.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it.each([
@@ -587,29 +651,33 @@ describe("OrderPage", () => {
 
     const actions = await screen.findByRole("region", { name: "Получение" });
     expect(
-      within(actions).getByText("Заказ подтверждает продавец после передачи товара."),
+      within(actions).getByText(
+        "Подтверждение получения недоступно: после передачи товара заказ завершает продавец.",
+      ),
     ).toBeInTheDocument();
     expect(
       within(actions).queryByRole("button", { name: "Подтвердить получение" }),
     ).not.toBeInTheDocument();
 
-    const ack = screen.getByRole("region", { name: "Условия передачи" });
-    const submit = within(ack).getByRole("button", { name: "Подтвердить передачу" });
+    const ack = screen.getByRole("region", { name: "Условия доставки продавцом" });
+    const submit = within(ack).getByRole("button", { name: "Подтвердить условия" });
     expect(submit).toBeDisabled();
     const boxes = [
-      "Продавец сам организует доставку и отвечает по договору.",
-      "Условия продавца прочитаны.",
-      "Передача продавцу имени, телефона и адреса согласована.",
+      "Я понимаю, что доставку организует продавец. Он — сторона договора доставки, а Local Hand не перевозчик и не сторона этого договора.",
+      "Я прочитал условия продавца: срок отправки, порядок возврата и стоимость доставки.",
+      "Даю согласие на передачу продавцу имени получателя, телефона для связи и адреса доставки для выполнения заказа.",
     ];
     await browser.click(within(ack).getByLabelText(boxes[0]!));
     await browser.click(within(ack).getByLabelText(boxes[1]!));
     expect(submit).toBeDisabled();
     await browser.click(within(ack).getByLabelText(boxes[2]!));
-    await browser.click(within(ack).getByLabelText("Правила возврата продавца (необязательно)"));
+    await browser.click(
+      within(ack).getByLabelText("Я прочитал правила возврата продавца (необязательно)."),
+    );
     expect(submit).toBeEnabled();
     await browser.click(submit);
 
-    expect(await within(ack).findByText("Условия подтверждены.")).toBeInTheDocument();
+    expect(await within(ack).findByText("Подтверждение сохранено.")).toBeInTheDocument();
     expect(ackCalls.map((call) => call["scope"])).toEqual([
       "platform_role",
       "seller_terms",
@@ -662,19 +730,19 @@ describe("OrderPage", () => {
     const browser = userEvent.setup();
     renderApp(["/orders/42"]);
 
-    const ack = await screen.findByRole("region", { name: "Условия передачи" });
+    const ack = await screen.findByRole("region", { name: "Условия доставки продавцом" });
     for (const label of [
-      "Продавец сам организует доставку и отвечает по договору.",
-      "Условия продавца прочитаны.",
-      "Передача продавцу имени, телефона и адреса согласована.",
+      "Я понимаю, что доставку организует продавец. Он — сторона договора доставки, а Local Hand не перевозчик и не сторона этого договора.",
+      "Я прочитал условия продавца: срок отправки, порядок возврата и стоимость доставки.",
+      "Даю согласие на передачу продавцу имени получателя, телефона для связи и адреса доставки для выполнения заказа.",
     ]) {
       await browser.click(within(ack).getByLabelText(label));
     }
-    await browser.click(within(ack).getByRole("button", { name: "Подтвердить передачу" }));
+    await browser.click(within(ack).getByRole("button", { name: "Подтвердить условия" }));
     expect(
-      await within(ack).findByText("Слишком много запросов. Подождите минуту и повторите."),
+      await within(ack).findByText("Слишком много попыток. Подождите минуту и повторите."),
     ).toBeInTheDocument();
-    expect(within(ack).getByRole("button", { name: "Подтвердить передачу" })).toBeEnabled();
+    expect(within(ack).getByRole("button", { name: "Подтвердить условия" })).toBeEnabled();
   });
 
   it("shows a 409 conflict and refetches a delivery confirm", async () => {
@@ -734,9 +802,7 @@ describe("OrderPage", () => {
     await browser.click(within(actions).getByRole("button", { name: "Подтвердить получение" }));
     await browser.click(within(actions).getByRole("button", { name: "Да, получил" }));
     expect(
-      await within(actions).findByText(
-        "Слишком много запросов. Подождите минуту и попробуйте снова.",
-      ),
+      await within(actions).findByText("Слишком много попыток. Подождите минуту и повторите."),
     ).toBeInTheDocument();
     await browser.click(within(actions).getByRole("button", { name: "Повторить" }));
     expect(within(actions).getByText("Подтвердите, что получили заказ.")).toBeInTheDocument();

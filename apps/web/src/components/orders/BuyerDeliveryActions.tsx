@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, confirmOrderDelivery } from "../../lib/api.js";
+import { isBuyerConfirmDeliveredEnabled } from "../../lib/features.js";
 import { orderKeys } from "../../lib/queries.js";
 import { Card } from "../layout/index.js";
 import { FormError } from "../FormField.js";
@@ -18,6 +19,11 @@ function confirmError(error: unknown, t: ReturnType<typeof useTranslation>["t"])
 }
 
 export function BuyerDeliveryActions({ order }: { order: OrderSummary }) {
+  if (!isBuyerConfirmDeliveredEnabled()) return null;
+  return <BuyerDeliveryActionsInner order={order} />;
+}
+
+function BuyerDeliveryActionsInner({ order }: { order: OrderSummary }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);

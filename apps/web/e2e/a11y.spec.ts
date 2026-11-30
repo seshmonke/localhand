@@ -163,6 +163,7 @@ async function scanOrderState(
   key: string,
   heading: string,
   scans: Record<string, ScanResult>,
+  expectBuyerActions: boolean | null = null,
 ): Promise<void> {
   for (const viewport of viewports) {
     for (const theme of themes) {
@@ -178,6 +179,17 @@ async function scanOrderState(
         await page.goto(`/orders/${orderId}`);
         await expect(page.getByRole("heading", { name: /Заказ №/ })).toBeVisible();
         await expect(page.getByText(heading, { exact: true }).first()).toBeVisible();
+        if (expectBuyerActions !== null) {
+          await expect(
+            page.getByRole("region", { name: "Условия доставки продавцом" }),
+          ).toHaveCount(expectBuyerActions ? 1 : 0);
+          await expect(page.getByRole("region", { name: "Получение" })).toHaveCount(
+            expectBuyerActions ? 1 : 0,
+          );
+          await expect(page.getByRole("region", { name: "Доказательства доставки" })).toHaveCount(
+            1,
+          );
+        }
         await setTheme(page, theme);
         await scan(page, `${key}-${viewport.key}-${theme}`, scans);
       } finally {
@@ -222,7 +234,16 @@ test("axe has no serious or critical findings on the lifecycle order page", asyn
   expect(ship.status(), await ship.text()).toBe(200);
 
   const scans: Record<string, ScanResult> = {};
-  await scanOrderState(browser, buyer, catalog, orderId, "order-shipped", "Отправлен", scans);
+  await scanOrderState(
+    browser,
+    buyer,
+    catalog,
+    orderId,
+    "order-shipped",
+    "Отправлен",
+    scans,
+    process.env.EXPECT_BUYER_ACK_UI === "1",
+  );
 
   const sha = "a".repeat(64);
   for (const scope of ["platform_role", "seller_terms", "pii_transfer"] as const) {
