@@ -60,7 +60,9 @@
 ## TDD / ATDD
 
 - RED: поведенческий — app без lifecycle routes даёт 404 вместо
-  401/400/200; 11 failed, 0 passed — `evidence/red.txt`.
+  401/400/200; 12 failed, 1 passed (13 tests) — `evidence/red.txt`.
+  Для RED временно снят no-store assertion wrapper, чтобы падение было
+  по статусу, а не по заголовку.
 - GREEN: targeted 11/11 — `evidence/green.txt`; полный API — 431+.
 - REFACTOR: prettier/typecheck; поведение не менялось.
 
