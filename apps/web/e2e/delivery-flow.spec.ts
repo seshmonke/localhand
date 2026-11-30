@@ -268,7 +268,7 @@ test("manual fallback keeps a quoted order and shows the track to buyer and sell
     await sellerPage.getByLabel("Трек", { exact: true }).fill("TESTTRACK-123");
     await screenshot(sellerPage, "delivery-admin-order-quoted-1440.png");
     await sellerPage.getByRole("button", { name: "Сохранить трек" }).click();
-    await expect(deliveryCard.getByText("Ручной трек", { exact: true })).toBeVisible();
+    await expect(deliveryCard.getByText("Доставка продавцом", { exact: true })).toBeVisible();
     await expect(deliveryCard.getByRole("button", { name: "Создать отправление" })).toHaveCount(0);
     await screenshot(sellerPage, "delivery-admin-order-manual-1440.png");
 
@@ -300,7 +300,7 @@ test("manual fallback keeps a quoted order and shows the track to buyer and sell
     const buyerPage = await buyerContext.newPage();
     await buyerPage.goto(`/orders/${orderId}`);
     const buyerDelivery = buyerPage.getByRole("region", { name: "Доставка" });
-    await expect(buyerDelivery.getByText("Ручной трек", { exact: true })).toBeVisible();
+    await expect(buyerDelivery.getByText("Доставка продавцом", { exact: true })).toBeVisible();
     await expect(buyerDelivery.getByText("Почта России · TESTTRACK-123")).toBeVisible();
     await screenshot(buyerPage, "delivery-order-manual-1440.png");
   } finally {

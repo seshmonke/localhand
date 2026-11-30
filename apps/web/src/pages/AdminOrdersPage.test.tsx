@@ -217,6 +217,30 @@ describe("AdminOrdersPage", () => {
     expect((await within(table).findAllByText("Оплачен")).length).toBeGreaterThan(0);
   });
 
+  it("shows a 429 hint and retry for a seller payment read", async () => {
+    let fail = true;
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/shop": { body: { shop: publishedShop } },
+      "GET /seller/orders": { body: { orders: [firstOrder] } },
+      "GET /seller/orders/42/payment": () =>
+        fail ? { status: 429, body: { error: "rate_limited" } } : { body: { payment: null } },
+    });
+
+    const browser = userEvent.setup();
+    renderApp(["/admin/orders"]);
+
+    const table = await screen.findByRole("table", { name: "Заказы вашего магазина" });
+    expect(
+      await within(table).findByText(
+        "Статус оплаты временно недоступен. Подождите минуту и повторите.",
+      ),
+    ).toBeInTheDocument();
+    fail = false;
+    await browser.click(within(table).getByRole("button", { name: "Повторить" }));
+    expect(await within(table).findByText("Нет платежа")).toBeInTheDocument();
+  });
+
   it("shows an onboarding state for a seller without a shop and skips the orders request", async () => {
     const fetchMock = installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },

@@ -281,6 +281,27 @@ describe("OrderPage", () => {
     expect(screen.queryByRole("button", { name: /Подтвердить получение/ })).not.toBeInTheDocument();
   });
 
+  it("shows history loading until events resolve", async () => {
+    let resolveEvents!: (value: { body: { events: [] } }) => void;
+    const eventsPromise = new Promise<{ body: { events: [] } }>((resolve) => {
+      resolveEvents = resolve;
+    });
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: { ...order, status: "shipped" } } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": () => eventsPromise,
+    });
+
+    renderApp(["/orders/42"]);
+
+    expect(await screen.findByText("Загружаем историю заказа…")).toBeInTheDocument();
+    await act(async () => {
+      resolveEvents({ body: { events: [] } });
+    });
+    expect(await screen.findByText("История появится после отправки заказа.")).toBeInTheDocument();
+  });
+
   it("shows a 429 hint and retry for the history read", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },

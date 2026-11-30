@@ -1,7 +1,8 @@
 code+tests additions vs main:
-651
+698
 all files:
 105	1	apps/web/e2e/a11y.spec.ts
+2	2	apps/web/e2e/delivery-flow.spec.ts
 20	2	apps/web/src/components/admin/AdminDeliveryCard.test.tsx
 8	6	apps/web/src/components/admin/payment-read.tsx
 35	4	apps/web/src/components/orders/DeliverySummaryCard.test.tsx
@@ -11,9 +12,9 @@ all files:
 9	0	apps/web/src/lib/api.ts
 11	0	apps/web/src/lib/queries.ts
 15	7	apps/web/src/pages/AdminOrderPage.tsx
-45	1	apps/web/src/pages/AdminOrdersPage.test.tsx
+69	1	apps/web/src/pages/AdminOrdersPage.test.tsx
 5	1	apps/web/src/pages/AdminOrdersPage.tsx
-171	1	apps/web/src/pages/OrderPage.test.tsx
+192	1	apps/web/src/pages/OrderPage.test.tsx
 91	5	apps/web/src/pages/OrderPage.tsx
 77	1	apps/web/src/pages/OrdersPage.test.tsx
 9	2	apps/web/src/pages/OrdersPage.tsx

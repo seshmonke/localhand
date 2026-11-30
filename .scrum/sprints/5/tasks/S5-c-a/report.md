@@ -10,11 +10,12 @@
 - Статус: **C-A done, read-only**, copy review #122 applied; C-B actions не трогал.
 - Сделано: shipped/delivered/seller_reported labels, buyer history
   `<ol>/<time>`, seller-managed hint, badge priority, pay only `new`,
-  delivery card paid+, paid-or-later fallback, 429/409 hints, lists/cards.
+  delivery card paid+, paid-or-later fallback, 429 hint+retry; 409 payment
+  conflict refetch, lists/cards.
 - Commit: см. handoff (SHA возвращён); push — оркестратор.
 - Evidence: [evidence/](evidence/).
-- Size additions: **651** code+tests (≤1200).
-- Tests: web 298/298; verify 0; axe buyer 1 passed; axe lifecycle shipped+
+- Size additions: **698** code+tests (≤1200).
+- Tests: web 300/300; verify 0; axe buyer 1 passed; axe lifecycle shipped+
   delivered passed (env fixture, sellerReported chip).
 - Copy: Copywriter review applied; `slop-check` clean; `motif-check` — один
   false-positive «врем» (state «временно недоступен»), строки по review.
@@ -28,16 +29,17 @@
 | C1 RED | main UI + новые тесты: 14 failed, 281 passed | pass (RED) | `evidence/red-web.txt` |
 | C2 keys | `order.status.shipped/delivered`, `order.lifecycle.*`, `delivery.status.sellerReported` (NBSP), `delivery.sellerManaged.hint` | Copywriter review applied | `evidence/copy-draft.txt`, `slop.txt`, `motif.txt` |
 | C3 buyer read | badge shipped/delivered over payment, track, «Доставка продавцом» + hint, history `<ol>/<time>`, 401 session, 404-history generic error, 429/loading/error, no actions | pass | `evidence/green-web.txt` |
-| C5 lists/cards | shipped/delivered labels, paid-or-later fallback, pay only `new`, delivery card paid+, seller_reported, 429 hint+refetch | pass | `evidence/green-web.txt` |
+| C5 lists/cards | shipped/delivered labels, paid-or-later fallback, pay only `new`, delivery card paid+ (PO/brief decision), seller_reported, 429 hint+refetch | pass | `evidence/green-web.txt` |
 | C6 a11y/typography | axe buyer pages 320/1440 light/dark; lifecycle shipped/delivered axe incl sellerReported chip; `<time dateTime>` | pass | `evidence/axe-a11y.txt`, `evidence/axe-lifecycle.txt` |
 | C7 verify | `pnpm verify` 0; openspec 11; i18n baseline 0 | pass | `evidence/verify.txt` |
 
 ## TDD / ATDD
 
-- RED: новые web-тесты против `main` UI — 14 failed, 281 passed
-  (`order-status`, delivery labels, buyer history/manual hint, lists,
-  delivery visibility); `evidence/red-web.txt`.
-- GREEN: 298/298 web; API unaffected 442; verify 0.
+- RED: финальные тесты против pre-fix `apps/web/src` — 20 failed,
+  280 passed (loading/401/404/hint/empty/labels/visibility) —
+  `evidence/red-web-final.txt`.
+- GREEN: 300/300 web; API unaffected 442; verify 0; e2e manual fallback 1
+  passed.
 - C-B actions не добавлялись и не тестировались.
 
 ## Review fixes (final copy review)
@@ -69,16 +71,19 @@ actor.seller`, `delivery.status.sellerReported` (NBSP), `delivery.status.manual`
 - `packages/i18n/src/resources/ru.ts` — draft keys.
 - `apps/web/e2e/a11y.spec.ts` — buyer order page + lifecycle axe (env-gated
   delivery-less fixture).
-- API/spec/11/state/board не тронуты.
+- API/spec/11 не тронуты; trace board/state/sprint — SM-коммит: PR #123,
+  review (не код C-A).
 
 ## Проверки
 
 | Команда | Exit | Вывод (хвост) |
 |---|---:|---|
-| `pnpm verify` (DATABASE_URL_TEST) | 0 | web 298, api 442, shared 171, openspec 11 |
+| `pnpm verify` (DATABASE_URL_TEST) | 0 | web 300, api 442, shared 171, openspec 11 |
 | `pnpm check:i18n` | 0 | baseline 0 |
 | `playwright test e2e/a11y.spec.ts` | 0 | buyer pages 1 passed, lifecycle skipped |
 | `LIFECYCLE_A11Y=1 … -g lifecycle` | 0 | lifecycle axe passed |
+| `playwright test -g "manual fallback"` | 0 | 1 passed |
+| tracked files (check:public) | 0 | 1202 |
 | `git diff --check main...HEAD` | 0 | clean |
 
 ## Doc change и drift

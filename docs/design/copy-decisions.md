@@ -1,6 +1,6 @@
 # Журнал текстовых решений
 
-> **Context:** `status: active` · `updated: 2026-11-29` · `owner: Copywriter` ·
+> **Context:** `status: active` · `updated: 2026-11-30` · `owner: Copywriter` ·
 > `tier: T0` · `change: No spec change: voice/glossary` ·
 > links: [copywriting](copywriting.md) · [typography](typography.md) ·
 > [content](content.md) · [motifs](motifs.md) ·
@@ -116,4 +116,5 @@ legal/trust принят владельцем. В T1 строка не меня�
 | `order.lifecycle.empty` → «История появится после отправки заказа.» | C-A review: пустая история не обещает переходов до отправки | Copywriter | `applied` |
 | `order.lifecycle.rateLimited` → «История временно недоступна. Подождите минуту и повторите.» | C-A review: состояние + действие без технического кода | Copywriter | `applied` |
 | `payment.read.rateLimited` → «Статус оплаты временно недоступен. Подождите минуту и повторите.» | C-A review: 429 в списках/карточках, retry остаётся | Copywriter | `applied` |
+| `delivery.status.manual` «Ручной трек» → «Доставка продавцом»; seller-строки статуса обновлены | C-A review: manual — seller-managed, не технический «ручной трек» | Copywriter | `applied` |
 | `delivery.status.sellerReported` → «Продавец сообщил об отправке» с NBSP между «об» и «отправке» | C-A review: не рвать короткую группу; тест 1:1 | Copywriter | `applied` |

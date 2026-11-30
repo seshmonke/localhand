@@ -12,7 +12,7 @@
 - C-A read path: shipped/delivered badges; seller_reported label;
   buyer history `<ol>/<time>`; seller-managed hint; delivery card only
   paid/shipped/delivered; pay only `new`; paid-or-later fallback;
-  lists/admin cards; 429/409 hint+retry; read-only (no actions).
+  lists/admin cards; 429 hint+retry; 409 payment conflict refetch; read-only.
 - Events read: `fetchOrderEvents`, `orderKeys.events`,
   `useOrderEventsQuery`.
 - Copy review applied; draft values in [copy-draft](evidence/copy-draft.txt);
@@ -20,21 +20,24 @@
   «временно недоступен»), не меняет строки.
 - Axe: buyer pages incl `/orders/:id` [axe-a11y](evidence/axe-a11y.txt);
   lifecycle shipped/delivered [axe-lifecycle](evidence/axe-lifecycle.txt).
-- Size **651** additions; no API/spec/11/state/board.
+- Size additions final — см. size.txt; no API/spec/11. Trace board/state/
+  sprint — SM: PR #123, review.
 
 ## Осталось
 
 - C-B actions; D4 full browser e2e; в PR `Text:` со ссылкой на
   `docs/design/copy-decisions.md` (C-A applied).
 - C-B: confirm/ack/evidence upload/read actions, seller ship/deliver.
+- Detail-payment 429 hint — P3, owner Frontend, срок — C-B/D4.
 - D4: full browser e2e lifecycle; axe lifecycle требует delivery-less
   fixture и `LIFECYCLE_A11Y=1`.
-- Typography: новых display-поверхностей нет; H2/CTA не менялись.
+- Typography: новый H2 истории — существующий section-style; новых
+  display-ступеней/CTA нет.
 
 ## Что не делать
 
 - Не добавлять C-B actions в этот PR.
-- Не менять API, `openspec/specs/`, 11, state/board/README.
+- Не менять API, `openspec/specs/`, 11, state/board/README (trace — SM).
 - Не выдавать draft-строки за reviewed.
 
 ## Грабли
@@ -53,12 +56,14 @@
 
 | Команда | Exit | Результат |
 |---|---:|---|
-| `pnpm verify` (DATABASE_URL_TEST) | 0 | web 298, api 442, shared 171, openspec 11 |
+| `pnpm verify` (DATABASE_URL_TEST) | 0 | web 300, api 442, shared 171, openspec 11 |
+| `playwright test -g "manual fallback"` | 0 | 1 passed |
+| tracked files (check:public) | 0 | 1202 |
 | `pnpm check:i18n` | 0 | baseline 0 |
 | `playwright test e2e/a11y.spec.ts` | 0 | buyer 1 passed |
 | `LIFECYCLE_A11Y=1 … -g lifecycle` | 0 | lifecycle axe passed |
 | `git diff --check main...HEAD` | 0 | clean |
-| size additions | — | 651 |
+| size additions | — | см. size.txt |
 
 ## Открытые треды
 
@@ -68,8 +73,8 @@
 
 ## Doc change
 
-- `docs/design/copy-decisions.md`: C-A hint/rate-limit/sellerReported
-  (T0, applied).
+- `docs/design/copy-decisions.md`: C-A hint/rate-limit/manual rename/
+  sellerReported (T0, applied).
 
 ## Read-back получателя
 

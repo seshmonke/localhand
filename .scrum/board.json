@@ -402,8 +402,8 @@
       "status": "review",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": null,
-      "note": "copy review applied; PR pending"
+      "pr": 123,
+      "note": "C-A PR #123; copy review applied; e2e manual labels fixed"
     }
   ]
 }

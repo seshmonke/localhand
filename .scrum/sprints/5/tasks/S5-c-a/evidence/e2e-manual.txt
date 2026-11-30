@@ -1,0 +1,7 @@
+$ playwright test -g 'manual fallback'
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/delivery-flow.spec.ts:237:1 › manual fallback keeps a quoted order and shows the track to buyer and seller (3.3s)
+
+  1 passed (4.2s)
