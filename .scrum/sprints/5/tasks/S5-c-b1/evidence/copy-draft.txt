@@ -1,0 +1,34 @@
+# status: copy_pending — Copywriter review, not final
+# legal OPEN: termsVersion/termsHash draft in apps/web/src/lib/terms.ts
+order.lifecycle.actionsTitle: Получение
+order.lifecycle.confirm: Подтвердить получение
+order.lifecycle.confirmPrompt: Подтвердите, что получили заказ.
+order.lifecycle.confirmYes: Да, получил
+order.lifecycle.confirming: Подтверждаем…
+order.lifecycle.cancel: Отмена
+order.lifecycle.manualConfirmHint: Заказ подтверждает продавец после передачи товара.
+order.lifecycle.waitingDelivered: Подтверждение появится, когда перевозчик отметит доставку.
+order.lifecycle.conflict: Статус заказа изменился. Обновите страницу.
+order.lifecycle.actionError: Не удалось выполнить действие. Попробуйте ещё раз.
+order.lifecycle.rateLimitedAction: Слишком много запросов. Подождите минуту и попробуйте снова.
+order.ack.title: Условия передачи
+order.ack.description: Отметьте три пункта о передаче заказа продавцу.
+order.ack.platform_role: Продавец сам организует доставку и отвечает по договору.
+order.ack.seller_terms: Условия продавца прочитаны.
+order.ack.pii_transfer: Передача продавцу имени, телефона и адреса согласована.
+order.ack.return_policy: Правила возврата продавца (необязательно)
+order.ack.submit: Подтвердить передачу
+order.ack.submitting: Сохраняем…
+order.ack.success: Условия подтверждены.
+order.ack.error: Не удалось сохранить. Попробуйте ещё раз.
+order.ack.rateLimited: Слишком много запросов. Подождите минуту и повторите.
+order.evidence.title: Доказательства доставки
+order.evidence.loading: Загружаем доказательства доставки…
+order.evidence.empty: Доказательств пока нет.
+order.evidence.error: Доказательства не загрузились. Попробуйте ещё раз.
+order.evidence.rateLimited: Доказательства временно недоступны. Подождите минуту и повторите.
+order.evidence.preview: Открыть
+order.evidence.type.track: Трек
+order.evidence.type.receipt: Квитанция
+order.evidence.type.photo: Фото
+order.evidence.type.handover_code: Код передачи
