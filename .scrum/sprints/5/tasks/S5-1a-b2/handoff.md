@@ -32,6 +32,8 @@
 - D1/D3/D4: property/e2e/browser — owner QA.
 - A7a retention/erasure — owner OPEN; legal source/review — OPEN.
 - AV scanner (S3 metadata writer) — внешний контур, не заявлен в PR.
+- S3 presigner против реального bucket не проверен; API-тесты — fake
+  storage; live smoke — preview/деплой.
 
 ## Что не делать
 

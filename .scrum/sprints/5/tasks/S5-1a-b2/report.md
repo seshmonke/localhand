@@ -71,6 +71,8 @@
 - Legal source/review terms/ack — OPEN (owner/legal), не блокирует код.
 - AV scanner contract: API читает `scan-status` metadata; сам scanner —
   внешний контур, не заявлен сделанным.
+- S3 presigner — тонкая обёртка SDK; API-тесты используют fake storage.
+  Live smoke с реальным bucket — на preview/деплое, не доказан здесь.
 
 ## Handoff
 
