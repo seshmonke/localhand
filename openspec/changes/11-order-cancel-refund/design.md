@@ -65,6 +65,10 @@ refund_pending ──refund succeeded──> refunded
 - `refund_pending` не возвращается в `paid`/`shipped`/`delivered`;
   `refunded` не откатывается. Partial refund в MVP нет: сумма всегда
   `payments.amount_kopecks`.
+- `payment_pending→new` остаётся платежным переходом и не пишется в
+  `order_status_events`; 11 cancel из `payment_pending` с terminal
+  payment идёт напрямую `payment_pending→canceled`, чтобы state и event
+  совпадали. Если платёж уже вернул `new`, 11 пишет `new→canceled`.
 
 Case `order_cases`:
 
@@ -125,11 +129,13 @@ Delivery additions:
 | --- | ------------------------------------------------------- | ------------------------------- | ----------------------- | ----------------------------------------------------------------- | -------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
 | C1  | `new`, нет активного платежа                            | buyer/seller cancel или timeout | **AUTO**                | `new→canceled`                                                    | refund не нужен            | нет                                                | timeout — owner                                       |
 | C2  | `payment_pending`, платёж `pending`                     | cancel/timeout                  | **MANUAL**              | не меняется                                                       | нет до reconcile           | нет                                                | reconcile 60 s; manual review                         |
-| C3  | `payment_pending`, платёж `canceled/failed`, active нет | cancel/timeout                  | **AUTO**                | `payment_pending→new→canceled`                                    | нет                        | нет                                                | после reconcile                                       |
+| C3  | `payment_pending`, платёж `canceled/failed`, active нет | cancel/timeout                  | **AUTO**                | `payment_pending→canceled` (без `new`)                            | нет                        | нет                                                | после reconcile                                       |
 | C4  | `new/payment_pending`, поздний capture после cancel     | payment webhook                 | **AUTO recovery**       | `canceled→refund_pending`                                         | full refund                | нет                                                | один refund                                           |
-| C5  | `paid`, нет delivery/`quoted`                           | cancel/timeout                  | **AUTO**                | `paid→refund_pending`                                             | full auto refund           | нет                                                | paid-not-shipped SLA — owner                          |
+| C5  | `paid`, нет delivery/`quoted`                           | **buyer** cancel                | **MANUAL/hold**         | `paid`; `refund_pending` только после seller «не отправлял»/return | refund hold                | нет                                                | paid-not-shipped SLA — owner                          |
+| C5s | `paid`, нет delivery/`quoted`                           | **seller** cancel               | **AUTO**                | `paid→refund_pending`                                             | full auto refund           | нет                                                | seller — confirmer; SLA owner                         |
 | C6  | `paid`, CDEK `created`, движения нет                    | cancel/timeout                  | **AUTO attempt**        | `paid→refund_pending` после delete                                | full auto refund           | `DELETE /v2/orders/{uuid}`; 409/5xx → MANUAL       | timeout 10 s                                          |
-| C7  | `paid`, manual без `trackNumber`                        | cancel/timeout                  | **AUTO**                | `paid→refund_pending`                                             | full auto refund           | нет                                                | —                                                     |
+| C7  | `paid`, manual без `trackNumber`                        | **buyer** cancel                | **MANUAL/hold**         | `paid`; refund_pending после seller «не отправлял»/return          | refund hold                | нет                                                | paid-not-shipped SLA — owner                          |
+| C7s | `paid`, manual без `trackNumber`                        | **seller** cancel               | **AUTO**                | `paid→refund_pending`                                             | full auto refund           | нет                                                | seller — confirmer                                    |
 | C8  | `paid`, manual с track / seller ship                    | cancel                          | **MANUAL**              | не меняется до решения                                            | нет до возврата            | seller подтверждает, что не передал/принял возврат | SLA — owner                                           |
 | C9  | `shipped`, CDEK `created/in_transit`                    | cancel/refusal                  | **MANUAL**              | `shipped→refund_pending` после approve                            | refund после `returned`    | CDEK refusal; delete только `created`              | reverse payer — owner                                 |
 | C10 | `shipped`, CDEK `delivered`                             | buyer confirm                   | **AUTO** (08)           | `shipped→delivered`                                               | нет                        | delivery уже `delivered`                           | buyer confirm только после DELIVERED                  |
@@ -140,15 +146,18 @@ Delivery additions:
 | C15 | refund `canceled/failed/5xx`                            | retry/reconcile                 | **AUTO retry / MANUAL** | остаётся `refund_pending`                                         | full retry; manual review  | нет                                                | retry policy; term — owner                            |
 | C16 | duplicate refund webhook                                | replay                          | **AUTO no-op**          | не меняется                                                       | нет                        | нет                                                | 200                                                   |
 | C17 | payment create vs cancel                                | concurrent                      | **AUTO lock**           | один исход                                                        | один refund максимум       | нет                                                | order-lock                                            |
-| C18 | partial refund                                          | request                         | **NOT SUPPORTED**       | 409                                                               | partial                    | нет                                                | owner question                                        |
+| C18 | partial refund                                          | request                         | **NOT SUPPORTED**       | 400; full-only DB/service invariant                               | partial                    | нет                                                | owner question                                        |
 | C19 | digital goods                                           | cancel/return                   | **OUT OF SCOPE**        | —                                                                 | —                          | —                                                  | S6/owner                                              |
 | C20 | `refunded`/`canceled`                                   | repeat cancel/refund            | **REJECT**              | 409                                                               | нет                        | нет                                                | idempotent read                                       |
 
 Правила:
 
-- AUTO только если товар не передан в доставку и платёжный исход
-  детерминирован. `shipped`/`delivered`/manual track/`manual_review` —
-  MANUAL.
+- AUTO только: `new` без платежа, `payment_pending` с terminal payment,
+  seller-инициированный `paid` без передачи, CDEK `created` + успешный
+  delete. **Buyer** cancel `paid` без delivery/manual-трека — MANUAL/
+  refund hold до подтверждения продавца/возврата (C5/C7); seller cancel
+  — AUTO (C5s/C7s), потому что продавец сам подтверждает.
+- `shipped`/`delivered`/manual track/`manual_review` — MANUAL.
 - AUTO refund до возврата товара запрещён для `shipped`/`delivered`:
   сначала `returned`/seller received, потом refund.
 - CDEK `created` — регистрация, не handoff; delete разрешён только пока
@@ -166,18 +175,22 @@ Delivery additions:
 | ------ | ------------------------------------------- | ---------------------- | -------------------- | ---------------------------- | ------------------- |
 | `POST` | `/orders/:id/cancel`                        | buyer своего заказа    | `{reason}`           | `200 {order, case}`          | 400/401/404/409/429 |
 | `POST` | `/seller/orders/:id/cancel`                 | seller своего магазина | `{reason}`           | `200 {order, case}`          | 400/401/404/409/429 |
-| `GET`  | `/orders/:id/case`                          | buyer                  | —                    | `200 {case, events, refund}` | 401/404             |
-| `GET`  | `/seller/orders/:id/case`                   | seller                 | —                    | `200 {case, events, refund}` | 401/404             |
+| `GET`  | `/orders/:id/case`                          | buyer                  | —                    | `200 {case, events, refund, return}` | 401/404             |
+| `GET`  | `/seller/orders/:id/case`                   | seller                 | —                    | `200 {case, events, refund, return}` | 401/404             |
 | `POST` | `/seller/orders/:id/cases/:caseId/decision` | seller                 | `{decision: approve/reject}`                 | `200 {case}`        | 400/401/404/409/429 |
 | `POST` | `/seller/orders/:id/cases/:caseId/received` | seller                 | пустой               | `200 {case}`                 | 400/401/404/409/429 |
 | `POST` | `/payments/yookassa/webhook`                | провайдер              | payment/refund event | `200 {ok}`                   | 400/413/429/502/503 |
 
+- `return` — `ReturnShipment` DTO: provider/status/providerOrderId/
+  providerNumber/trackNumber/carrier/tariffCode/costKopecks/returnedAt;
+  без PII/raw payload.
 - `cancel` для `delivered` создаёт `return`/dispute case `requested`
   (manual); approval/return shipment при выключенной owner-policy
   возвращает 409 `return_after_delivery_unavailable`, но сам запрос
   принимается.
 - `cancel` для `new`/`payment_pending` без capture — `cancellation`;
-  для `paid` до передачи — `cancellation` + refund.
+  seller `paid` до передачи — `cancellation` + refund; buyer `paid` —
+  request + refund hold.
 - Дубликат активного case — 200 с тем же case (idempotent); после
   `completed/rejected` — 409 `order_not_cancellable`/`invalid_case_transition`.
 - Seller decision только `requested`/`manual_review`; approve/reject
@@ -203,6 +216,7 @@ Delivery additions:
 | `delivery_in_transit`               | 409  | товар в пути/передан, нужен manual                                                          |
 | `refund_in_progress`                | 409  | есть pending/manual_review refund                                                           |
 | `refund_already_completed`          | 409  | payment уже полностью возвращён                                                             |
+| `order_closed_for_payment`          | 409  | `paid`/`shipped`/`delivered`/`canceled`/`refund_pending`/`refunded`; новый платёж запрещён  |
 | `refund_flow_disabled`              | 409  | `ORDER_CANCEL_REFUND_ENABLED=false`                                                         |
 | `invalid_case_transition`           | 409  | decision/received не по статусу                                                             |
 | `not_found`                         | 404  | чужой/неизвестный заказ/дело                                                                |
@@ -245,7 +259,9 @@ Delivery additions:
   `requested_by_user_id`, `created_at`, `updated_at`, `refunded_at`,
   `failure_code`, `reconcile_attempts`, `last_checked_at`;
   unique `(payment_id,idempotency_key)`, unique `provider_refund_id`,
-  partial unique active per payment; check amount = full in service.
+  partial unique active per payment; `check amount_kopecks > 0`;
+  service/property invariant `amount_kopecks = payments.amount_kopecks`,
+  partial-строк нет (задача A3a).
 - `refund_events`: `id`, `refund_id`, `status`, `status_code`,
   `occurred_at`, `payload_hash`; unique `(refund_id,status_code,occurred_at)`.
 - `delivery_status += returning|returned`; return fields в
@@ -275,6 +291,11 @@ Delivery additions:
 - Response `pending|succeeded|canceled`, `cancellation_details.party/reason`;
   `GET /v3/refunds/{id}` — source of truth.
 - Local refund status: `pending|succeeded|canceled|failed|manual_review`.
+- Closed-order gate: `isOrderClosedForPayment(status)` =
+  `paid|shipped|delivered|canceled|refund_pending|refunded`; create/retry/
+  webhook не создают новый платёж и не открывают оплату. Для
+  `canceled|refund_pending|refunded` — 409 `order_closed_for_payment`;
+  для `paid|shipped|delivered` — 409 `order_already_paid`.
 - Create rules:
   - only `payments.status=succeeded`, `orders.status=refund_pending`,
     case approved/returned; full amount, RUB; one active;

@@ -1,4 +1,100 @@
-# Spec Delta: payments (refunds)
+# Spec Delta: payments (closed orders + refunds)
+
+## MODIFIED Requirements
+
+### Requirement: Переходы статуса заказа при оплате
+
+Система SHALL менять статус заказа по правилам оплаты под order-lock;
+lifecycle/cancel/refund меняют статус по своим правилам. После `paid`
+платёж закрыт для `paid`, `shipped`, `delivered`, `canceled`,
+`refund_pending`, `refunded`.
+
+#### Scenario: Начало оплаты
+
+- **WHEN** провайдер успешно создал платёж и система сохранила
+  provider id/URL
+- **THEN** заказ условно переходит `new → payment_pending`; при
+  5xx/timeout заказ остаётся `new`
+
+#### Scenario: Успех
+
+- **WHEN** платёж подтверждён
+- **THEN** заказ переходит `payment_pending → paid`; `paid` терминален
+  для платежей, а lifecycle/cancel/refund продолжают заказ по своим
+  правилам
+
+#### Scenario: Неудача
+
+- **WHEN** платёж отменён до оплаты и других активных платежей нет
+- **THEN** заказ возвращается `payment_pending → new` и можно
+  попробовать снова
+
+#### Scenario: Заказ payment_pending без активного платежа
+
+- **WHEN** заказ в `payment_pending`, но active/`manual_review` платежа
+  нет
+- **THEN** новый ключ получает 409 `invalid_order_transition`, пока
+  reconcile/manual review не приведёт статус в порядок
+
+#### Scenario: Гонка create и webhook
+
+- **WHEN** `succeeded`-вебхук приходит одновременно с созданием нового
+  ключа
+- **THEN** оба обработчика берут один order-lock; create перечитывает
+  заказ под lock, видит `paid`/`shipped`/`delivered` и не вставляет
+  второй платёж
+
+#### Scenario: Повтор с существующим ключом в гонке
+
+- **WHEN** повтор с уже созданным ключом приходит после `paid`
+- **THEN** lookup по ключу выполняется до статусного гейта и возвращает
+  существующий платёж, а не 409
+
+#### Scenario: Недопустимый переход
+
+- **WHEN** код пытается перевести заказ из `paid`, `shipped`,
+  `delivered`, `canceled`, `refund_pending` или `refunded` в
+  `payment_pending`, из `shipped`/`delivered` в `paid` или из `new` в
+  `paid` без платежа
+- **THEN** система возвращает 409 `invalid_order_transition` и не
+  меняет данные
+
+#### Scenario: Повторная проверка под lock
+
+- **WHEN** create получает order-lock после успешного вебхука
+- **THEN** он перечитывает заказ под lock, видит `paid`/`shipped`/
+  `delivered` и возвращает 409 `order_already_paid` до вставки второй
+  строки `payments`
+
+#### Scenario: Заказ уже отправлен или доставлен
+
+- **WHEN** покупатель создаёт платёж с новым `Idempotency-Key` для
+  заказа в `shipped` или `delivered`
+- **THEN** система возвращает 409 `order_already_paid`, не вызывает
+  провайдера и не создаёт платёж
+
+#### Scenario: Закрытый заказ после отмены/возврата
+
+- **WHEN** покупатель создаёт платёж для заказа в `canceled`,
+  `refund_pending` или `refunded`
+- **THEN** система возвращает 409 `order_closed_for_payment`, не
+  вызывает провайдера и не создаёт платёж; `isOrderClosedForPayment`
+  покрывает все шесть закрытых статусов
+
+#### Scenario: Retry failed-ключа после закрытия
+
+- **WHEN** `Idempotency-Key` принадлежит `failed`-попытке, а заказ уже
+  `canceled`/`refund_pending`/`refunded`
+- **THEN** система возвращает 409 `order_closed_for_payment` и не
+  создаёт новую оплачиваемую ссылку; replay только `succeeded`-ключа
+  возвращает существующий платёж
+
+#### Scenario: Поздний вебхук после отправки/закрытия
+
+- **WHEN** после `shipped`/`delivered`/`canceled`/`refund_pending`/
+  `refunded` приходит повторный или поздний вебхук платежа
+- **THEN** система не меняет статус заказа на `paid`/`new`, не создаёт
+  второй платёж и не открывает оплату повторно
 
 ## ADDED Requirements
 
@@ -32,7 +128,7 @@
 
 - **WHEN** запрошена сумма меньше полной суммы платежа
 - **THEN** система возвращает 400 и не вызывает провайдера; MVP full-
-  only
+  only, БД/сервис не хранят partial-строки
 
 #### Scenario: Платёж не succeeded
 
@@ -46,9 +142,10 @@
 - **THEN** refund остаётся `pending`, повтор идёт с тем же ключом, новый
   refund не создаётся до reconcile
 
-#### Scenario: Провайдер 4xx
+#### Scenario: Провайдер 4xx/scope
 
-- **WHEN** провайдер явно отклонил refund (4xx)
+- **WHEN** провайдер явно отклонил refund (4xx) или у токена нет
+  `checkout:refunds_create/get`
 - **THEN** refund `failed`/`manual_review`, автоматического повтора нет;
   новый ключ — только ops после разбора
 
@@ -94,12 +191,30 @@
 
 #### Scenario: Потерянный вебхук
 
-- **WHEN** refund `pending` с provider id дольше 2 минут
-- **THEN** reconcile опрашивает refund и применяет тот же переход; после
-  рестарта продолжает
+- **WHEN** refund `pending` с provider id старше 60 секунд
+- **THEN** reconcile (интервал 60 секунд) опрашивает refund и применяет
+  тот же переход; после рестарта продолжает
 
 #### Scenario: Исчерпан reconcile
 
 - **WHEN** 3 опроса/15 минут не дали терминального статуса
 - **THEN** refund `manual_review`, новый refund блокируется до ops-
   разбора
+
+### Requirement: Отключение аккаунта с активным refund
+
+Система SHALL не отключать платёжный аккаунт, пока по его платежам есть
+активный refund.
+
+#### Scenario: Pending/manual refund
+
+- **WHEN** продавец отключает аккаунт, а по payment есть `pending` или
+  `manual_review` refund
+- **THEN** система возвращает 409, оставляет аккаунт active и сохраняет
+  токен для завершения/разбора
+
+#### Scenario: Нет активного refund
+
+- **WHEN** активных refund нет
+- **THEN** аккаунт становится disabled, токен сохраняется для поздних
+  вебхуков/reconcile

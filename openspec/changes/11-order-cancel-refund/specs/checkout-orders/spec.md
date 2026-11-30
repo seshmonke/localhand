@@ -1,18 +1,35 @@
 # Spec Delta: checkout-orders (cancel/refund)
 
-## ADDED Requirements
+## MODIFIED Requirements
 
-### Requirement: Статусы и время отмены/возврата
+### Requirement: Статусы заказа и время переходов
 
-Система SHALL отдавать в чтении заказов статусы `canceled`,
-`refund_pending`, `refunded` и время `canceledAt`,
-`refundRequestedAt`, `refundedAt`.
+Система SHALL отдавать в чтении заказов статус из закрытого набора
+`new`, `payment_pending`, `paid`, `shipped`, `delivered`, `canceled`,
+`refund_pending`, `refunded` и время переходов `shippedAt`,
+`deliveredAt`, `canceledAt`, `refundRequestedAt`, `refundedAt`.
+
+#### Scenario: Новый заказ
+
+- **WHEN** покупатель оформляет checkout
+- **THEN** заказ получает `new`, а все time-поля равны `null`
+
+#### Scenario: Заказ отправлен
+
+- **WHEN** продавец переводит оплаченный заказ в `shipped`
+- **THEN** в списке и карточке заказа покупателя и продавца статус
+  `shipped`, `shippedAt` заполнен, `deliveredAt` и refund-поля `null`
+
+#### Scenario: Заказ доставлен
+
+- **WHEN** покупатель или продавец переводит заказ в `delivered`
+- **THEN** в списке и карточке статус `delivered`, `shippedAt` и
+  `deliveredAt` заполнены, refund-поля `null`
 
 #### Scenario: Заказ отменён без денег
 
 - **WHEN** неоплаченный заказ отменён
-- **THEN** в списке и карточке статус `canceled`, `canceledAt` заполнен,
-  refund-поля `null`
+- **THEN** статус `canceled`, `canceledAt` заполнен, refund-поля `null`
 
 #### Scenario: Ожидается возврат
 
@@ -34,12 +51,18 @@
 
 #### Scenario: Старые заказы
 
-- **WHEN** заказ создан до cancel/refund
-- **THEN** `canceledAt`/`refundRequestedAt`/`refundedAt` равны `null`;
-  backfill не выполняется
+- **WHEN** заказ создан до lifecycle/cancel-refund
+- **THEN** `shippedAt`/`deliveredAt`/`canceledAt`/`refundRequestedAt`/
+  `refundedAt` равны `null`; backfill не выполняется
 
 #### Scenario: Платёжный/refund-статус не подменяет заказ
 
 - **WHEN** платёж succeeded, refund pending/manual_review
 - **THEN** статус заказа остаётся `refund_pending`; платёжный и refund-
   статусы показываются отдельными badge
+
+#### Scenario: Закрытый набор
+
+- **WHEN** API отдаёт статус вне восьми значений
+- **THEN** contract-тест падает; web/API не рендерят неизвестный статус
+  как валидный

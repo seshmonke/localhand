@@ -14,11 +14,13 @@ E tests/e2e/threat.
       abuse, status confusion, manual self-attestation, PII.
 - [x] 0.3 Contract/property-план: order/case/refund state machines,
       full-only, one active, idempotency, auto/manual matrix.
-- [x] 0.4 Security review #112 P1/P2/P3 учтён: PG18 migration,
-      self-attestation/guard, payments MODIFIED delta, buyer confirm,
-      rollback/event, a11y, rate limit/FK/retention/self-purchase.
-- [ ] 0.5 Owner values: auto-cancel SLA, reverse payer, refund term,
-      partial, digital, return-after-delivered, manual-deliver guard.
+- [x] 0.4 Security re-review #112 P1/P2/P3 учтён: split 08/11,
+      checkout MODIFIED 8 статусов, payments MODIFIED closed statuses,
+      PG18 migration, C5/C7 manual hold, C3 event, refund reconcile,
+      a11y, rate limit/FK/retention/self-purchase.
+- [ ] 0.5 Owner values OPEN (не выдавать за решённые): auto-cancel SLA,
+      reverse payer, refund term, partial, digital, return-after-
+      delivered, manual-deliver guard; research придёт отдельно.
 - [ ] 0.6 `08` archived; `order_status_events`/`shipped_at`/`delivered_at`
       доступны для расширения.
 
@@ -36,9 +38,14 @@ E tests/e2e/threat.
 - [ ] A2a PG18/Drizzle migration test: существующие orders/deliveries +
       все pending в одной транзакции; enum checks через `::text`; нет
       `unsafe use of new value`; нет data/default новыми значениями.
-- [ ] A3 Shared contracts: `OrderStatus`, `OrderSummary` timestamps,
-      `OrderCase`, `OrderCaseEvent`, `Refund`, `RefundEvent`, причины,
-      статусы, ошибки; exhaustive `Record`/contract-тесты.
+      Recreate 08 `orders_lifecycle_timestamps_check` с 8 статусами.
+- [ ] A3 Shared contracts: `OrderStatus` (8), `OrderSummary` timestamps,
+      `OrderCase`, `OrderCaseEvent`, `Refund`, `RefundEvent`,
+      `ReturnShipment` (track/cost/status), причины, статусы, ошибки,
+      `isOrderClosedForPayment`; exhaustive `Record`/contract-тесты.
+- [ ] A3a Full-only DB/service invariant: `refunds.amount_kopecks =
+      payments.amount_kopecks`; check >0, no partial rows; DB/property
+      test.
 - [ ] A4 Pure state machines: order cancel/refund, case, refund, auto/
       manual decision; property-тесты без БД.
 - [ ] A5 Audit helper: event insert `RETURNING`; conflict → abort, не
@@ -59,10 +66,11 @@ E tests/e2e/threat.
 - [ ] B1 RED: API/DB-тесты падают на cancel/return/case, auto/manual,
       authz, 409/429/no-store.
 - [ ] B2 `POST /orders/:id/cancel` buyer: scoped authz → order-lock
-      `order:{id}` → `FOR UPDATE` → safe-auto/manual decision →
-      `canceled`/`refund_pending`/case; duplicate 200.
-- [ ] B3 `POST /seller/orders/:id/cancel` seller: only own shop; safe
-      `new/payment_pending/paid`; shipped/delivered → 409
+      `order:{id}` → `FOR UPDATE` → auto только `new`/`payment_pending`
+      без capture; `paid` без shipment/manual → case + refund hold;
+      duplicate 200.
+- [ ] B3 `POST /seller/orders/:id/cancel` seller: only own shop; seller
+      paid без передачи → auto refund; shipped/delivered → 409
       `delivery_in_transit`.
 - [ ] B4 `GET /orders/:id/case`, `GET /seller/orders/:id/case`:
       `{case,events,refund}`, 404 foreign, `case:null` for old.
@@ -71,8 +79,10 @@ E tests/e2e/threat.
 - [ ] B6 Auto timers: `new` timeout, paid-not-shipped SLA config; no
       timer for pending/manual_review; safe auto only; no duplicate.
 - [ ] B7 Payment/cancel race: same order-lock; late capture →
-      `canceled→refund_pending`; payment create/webhook rejects
-      canceled/refund_pending/refunded; no double refund.
+      `canceled→refund_pending`; `isOrderClosedForPayment` gates
+      create/retry/webhook for `paid|shipped|delivered|canceled|
+      refund_pending|refunded`; no double charge/refund; 429 не меняет
+      state.
 - [ ] B8 Authz/PII/rate limit/no-store/strict body; history rate 60/min;
       self-purchase test; logs redaction.
 - [ ] B9 `pnpm verify`; PR B evidence; review не-автора.
@@ -84,10 +94,12 @@ E tests/e2e/threat.
       refusal/clientReturn.
 - [ ] C2 YooKassa provider: `createRefund`, `getRefund`, scopes
       `checkout:refunds_create/get`, sandbox/test; full amount,
-      Idempotence-Key, one active; provider id/status/cancellation.
+      Idempotence-Key, one active; provider id/status/cancellation;
+      missing scope → manual, no duplicate.
 - [ ] C3 Refund service: trigger after safe cancel/returned; payment
-      account version/token; pending/succeeded/canceled/failed/manual;
-      failure retry rules; account disconnect 409.
+      account version/token; `order_closed_for_payment` gate;
+      pending/succeeded/canceled/failed/manual; failure retry rules;
+      account disconnect 409/token kept; caseId in metadata.
 - [ ] C4 Refund webhook/reconcile: `refund.succeeded`, verify GET,
       unknown 503, replay 200, provider error 502, 60 s/3 fail/15 min
       manual review.
@@ -96,8 +108,9 @@ E tests/e2e/threat.
       provider errors 502/manual, no duplicate return.
 - [ ] C6 Delivery webhook mapping for `NOT_DELIVERED`/`RETURNED`/
       `is_return`; raw code; replay no-op.
-- [ ] C7 Manual delivery return: seller carrier/track/received; no
-      buyer confirm; refund after received.
+- [ ] C7 Manual delivery return: seller carrier/track/cost/received; no
+      buyer confirm; refund after received; self-attestation explicit;
+      owner guard (delay/evidence) не выдаётся за решённый.
 - [ ] C8 `pnpm verify`; PR C evidence; provider fixture review.
 
 ## D. UI (PR D)
@@ -123,22 +136,25 @@ E tests/e2e/threat.
 
 ## E. Tests/e2e/threat (PR E)
 
-- [ ] E1 Property: order/case/refund monotonic; full-only; one active
-      refund; replay no-op; auto only safe states; no double refund.
+- [ ] E1 Property: order/case/refund monotonic; full-only DB/service;
+      one active refund; replay no-op; auto only safe states; C5/C7
+      manual hold; no double refund; 429 state unchanged.
 - [ ] E2 DB-concurrency: cancel vs payment create; two cancel; two
       refund; payment webhook vs cancel/refund; late capture; deadlock.
-- [ ] E3 API/DB e2e: new timeout; paid not shipped auto refund; CDEK
-      delete; refusal; clientReturn; manual return; lost/damaged manual;
-      refund failure/retry; duplicate webhook.
-- [ ] E4 Abuse: false manual delivered/returned, arbitrary track,
-      refund after delivered, self-purchase, IDOR, replay; evidence.
+- [ ] E3 API/DB e2e: new timeout; buyer paid no shipment hold → seller
+      confirm; seller paid auto refund; CDEK delete; refusal;
+      clientReturn; manual return; lost/damaged; refund failure/retry;
+      duplicate webhook; closed-order payment 409.
+- [ ] E4 Abuse: buyer refund abuse C5/C7 (paid without delivery/manual),
+      false manual delivered/returned, arbitrary track, refund after
+      delivered, self-purchase, IDOR, replay; evidence/e2e.
 - [ ] E5 Browser e2e + axe: buyer cancel, seller approve, return,
       refund states, 409/404/401, disabled actions, 320/1440 light/dark;
       preview LCP < 2500 ms.
 - [ ] E6 Threat model evidence: IDOR, replay, refund abuse, status
       confusion, manual self-attestation, PII; links to tests.
-- [ ] E7 ADR 0008, runbooks, integration docs (YooKassa refunds, CDEK
-      refusal/clientReturn), OpenSpec archive +
-      `openspec validate --all --strict`.
+- [ ] E7 ADR 0009 (если нужен; 0008 — lifecycle 08) или без ADR,
+      runbooks, integration docs (YooKassa refunds, CDEK refusal/
+      clientReturn), OpenSpec archive + `validate --all --strict`.
 - [ ] E8 Owner questions closed или явно приняты как внешний гейт;
       preview smoke; после merge — повторный `pnpm verify`.

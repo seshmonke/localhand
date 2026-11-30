@@ -11,8 +11,10 @@
 ### Requirement: Статусы отмены и возврата
 
 Система SHALL использовать статусы заказа `canceled`, `refund_pending`,
-`refunded`: `canceled` — деньги не списаны, `refund_pending` — полный
-возврат не завершён, `refunded` — возврат выполнен.
+`refunded`: `canceled` — деньги не списаны и терминален, кроме одного
+recovery-перехода `canceled→refund_pending` по позднему capture
+(webhook, не пользователь); `refund_pending` — полный возврат не
+завершён; `refunded` — возврат выполнен.
 
 #### Scenario: Отмена без оплаты
 
@@ -22,9 +24,16 @@
 
 #### Scenario: Отмена оплаченного заказа
 
-- **WHEN** оплаченный заказ отменяется до передачи в доставку
+- **WHEN** оплаченный заказ отменён после safe-подтверждения (продавец
+  «не отправлял», успешный CDEK delete или возврат получен)
 - **THEN** заказ получает `refund_pending`, `refundRequestedAt`
   заполнен, создаётся полный refund
+
+#### Scenario: Возврат из shipped/delivered
+
+- **WHEN** дело по заказу в `shipped`/`delivered` одобрено
+- **THEN** только после approve заказ получает `refund_pending`; до
+  approve он остаётся `shipped`/`delivered`, refund не создаётся
 
 #### Scenario: Возврат выполнен
 
@@ -50,12 +59,19 @@
 Система SHALL принимать запрос покупателя на отмену/возврат своего
 заказа и возвращать дело с решением auto/manual.
 
-#### Scenario: Безопасная отмена
+#### Scenario: Безопасная отмена без денег
 
-- **WHEN** покупатель отменяет свой заказ в `new` или оплаченный заказ
-  без передачи в доставку
-- **THEN** система сама отменяет заказ и запускает refund, если деньги
-  списаны
+- **WHEN** покупатель отменяет свой заказ в `new` или
+  `payment_pending` без capture
+- **THEN** система сама отменяет заказ в `canceled`, refund не
+  создаётся
+
+#### Scenario: Оплаченный заказ без отправления
+
+- **WHEN** покупатель отменяет свой `paid` заказ без отправления или
+  manual-трека
+- **THEN** система создаёт дело `requested` и refund hold, не запускает
+  refund до подтверждения продавца «не отправлял» или возврата
 
 #### Scenario: Заказ уже в пути
 
@@ -121,6 +137,13 @@
 - **THEN** система не отменяет его автоматически, а сначала
   reconcile/manual review
 
+#### Scenario: Payment_pending с terminal payment
+
+- **WHEN** платёж в `payment_pending` уже `canceled`/`failed` и активных
+  платежей нет, а cancel/timeout срабатывает
+- **THEN** система переводит заказ напрямую `payment_pending → canceled`
+  и пишет одно событие, без промежуточного `new`
+
 #### Scenario: Чужой магазин
 
 - **WHEN** продавец отменяет заказ чужого магазина
@@ -136,10 +159,18 @@
 - **WHEN** заказ в `new`, активного платежа нет
 - **THEN** auto-cancel разрешён
 
-#### Scenario: Нет отправления
+#### Scenario: Buyer cancel paid без отправления
 
-- **WHEN** заказ `paid`, delivery отсутствует или `quoted`
-- **THEN** auto-cancel и full refund разрешены
+- **WHEN** покупатель отменяет `paid` заказ с delivery `quoted` или
+  manual без `trackNumber`
+- **THEN** auto-cancel/refund запрещены; создаётся refund hold до
+  подтверждения продавца «не отправлял» или возврата
+
+#### Scenario: Seller cancel paid без отправления
+
+- **WHEN** продавец отменяет свой `paid` заказ без передачи в доставку
+- **THEN** seller-подтверждение считается достаточным для auto refund;
+  buyer-инициированный cancel без него — manual
 
 #### Scenario: CDEK создан, движения нет
 
@@ -199,6 +230,19 @@
 - **WHEN** delivery manual, продавец подтверждает получение возврата
 - **THEN** delivery получает `returned`; buyer confirm недоступен
 
+#### Scenario: Manual self-attestation
+
+- **WHEN** продавец подтверждает manual delivered/returned
+- **THEN** событие сохраняет роль/время, но это self-attestation, не
+  доказательство; UI/отчёт не выдают его за fraud-митигацию, owner
+  решает delay/evidence guard
+
+#### Scenario: Lost/damaged
+
+- **WHEN** CDEK сообщает lost/damaged или ops подтверждает claim
+- **THEN** дело уходит в manual, refund создаётся только после
+  ops/claim-решения, не автоматически
+
 #### Scenario: Провайдер недоступен
 
 - **WHEN** CDEK отвечает 5xx/timeout на delete/refusal/clientReturn
@@ -211,9 +255,10 @@
 отмены или подтверждённого возврата и завершать заказ только по
 `refund.succeeded`.
 
-#### Scenario: Отмена до передачи
+#### Scenario: Безопасная отмена
 
-- **WHEN** оплаченный заказ отменён без передачи в доставку
+- **WHEN** оплаченный заказ отменён после подтверждения продавца «не
+  отправлял», успешного CDEK delete или возврата
 - **THEN** система создаёт refund на полную сумму платежа и ставит
   `refund_pending`
 
@@ -335,7 +380,8 @@
 #### Scenario: Кэш и лимит
 
 - **WHEN** отдаётся ответ cancel/return/case/refund
-- **THEN** он `no-store`; превышение лимита — 429 без изменения
+- **THEN** он `no-store`; превышение лимита — 429, а order/case/refund
+  не меняются и событие не создаётся
 
 ### Requirement: SLA, уведомления и ручной разбор
 
