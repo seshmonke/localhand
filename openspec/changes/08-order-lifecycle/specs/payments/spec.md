@@ -4,9 +4,10 @@
 
 ### Requirement: Переходы статуса заказа при оплате
 
-Система SHALL менять статус заказа только по правилам оплаты и под
-order-lock, общим для create и webhook; после `paid` оплата закрыта для
-`paid`, `shipped` и `delivered`.
+Система SHALL менять статус заказа по правилам оплаты под order-lock;
+lifecycle 08 и отдельный cancel/refund change меняют статус по своим
+правилам. После `paid` оплата закрыта для `paid`, `shipped` и
+`delivered`.
 
 #### Scenario: Начало оплаты
 
@@ -19,7 +20,8 @@ order-lock, общим для create и webhook; после `paid` оплата 
 
 - **WHEN** платёж подтверждён
 - **THEN** заказ переходит `payment_pending → paid`; `paid` терминален
-  для платежей, а lifecycle заказа продолжается по change `08`/`11`
+  для платежей, а lifecycle заказа продолжается по change `08`; cancel/
+  refund — отдельный change, не платёжный переход
 
 #### Scenario: Неудача
 

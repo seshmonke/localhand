@@ -8,8 +8,7 @@
 Связанные документы: `docs/stack/adr/0004-payments.md`,
 `docs/stack/runbooks/payments-manual-review.md`,
 `docs/quality/methodologies.md`, `docs/quality/dod.md`,
-`openspec/changes/08-order-lifecycle/design.md`,
-`openspec/changes/11-order-cancel-refund/design.md`.
+`openspec/changes/08-order-lifecycle/design.md`.
 
 ## Легенда
 
@@ -311,10 +310,29 @@
   этом PBI обязательны. Alert/RUM — по матрице Q1.0–Q1.6; field RUM —
   до публичного запуска. SLO-дизайн и логи обязательны.
 
+### Security review #112 (08)
+
+- **P1 migration PG18:** checks через `status::text`/`from_status::text`;
+  migration test одной транзакцией с существующими заказами (08 A2a).
+- **P1 manual self-attestation:** manual deliver — не fraud-митигация;
+  track обязателен, L4; компенсация — отдельный cancel/refund change;
+  owner решает delay/evidence guard.
+- **P2 payments `paid` terminal:** MODIFIED delta `payments`; `paid`
+  терминален для платежей, не для заказа; `paid|shipped|delivered` 409;
+  поздний вебхук.
+- **P2 buyer confirm:** только carrier `DELIVERED`; L4b, `created/
+  in_transit` 409, manual — продавец.
+- **P2 rollback/event unique:** event insert `RETURNING`/abort; rollback
+  export + delete events; reset→re-ship test.
+- **P2 a11y:** `aria-disabled`+`aria-describedby`, `<ol>/<time>`, axe.
+- **P3:** rate limit `user.id`/history 60, strict body, FK/retention,
+  self-purchase test, CDEK `created` не handoff, lifecycle не трогает
+  деньги; links/prettier/check:public/diff-check — PR evidence.
+
 ### Остаточные риски
 
-- Full cancel/refund — change `11-order-cancel-refund`; 08 не обещает
-  возврат денег. До реализации 11 спор — ручной разбор.
+- Full cancel/refund — отдельный change (не входит в #112); 08 не
+  обещает возврат денег. До его реализации спор — ручной разбор.
 - Manual seller deliver — self-attestation, не fraud-митигация; аудит
   не доказывает вручение. Компенсация — dispute/return/refund в 11;
   owner решает guard (задержка/доказательство).
@@ -328,131 +346,3 @@
 - Аудит доступен DBA/ops; второго approver в v1 нет.
 - События lifecycle не заменяют платёжную/доставочную историю; три
   журнала остаются раздельными.
-
-## Отмена, возврат и refund (11-order-cancel-refund)
-
-Раздел обязателен для change `11-order-cancel-refund` (деньги, ЮKassa
-refunds, CDEK return/refusal, authz, PII). Tier T2. Код не написан:
-проверки ниже — план, не доказательство; после реализации ссылки на
-тесты обязательны.
-
-Связанные документы:
-`openspec/changes/11-order-cancel-refund/design.md`,
-`openspec/changes/11-order-cancel-refund/specs/order-cancel-refund/spec.md`,
-`openspec/specs/payments/spec.md`, `openspec/specs/delivery/spec.md`,
-`docs/stack/integrations/yookassa.md`,
-`docs/stack/integrations/cdek.md`, security review #112 P1/P2/P3.
-
-### Границы доверия
-
-1. Браузер покупателя ↔ API: cancel/return request, case/refund read.
-2. Браузер продавца ↔ API: seller cancel, case decision, manual return
-   received, case/refund read.
-3. API ↔ ЮKassa: `POST /v3/refunds`, `GET /v3/refunds/{id}`,
-   `refund.succeeded` webhook, OAuth scopes refunds.
-4. API ↔ CDEK: delete, refusal, clientReturn, `RETURNED`/
-   `NOT_DELIVERED` webhook, reverse availability/tariff.
-5. API ↔ PostgreSQL: orders (status/timestamps), order_cases/events,
-   refunds/events, order_deliveries return fields.
-6. Ops ↔ runbooks/SQL: manual review/rollback; no public refund API.
-
-### Активы
-
-- Деньги покупателя и полный refund через аккаунт продавца.
-- `provider_refund_id`, `Idempotency-Key`, суммы/валюты.
-- Case/refund статусы, причины, actor/время.
-- Return id/трек/тариф и адрес/телефон (PII соседних контуров).
-- OAuth-токен продавца, право на refund/return.
-- SLA/таймеры и manual review.
-
-### Угрозы и митигации
-
-| # | Угроза | Вектор | Митигация | Остаточный риск |
-|---|--------|--------|-----------|-----------------|
-| R1 | IDOR: чужой case/refund | Перебор order/case/refund id | Buyer `buyer_user_id`, seller `shops.seller_id → sellers.user_id`; чужие/неизвестные → 404; нет публичного refund API; seller decision только свой shop; тесты buyer/seller | Ошибка scope — P1-дефект |
-| R2 | Replay/дубли cancel/refund | Повтор, потерянный ответ, гонка | `order:{id}` lock; один active case partial unique; один active refund partial unique; `Idempotency-Key` + provider idempotency; duplicate webhook no-op; event `RETURNING`/abort | Сбой БД/ops; инвариант-тесты |
-| R3 | Refund abuse | Buyer требует refund без возврата; seller self-attestation; повторные claims | Auto refund только до передачи/после `returned`; manual review для in-transit/delivered/lost/damaged; audit; один active case/refund; evidence/ops | Спор/подделка manual-трека; owner guard |
-| R4 | Status confusion | `refunded→refund_pending`, `canceled→paid`, auto/manual mismatch | Серверные state machines; enum + `::text` checks; 409; refund только по `succeeded`; `refunded` терминален; exhaustive contracts | Ошибка guard — property/DB-тесты |
-| R5 | Auto-cancel false positive | Товар уже передан, CDEK delete не удался | Auto только `new` без платежа, `paid` без shipment/handoff, CDEK `created` + delete success; shipped/manual track/pending payment → manual; delete 409/5xx → no refund | Продавец уже упаковал/сдал; refund/ops |
-| R6 | Manual self-attestation delivered/returned | Произвольный manual track, seller confirm | Manual seller confirm требует track; это self-attestation, **не** fraud-митигация; buyer confirm недоступен (08 L4b); dispute/return/refund case; owner guard | Ложное delivered/returned; компенсация 11/manual |
-| R7 | Payment/refund race, double refund | Cancel vs create/webhook, two refunds | Один order-lock; cancel читает payment под lock; late capture → `canceled→refund_pending`; one active refund; duplicate webhook no-op | Провайдерский retry; reconcile |
-| R8 | Provider spoof/mismatch | Поддельный refund webhook, чужая сумма/id | Тело — подсказка; `GET /v3/refunds/{id}`; unknown → 503; сумма/currency/payment match; no-store; rate limit | DoS публичного URL; in-memory limiter |
-| R9 | Reverse logistics loss/damage/cost | CDEK refusal/clientReturn, lost/damaged | Manual approval/claim; return id/track; refund после `returned`/ops; cost payer — owner; no auto lost/damaged | Кто платит возврат; owner |
-| R10 | PII/трек в логах/истории | Case/refund response, error log | Case/refund DTO без телефона/адреса/трека/actor id; логи ids/status/role/code; `no-store`; redaction-тест | DBA/ops; retention |
-| R11 | Подмена аудита | API/ops update/delete case/refund events | Append-only events; нет API update/delete; actor из сессии; unique/check; backup | Прямой DBA; второй approver нет |
-| R12 | Ops manual review abuse/error | SQL/refund retry без проверки | Runbook: backup, provider check, one transaction, order lock, запись в журнал; новый refund только после terminal/manual | Ошибка ops; P3 |
-| R13 | Migration PG18/rollback | `ALTER TYPE ADD VALUE` + check, event unique после reset | Checks через `status::text`; migration test одной транзакцией; event insert `RETURNING`/abort; rollback export+delete events; флаг/forward-fix | Ошибка миграции/ops; staging dry-run |
-| R14 | DoS/brute force | Массовые cancel/case/refund | Rate limit 10/мин buyer, 30/мин seller, 60/мин case read/webhook по `user.id`; strict body; 404 до lock; body limit | In-memory/один процесс; P3 |
-| R15 | Токен/аккаунт при refund | Disabled/superseded/revoked account | Refund использует версию payment/токен; disconnect с активным refund → 409; ошибка → manual_review | Истёкший токен; ops |
-| R16 | Partial/digital/return-after-delivered | Запрос partial/цифрового/возврата после доставки | Full-only; digital out of scope; return-after-delivered policy/owner; 400/409/feature gate | Owner decisions; legal |
-
-### Security review #112 — как закрыто
-
-- **P1 migration 0007/PG18:** 08 design/tasks A2a: checks через
-  `status::text`; migration test с существующими строками и всеми
-  pending в одной транзакции; 11 A2a — то же для новых enum/checks.
-- **P1 manual seller deliver:** 08 design/risk/threat L4: это
-  self-attestation, не fraud-митигация; track обязателен; компенсация —
-  dispute/return/refund в 11; owner решает guard. 11 R3/R6/manual
-  path.
-- **P2 payments `paid` terminal:** 08 добавлен MODIFIED delta
-  `payments`; гейты `paid|shipped|delivered`, поздний вебхук; 11
-  refundы не открывают оплату.
-- **P2 buyer confirm:** 08 R2/design/L4b: только carrier `DELIVERED`;
-  `created/in_transit` → 409; manual → 409/продавец.
-- **P2 rollback/event unique:** 08 A5/A7/D1: event insert `RETURNING`/
-  abort; rollback удаляет events после export; reset→re-ship test.
-- **P2 a11y disabled:** 08/11 design/tasks: `aria-disabled` +
-  `aria-describedby` visible hint; `<ol>/<time>`; a11y tests.
-- **P3:** rate limit `user.id`, strict body, retention/FK, history
-  rate limit, self-purchase, CDEK `created` evidence, lifecycle не
-  трогает деньги — в 08/11 tasks/tests. Links/prettier/check:public/
-  diff-check — CI/PR evidence.
-
-### Проверки (план; код не написан)
-
-- `packages/shared/src/contracts/order.test.ts`,
-  `payments.test.ts`: статусы/timestamps/case/refund DTO, full-only.
-- `apps/api/src/orders/order-cancel-refund.state.test.ts`: order/case/
-  refund state machines, auto/manual matrix.
-- `apps/api/src/orders/order-cancel-refund.db.test.ts`: cancel/return
-  auto/manual, authz 404, case decision/received, race, events,
-  no-store, rate limit, self-purchase.
-- `apps/api/src/payments/refunds.db.test.ts`: full refund, idempotency,
-  5xx/4xx/canceled, webhook/reconcile, provider mismatch, manual review.
-- `apps/api/src/delivery/returns.db.test.ts`: delete/refusal/
-  clientReturn, returning/returned, webhook replay, manual return.
-- `apps/api/src/orders/order-cancel-refund.migration.db.test.ts`: PG18
-  one-transaction enum/check migration; reset→re-ship.
-- `apps/api/src/orders/order-cancel-refund.logs.test.ts`: PII/трек/
-  токен/тело не в логах.
-- `apps/web/src/pages/OrderPage.test.tsx`,
-  `AdminOrderPage.test.tsx`: cancel/return/case/refund, 409, disabled
-  a11y, history semantics.
-- `apps/web/e2e/order-cancel-refund.spec.ts`, `a11y.spec.ts`: e2e/axe
-  320/1440 light/dark; preview LCP.
-- Property: full-only, one active refund, monotonic, auto only safe,
-  no double refund, replay no-op.
-
-### Инструментальные ограничения (owner exception)
-
-- Mutation/SAST — как в payments/delivery: до Q1.3/Q1.4, именованное
-  исключение владельца 27.11.2026; contract/property/threat model в
-  этом PBI обязательны. Alert/RUM — Q1.0–Q1.6; field RUM — до
-  публичного запуска. SLO/логи обязательны.
-
-### Остаточные риски и owner questions
-
-- Auto-cancel SLA для paid not shipped и `new` timeout — owner.
-- Кто платит обратную логистику (CDEK refusal/clientReturn/manual) —
-  owner.
-- Срок возврата денег — owner; UI не обещает дату.
-- Partial refunds — full-only MVP; owner.
-- Digital goods — S6/owner; 11 только физические.
-- Возврат после delivered — policy/owner; manual, не auto.
-- Manual seller deliver guard (задержка/доказательство) — owner; сейчас
-  self-attestation + 11 compensation.
-- Chargebacks/54-ФЗ/юридический контур — вне change; P0 до реальных
-  денег.
-- Ops manual review без второго approver — P3/owner.
-- In-memory timers/rate limit, один API-процесс — P3.

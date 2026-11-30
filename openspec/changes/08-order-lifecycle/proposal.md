@@ -94,7 +94,8 @@ PII/трек не в логах; `openspec validate 08-order-lifecycle --strict`
 ## References
 
 - `.scrum/sprints/5/tasks/S5-1-spec/brief.md`
-- `openspec/changes/11-order-cancel-refund/` — full cancel/refund
+- отдельная ветка `task/11-order-cancel-refund` — full cancel/refund;
+  в #112 её нет
 - `openspec/specs/checkout-orders/spec.md`,
   `openspec/specs/payments/spec.md`, `openspec/specs/delivery/spec.md`
 - `docs/tasks/03-money-path.md` (S3-3), `docs/stack/adr/0003-orders.md`,

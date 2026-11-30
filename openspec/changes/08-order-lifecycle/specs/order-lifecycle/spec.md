@@ -78,6 +78,13 @@
 - **THEN** система возвращает 409 `buyer_confirm_unavailable` и
   оставляет `shipped`; заказ завершает продавец
 
+#### Scenario: CDEK DELIVERED не завершает заказ
+
+- **WHEN** CDEK webhook/опрос ставит delivery `delivered`, но buyer/
+  seller ещё не подтвердили заказ
+- **THEN** delivery обновляется, заказ остаётся `shipped`, событие
+  `shipped→delivered` не создаётся; завершение — отдельное действие
+
 #### Scenario: Заказ ещё не отправлен
 
 - **WHEN** покупатель подтверждает получение заказа в `new`,

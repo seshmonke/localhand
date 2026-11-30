@@ -132,7 +132,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       manual self-attestation (L4), buyer confirm guard (L4b),
       payment/delivery race, log redaction, `no-store`, rate limit;
       ссылки на тесты в threat model.
-- [ ] D6 ADR 0007 `order-lifecycle`, runbook rollback, docs; OpenSpec
+- [ ] D6 ADR 0008 `order-lifecycle` (0007 занят AI), runbook rollback, docs; OpenSpec
       `verify-change` + archive + `openspec validate --all --strict`.
 - [ ] D7 Preview smoke; после merge — повторный `pnpm verify`; owner
       open questions (manual-deliver guard, cancel/refund в `11`)

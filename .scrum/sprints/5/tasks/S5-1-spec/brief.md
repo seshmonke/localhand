@@ -2,7 +2,8 @@
 
 > **Context:** `status: active` · `updated: 2026-11-30` · `owner: Architect` ·
 > `sprint: 5` · `task: S5-1` · `change: 08-order-lifecycle` ·
-> links: [sprint](../../sprint.md) · [plan](../../../../../docs/tasks/05-mvp-foundation.md) ·
+> links: [board](../../../../../docs/tasks/INDEX.md) ·
+> [plan](../../../../../docs/tasks/03-money-path.md) ·
 > [checkout spec](../../../../../openspec/specs/checkout-orders/spec.md) ·
 > [threat model](../../../../../docs/quality/threat-model.md)
 
