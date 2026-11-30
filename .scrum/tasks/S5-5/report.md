@@ -3,7 +3,7 @@
 > **Context:** `status: ready-for-review` · `updated: 2026-11-30` ·
 > `owner: Architect + DevSecOps` · `sprint: 5` · `task: S5-5` ·
 > `change: 10-ai-agent (proposal)` · `tier: T0 (planning); change T2` ·
-> branch `task/10-ai-agent-plan` · base `main@e3ed0ba` ·
+> branch `task/10-ai-agent-plan` · base `main@6b4c934` ·
 > head: PR #110 · [#110](https://github.com/seshmonke/localhand/pull/110) ·
 > links: [brief](brief.md) · [handoff](handoff.md) ·
 > [synthesis](../../reviews/111-ai-council-synthesis.md) ·
@@ -73,7 +73,7 @@ main, `safety_events`, AI-метка/sanitize, naming, memos/backlog.
 | 14  | N2: seller user как buyer                            | resolver join `sellers.user_id`→`shops.seller_id`; buyer всегда; seller buyer entry 200; seller tool 403; spec/eval/design/tests                               |
 | 15  | N3: T2 mutation/SAST/alert/RUM                       | единая активация после Q1.0–Q1.6; до — named owner exception (owner/причина/срок/артефакт); alert/RUM в T2-гейте                                               |
 | 16  | P2: `agent_budgets` unique nullable                  | partial unique/`NULLS NOT DISTINCT` global + release резерва; test                                                                                             |
-| 17  | P3: UI/safety/labels/naming/memos                    | UI links в main; `safety_events`; AI-метка/дисклеймер/sanitize; `streamChat`/`agent/prompts`; memos superseded; backlog note; report count 1096                |
+| 17  | P3: UI/safety/labels/naming/memos                    | UI links в main; `safety_events`; AI-метка/дисклеймер/sanitize; `streamChat`/`agent/prompts`; memos superseded; backlog note; report count 1100                |
 
 ## Решения
 
@@ -107,9 +107,9 @@ main, `safety_events`, AI-метка/sanitize, naming, memos/backlog.
 | `openspec validate 10-ai-agent --strict`                                                                                                          |    0 | `Change '10-ai-agent' is valid`      |
 | `openspec validate --all --strict`                                                                                                                |    0 | 10 passed, 0 failed                  |
 | `npx prettier --check --ignore-path /dev/null` (22 авторских файла: docs, memos/brief, .openspec.yaml; backlog — host doc без переформатирования) |    0 | clean                                |
-| `node scripts/check-public-repo.mjs`                                                                                                              |    0 | 1096 tracked files, no secrets/PII   |
+| `node scripts/check-public-repo.mjs`                                                                                                              |    0 | 1100 tracked files, no secrets/PII   |
 | `git diff --check`                                                                                                                                |    0 | clean                                |
-| link-check по 25 md                                                                                                                               |    0 | все относительные ссылки существуют  |
+| link-check по 23 md                                                                                                                               |    0 | все относительные ссылки существуют  |
 | CI `verify` (PR #110)                                                                                                                             |    0 | pass, 1m35s                          |
 | `review-gate`                                                                                                                                     |    — | fail: нет label `reviewed`; ожидаемо |
 

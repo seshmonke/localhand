@@ -3,7 +3,7 @@
 > **Context:** `status: ready-for-review` · `updated: 2026-11-30` ·
 > `owner: Architect + DevSecOps` · `sprint: 5` · `task: S5-5` ·
 > `change: 10-ai-agent (proposal)` · `tier: T0 (planning); change T2` ·
-> branch `task/10-ai-agent-plan` · base `main@e3ed0ba` ·
+> branch `task/10-ai-agent-plan` · base `main@6b4c934` ·
 > head: PR #110 · [#110](https://github.com/seshmonke/localhand/pull/110) ·
 > links: [report](report.md) · [brief](brief.md) ·
 > [ADR](../../../docs/stack/adr/0007-ai-agent.md) ·
