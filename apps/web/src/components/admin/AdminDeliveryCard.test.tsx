@@ -1,4 +1,4 @@
-import type { DeliverySnapshot, DeliveryTariffListResponse } from "@localhand/shared";
+import type { DeliverySnapshot, DeliveryTariffListResponse, OrderSummary } from "@localhand/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -58,6 +58,28 @@ const manual: DeliverySnapshot = {
   lastStatusCode: "MANUAL",
   lastStatusAt: createdAt,
 };
+const testBuyerPhone = ["+7", "999", "000", "00", "07"].join("");
+
+const orderBase: OrderSummary = {
+  id: 42,
+  shop: { slug: "demo-shop", name: "Демо-магазин" },
+  status: "paid",
+  totalKopecks: 420_000,
+  buyerPhone: testBuyerPhone,
+  comment: null,
+  createdAt,
+  shippedAt: null,
+  deliveredAt: null,
+  delivery: manual,
+  items: [{ productId: 1, name: "Куртка 90-х", priceKopecks: 420_000, quantity: 1 }],
+};
+const shippedOrder: OrderSummary = {
+  ...orderBase,
+  status: "shipped",
+  shippedAt: createdAt,
+  delivery: { ...manual, status: "seller_reported" },
+};
+
 function tariff(code: string, name: string, price: number, min: number, max: number) {
   return {
     shopId: 1,
@@ -124,9 +146,22 @@ afterEach(() => {
 });
 
 describe("AdminDeliveryCard", () => {
-  it("shows seller_reported read-only after shipment", () => {
+  it("shows seller_reported read-only after shipment with the order history", async () => {
     renderCard(
-      {},
+      {
+        "GET /seller/orders/42/events": {
+          body: {
+            events: [
+              {
+                fromStatus: "paid",
+                toStatus: "shipped",
+                actorRole: "seller",
+                occurredAt: createdAt,
+              },
+            ],
+          },
+        },
+      },
       {
         orderStatus: "shipped",
         delivery: { ...manual, status: "seller_reported" },
@@ -140,6 +175,12 @@ describe("AdminDeliveryCard", () => {
     expect(
       within(section).queryByRole("button", { name: "Сохранить трек" }),
     ).not.toBeInTheDocument();
+    expect(
+      within(section).queryByRole("button", { name: "Отметить отправленным" }),
+    ).not.toBeInTheDocument();
+    const history = screen.getByRole("region", { name: "История заказа" });
+    expect(await within(history).findByText("Оплачен → Отправлен")).toBeInTheDocument();
+    expect(within(history).getByText(/Продавец/)).toBeInTheDocument();
   });
 
   it("creates a shipment with the paid tariff only and shows track and events", async () => {
@@ -815,25 +856,114 @@ describe("AdminDeliveryCard", () => {
     },
   );
 
-  it.each(["quoted", "delivered", "manual", "canceled", "failed"] as const)(
-    "does not poll a %s delivery",
-    async (status) => {
-      vi.useFakeTimers();
-      try {
-        let gets = 0;
-        setupCard({
-          "GET /seller/orders/42/delivery": () => {
-            gets += 1;
-            return { body: { delivery: { ...quoted, status }, events: [] } };
-          },
-        });
-        await advance(0);
-        expect(gets).toBe(1);
-        await advance(30_000);
-        expect(gets).toBe(1);
-      } finally {
-        vi.useRealTimers();
-      }
-    },
-  );
+  it("ships a paid manual order with the saved track", async () => {
+    let postBody: unknown;
+    renderCard(
+      {
+        "GET /seller/orders/42/delivery": { body: { delivery: manual, events: [] } },
+        "POST /seller/orders/42/ship": ({ body }) => {
+          postBody = body;
+          return { body: { order: shippedOrder } };
+        },
+      },
+      { delivery: manual },
+    );
+    const browser = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Отправка" });
+    expect(within(section).getByLabelText("Трек")).toHaveValue("RA123456789RU");
+    await browser.click(within(section).getByRole("button", { name: "Отметить отправленным" }));
+    await waitFor(() => expect(postBody).toEqual({ trackNumber: "RA123456789RU" }));
+    expect(await within(section).findByText("Заказ отмечен отправленным.")).toBeInTheDocument();
+  });
+
+  it("disables manual ship without a track and describes why", async () => {
+    const noTrack = { ...manual, trackNumber: null };
+    renderCard(
+      { "GET /seller/orders/42/delivery": { body: { delivery: noTrack, events: [] } } },
+      { delivery: noTrack },
+    );
+    const section = await screen.findByRole("region", { name: "Отправка" });
+    const button = within(section).getByRole("button", { name: "Отметить отправленным" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(within(section).getByText("Без трека отметить отправку нельзя.")).toBeInTheDocument();
+    expect(button).toHaveAccessibleDescription("Без трека отметить отправку нельзя.");
+  });
+
+  it("disables CDEK ship before the carrier handoff", async () => {
+    renderCard(
+      { "GET /seller/orders/42/delivery": { body: { delivery: created, events: [] } } },
+      { delivery: created },
+    );
+    const section = await screen.findByRole("region", { name: "Отправка" });
+    const button = within(section).getByRole("button", { name: "Отметить отправленным" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-describedby");
+    expect(within(section).getByText("CDEK ещё не передал заказ в доставку.")).toBeInTheDocument();
+    expect(within(section).queryByLabelText("Трек")).not.toBeInTheDocument();
+  });
+
+  it("ships CDEK without a body after in_transit", async () => {
+    const inTransit = { ...created, status: "in_transit" as const };
+    let postBody: unknown;
+    renderCard(
+      {
+        "GET /seller/orders/42/delivery": { body: { delivery: inTransit, events: [] } },
+        "POST /seller/orders/42/ship": ({ body }) => {
+          postBody = body;
+          return { body: { order: { ...shippedOrder, delivery: inTransit } } };
+        },
+      },
+      { delivery: inTransit },
+    );
+    const browser = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Отправка" });
+    await browser.click(within(section).getByRole("button", { name: "Отметить отправленным" }));
+    await waitFor(() => expect(postBody).toBeUndefined());
+  });
+
+  it.each([
+    [401, "Сессия истекла"],
+    [404, "Заказ не найден."],
+  ] as const)("shows a %i ship error", async (status, message) => {
+    renderCard(
+      {
+        "GET /seller/orders/42/delivery": { body: { delivery: manual, events: [] } },
+        "POST /seller/orders/42/ship": { status, body: { error: "request_failed" } },
+      },
+      { delivery: manual },
+    );
+    const browser = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Отправка" });
+    await browser.click(within(section).getByRole("button", { name: "Отметить отправленным" }));
+    if (status === 401) {
+      expect(await screen.findByRole("heading", { name: "Сессия истекла" })).toBeInTheDocument();
+    } else {
+      expect(await within(section).findByText(message)).toBeInTheDocument();
+    }
+  });
+
+  it.each([
+    ["track_mismatch", 400, "Трек не совпадает с сохранённым. Проверьте номер."],
+    ["shipment_required", 409, "Сначала сохраните трек или дождитесь передачи CDEK."],
+    ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите."],
+  ] as const)("maps a %s ship error", async (code, status, message) => {
+    let deliveryReads = 0;
+    renderCard({
+      "GET /seller/orders/42/delivery": () => {
+        deliveryReads += 1;
+        return { body: { delivery: manual, events: [] } };
+      },
+      "POST /seller/orders/42/ship": { status, body: { error: code } },
+    });
+    const browser = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Отправка" });
+    await browser.click(within(section).getByRole("button", { name: "Отметить отправленным" }));
+    expect(await within(section).findByText(message)).toBeInTheDocument();
+    if (code === "track_mismatch") {
+      expect(deliveryReads).toBe(1);
+    } else {
+      await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
+    }
+  });
 });

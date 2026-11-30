@@ -1,0 +1,2803 @@
+$ vitest run
+
+ RUN  v5.1.2 <worktree>/apps/web
+
+ ❯ src/pages/AdminOrdersPage.test.tsx (20 tests | 1 failed) 2986ms
+   ❯ AdminOrderPage (9)
+     × ships a paid manual order and shows the read-only shipped state 1035ms
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx (48 tests | 10 failed) 12849ms
+   ❯ AdminDeliveryCard (48)
+     × shows seller_reported read-only after shipment with the order history 220ms
+     × ships a paid manual order with the saved track 1012ms
+     × disables manual ship without a track and describes why 1007ms
+     × disables CDEK ship before the carrier handoff 1018ms
+     × ships CDEK without a body after in_transit 1013ms
+     × shows a 401 ship error 1010ms
+     × shows a 404 ship error 1008ms
+     × maps a track_mismatch ship error 1012ms
+     × maps a shipment_required ship error 1014ms
+     × maps a rate_limited ship error 1021ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/AdminOrdersPage.test.tsx > AdminOrderPage > ships a paid manual order and shows the read-only shipped state
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-dvh flex-col bg-paper text-ink"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-h-dvh bg-paper text-ink lg:grid lg:grid-cols-[260px_minmax(0,1fr)]"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border-[3px] focus:border-ink focus:bg-paper focus:px-4 focus:py-4 focus:font-mono focus:text-xs focus:uppercase focus:tracking-wide"[39m
+          [33mhref[39m=[32m"#admin-main"[39m
+        [36m>[39m
+          [0mК содержимому[0m
+        [36m</a>[39m
+        [36m<aside[39m
+          [33mclass[39m=[32m"border-b-[3px] border-ink bg-paper lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r-[3px]"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-6 lg:py-6"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"flex min-h-11 flex-col justify-center"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-display text-lg font-extrabold uppercase leading-none tracking-tight"[39m
+              [36m>[39m
+                [0mLocal Hand[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mt-2 font-mono text-[9px] uppercase tracking-[0.22em] text-accent-green-text"[39m
+              [36m>[39m
+                [0mКабинет продавца[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] px-3 text-sm h-11"[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-log-out size-4"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m16 17 5-5-5-5"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M21 12H9"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0mВыйти[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Разделы кабинета"[39m
+            [33mclass[39m=[32m"flex flex-wrap gap-2 px-4 pb-4 sm:px-6 lg:flex-col lg:flex-nowrap lg:px-6 lg:pb-0"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center gap-2 border-[3px] px-3 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors border-transparent hover:border-ink hover:bg-paper"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/admin/shop"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-store size-4"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0mМагазин[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center gap-2 border-[3px] px-3 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors border-transparent hover:border-ink hover:bg-paper"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/admin/products"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-package size-4"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 22V12"[39m
+                [36m/>...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-dvh flex-col bg-paper text-ink"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-h-dvh bg-paper text-ink lg:grid lg:grid-cols-[260px_minmax(0,1fr)]"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border-[3px] focus:border-ink focus:bg-paper focus:px-4 focus:py-4 focus:font-mono focus:text-xs focus:uppercase focus:tracking-wide"[39m
+          [33mhref[39m=[32m"#admin-main"[39m
+        [36m>[39m
+          [0mК содержимому[0m
+        [36m</a>[39m
+        [36m<aside[39m
+          [33mclass[39m=[32m"border-b-[3px] border-ink bg-paper lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r-[3px]"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-6 lg:py-6"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"flex min-h-11 flex-col justify-center"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-display text-lg font-extrabold uppercase leading-none tracking-tight"[39m
+              [36m>[39m
+                [0mLocal Hand[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mt-2 font-mono text-[9px] uppercase tracking-[0.22em] text-accent-green-text"[39m
+              [36m>[39m
+                [0mКабинет продавца[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] px-3 text-sm h-11"[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-log-out size-4"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m16 17 5-5-5-5"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M21 12H9"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0mВыйти[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Разделы кабинета"[39m
+            [33mclass[39m=[32m"flex flex-wrap gap-2 px-4 pb-4 sm:px-6 lg:flex-col lg:flex-nowrap lg:px-6 lg:pb-0"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center gap-2 border-[3px] px-3 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors border-transparent hover:border-ink hover:bg-paper"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/admin/shop"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-store size-4"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0mМагазин[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center gap-2 border-[3px] px-3 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors border-transparent hover:border-ink hover:bg-paper"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/admin/products"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-package size-4"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 22V12"[39m
+                [36m/>...
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/AdminOrdersPage.test.tsx:631:31
+    629|     renderApp(["/admin/orders/42"]);
+    630|
+    631|     const ship = await screen.findByRole("region", { name: "Отправка" …
+       |                               ^
+    632|     await browser.click(within(ship).getByRole("button", { name: "Отме…
+    633|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > shows seller_reported read-only after shipment with the order history
+TestingLibraryElementError: Unable to find an accessible element with the role "region" and name "История заказа"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Доставка":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"_r_0_"[39m
+    [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Доставка":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+    [33mid[39m=[32m"_r_0_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  term:
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  definition:
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"mt-4 text-sm leading-relaxed"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_0_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_0_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mПродавец сообщил об отправке[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-4 text-sm leading-relaxed"[39m
+      [36m>[39m
+        [0mДоставка доступна после оплаты.[0m
+      [36m</p>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:181:28
+    179|       within(section).queryByRole("button", { name: "Отметить отправле…
+    180|     ).not.toBeInTheDocument();
+    181|     const history = screen.getByRole("region", { name: "История заказа…
+       |                            ^
+    182|     expect(await within(history).findByText("Оплачен → Отправлен")).to…
+    183|     expect(within(history).getByText(/Продавец/)).toBeInTheDocument();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > ships a paid manual order with the saved track
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_4s_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_4s_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_4s_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_4s_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:872:34
+    870|     );
+    871|     const browser = userEvent.setup();
+    872|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    873|     expect(within(section).getByLabelText("Трек")).toHaveValue("RA1234…
+    874|     await browser.click(within(section).getByRole("button", { name: "О…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > disables manual ship without a track and describes why
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_50_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_50_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_50_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_50_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:885:34
+    883|       { delivery: noTrack },
+    884|     );
+    885|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    886|     const button = within(section).getByRole("button", { name: "Отмети…
+    887|     expect(button).toBeDisabled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > disables CDEK ship before the carrier handoff
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_54_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_54_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mОтправление создано[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mМосква[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mул. Тестовая, 1, ПВЗ «Тестовый»[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mИван Тестов[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m410 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТариф[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПосылка склад-склад[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСрок[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0m2–5 дн.[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПеревозчик · 1234567890[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] px-3 text-sm h-11"[39m
+            [33mtabindex[39m=[32m"0"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mОбновить[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_54_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_54_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mОтправление создано[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mМосква[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mул. Тестовая, 1, ПВЗ «Тестовый»[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mИван Тестов[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m410 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТариф[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПосылка склад-склад[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСрок[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0m2–5 дн.[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПеревозчик · 1234567890[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] px-3 text-sm h-11"[39m
+            [33mtabindex[39m=[32m"0"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mОбновить[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:898:34
+    896|       { delivery: created },
+    897|     );
+    898|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    899|     const button = within(section).getByRole("button", { name: "Отмети…
+    900|     expect(button).toBeDisabled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > ships CDEK without a body after in_transit
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_58_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_58_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mВ пути[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mМосква[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mул. Тестовая, 1, ПВЗ «Тестовый»[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mИван Тестов[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m410 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТариф[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПосылка склад-склад[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСрок[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0m2–5 дн.[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПеревозчик · 1234567890[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] px-3 text-sm h-11"[39m
+            [33mtabindex[39m=[32m"0"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mОбновить[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_58_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_58_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mВ пути[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mМосква[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mул. Тестовая, 1, ПВЗ «Тестовый»[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mИван Тестов[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m410 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТариф[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПосылка склад-склад[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСрок[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0m2–5 дн.[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПеревозчик · 1234567890[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] px-3 text-sm h-11"[39m
+            [33mtabindex[39m=[32m"0"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mОбновить[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:920:34
+    918|     );
+    919|     const browser = userEvent.setup();
+    920|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    921|     await browser.click(within(section).getByRole("button", { name: "О…
+    922|     await waitFor(() => expect(postBody).toBeUndefined());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > shows a 401 ship error
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5c_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5c_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5c_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5c_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:937:34
+    935|     );
+    936|     const browser = userEvent.setup();
+    937|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    938|     await browser.click(within(section).getByRole("button", { name: "О…
+    939|     if (status === 401) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > shows a 404 ship error
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5g_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5g_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5g_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5g_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:937:34
+    935|     );
+    936|     const browser = userEvent.setup();
+    937|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    938|     await browser.click(within(section).getByRole("button", { name: "О…
+    939|     if (status === 401) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > maps a track_mismatch ship error
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5k_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5k_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5k_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5k_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:960:34
+    958|     });
+    959|     const browser = userEvent.setup();
+    960|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    961|     await browser.click(within(section).getByRole("button", { name: "О…
+    962|     expect(await within(section).findByText(message)).toBeInTheDocumen…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > maps a shipment_required ship error
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5o_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5o_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5o_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5o_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:960:34
+    958|     });
+    959|     const browser = userEvent.setup();
+    960|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    961|     await browser.click(within(section).getByRole("button", { name: "О…
+    962|     expect(await within(section).findByText(message)).toBeInTheDocumen…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > maps a rate_limited ship error
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5s_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5s_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_5s_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_5s_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:960:34
+    958|     });
+    959|     const browser = userEvent.setup();
+    960|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    961|     await browser.click(within(section).getByRole("button", { name: "О…
+    962|     expect(await within(section).findByText(message)).toBeInTheDocumen…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  2 failed | 36 passed (38)
+      Tests  11 failed | 311 passed (322)
+   Start at  23:23:48
+   Duration  15.89s (tests 43%, environment 31%, import 16%, setup 8%, transform 2%)
+
+Environment  jsdom was created 38 times · 31.17s total, 31% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <worktree>/apps/web
