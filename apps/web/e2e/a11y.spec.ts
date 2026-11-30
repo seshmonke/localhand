@@ -229,6 +229,15 @@ async function scanAdminOrderState(
           await expect(delivery.getByText(/Продавец сообщил/)).toBeVisible();
           await expect(page.getByRole("region", { name: "История заказа" })).toBeVisible();
           await expect(page.getByRole("region", { name: "Отправка" })).toHaveCount(0);
+          const deliverRegion = page.getByRole("region", { name: "Подтверждение доставки" });
+          if (process.env.EXPECT_SELLER_DELIVER_UI === "1") {
+            await expect(deliverRegion).toBeVisible();
+            if (process.env.EXPECT_SELLER_FILES_UI === "1") {
+              await expect(page.getByRole("radio", { name: "Квитанция" })).toBeVisible();
+            }
+          } else {
+            await expect(deliverRegion).toHaveCount(0);
+          }
         }
         await setTheme(page, theme);
         await scan(page, `${key}-${viewport.key}-${theme}`, scans);

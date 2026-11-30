@@ -1,0 +1,12 @@
+code+tests additions vs 5755672 (HEAD):
+3	0	apps/web/.env.example
+9	0	apps/web/e2e/a11y.spec.ts
+243	0	apps/web/src/components/admin/AdminDeliverCard.test.tsx
+354	0	apps/web/src/components/admin/AdminDeliverCard.tsx
+53	0	apps/web/src/lib/api.ts
+8	0	apps/web/src/lib/features.ts
+4	0	apps/web/src/lib/terms.ts
+5	0	apps/web/src/pages/AdminOrderPage.tsx
+59	0	apps/web/src/pages/AdminOrdersPage.test.tsx
+34	0	packages/i18n/src/resources/ru.ts
+additions 772 deletions 0

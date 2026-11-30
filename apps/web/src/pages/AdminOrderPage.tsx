@@ -10,6 +10,7 @@ import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { ScreenState } from "../components/ScreenState.js";
+import { AdminDeliverCard } from "../components/admin/AdminDeliverCard.js";
 import { AdminDeliveryCard } from "../components/admin/AdminDeliveryCard.js";
 import { PaymentStatusBadge } from "../components/admin/PaymentStatusBadge.js";
 import { SessionExpiredState } from "../components/admin/SessionExpiredState.js";
@@ -197,6 +198,10 @@ export function AdminOrderPage() {
                   orderStatus={order.status}
                   delivery={order.delivery}
                 />
+              ) : null}
+
+              {order.status === "shipped" ? (
+                <AdminDeliverCard key={`deliver-${order.id}`} order={order} />
               ) : null}
 
               <Card as="section" tone="inverse" aria-labelledby="admin-order-help-title">

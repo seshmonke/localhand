@@ -14,3 +14,11 @@ export function isBuyerConfirmDeliveredEnabled(): boolean {
 export function isManualDeliveryAckEnabled(): boolean {
   return isTrue(import.meta.env.VITE_MANUAL_DELIVERY_ACK_ENABLED);
 }
+
+export function isSellerDeliverActionsEnabled(): boolean {
+  return isTrue(import.meta.env.VITE_SELLER_DELIVER_ACTIONS_ENABLED);
+}
+
+export function isManualEvidenceFilesEnabled(): boolean {
+  return isTrue(import.meta.env.VITE_MANUAL_EVIDENCE_FILES_ENABLED);
+}

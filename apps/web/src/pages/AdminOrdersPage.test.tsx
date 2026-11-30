@@ -89,6 +89,7 @@ function price(value: number): string {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("AdminOrdersPage", () => {
@@ -643,6 +644,64 @@ describe("AdminOrderPage", () => {
     const history = await screen.findByRole("region", { name: "История заказа" });
     expect(await within(history).findByText("Оплачен → Отправлен")).toBeInTheDocument();
     expect(within(history).getByText(/Продавец/)).toBeInTheDocument();
+  });
+
+  it("delivers a manual order and shows the read-only delivered state", async () => {
+    vi.stubEnv("VITE_SELLER_DELIVER_ACTIONS_ENABLED", "true");
+    const manualDelivery: DeliverySnapshot = {
+      provider: "manual",
+      status: "seller_reported",
+      cityCode: 0,
+      cityName: "Не указан",
+      pointCode: "manual",
+      pointAddress: "Не указан",
+      recipientName: "Не указан",
+      tariffCode: null,
+      tariffName: null,
+      priceKopecks: 0,
+      periodMin: null,
+      periodMax: null,
+      providerOrderId: null,
+      providerNumber: null,
+      carrier: "Почта России",
+      trackNumber: "RA123456789RU",
+      lastStatusCode: "SELLER_REPORTED",
+      lastStatusAt: createdAt,
+    };
+    const shippedOrder: OrderSummary = {
+      ...firstOrder,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: manualDelivery,
+    };
+    const deliveredOrder: OrderSummary = {
+      ...shippedOrder,
+      status: "delivered",
+      deliveredAt: createdAt,
+      delivery: { ...manualDelivery, status: "delivered" },
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/orders/42": { body: { order: shippedOrder } },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+      "GET /seller/orders/42/events": { body: { events: [] } },
+      "POST /seller/orders/42/deliver": { body: { order: deliveredOrder } },
+    });
+    const browser = userEvent.setup();
+
+    renderApp(["/admin/orders/42"]);
+
+    const section = await screen.findByRole("region", { name: "Подтверждение доставки" });
+    await browser.type(within(section).getByLabelText("Номер трека"), "RA123456789RU");
+    await browser.click(within(section).getByLabelText(/Подтверждаю достоверность/));
+    await browser.click(within(section).getByRole("button", { name: "Подтвердить доставку" }));
+
+    const header = screen.getByRole("heading", { level: 1, name: "Заказ №42" }).closest("header");
+    expect(header).not.toBeNull();
+    expect(await within(header as HTMLElement).findByText("Доставлен")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Подтверждение доставки" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows a not-found state for a foreign order", async () => {
