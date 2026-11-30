@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T18:30:00Z",
+  "updated_at": "2026-11-30T15:35:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -390,11 +390,11 @@
     {
       "id": "S5-DOCS-size",
       "title": "PR size policy 1000±200",
-      "status": "in_progress",
+      "status": "review",
       "owner": "SM",
       "change": "no spec change",
-      "pr": null,
-      "note": "owner tolerance 30.11.2026; map/trace sync"
+      "pr": 120,
+      "note": "owner tolerance 30.11.2026; approved, merging"
     }
   ]
 }

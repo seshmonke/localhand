@@ -4,7 +4,7 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 1,
-  "updated_at": "2026-11-30T18:30:00Z",
+  "updated_at": "2026-11-30T15:35:00Z",
   "stop": false,
   "human_gate": null,
   "notes": "Sprint 5. A1 merged 11886a4, A2 merged 6c063c0. B API lifecycle in progress. Docs PR: size policy 1000±200 + map/trace sync. Next C UI, D e2e, archive 08, PR 11."

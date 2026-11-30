@@ -17,9 +17,9 @@ T0 docs, без кода и поведения.
 
 - [ ] `AGENTS.md`: PR 1000 ± 200, >1200 — split/owner exception.
 - [ ] `docs/quality/methodologies.md` §2: допуск, подсчёт, измеренные
-  A1 1121 / A2 1044; нижняя граница — не минимум.
+  A1 1100 additions / A2 1044; нижняя граница — не минимум.
 - [ ] `.scrum/README.md`: next gate B API → C → D → archive 08 → 11;
-  WIP 2; active S5-1a/S5-1b/S5-6; ссылки на 08 и ADR 0007.
+  WIP 1; active S5-1a/S5-1b/S5-6; ссылки на 08 и ADR 0007.
 - [ ] `sprint.md`: trace S5-1a #116/#119, S5-1b ждёт archive, S5-5 merged.
 - [ ] `board.json`/`state.json`: S5-1b PR снят, B API in progress.
 - [ ] `pnpm verify` 0; prettier; check:public; ссылки живые.

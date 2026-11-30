@@ -1,6 +1,7 @@
 # Size exception: A1/A2 lifecycle foundation
 
-- **Owner decision:** 30.11.2026, tolerance ±200 (800–1200 code+tests).
+- **Owner decision:** 30.11.2026, limit 1000 ±200 (до 1200 additions
+  допустимо).
 - **A1:** 1100 additions code+tests (1121 с deletions; method:
   [evidence/size-a1.txt](evidence/size-a1.txt)).
 - **A2:** 1044 additions code+tests (8 deleted; method:

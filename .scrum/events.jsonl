@@ -175,4 +175,4 @@
 {"ts":"2026-11-30T13:04:58Z","type":"merge","sprint":5,"task":"S5-1a-spec","pr":112,"merge_commit":"b82fa99","scope":"08_order_lifecycle_spec","status":"done"}
 {"ts":"2026-11-30T14:37:43Z","type":"merge","sprint":5,"task":"S5-1a-A1","pr":116,"merge_commit":"11886a4","scope":"08_lifecycle_foundation","status":"done"}
 {"ts":"2026-11-30T15:16:14Z","type":"merge","sprint":5,"task":"S5-1a-A2","pr":119,"merge_commit":"6c063c0","scope":"08_lifecycle_runtime","status":"done"}
-{"ts":"2026-11-30T15:00:00Z","type":"decision","scope":"pr_size_policy","owner":"human","change":"tolerance","limit":1000,"tolerance":200,"max_additions":1200,"unit":"code+tests","counting":"additions; evidence/docs excluded","artifact":"docs/quality/methodologies.md#2","date":"2026-11-30"}
+{"ts":"2026-11-30T15:00:00Z","type":"decision","scope":"pr_size_policy","owner":"human","change":"tolerance","limit":1000,"tolerance":200,"max_additions":1200,"unit":"code+tests","counting":"additions; evidence/docs excluded","artifact":"docs/quality/methodologies.md","date":"2026-11-30"}

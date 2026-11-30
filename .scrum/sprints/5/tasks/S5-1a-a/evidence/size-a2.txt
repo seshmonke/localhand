@@ -17,4 +17,5 @@ command: git diff --numstat 11886a4..be6665f -- . ':(exclude).scrum' ':(exclude)
 6	4	apps/api/src/payments/payments.service.ts
 
 TOTAL add=1031 delete=8 total=1039
-owner tolerance: 1000 +/- 200 (800-1200)
+snapshot at be6665f; final head 6c063c0 = 1044 additions
+owner tolerance: 1000 +/- 200 (up to 1200 additions)

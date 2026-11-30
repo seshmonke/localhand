@@ -18,7 +18,7 @@ prod risk.
 |---|---|---|---|---|
 | S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119 | in_progress (B API) |
 | S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |
-| S5-DOCS-size Size policy | No spec change | SM | #120 | done |
+| S5-DOCS-size Size policy | No spec change | SM | #120 | review |
 | S5-2 Orders pagination | 09-orders-pagination | scrum-worker | — | pending |
 | S5-3 Q1.1 TDD/ATDD | No spec change | QA (SM consultant) | — | pending |
 | S5-4 Q1.2 Contract tests | No spec change | Backend (Frontend consultant) | — | pending |
