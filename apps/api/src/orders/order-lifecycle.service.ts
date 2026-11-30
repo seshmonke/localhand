@@ -1,4 +1,6 @@
 import {
+  BUYER_TERMS_POLICY,
+  SELLER_ACK_POLICY,
   MANUAL_EVIDENCE_CONTENT_TYPES,
   MANUAL_EVIDENCE_FILE_MAX_BYTES,
   MANUAL_EVIDENCE_READ_MAX,
@@ -64,8 +66,6 @@ export type SellerDeliverInput = {
   sellerAcknowledged?: boolean;
   termsVersion?: string;
   termsHash?: string;
-  buyerTermsVersion?: string;
-  buyerTermsHash?: string;
   returnPolicyVersion?: string;
 };
 function fail(code: OrderLifecycleErrorCode, context: FailureContext = {}): LifecycleFailure {
@@ -322,6 +322,7 @@ async function applyDeliver(
   input: SellerDeliverInput | null,
   storage: EvidenceStorage | null,
   filesEnabled: boolean,
+  manualDeliveryApiEnabled: boolean,
 ): Promise<TransactionOutcome> {
   const context = {
     orderId,
@@ -354,6 +355,9 @@ async function applyDeliver(
       return fail("shipment_required", context);
     }
     if (delivery.provider === "manual") {
+      if (!manualDeliveryApiEnabled) {
+        return fail("manual_delivery_disabled", context);
+      }
       if (delivery.status !== "seller_reported" || !delivery.trackNumber) {
         return fail("shipment_required", context);
       }
@@ -364,18 +368,16 @@ async function applyDeliver(
       plan = resolved;
       if (
         !input?.sellerAcknowledged ||
-        !input.termsVersion ||
-        !input.termsHash ||
-        !input.buyerTermsVersion ||
-        !input.buyerTermsHash
+        input.termsVersion !== SELLER_ACK_POLICY.version ||
+        input.termsHash !== SELLER_ACK_POLICY.hash
       ) {
         return fail("acknowledgment_required", context);
       }
       buyerAcknowledged = await hasBuyerAcknowledged(
         tx,
         orderId,
-        input.buyerTermsVersion,
-        input.buyerTermsHash,
+        BUYER_TERMS_POLICY.version,
+        BUYER_TERMS_POLICY.hash,
       );
       if (!buyerAcknowledged) {
         return fail("acknowledgment_required", context);
@@ -449,6 +451,7 @@ export async function deliver(
   input: SellerDeliverInput | null = null,
   storage: EvidenceStorage | null = null,
   filesEnabled = false,
+  manualDeliveryApiEnabled = false,
 ): Promise<OrderLifecycleResult> {
   const scope: Scope = actor === "buyer" ? { buyerUserId: userId } : { sellerUserId: userId };
   if (!(await findScopedOrder(requireDb(), orderId, scope))) {
@@ -473,6 +476,7 @@ export async function deliver(
         input,
         storage,
         filesEnabled,
+        manualDeliveryApiEnabled,
       );
     });
   } catch (error) {
@@ -527,6 +531,12 @@ export async function acknowledge(
 ): Promise<AcknowledgeResult> {
   if (!(await findScopedOrder(requireDb(), orderId, { buyerUserId: userId }))) {
     return fail("not_found", { orderId });
+  }
+  if (
+    input.termsVersion !== BUYER_TERMS_POLICY.version ||
+    input.termsHash !== BUYER_TERMS_POLICY.hash
+  ) {
+    return fail("acknowledgment_required", { orderId });
   }
   const row = await requireDb().transaction(async (tx) => {
     await lockOrder(tx, orderId);

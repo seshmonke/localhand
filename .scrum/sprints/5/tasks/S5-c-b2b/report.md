@@ -15,9 +15,9 @@ C-B2b seller deliver реализован: manual deliver после `seller_rep
 Files-gate `VITE_MANUAL_EVIDENCE_FILES_ENABLED=false` скрывает receipt/
 photo; track работает всегда; handover скрыт до генератора (PBI).
 
-- Size additions: **911** code+tests (≤1200), deletions 25.
-- Tests: web **354/354**; api 442; shared 171; i18n 4; openspec 11.
-- `pnpm verify` — 0; i18n baseline 0 (748 keys); axe off/on — pass.
+- Size additions: **1086** code+tests (≤1200), deletions 39.
+- Tests: web **356/356**; api 443; shared 171; i18n 4; openspec 11.
+- `pnpm verify` — 0; i18n baseline 0 (750 keys); axe off/on — pass.
 - Copy keys — `copy_pending`, legal OPEN; terms draft.
 - После синхронизации с `main` (`5c577ee`) оркестратор повторил `pnpm verify`
   на отдельной тестовой PostgreSQL 18 и `openspec validate 08-order-lifecycle
@@ -25,11 +25,16 @@ photo; track работает всегда; handover скрыт до генер�
 
 ## Review fixes (Copywriter 7 P1 + 10 P2)
 
-- P1 API: seller deliver body теперь несёт seller `termsVersion/Hash`
-  и buyer `buyerTermsVersion/buyerTermsHash`; service проверяет buyer ack
-  по buyer-полям, seller ack row пишет seller-поля. Shared schema, route,
-  service, DB tests, web mocks, spec/design 08 обновлены. Authz/replay не
-  ослаблены.
+- P1 API: shared `terms-policy.ts` — immutable `BUYER_TERMS_POLICY` и
+  `SELLER_ACK_POLICY`; web `lib/terms.ts` реэкспортирует, не дублирует.
+  `acknowledge` сверяет version/hash с buyer policy; seller manual deliver
+  сверяет seller policy и ищет buyer ack только по buyer policy.
+  `buyerTerms*` убраны из body/type/UI. Shared schema, route/service, DB
+  tests, web mocks, spec/design 08 обновлены. Authz/replay не ослаблены.
+- P1 gate: `MANUAL_DELIVERY_API_ENABLED=false` default; buyer ack и
+  seller manual deliver → 409 `manual_delivery_disabled` без мутаций;
+  CDEK deliver/ship/read/history не блокируются. Env/app/route/service,
+  shared error code, web copy. Тесты gate off/on и CDEK/ship.
 - P1 UI: `termsNote` → «Подтверждение продавца» (legal-статус только в
   комментарии/draft); ack переписан; отдельные `description.cdek`/
   `description.cdek.ready`/`description.manual`; `buyerAckRequired` при
@@ -57,7 +62,8 @@ photo; track работает всегда; handover скрыт до генер�
 |---|---|---|
 | C1 RED: seller-тесты падают на deliver action, evidence, ack, flags off/on, 409/429 | pass: pre-fix `src` не содержит `AdminDeliverCard`, suite не загружается; page deliver test падает | `evidence/red-web.txt` |
 | Manual deliver: только `seller_reported` + evidence (track; receipt/photo при files flag); sellerAcknowledged + SELLER_ACK_VERSION/HASH; POST deliver; replay/409/429; read-only после delivered | pass | `evidence/green-web.txt` |
-| API P1: seller deliver body `termsVersion/Hash` (seller ack) + `buyerTermsVersion/Hash` (buyer ack); buyer ack проверяется по buyer-полям, seller row пишется с seller-полями; missing buyer ack → 409 | pass | `apps/api/src/orders/order-lifecycle.route.db.test.ts` |
+| API P1: seller deliver body только seller `termsVersion/Hash`; buyer ack ищется по canonical `BUYER_TERMS_POLICY`; seller policy сверяется; stale/mismatch → 409 без записи | pass | `apps/api/src/orders/order-lifecycle.route.db.test.ts` |
+| API gate: `MANUAL_DELIVERY_API_ENABLED=false` блокирует buyer ack и seller manual deliver без мутаций; CDEK deliver/ship не затронуты | pass | `evidence/red-server-ack.txt`, `apps/api/src/orders/order-lifecycle.route.db.test.ts` |
 | Evidence upload: track ref (prefilled/read-only) + sha256 (Web Crypto); file upload-url → PUT → storageKey+sha256; files off — receipt/photo скрыты; 409/400 | pass | `evidence/green-web.txt` |
 | CDEK deliver: только delivery `delivered`; иначе disabled/hint; 409/429 | pass | `evidence/green-web.txt` |
 | Flag `VITE_SELLER_DELIVER_ACTIONS_ENABLED=false` скрывает все deliver/evidence/ack actions; ship не тронут; tests off/on | pass | `evidence/green-web.txt`, `apps/web/.env.example` |
@@ -67,10 +73,11 @@ photo; track работает всегда; handover скрыт до генер�
 
 ## RED → GREEN
 
-- RED: финальные тесты против pre-fix `apps/web/src` (C-B2b
-  `AdminDeliverCard`, правки `AdminOrderPage/api/features/terms/ru`
-  отсутствуют) — suite `AdminDeliverCard` не загружается, page deliver
-  test падает; `evidence/red-web.txt`.
+- RED API: stale/gate tests против pre-fix API — 2 failed, 18 passed;
+  `evidence/red-server-ack.txt`.
+- RED web: финальные тесты против pre-fix `apps/web/src` — suite
+  `AdminDeliverCard` не загружается, page deliver test падает;
+  `evidence/red-web.txt`.
 - GREEN после восстановления — **349/349** web,
   `evidence/green-web.txt`.
 
@@ -141,13 +148,13 @@ photo; track работает всегда; handover скрыт до генер�
 
 | Команда | Exit | Результат |
 |---|---|---|
-| `pnpm --filter @localhand/web test` | 0 | 354/354, 39 files |
+| `pnpm --filter @localhand/web test` | 0 | 356/356, 39 files |
 | `pnpm check:i18n` | 0 | baseline 0, 747 keys |
 | `playwright test -g "lifecycle"` (flags off) | 0 | 1 passed |
 | `playwright test -g "lifecycle"` (flags on) | 0 | 1 passed |
-| `pnpm verify` (`DATABASE_URL_TEST`) | 0 | web 354, api 442, shared 171, openspec 11 |
+| `pnpm verify` (`DATABASE_URL_TEST`) | 0 | web 356, api 443, shared 171, openspec 11 |
 | `git diff --check main...HEAD` | 0 | clean |
-| tracked files (`check:public`) | 0 | 1257 (final tree) |
+| tracked files (`check:public`) | 0 | 1267 (final tree) |
 
 ## Риски и границы
 

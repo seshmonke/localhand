@@ -16,6 +16,9 @@ function ackError(error: unknown, t: ReturnType<typeof useTranslation>["t"]): st
   if (!(error instanceof ApiError)) return t("order.ack.error");
   if (error.status === 401) return t("common.sessionExpired.inline");
   if (error.status === 404) return t("order.notFound.description");
+  if (error.code === "manual_delivery_disabled") {
+    return t("order.ack.manualDisabled");
+  }
   if (error.status === 409) return t("order.lifecycle.conflict");
   if (error.status === 429) return t("order.ack.rateLimited");
   return t("order.ack.error");

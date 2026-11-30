@@ -62,6 +62,7 @@ const isEmptyBody = (body: unknown) => z.strictObject({}).safeParse(body ?? {}).
 export type OrderLifecycleRouteOptions = {
   evidenceStorage: EvidenceStorage | null;
   manualEvidenceFilesEnabled: boolean;
+  manualDeliveryApiEnabled: boolean;
 };
 export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOptions> = async (
   app,
@@ -187,6 +188,7 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
         input,
         options.evidenceStorage,
         options.manualEvidenceFilesEnabled,
+        options.manualDeliveryApiEnabled,
       );
       if (!result.ok) {
         return reject(request, reply, result);
@@ -206,6 +208,9 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       },
     },
     async (request, reply) => {
+      if (!options.manualDeliveryApiEnabled) {
+        return reply.code(409).send({ error: "manual_delivery_disabled" });
+      }
       const input = parseBody(
         AcknowledgeOrderBodySchema,
         request.body,

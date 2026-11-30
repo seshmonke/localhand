@@ -18,12 +18,7 @@ import {
 } from "../../lib/api.js";
 import { isManualEvidenceFilesEnabled, isSellerDeliverActionsEnabled } from "../../lib/features.js";
 import { sellerKeys } from "../../lib/queries.js";
-import {
-  BUYER_TERMS_HASH,
-  BUYER_TERMS_VERSION,
-  SELLER_ACK_HASH,
-  SELLER_ACK_VERSION,
-} from "../../lib/terms.js";
+import { SELLER_ACK_HASH, SELLER_ACK_VERSION } from "../../lib/terms.js";
 import { Card } from "../layout/index.js";
 import { fieldControlClass, fieldDescribedBy, FormError, FormField } from "../FormField.js";
 
@@ -68,6 +63,8 @@ function deliverErrorMessage(error: unknown, t: Translate, acknowledged: boolean
       return t("admin.deliver.error.notShipped");
     case "manual_evidence_files_disabled":
       return t("admin.deliver.error.filesDisabled");
+    case "manual_delivery_disabled":
+      return t("admin.deliver.error.manualDisabled");
     case "manual_evidence_invalid":
     case "evidence_not_found":
       return t("admin.deliver.error.invalid");
@@ -155,8 +152,6 @@ function AdminDeliverCardInner({
         sellerAcknowledged: true,
         termsVersion: SELLER_ACK_VERSION,
         termsHash: SELLER_ACK_HASH,
-        buyerTermsVersion: BUYER_TERMS_VERSION,
-        buyerTermsHash: BUYER_TERMS_HASH,
       };
       return deliverSellerOrder(order.id, body);
     },

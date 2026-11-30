@@ -204,6 +204,7 @@ export const ru = {
   "order.ack.success": "Подтверждение сохранено.",
   "order.ack.error": "Не удалось сохранить. Попробуйте ещё раз.",
   "order.ack.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
+  "order.ack.manualDisabled": "Подтверждение условий временно недоступно. Попробуйте позже.",
   "order.evidence.title": "Доказательства доставки",
   "order.evidence.loading": "Загружаем доказательства доставки…",
   "order.evidence.empty":
@@ -488,6 +489,8 @@ export const ru = {
   "admin.deliver.error.notDelivered": "СДЭК ещё не сообщил о доставке.",
   "admin.deliver.error.notShipped": "Заказ ещё не отправлен.",
   "admin.deliver.error.filesDisabled": "Загрузка файлов недоступна. Используйте трек.",
+  "admin.deliver.error.manualDisabled":
+    "Подтверждение доставки временно недоступно. Попробуйте позже.",
   "admin.deliver.error.invalid": "Проверьте тип доказательства, номер или файл.",
   "admin.deliver.error.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
   "admin.deliver.error.fileType": "Выберите JPEG, PNG или PDF.",

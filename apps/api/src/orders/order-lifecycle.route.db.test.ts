@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { OrderStatusEventsResponseSchema } from "@localhand/shared";
+import {
+  BUYER_TERMS_POLICY,
+  OrderStatusEventsResponseSchema,
+  SELLER_ACK_POLICY,
+} from "@localhand/shared";
 import type { QueryResultRow } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_COOKIE_NAME } from "../auth/session.js";
@@ -130,6 +134,7 @@ async function buildWithEvidence(
   const target = appModule.buildApp({
     evidenceStorage: storage ?? undefined,
     manualEvidenceFilesEnabled: filesEnabled,
+    manualDeliveryApiEnabled: true,
   });
   await target.ready();
   return target;
@@ -155,8 +160,8 @@ async function insertBuyerAcks(
   buyer: Session,
   orderId: number,
   scopes = ["platform_role", "seller_terms", "pii_transfer"],
-  version = "v1",
-  hash = sha,
+  version = BUYER_TERMS_POLICY.version,
+  hash = BUYER_TERMS_POLICY.hash,
 ) {
   await pool().query(
     `INSERT INTO order_terms_acknowledgments
@@ -270,6 +275,7 @@ describeWithDb("order lifecycle API core", () => {
     app = appModule.buildApp({
       evidenceStorage: fakeStorage,
       manualEvidenceFilesEnabled: false,
+      manualDeliveryApiEnabled: true,
       reconcile: false,
       deliveryReconcile: false,
     });
@@ -528,7 +534,12 @@ describeWithDb("order lifecycle API core", () => {
     const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
     const scopes = ["platform_role", "seller_terms", "pii_transfer"] as const;
     for (const scope of scopes) {
-      const body = { scope, termsVersion: "v1", termsHash: sha, acknowledged: true };
+      const body = {
+        scope,
+        termsVersion: BUYER_TERMS_POLICY.version,
+        termsHash: BUYER_TERMS_POLICY.hash,
+        acknowledged: true,
+      };
       const response = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
       expect(response.statusCode).toBe(200);
       const replay = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
@@ -536,12 +547,80 @@ describeWithDb("order lifecycle API core", () => {
     }
     const sellerOnly = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, {
       scope: "manual_delivery",
-      termsVersion: "v1",
-      termsHash: sha,
+      termsVersion: BUYER_TERMS_POLICY.version,
+      termsHash: BUYER_TERMS_POLICY.hash,
       acknowledged: true,
     });
     expect(sellerOnly.statusCode).toBe(400);
     expect(sellerOnly.json()).toEqual({ error: "invalid_request" });
+  });
+  it("gates buyer ack and manual seller deliver behind MANUAL_DELIVERY_API_ENABLED", async () => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const closed = appModule.buildApp({
+      evidenceStorage: fakeStorage,
+      manualEvidenceFilesEnabled: false,
+      manualDeliveryApiEnabled: false,
+      reconcile: false,
+      deliveryReconcile: false,
+    });
+    await closed.ready();
+    try {
+      const ack = await call(
+        buyer,
+        "POST",
+        `/orders/${orderId}/acknowledge`,
+        {
+          scope: "platform_role",
+          termsVersion: BUYER_TERMS_POLICY.version,
+          termsHash: BUYER_TERMS_POLICY.hash,
+          acknowledged: true,
+        },
+        closed,
+      );
+      expect(ack.statusCode).toBe(409);
+      expect(ack.json()).toEqual({ error: "manual_delivery_disabled" });
+      expect(await count("order_terms_acknowledgments", orderId)).toBe(0);
+
+      const manual = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        {
+          evidenceType: "track",
+          evidenceRef: "TRACK-1",
+          evidenceSha256: sha,
+          sellerAcknowledged: true,
+          termsVersion: SELLER_ACK_POLICY.version,
+          termsHash: SELLER_ACK_POLICY.hash,
+        },
+        closed,
+      );
+      expect(manual.statusCode).toBe(409);
+      expect(manual.json()).toEqual({ error: "manual_delivery_disabled" });
+      expect((await orderRow(orderId))?.status).toBe("shipped");
+      expect(await count("order_status_events", orderId)).toBe(0);
+      expect(await count("order_manual_evidence", orderId)).toBe(0);
+
+      const cdekOrder = await createOrder(
+        buyer,
+        seller.shopId,
+        "shipped",
+        cdekDelivery("delivered"),
+      );
+      const cdek = await call(
+        seller,
+        "POST",
+        `/seller/orders/${cdekOrder}/deliver`,
+        undefined,
+        closed,
+      );
+      expect(cdek.statusCode).toBe(200);
+      const paidCdek = await createOrder(buyer, seller.shopId, "paid", cdekDelivery("in_transit"));
+      const ship = await call(seller, "POST", `/seller/orders/${paidCdek}/ship`, undefined, closed);
+      expect(ship.statusCode).toBe(200);
+    } finally {
+      await closed.close();
+    }
   });
   it("requires evidence and ack for manual seller deliver in one transaction", async () => {
     const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
@@ -551,10 +630,8 @@ describeWithDb("order lifecycle API core", () => {
       evidenceRef: "TRACK-1",
       evidenceSha256: sha,
       sellerAcknowledged: true,
-      termsVersion: "seller-v1",
-      termsHash: "b".repeat(64),
-      buyerTermsVersion: "v1",
-      buyerTermsHash: sha,
+      termsVersion: SELLER_ACK_POLICY.version,
+      termsHash: SELLER_ACK_POLICY.hash,
     };
     const noEvidence = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
     expect(noEvidence.statusCode).toBe(409);
@@ -581,20 +658,29 @@ describeWithDb("order lifecycle API core", () => {
     expect(foreignKey.json()).toEqual({ error: "manual_evidence_invalid" });
     const wrongHash = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
       ...body,
-      buyerTermsHash: "c".repeat(64),
+      termsHash: "c".repeat(64),
     });
     expect(wrongHash.statusCode).toBe(409);
     expect(wrongHash.json()).toEqual({ error: "acknowledgment_required" });
-    const missingBuyerTerms = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+    const staleSeller = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
       ...body,
-      buyerTermsVersion: undefined,
-      buyerTermsHash: undefined,
+      termsVersion: "stale-seller-v1",
     });
-    expect(missingBuyerTerms.statusCode).toBe(409);
-    expect(missingBuyerTerms.json()).toEqual({ error: "acknowledgment_required" });
+    expect(staleSeller.statusCode).toBe(409);
+    expect(staleSeller.json()).toEqual({ error: "acknowledgment_required" });
     const partialAck = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
     expect(partialAck.statusCode).toBe(409);
     expect(partialAck.json()).toEqual({ error: "acknowledgment_required" });
+    await insertBuyerAcks(
+      buyer,
+      orderId,
+      ["platform_role", "seller_terms", "pii_transfer"],
+      "stale-buyer-v1",
+      "d".repeat(64),
+    );
+    const staleBuyer = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
+    expect(staleBuyer.statusCode).toBe(409);
+    expect(staleBuyer.json()).toEqual({ error: "acknowledgment_required" });
     await insertBuyerAcks(buyer, orderId, ["pii_transfer"]);
     const enabled = await buildWithEvidence();
     try {
@@ -643,8 +729,8 @@ describeWithDb("order lifecycle API core", () => {
       [orderId],
     );
     expect(sellerAck.rows[0]).toEqual({
-      terms_version: "seller-v1",
-      terms_hash: "b".repeat(64),
+      terms_version: SELLER_ACK_POLICY.version,
+      terms_hash: SELLER_ACK_POLICY.hash,
     });
     const replay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
     expect(replay.statusCode).toBe(200);

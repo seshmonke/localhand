@@ -1,16 +1,22 @@
-code+tests additions vs 5755672 (working tree):
-20	3	apps/api/src/orders/order-lifecycle.route.db.test.ts
-1	15	apps/api/src/orders/order-lifecycle.route.ts
-11	3	apps/api/src/orders/order-lifecycle.service.ts
+code+tests additions vs 5c577ee (working tree):
+3	0	apps/api/src/app.ts
+2	0	apps/api/src/env.ts
+112	9	apps/api/src/orders/order-lifecycle.route.db.test.ts
+6	15	apps/api/src/orders/order-lifecycle.route.ts
+21	3	apps/api/src/orders/order-lifecycle.service.ts
 6	2	apps/web/.env.example
-13	2	apps/web/e2e/a11y.spec.ts
+18	3	apps/web/e2e/a11y.spec.ts
 298	0	apps/web/src/components/admin/AdminDeliverCard.test.tsx
-370	0	apps/web/src/components/admin/AdminDeliverCard.tsx
+365	0	apps/web/src/components/admin/AdminDeliverCard.tsx
+3	0	apps/web/src/components/orders/ManualDeliveryAck.tsx
 46	0	apps/web/src/lib/api.ts
 8	0	apps/web/src/lib/features.ts
-7	0	apps/web/src/lib/terms.ts
+9	7	apps/web/src/lib/terms.ts
 17	0	apps/web/src/pages/AdminOrderPage.tsx
 60	0	apps/web/src/pages/AdminOrdersPage.test.tsx
-38	0	packages/i18n/src/resources/ru.ts
-16	0	packages/shared/src/contracts/order.ts
-additions 911 deletions 25
+41	0	apps/web/src/pages/OrderPage.test.tsx
+41	0	packages/i18n/src/resources/ru.ts
+15	0	packages/shared/src/contracts/order.ts
+1	0	packages/shared/src/index.ts
+14	0	packages/shared/src/terms-policy.ts
+additions 1086 deletions 39

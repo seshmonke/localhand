@@ -126,10 +126,10 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 - Seller manual deliver: `evidenceType` (`track|receipt|photo|handover_code`),
   `evidenceRef` (track/handover value или private `storageKey`),
   `evidenceSha256` (64 hex), `sellerAcknowledged=true`,
-  `termsVersion`/`termsHash` (seller ack) и
-  `buyerTermsVersion`/`buyerTermsHash` (buyer ack); версии/hash
-  независимы. Buyer должен иметь ack
-  `platform_role|seller_terms|pii_transfer` по buyer-версии; иначе 409
+  `termsVersion`/`termsHash` (seller ack, сверяется с
+  `SELLER_ACK_POLICY`). Buyer ack ищется только по серверной
+  `BUYER_TERMS_POLICY` (`platform_role|seller_terms|pii_transfer`);
+  buyer version/hash из тела не принимаются; иначе 409
   `acknowledgment_required`. Создаются `order_manual_evidence` +
   seller ack; order `shipped→delivered` сразу, без 24h.
 - Receipt/photo: `storageKey` только из upload-url с prefix
@@ -143,6 +143,11 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
   track/handover_code работают. При true — AV/карантин: объект в
   quarantine, доступен только после scan clean; infected → delete/
   manual_review, GET 404.
+- Canonical policies: `BUYER_TERMS_POLICY`/`SELLER_ACK_POLICY` в shared;
+  несовпадение version/hash → 409 `acknowledgment_required` без записи.
+  `MANUAL_DELIVERY_API_ENABLED=false` — buyer ack и seller manual deliver
+  → 409 `manual_delivery_disabled` без мутаций; CDEK ship/deliver,
+  read/history и upload-url (files gate) не блокируются.
 - Buyer `POST /orders/:id/acknowledge`: scope
   `platform_role|seller_terms|pii_transfer|return_policy`;
   version/hash; idempotent unique; без PII.
@@ -183,6 +188,7 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | `manual_evidence_required`       | 409  | manual seller deliver без evidence/ack; статус `seller_reported`      |
 | `manual_evidence_invalid`        | 400  | неверный type/ref/hash/storageKey/content-type/size                   |
 | `manual_evidence_files_disabled` | 409  | receipt/photo при `MANUAL_EVIDENCE_FILES_ENABLED=false`/AV quarantine |
+| `manual_delivery_disabled`     | 409  | buyer ack / seller manual deliver при `MANUAL_DELIVERY_API_ENABLED=false` |
 | `acknowledgment_required`        | 409  | нет buyer/seller ack с version/hash                                   |
 | `evidence_not_found`             | 404  | чужой/удалённый evidence или storageKey                               |
 | `invalid_order_transition`       | 409  | обратный/недопустимый переход, гонка после lock                       |

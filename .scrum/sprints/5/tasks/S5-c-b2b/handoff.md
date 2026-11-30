@@ -13,8 +13,8 @@
 `seller_reported` + evidence + seller ack; CDEK — только delivery
 `delivered`. Ship C-B2a не менялся. C-B2b/D4 browser e2e — отдельно.
 
-- Web **354/354**; `pnpm verify` 0; i18n baseline 0 (748 keys);
-  size **911** additions / 25 deletions (≤1200); axe off/on pass.
+- Web **356/356**; `pnpm verify` 0; i18n baseline 0 (750 keys);
+  size **1086** additions / 39 deletions (≤1200); axe off/on pass.
 - Copy keys — `copy_pending`, legal OPEN; `SELLER_ACK_VERSION/HASH` draft, handover PBI.
 - API и дельта change 08 изменены для разделения buyer/seller ack:
   нужен независимый T2-review. Change 11 не тронут.
@@ -38,8 +38,8 @@
 - CDEK deliver: кнопка только при delivery `delivered`, иначе
   disabled + hint.
 - `SELLER_ACK_VERSION/HASH` из текста ack (`lib/terms.ts`), buyer
-  `BUYER_TERMS_*` отдельно; body несёт оба набора, API проверяет buyer
-  ack по buyer-полям; legal OPEN.
+  `BUYER_TERMS_*` отдельно; API сверяет canonical policies, body несёт
+  только seller fields; legal OPEN.
 - a11y: fieldset/legend, labels/hints, focus, disabled, aria-live;
   axe admin shipped 320/1440 light/dark off/on (+ files).
 
@@ -58,7 +58,7 @@
 6. Legal OPEN: seller ack не покрывает памятку/срок; owner lawyer/PO;
    path — памятка/clause + SLA/{{deadline}}/опоздавшая отправка; snapshot/
    version в UI — до launch lawyer.
-7. Size 911 ≤1200.
+7. Size 1086/39 ≤1200.
 
 ## Команды
 
@@ -81,13 +81,13 @@ DATABASE_URL_TEST=... pnpm verify
 
 | Проверка | Exit | Результат |
 |---|---|---|
-| web tests | 0 | 354/354 |
+| web tests | 0 | 356/356 |
 | RED против pre-fix src | 1 | suite не загружается + page deliver fail |
 | i18n | 0 | baseline 0, 747 keys |
 | axe lifecycle, flags off | 0 | 1 passed |
 | axe lifecycle, flags on | 0 | 1 passed |
-| `pnpm verify` | 0 | web 354, api 442, shared 171, openspec 11; 1257 tracked |
-| size additions | — | 911 / 25 deletions |
+| `pnpm verify` | 0 | web 356, api 443, shared 171, openspec 11; 1267 tracked |
+| size additions | — | 1086 / 39 deletions |
 
 ## Следующее
 

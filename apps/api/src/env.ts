@@ -92,6 +92,8 @@ const EnvSchema = z
     // Private receipt/photo evidence is off until S3/AV quarantine exists.
     // track/handover_code work regardless of this flag.
     MANUAL_EVIDENCE_FILES_ENABLED: BooleanFlagSchema,
+    // Buyer ack and seller manual deliver are disabled by default; CDEK paths stay on.
+    MANUAL_DELIVERY_API_ENABLED: BooleanFlagSchema,
     S3_ENDPOINT: z.preprocess(emptyToUndefined, z.url().optional()),
     S3_REGION: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     S3_BUCKET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),

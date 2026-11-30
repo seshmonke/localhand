@@ -59,6 +59,8 @@ export type BuildAppOptions = {
   evidenceStorage?: EvidenceStorage;
   /** Test hook: override the `MANUAL_EVIDENCE_FILES_ENABLED` gate. */
   manualEvidenceFilesEnabled?: boolean;
+  /** Test hook: override the `MANUAL_DELIVERY_API_ENABLED` gate. */
+  manualDeliveryApiEnabled?: boolean;
 };
 
 export function buildApp(options: BuildAppOptions = {}) {
@@ -112,6 +114,7 @@ export function buildApp(options: BuildAppOptions = {}) {
     evidenceStorage: options.evidenceStorage ?? createEvidenceStorage(evidenceStorageSettings),
     manualEvidenceFilesEnabled:
       options.manualEvidenceFilesEnabled ?? env.MANUAL_EVIDENCE_FILES_ENABLED,
+    manualDeliveryApiEnabled: options.manualDeliveryApiEnabled ?? env.MANUAL_DELIVERY_API_ENABLED,
   });
   app.register(paymentsRoutes);
 

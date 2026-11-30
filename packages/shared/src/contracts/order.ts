@@ -228,7 +228,7 @@ export const AcknowledgeOrderResponseSchema = z.object({
 });
 export type AcknowledgeOrderResponse = z.infer<typeof AcknowledgeOrderResponseSchema>;
 
-/** Seller deliver carries independent seller-ack and buyer-ack versions. */
+/** Seller deliver carries the seller ack; buyer ack is server-canonical. */
 export const SellerDeliverBodySchema = z
   .object({
     evidenceType: ManualEvidenceTypeSchema.optional(),
@@ -237,8 +237,6 @@ export const SellerDeliverBodySchema = z
     sellerAcknowledged: z.boolean().optional(),
     termsVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),
     termsHash: Sha256HexSchema.optional(),
-    buyerTermsVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),
-    buyerTermsHash: Sha256HexSchema.optional(),
     returnPolicyVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),
   })
   .strict();
@@ -309,6 +307,7 @@ export const ORDER_LIFECYCLE_ERROR_CODES = [
   "manual_evidence_invalid",
   "manual_evidence_files_disabled",
   "acknowledgment_required",
+  "manual_delivery_disabled",
   "evidence_not_found",
   "invalid_order_transition",
   "track_mismatch",

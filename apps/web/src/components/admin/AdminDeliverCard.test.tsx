@@ -5,12 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installFetchMock, type MockRoutes } from "../../test/mock-api.js";
-import {
-  BUYER_TERMS_HASH,
-  BUYER_TERMS_VERSION,
-  SELLER_ACK_HASH,
-  SELLER_ACK_VERSION,
-} from "../../lib/terms.js";
+import { SELLER_ACK_HASH, SELLER_ACK_VERSION } from "../../lib/terms.js";
 import { AdminDeliverCard } from "./AdminDeliverCard.js";
 
 const createdAt = "2026-11-27T10:00:00.000Z";
@@ -148,9 +143,9 @@ describe("AdminDeliverCard", () => {
       sellerAcknowledged: true,
       termsVersion: SELLER_ACK_VERSION,
       termsHash: SELLER_ACK_HASH,
-      buyerTermsVersion: BUYER_TERMS_VERSION,
-      buyerTermsHash: BUYER_TERMS_HASH,
     });
+    expect(body).not.toHaveProperty("buyerTermsVersion");
+    expect(body).not.toHaveProperty("buyerTermsHash");
     expect((body as { evidenceSha256: string }).evidenceSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(await within(section).findByText("Доставка подтверждена.")).toBeInTheDocument();
     expect(
@@ -284,6 +279,11 @@ describe("AdminDeliverCard", () => {
     ["shipment_required", 409, "Данные доставки не готовы. Проверьте блок «Доставка»."],
     ["manual_evidence_invalid", 400, "Проверьте тип доказательства, номер или файл."],
     ["manual_evidence_files_disabled", 409, "Загрузка файлов недоступна. Используйте трек."],
+    [
+      "manual_delivery_disabled",
+      409,
+      "Подтверждение доставки временно недоступно. Попробуйте позже.",
+    ],
     ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите."],
   ] as const)("maps a %s deliver error", async (code, status, message) => {
     setup({
