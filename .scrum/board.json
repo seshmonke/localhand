@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T22:09:16Z",
+  "updated_at": "2026-11-30T22:12:53Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -438,8 +438,8 @@
       "status": "review",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": null,
-      "note": "подготовка к T2-ревью; copy одобрен, legal OPEN; PR ещё не открыт"
+      "pr": 128,
+      "note": "draft; независимые T2-ревью впереди"
     },
     {
       "id": "S5-checkpoint",
@@ -449,6 +449,15 @@
       "change": "no spec change",
       "pr": 127,
       "note": "checkpoint влит в 5c577ee"
+    },
+    {
+      "id": "S5-COUNCIL",
+      "title": "Промежуточный консилиум Sprint 5",
+      "status": "in_progress",
+      "owner": "SM",
+      "change": "no spec change",
+      "pr": null,
+      "note": "обзор по запросу владельца; скоуп не меняется"
     }
   ]
 }

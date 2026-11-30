@@ -20,7 +20,8 @@ prod risk.
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
 | S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
-| [S5-c-b2b Seller deliver](tasks/S5-c-b2b/brief.md) | 08-order-lifecycle | scrum-worker | — | подготовка к T2-ревью |
+| [S5-c-b2b Seller deliver](tasks/S5-c-b2b/brief.md) | 08-order-lifecycle | scrum-worker | #128 | черновик, T2-ревью впереди |
+| [S5-COUNCIL Промежуточный консилиум](tasks/S5-COUNCIL/brief.md) | No spec change | SM | — | in progress |
 | S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
 | S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |

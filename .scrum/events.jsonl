@@ -190,3 +190,5 @@
 {"ts":"2026-11-30T21:05:00Z","type":"task_started","sprint":5,"task":"S5-c-b2b","scope":"08_lifecycle_seller_deliver_evidence_ack"}
 {"ts":"2026-11-30T21:30:00Z","type":"cycle_started","sprint":5,"cycle":3,"scope":"C-B2b final, D e2e, archive 08"}
 {"ts":"2026-11-30T22:03:52Z","type":"merge","sprint":5,"task":"S5-checkpoint","pr":127,"merge_commit":"5c577ee","artifact":".scrum/CHECKPOINT.md","status":"done"}
+{"ts":"2026-11-30T22:12:53Z","type":"pr_opened","sprint":5,"task":"S5-c-b2b","pr":128,"commit":"bee5197","artifact":".scrum/sprints/5/tasks/S5-c-b2b/report.md"}
+{"ts":"2026-11-30T22:12:53Z","type":"task_started","sprint":5,"task":"S5-COUNCIL","artifact":".scrum/sprints/5/tasks/S5-COUNCIL/brief.md"}
