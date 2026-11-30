@@ -51,7 +51,7 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | --------- | ----------- | -------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------- |
 | `paid`    | `shipped`   | seller of the order's shop | CDEK delivery `in_transit`/`delivered` или manual `trackNumber`; `created` не evidence; не `quoted/canceled/failed`| `shipped_at`, событие `paid→shipped`        |
 | `shipped` | `delivered` | buyer of the order         | delivery provider с трекингом (CDEK/fake) и delivery `delivered`; manual — запрещён | `delivered_at`, событие `shipped→delivered` |
-| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или provider `manual`                                          | `delivered_at`, событие `shipped→delivered` |
+| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или manual `trackNumber`+evidence (квитанция/фото/handover)    | `delivered_at`, событие `shipped→delivered` |
 | `paid`    | `paid`      | payment webhook            | платёж `payment_pending`                                                            | платёжные поля; lifecycle не меняет         |
 
 Инварианты:
@@ -66,10 +66,24 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 - Статус доставки — доказательство, а не команда заказу. CDEK
   `DELIVERED` не переводит заказ в `delivered`; buyer confirm доступен
   только после `DELIVERED`, seller confirm — по evidence/manual.
-- Manual seller deliver — **self-attestation**, не доказательство
-  вручения и не fraud-митигация: нужен `trackNumber`, событие хранит
-  роль/время; спор/возврат после delivered — отдельный cancel/refund change (не в #112). Owner должен
-  решить дополнительный guard (минимальная задержка/доказательство).
+- Manual delivery — **seller-managed**: продавец организует доставку и
+  является стороной договора; платформа не перевозчик и не сторона,
+  деньги идут напрямую продавцу. UI/оферта — только safe wording, без
+  blanket disclaimer и обещаний «под контролем/гарантия возврата».
+- Seller terms не ниже закона (7 дней/3 месяца/10 дней; брак — seller),
+  могут быть лучше; ухудшение и «возврат по решению продавца»
+  запрещены. Return floor — отдельный cancel/refund change.
+- Buyer acknowledgment: отдельные непредзаполненные чекбоксы (seller —
+  сторона/организатор; условия прочитаны; согласие на передачу имени/
+  телефона/адреса продавцу), версия/hash/timestamp. Seller
+  acknowledgment: данные, срок, памятка, ПДн, ЗоЗПП.
+- Manual delivered — только после `shipped` + evidence (track +
+  квитанция/фото/handover-код); без evidence статус «Продавец сообщил
+  об отправке», не «В пути/Доставлено»; buyer confirm manual недоступен.
+  Self-attestation без evidence не считается митигацией.
+- Dispute/return после delivered — отдельный cancel/refund change:
+  not_received/not_as_described/damaged/defect, seller reply 3 дня,
+  платформа медиатор/evidence, не гарант возврата из своих средств.
 - Если CDEK доставил раньше, чем продавец отметил отправку, заказ
   остаётся `paid`; UI продавца просит сначала отметить отправку, затем
   доставку. Пропуск не делается автоматически.
@@ -122,6 +136,7 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | `order_not_shipped`         | 409  | deliver из `new`/`payment_pending`/`paid`                                  |
 | `delivery_not_delivered`    | 409  | buyer/seller deliver из `shipped`, а провайдер ещё не `delivered`          |
 | `buyer_confirm_unavailable` | 409  | buyer confirm для manual/без трекинга; завершает продавец                  |
+| `manual_evidence_required`  | 409  | manual seller deliver с треком, но без квитанции/фото/handover-кода        |
 | `invalid_order_transition`  | 409  | обратный/недопустимый переход, гонка после lock                            |
 | `not_found`                 | 404  | чужой/неизвестный заказ или история                                        |
 | `unauthorized`              | 401  | нет/истекла сессия                                                         |
@@ -268,7 +283,7 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 | `new`             | оплата/ожидание                                                | оплата, без lifecycle                                                 |
 | `payment_pending` | «Проверяем оплату»                                             | платёж, без lifecycle                                                 |
 | `paid`            | оплачен, ждёт отправки                                         | создать отправление/manual, затем «Отметить отправленным»             |
-| `shipped`         | трек; confirm только после `DELIVERED`; manual — ждёт продавца | трек read-only, «Отметить доставленным» если carrier delivered/manual |
+| `shipped`         | трек; confirm только после `DELIVERED`; manual — ждёт продавца | трек/evidence read-only, «Отметить доставленным» если carrier delivered/manual+evidence |
 | `delivered`       | «Доставлен», история, без действий                             | «Доставлен», история, без действий                                    |
 
 - Header badge: для `shipped`/`delivered` показывается статус заказа, а
@@ -281,7 +296,17 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   видимый hint, пока нет трека; не убирать из tab-порядка, чтобы hint
   читался; API всё равно возвращает `shipment_required`.
 - Seller deliver: `aria-disabled` + `aria-describedby` hint, пока CDEK
-  не `delivered`; manual с треком разрешён.
+  не `delivered`; manual — только track+evidence; без evidence 409.
+- Manual UI: «Доставка продавцом», не «manual»; продавец — сторона/
+  организатор, Local Hand — не перевозчик/не сторона; деньги напрямую
+  продавцу. Safe wording, без blanket disclaimer и «под контролем».
+- Buyer acknowledgment (manual): отдельные непредзаполненные чекбоксы
+  (seller — сторона; условия; ПДн продавцу), версия/hash/timestamp.
+  Seller acknowledgment: данные, срок, памятка, ПДн, ЗоЗПП.
+- Seller terms: не ниже 7 дней/3 месяца/10 дней; брак — seller; можно
+  лучше, нельзя хуже; «возврат по решению продавца» запрещён.
+- Без трека/квитанции/фото/handover статус — «Продавец сообщил об
+  отправке», не «В пути/Доставлено»; dispute — cancel/refund change.
 - 409: refetch заказа и истории, показать актуальный статус, не
   показывать технический код. 401 — `SessionExpiredState`; 404 —
   not-found state.
@@ -347,10 +372,13 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 
 ## Risks
 
-- Manual seller deliver — одностороннее self-attestation: продавец может
-  подтвердить delivered с произвольным manual-треком. Это не fraud-
-  митигация; компенсация — dispute/return/refund в отдельном change (не в #112), аудит роли и
-  времени. Owner должен решить guard (задержка/доказательство).
+- Manual delivery owner decision accepted **с условиями**: seller-
+  managed, платформа не перевозчик/не сторона, деньги напрямую, seller
+  terms не ниже закона, buyer/seller acknowledgments, track+evidence,
+  dispute. Остаточный риск: подделка evidence/ложный delivered; это не
+  fraud-митигация, компенсация — dispute/return/refund в отдельном
+  change; abuse test обязателен. Дополнительный delay-guard — owner
+  decision OPEN, PR не мержить до решения.
 - Спор buyer/seller: заказ может остаться `shipped`/`delivered`;
   деньги возвращает отдельный change, не 08. До его реализации — ручной разбор.
 - CDEK delivered раньше seller ship: заказ временно `paid`; UI просит

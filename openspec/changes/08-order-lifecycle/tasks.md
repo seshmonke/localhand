@@ -15,10 +15,13 @@ worker-PR после review этой спеки; в spec-PR ни один код
       события в БД, логи без PII/трека/тела.
 - [x] 0.4 TDD-трассировка AC→RED-тест: state/API/DB/UI/e2e перечислены в
       D1–D5.
-- [x] 0.5 Owner decision 30.11.2026: full cancel/refund — отдельный
-      отдельный change (не в #112); 08 ссылается на него, не
-      раздувается. Buyer confirm — только после CDEK `DELIVERED`;
-      manual завершает продавец.
+- [x] 0.5 Owner decision 30.11.2026: cancel/refund — отдельный change
+      (не в #112); 08 ссылается на него, не раздувается. Buyer confirm
+      — только после CDEK `DELIVERED`; manual завершает продавец.
+- [x] 0.6 Owner decision manual delivery (research 114): seller-managed
+      принят с условиями — seller сторона/организатор, платформа не
+      перевозчик/не сторона, деньги напрямую, terms не ниже закона,
+      acknowledgments, track+evidence, dispute; не blanket disclaimer.
 
 ## A. Schema/contracts/events (PR A)
 
@@ -36,7 +39,8 @@ worker-PR после review этой спеки; в spec-PR ни один код
       используются в `INSERT/UPDATE/DEFAULT` этой миграции.
 - [ ] A3 Shared contracts: `ORDER_STATUSES`, `PAID_ORDER_STATUSES`,
       `isPaidOrderStatus`, `OrderSummary.shippedAt/deliveredAt`,
-      `OrderStatusEvent`, `OrderStatusEventsResponse`; обновить
+      `OrderStatusEvent`, `OrderStatusEventsResponse`, manual
+      evidence/acknowledgment DTO (version/hash/timestamp); обновить
       комментарий «`paid` терминален» (теперь терминален только для
       платежей), exhaustive `Record<OrderStatus,...>` и contract-тесты.
 - [ ] A4 Pure state machine: `canTransition`/`assertTransition`, guards
@@ -76,8 +80,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [ ] B3 `POST /orders/:id/deliver` (buyer) и
       `POST /seller/orders/:id/deliver` (seller): buyer — только
       delivery с трекингом `delivered`, иначе `delivery_not_delivered`/
-      `buyer_confirm_unavailable`; seller — delivered/manual с треком;
-      409-коды; replay 200.
+      `buyer_confirm_unavailable`; seller — delivered/manual с треком+
+      evidence, без evidence 409 `manual_evidence_required`; 409-коды;
+      replay 200.
 - [ ] B4 `GET /orders/:id/events` и `GET /seller/orders/:id/events`:
       scoped authz, ascending, max 50, только
       `fromStatus/toStatus/actorRole/occurredAt`.
@@ -100,13 +105,15 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `motif-check`; черновые строки из design.
 - [ ] C3 Buyer `/orders/:id`: badge заказа для shipped/delivered,
       трек, «Подтвердить получение» только при carrier delivered и не
-      manual; manual — hint «подтверждает продавец»; inline-
-      подтверждение, история `<ol>/<time>`, 401/404/409/loading/error,
-      `aria-live`.
+      manual; manual — hint «подтверждает продавец», «Доставка
+      продавцом», safe wording, buyer acknowledgment (3 чекбокса,
+      version/hash/timestamp); история `<ol>/<time>`, 401/404/409/
+      loading/error, `aria-live`.
 - [ ] C4 Seller `/admin/orders/:id`: «Отметить отправленным»
       (`aria-disabled` + `aria-describedby` hint без трека), «Отметить
-      доставленным» (то же до carrier delivered; manual — с треком),
-      история, read-only delivery после shipped.
+      доставленным» (то же до carrier delivered; manual — track+
+      evidence; без evidence 409), seller acknowledgment (данные, срок,
+      памятка, ПДн, ЗоЗПП), история, read-only delivery после shipped.
 - [ ] C5 `/orders`, `/admin/orders` и payment/delivery cards: статусы
       shipped/delivered, fallback «Оплачен» для paid-or-later, кнопка
       оплаты только `new`; delivery card видна для
@@ -135,11 +142,13 @@ worker-PR после review этой спеки; в spec-PR ни один код
       404/401, disabled actions a11y, axe 320/1440 light/dark; preview
       LCP < 2500 ms.
 - [ ] D5 Проверки threat model: IDOR, replay, status confusion,
-      manual self-attestation (L4), buyer confirm guard (L4b),
-      payment/delivery race, log redaction, `no-store`, rate limit;
-      ссылки на тесты в threat model.
-- [ ] D6 ADR 0008 `order-lifecycle` (0007 занят AI), runbook rollback, docs; OpenSpec
-      `verify-change` + archive + `openspec validate --all --strict`.
-- [ ] D7 Preview smoke; после merge — повторный `pnpm verify`; owner
-      open questions (manual-deliver guard, cancel/refund — отдельный
-      change, не в #112) остаются внешним гейтом.
+      manual self-attestation/evidence abuse (L4), buyer confirm guard
+      (L4b), payment/delivery race, log redaction, `no-store`, rate
+      limit; ссылки на тесты в threat model.
+- [ ] D6 ADR 0008 `order-lifecycle` (0007 занят AI) + manual delivery
+      role/terms/evidence/acknowledgment; runbook rollback, docs;
+      OpenSpec `verify-change` + archive + `validate --all --strict`.
+- [ ] D7 Preview smoke; после merge — повторный `pnpm verify`; manual
+      delivery принят с условиями (seller-managed/evidence/ack/legal
+      floor/dispute), но delay-guard и cancel/refund — внешние гейты;
+      не мержить до owner decision по guard.

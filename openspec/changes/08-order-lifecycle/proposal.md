@@ -13,11 +13,15 @@ Tier: **T2** — критические переходы заказов, authz, 
 ## What Changes
 
 - Статусы заказа: `paid → shipped → delivered`; `shipped` ставит только
-  продавец магазина при наличии трека/отправления. Покупатель
-  подтверждает `delivered` только после того, как перевозчик (CDEK)
-  подтвердил `DELIVERED`; manual-доставку завершает продавец. `delivered`
-  терминален для lifecycle 08; cancel/refund-переходы добавляет 11;
-  обратные и пропущенные переходы запрещены.
+  продавец магазина при подтверждённом handoff: CDEK
+  `in_transit`/`delivered` или manual `trackNumber`+evidence. Покупатель
+  подтверждает `delivered` только после CDEK `DELIVERED`; manual —
+  seller-managed, завершает продавец после shipped+evidence. `delivered`
+  терминален для lifecycle 08; cancel/refund — отдельный change (не в
+  #112); обратные и пропущенные переходы запрещены.
+- Manual delivery: продавец — сторона/организатор, платформа не
+  перевозчик/не сторона, деньги напрямую; seller terms не ниже закона,
+  buyer/seller acknowledgments, dispute; без blanket disclaimer.
 - API: `POST /seller/orders/:id/ship`,
   `POST /orders/:id/deliver`, `POST /seller/orders/:id/deliver`;
   `GET /orders/:id/events`, `GET /seller/orders/:id/events`.

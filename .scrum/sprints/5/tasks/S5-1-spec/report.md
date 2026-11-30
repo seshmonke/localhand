@@ -15,10 +15,12 @@
 ## Итог
 
 - PR **#112** содержит **только 08**; 11 вынесен в отдельную ветку
-  отдельная ветка (не в #112), PR не открывается до merge 08.
-- 08: buyer confirm только после CDEK `DELIVERED`; manual завершает
-  продавец; manual deliver — self-attestation с owner guard, не
-  fraud-митигация.
+  (не в #112), PR не открывается до merge 08.
+- 08: buyer confirm только после CDEK `DELIVERED`; manual delivery —
+  seller-managed, принят owner decision с условиями: платформа не
+  перевозчик/не сторона, деньги напрямую, track+evidence, buyer/seller
+  acknowledgments, seller terms не ниже закона, dispute. Delay-guard
+  ещё OPEN; не выдавать self-attestation за митигацию.
 - Payments MODIFIED delta: `paid` терминален для платежей, не для
   заказа; `paid|shipped|delivered` закрыты для нового платежа.
 - PG18: checks через `::text`, migration test; event insert abort;
@@ -46,7 +48,7 @@
 | P | Замечание | Закрытие |
 |---|---|---|
 | P1 | 0007 PG18 `ALTER TYPE`+CHECK | checks через `status::text`/`from_status::text`; A2a migration test с существующими строками и всеми pending в одной транзакции |
-| P1 | manual seller deliver self-attestation | track обязателен; L4 прямо «не fraud-митигация»; owner guard (delay/evidence) OPEN; компенсация — отдельный cancel/refund change |
+| P1 | manual seller deliver self-attestation | owner decision accepted: seller-managed, platform не перевозчик/не сторона, track+evidence, buyer/seller ack, terms не ниже закона, dispute; без evidence — «сообщил», не «в пути/доставлено»; delay-guard OPEN; не fraud-митигация |
 | P2 | payments `paid` terminal | MODIFIED delta `payments`; `paid` terminal для платежей; `paid|shipped|delivered` 409; поздний вебхук; A6/B6 |
 | P2 | buyer confirm без carrier guard | R2: только delivery с трекингом `delivered`; `created/in_transit` 409 `delivery_not_delivered`; manual 409 `buyer_confirm_unavailable`; L4b |
 | P1/P2 | state gap: CDEK DELIVERED/вебхук | R2 scenario: delivery `delivered`, заказ остаётся `shipped`, событие не создаётся; завершение — buyer/seller |
@@ -66,8 +68,9 @@
 
 ## Открытые вопросы
 
-1. Manual seller deliver guard — delay/evidence; сейчас self-attestation
-   + track; owner decision OPEN.
+1. Manual delivery model принят с условиями (evidence/ack/legal floor/
+   dispute); дополнительный delay-guard — owner decision OPEN. PR не
+   мержить до решения.
 2. Cancel/refund — отдельная ветка (не в #112), не
    входит в #112; owner decisions 11 открыты.
 3. `paid`/`shipped`/`delivered` платёжный гейт должен быть обновлён в

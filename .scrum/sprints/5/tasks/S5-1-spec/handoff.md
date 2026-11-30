@@ -36,8 +36,11 @@
 
 - Buyer confirm только delivery с трекингом `delivered`; manual —
   `buyer_confirm_unavailable`, seller confirm.
-- Manual seller deliver — self-attestation, track обязателен; owner
-  guard OPEN; не выдавать за fraud-митигацию.
+- Manual delivery — seller-managed, platform не перевозчик/не сторона,
+  деньги напрямую; track+evidence (квитанция/фото/handover), buyer/
+  seller acknowledgments, terms не ниже закона, dispute; без evidence —
+  «сообщил», не «в пути/доставлено»; delay-guard OPEN; не выдавать
+  self-attestation за fraud-митигацию.
 - Payments: `paid|shipped|delivered` 409; поздний вебхук не меняет
   lifecycle; код-гейты обновить, не только текст.
 - Migration 0007: `status::text`/`from_status::text`; существующие
@@ -55,7 +58,8 @@
 
 ## Блокеры / owner
 
-- Owner question: manual seller deliver guard (delay/evidence).
+- Manual delivery model принят с условиями; дополнительный delay-guard —
+  owner decision OPEN. PR не мержить до решения.
 - Cancel/refund — отдельная ветка/change, PR после merge 08; owner
   decisions 11 OPEN.
 - #112 не мержить до review не-автора.
