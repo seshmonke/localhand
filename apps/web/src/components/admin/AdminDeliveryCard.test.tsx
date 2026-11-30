@@ -124,6 +124,24 @@ afterEach(() => {
 });
 
 describe("AdminDeliveryCard", () => {
+  it("shows seller_reported read-only after shipment", () => {
+    renderCard(
+      {},
+      {
+        orderStatus: "shipped",
+        delivery: { ...manual, status: "seller_reported" },
+      },
+    );
+    const section = screen.getByRole("region", { name: "Доставка" });
+    expect(within(section).getByText("Продавец сообщил об отправке")).toBeInTheDocument();
+    expect(
+      within(section).queryByRole("button", { name: "Создать отправление" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(section).queryByRole("button", { name: "Сохранить трек" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("creates a shipment with the paid tariff only and shows track and events", async () => {
     let shipped = false;
     const fetchMock = renderCard({
@@ -455,7 +473,7 @@ describe("AdminDeliveryCard", () => {
       await browser.click(within(section).getByRole("button", { name: "Сохранить трек" }));
 
       expect(await within(section).findByText("Ручной трек сохранён.")).toBeInTheDocument();
-      expect(within(section).getByText("Ручной трек")).toBeInTheDocument();
+      expect(within(section).getByText("Доставка продавцом")).toBeInTheDocument();
       expect(within(section).getByText("Почта России · RA123456789RU")).toBeInTheDocument();
       expect(within(section).queryByRole("button", { name: "Сохранить трек" })).toBeNull();
 
@@ -481,7 +499,7 @@ describe("AdminDeliveryCard", () => {
       { ...created, trackNumber: null },
       "Отправление создано",
     ],
-    ["the delivery is already manual", manual, "Ручной трек"],
+    ["the delivery is already manual", manual, "Доставка продавцом"],
     [
       "a track number already exists",
       { ...quoted, carrier: "СДЭК", trackNumber: "1234567890" },

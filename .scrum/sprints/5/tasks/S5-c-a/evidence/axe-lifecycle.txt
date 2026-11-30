@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/a11y.spec.ts:190:1 › axe has no serious or critical findings on the lifecycle order page (14.3s)
+
+  1 passed (15.1s)

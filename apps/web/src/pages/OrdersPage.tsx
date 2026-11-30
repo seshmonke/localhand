@@ -1,5 +1,6 @@
 import {
   formatRubles,
+  isPaidOrderStatus,
   kopecks,
   type OrderItem,
   type OrderStatus,
@@ -159,7 +160,11 @@ function OrdersList({ orders }: { orders: OrderSummary[] }) {
       return { kind: "loading" };
     }
     if (query.isError) {
-      return { kind: "error", retry: () => void query.refetch() };
+      return {
+        kind: "error",
+        retry: () => void query.refetch(),
+        rateLimited: query.error instanceof ApiError && query.error.status === 429,
+      };
     }
     return { kind: "ready", payment: query.data?.payment ?? null };
   });
@@ -223,7 +228,9 @@ function OrderCard({ order, read }: { order: OrderSummary; read: PaymentRead }) 
               emptyLabel={t("orders.payment.empty")}
             />
           </div>
-          {order.delivery !== null ? <DeliveryListLine delivery={order.delivery} /> : null}
+          {isPaidOrderStatus(order.status) && order.delivery !== null ? (
+            <DeliveryListLine delivery={order.delivery} />
+          ) : null}
           <p className="mt-2 font-mono text-[10px] uppercase tracking-wide text-ink/60">
             {pluralizeItems(order.items.length)}
           </p>

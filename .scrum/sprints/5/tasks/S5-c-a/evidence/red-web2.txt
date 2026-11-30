@@ -1,0 +1,285 @@
+$ vitest run
+
+ RUN  v5.1.2 <worktree>/apps/web
+
+ ❯ src/components/orders/DeliverySummaryCard.test.tsx (6 tests | 1 failed) 230ms
+   ❯ DeliverySummaryCard (6)
+     × maps every delivery status to a Russian label 14ms
+ ❯ src/pages/OrdersPage.test.tsx (12 tests | 1 failed) 1208ms
+   ❯ OrdersPage (12)
+     × shows shipped and delivered labels with the paid-or-later fallback 140ms
+ ❯ src/pages/OrderPage.test.tsx (22 tests | 2 failed) 2526ms
+   ❯ OrderPage (22)
+     × shows shipped status, seller-managed delivery and order history read-only 119ms
+     × shows delivered status and the full lifecycle history without actions 81ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows shipped status, seller-managed delivery and order history read-only
+TestingLibraryElementError: Unable to find an accessible element with the role "list"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "История заказа":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+    [33mid[39m=[32m"order-history-42"[39m
+  [36m/>[39m
+
+  --------------------------------------------------status:
+
+  Name "":
+  [36m<output[39m
+    [33maria-live[39m=[32m"polite"[39m
+    [33mclass[39m=[32m"mt-4 block text-sm"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"order-history-42"[39m
+  [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+[36m>[39m
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+    [33mid[39m=[32m"order-history-42"[39m
+  [36m>[39m
+    [0mИстория заказа[0m
+  [36m</h2>[39m
+  [36m<output[39m
+    [33maria-live[39m=[32m"polite"[39m
+    [33mclass[39m=[32m"mt-4 block text-sm"[39m
+  [36m>[39m
+    [0mЗагружаем историю заказа…[0m
+  [36m</output>[39m
+[36m</section>[39m
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/pages/OrderPage.test.tsx:227:28
+    225|
+    226|     const history = screen.getByRole("region", { name: "История заказа…
+    227|     expect(within(history).getByRole("list")).toBeInTheDocument();
+       |                            ^
+    228|     expect(within(history).getByText("Оплачен → Отправлен")).toBeInThe…
+    229|     expect(within(history).getByText("Продавец")).toBeInTheDocument();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows delivered status and the full lifecycle history without actions
+TestingLibraryElementError: Unable to find an element with the text: Отправлен → Доставлен. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"order-history-42"[39m
+  [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+[36m>[39m
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+    [33mid[39m=[32m"order-history-42"[39m
+  [36m>[39m
+    [0mИстория заказа[0m
+  [36m</h2>[39m
+  [36m<output[39m
+    [33maria-live[39m=[32m"polite"[39m
+    [33mclass[39m=[32m"mt-4 block text-sm"[39m
+  [36m>[39m
+    [0mЗагружаем историю заказа…[0m
+  [36m</output>[39m
+[36m</section>[39m
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/pages/OrderPage.test.tsx:278:28
+    276|     expect(await screen.findByText("Доставлен")).toBeInTheDocument();
+    277|     const history = screen.getByRole("region", { name: "История заказа…
+    278|     expect(within(history).getByText("Отправлен → Доставлен")).toBeInT…
+       |                            ^
+    279|     expect(within(history).getByText("Покупатель")).toBeInTheDocument(…
+    280|     expect(screen.queryByRole("button", { name: /Оплатить/ })).not.toB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/pages/OrdersPage.test.tsx > OrdersPage > shows shipped and delivered labels with the paid-or-later fallback
+TestingLibraryElementError: Unable to find an element with the text: Оплачен. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<article[39m
+  [33maria-labelledby[39m=[32m"order-card-42"[39m
+  [33mclass[39m=[32m"border-[3px] border-ink bg-paper shadow-brutal-sm"[39m
+[36m>[39m
+  [36m<header[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-ink p-4"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-display text-xl uppercase"[39m
+        [33mid[39m=[32m"order-card-42"[39m
+      [36m>[39m
+        [0mЗаказ №42[0m
+      [36m</h2>[39m
+      [36m<time[39m
+        [33mclass[39m=[32m"mt-2 block font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+        [33mdatetime[39m=[32m"2026-11-27T10:00:00.000Z"[39m
+      [36m>[39m
+        [0m27 ноября 2026 г. в 13:00[0m
+      [36m</time>[39m
+    [36m</div>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"size-2.5 bg-accent-green"[39m
+      [36m/>[39m
+      [0mОтправлен[0m
+    [36m</span>[39m
+  [36m</header>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm leading-relaxed"[39m
+      [36m>[39m
+        [0mМагазин:[0m
+        [0m [0m
+        [36m<a[39m
+          [33mclass[39m=[32m"break-words font-semibold underline-offset-4 hover:underline"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/shops/vintage-shop"[39m
+        [36m>[39m
+          [0mВинтаж на районе[0m
+        [36m</a>[39m
+      [36m</p>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Статус оплаты"[39m
+        [33mclass[39m=[32m"mt-3 flex flex-wrap items-center gap-2"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+        [36m>[39m
+          [0mОплата[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-xs text-ink/60"[39m
+        [36m>[39m
+          [0mЗагружаем статус оплаты…[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-2 break-words text-xs leading-relaxed text-ink/70"[39m
+      [36m>[39m
+        [0mДоставка:[0m
+        [0m [0m
+        [0m450 ₽[0m
+        [0m ·[0m
+        [0m [0m
+        [0mВ пути[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-2 font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+      [36m>[39m
+        [0m1 товар[0m
+      [36m</p>[39m
+      [36m<ul[39m
+        [33maria-label[39m=[32m"Состав заказа №42"[39m
+        [33mclass[39m=[32m"mt-2 flex flex-col gap-2"[39m
+      [36m>[39m
+        [36m<li[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-t-[3px] border-ink/15 pt-2 first:border-t-0 first:pt-0"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"min-w-0 break-words font-semibold leading-snug underline-offset-4 hover:underline"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/products/1"[39m
+          [36m>[39m
+            [0mКуртка 90-х[0m
+          [36m</a>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-mono text-xs tabular-nums sm:text-sm"[39m
+          [36m>[39m
+            [0m4 200 ₽[0m
+          [36m</span>[39m
+        [36m</li>[39m
+      [36m</ul>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col items-start gap-4 sm:items-end"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"font-mono text-base font-semibold tabular-nums"[39m
+      [36m>[39m
+        [0m4 200 ₽[0m
+      [36m</p>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-12 px-5"[39m
+        [33mdata-discover[39m=[32m"true"[39m
+        [33mhref[39m=[32m"/orders/42"[39m
+      [36m>[39m
+        [0mПодробнее[0m
+      [36m</a>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</article>[39m
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:109:15
+ ❯ src/pages/OrdersPage.test.tsx:178:28
+    176|     const shipped = await screen.findByRole("article", { name: "Заказ …
+    177|     expect(within(shipped).getByText("Отправлен")).toBeInTheDocument();
+    178|     expect(within(shipped).getAllByText("Оплачен").length).toBeGreater…
+       |                            ^
+    179|     expect(within(shipped).getByText(/Доставка:/)).toBeInTheDocument();
+    180|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/components/orders/DeliverySummaryCard.test.tsx > DeliverySummaryCard > maps every delivery status to a Russian label
+AssertionError: expected { quoted: 'Ожидает отправки', …(7) } to deeply equal { quoted: 'Ожидает отправки', …(6) }
+
+- Expected
++ Received
+
+@@ -4,6 +4,7 @@
+    "delivered": "Доставлено",
+    "failed": "Ошибка доставки",
+    "in_transit": "В пути",
+    "manual": "Доставка продавцом",
+    "quoted": "Ожидает отправки",
++   "seller_reported": "Продавец сообщил об отправке",
+  }
+
+ ❯ src/components/orders/DeliverySummaryCard.test.tsx:64:36
+     62|
+     63|   it("maps every delivery status to a Russian label", () => {
+     64|     expect(DELIVERY_STATUS_LABELS).toEqual({
+       |                                    ^
+     65|       quoted: "Ожидает отправки",
+     66|       created: "Отправление создано",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 34 passed (37)
+      Tests  4 failed | 287 passed (291)
+   Start at  20:47:39
+   Duration  14.74s (tests 35%, environment 34%, import 19%, setup 9%, transform 3%)
+
+Environment  jsdom was created 37 times · 31.78s total, 34% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <worktree>/apps/web

@@ -32,7 +32,11 @@ export function AdminOrdersPage() {
       return { kind: "loading" };
     }
     if (query.isError) {
-      return { kind: "error", retry: () => void query.refetch() };
+      return {
+        kind: "error",
+        retry: () => void query.refetch(),
+        rateLimited: query.error instanceof ApiError && query.error.status === 429,
+      };
     }
     return { kind: "ready", payment: query.data?.payment ?? null };
   });

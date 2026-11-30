@@ -19,6 +19,7 @@ import {
   OrderListResponseSchema,
   OrderPaymentResponseSchema,
   OrderResponseSchema,
+  OrderStatusEventsResponseSchema,
   PaymentConnectResponseSchema,
   ProductDetailSchema,
   type RequestCodeRequest,
@@ -270,6 +271,14 @@ export function fetchMyOrders() {
 
 export function fetchOrder(id: number) {
   return requestJson(`/orders/${encodeURIComponent(String(id))}`, {}, OrderResponseSchema);
+}
+
+export function fetchOrderEvents(id: number) {
+  return requestJson(
+    `/orders/${encodeURIComponent(String(id))}/events`,
+    {},
+    OrderStatusEventsResponseSchema,
+  );
 }
 
 export function fetchSellerOrders() {

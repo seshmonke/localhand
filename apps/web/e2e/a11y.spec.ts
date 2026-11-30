@@ -1,6 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   BASE_URL,
   cartStateFor,
@@ -10,7 +11,10 @@ import {
   loginViaApi,
   seedBrowserSession,
   uniquePhone,
+  type ApiSession,
+  type CatalogFixture,
 } from "./helpers.js";
+import { connectPaymentsViaApi, payOrderViaFake } from "./payments-helpers.js";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
 
@@ -92,6 +96,7 @@ test("axe has no serious or critical findings on buyer pages in light and dark",
     ...pages,
     { key: "shop", path: `/shops/${catalog.shop.slug}`, heading: catalog.shop.name },
     { key: "product", path: `/products/${product.id}`, heading: product.name },
+    { key: "order", path: `/orders/${orderId}`, heading: /Заказ №/ },
     { key: "not-found", path: "/e2e-not-found", heading: "Страница не найдена" },
   ];
 
@@ -148,4 +153,103 @@ test("axe has no serious or critical findings on buyer pages in light and dark",
   const body = JSON.stringify(evidence, null, 2);
   await writeFile(testInfo.outputPath("axe-results.json"), body);
   await testInfo.attach("axe-results.json", { body, contentType: "application/json" });
+});
+
+async function scanOrderState(
+  browser: Browser,
+  buyer: ApiSession,
+  catalog: CatalogFixture,
+  orderId: number,
+  key: string,
+  heading: string,
+  scans: Record<string, ScanResult>,
+): Promise<void> {
+  for (const viewport of viewports) {
+    for (const theme of themes) {
+      const context = await browser.newContext({
+        baseURL: BASE_URL,
+        viewport: { width: viewport.width, height: viewport.height },
+        locale: "ru-RU",
+        colorScheme: theme,
+      });
+      try {
+        await seedBrowserSession(context, buyer, cartStateFor(catalog));
+        const page = await context.newPage();
+        await page.goto(`/orders/${orderId}`);
+        await expect(page.getByRole("heading", { name: /Заказ №/ })).toBeVisible();
+        await expect(page.getByText(heading, { exact: true }).first()).toBeVisible();
+        await setTheme(page, theme);
+        await scan(page, `${key}-${viewport.key}-${theme}`, scans);
+      } finally {
+        await context.close();
+      }
+    }
+  }
+}
+
+test("axe has no serious or critical findings on the lifecycle order page", async ({
+  browser,
+  request,
+}, testInfo) => {
+  test.skip(process.env.LIFECYCLE_A11Y !== "1", "requires a delivery-less API fixture");
+  test.slow();
+  const catalog = await createPublishedCatalog(request);
+  const buyer = await loginViaApi(request, uniquePhone());
+  const checkout = await request.post("/api/checkout", {
+    headers: { cookie: buyer.cookie },
+    data: {
+      items: catalog.products.map((product) => ({ productId: product.id })),
+      clientCheckoutId: randomUUID(),
+    },
+  });
+  expect(checkout.status(), await checkout.text()).toBe(201);
+  const orderId = ((await checkout.json()) as { orders: Array<{ id: number }> }).orders[0]?.id;
+  if (orderId === undefined) throw new Error("checkout did not create an order");
+  await connectPaymentsViaApi(request, catalog.seller);
+  await payOrderViaFake(request, buyer, orderId);
+  const track = "RA123456789RU";
+  const sellerHeaders = { cookie: catalog.seller.cookie };
+
+  const manual = await request.patch(`/api/seller/orders/${orderId}/delivery`, {
+    headers: sellerHeaders,
+    data: { carrier: "Почта России", trackNumber: track },
+  });
+  expect(manual.status(), await manual.text()).toBe(200);
+  const ship = await request.post(`/api/seller/orders/${orderId}/ship`, {
+    headers: sellerHeaders,
+    data: { trackNumber: track },
+  });
+  expect(ship.status(), await ship.text()).toBe(200);
+
+  const scans: Record<string, ScanResult> = {};
+  await scanOrderState(browser, buyer, catalog, orderId, "order-shipped", "Отправлен", scans);
+
+  const sha = "a".repeat(64);
+  for (const scope of ["platform_role", "seller_terms", "pii_transfer"] as const) {
+    const ack = await request.post(`/api/orders/${orderId}/acknowledge`, {
+      headers: { cookie: buyer.cookie },
+      data: { scope, termsVersion: "v1", termsHash: sha, acknowledged: true },
+    });
+    expect(ack.status(), await ack.text()).toBe(200);
+  }
+  const deliver = await request.post(`/api/seller/orders/${orderId}/deliver`, {
+    headers: sellerHeaders,
+    data: {
+      evidenceType: "track",
+      evidenceRef: track,
+      evidenceSha256: sha,
+      sellerAcknowledged: true,
+      termsVersion: "v1",
+      termsHash: sha,
+    },
+  });
+  expect(deliver.status(), await deliver.text()).toBe(200);
+  await scanOrderState(browser, buyer, catalog, orderId, "order-delivered", "Доставлен", scans);
+
+  const body = JSON.stringify(scans);
+  await testInfo.attach("axe-lifecycle-order-results.json", {
+    body,
+    contentType: "application/json",
+  });
+  expect(scans).not.toEqual({});
 });

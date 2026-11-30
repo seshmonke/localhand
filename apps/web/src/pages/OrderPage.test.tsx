@@ -156,13 +156,18 @@ describe("OrderPage", () => {
     const paymentSection = screen.getByRole("region", { name: "Оплата" });
     expect(await within(paymentSection).findByText("Оплата не начата")).toBeInTheDocument();
     expect(within(paymentSection).getByRole("button", { name: "Оплатить" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Доставка" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "История заказа" })).not.toBeInTheDocument();
   });
 
   it("shows the delivery snapshot with pickup point, track and price", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
-      "GET /orders/42": { body: { order: { ...order, delivery: deliveredDelivery } } },
+      "GET /orders/42": {
+        body: { order: { ...order, status: "paid", delivery: deliveredDelivery } },
+      },
       "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
     });
 
     renderApp(["/orders/42"]);
@@ -172,6 +177,132 @@ describe("OrderPage", () => {
     expect(within(deliverySection).getByText("Иван Тестов")).toBeInTheDocument();
     expect(within(deliverySection).getByText(price(45_000))).toBeInTheDocument();
     expect(within(deliverySection).getByText("СДЭК · 1234567890")).toBeInTheDocument();
+  });
+
+  it("shows shipped status, seller-managed delivery and order history read-only", async () => {
+    const shippedOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: {
+        ...deliveredDelivery,
+        provider: "manual",
+        status: "seller_reported",
+        carrier: "Почта России",
+        trackNumber: "RA123456789RU",
+        lastStatusCode: "seller_reported",
+      },
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: shippedOrder } },
+      "GET /orders/42/payment": { body: { payment: payment() } },
+      "GET /orders/42/events": {
+        body: {
+          events: [
+            {
+              fromStatus: "paid",
+              toStatus: "shipped",
+              actorRole: "seller",
+              occurredAt: createdAt,
+            },
+          ],
+        },
+      },
+    });
+
+    renderApp(["/orders/42"]);
+
+    expect(await screen.findByText("Отправлен")).toBeInTheDocument();
+    const deliverySection = screen.getByRole("region", { name: "Доставка" });
+    expect(within(deliverySection).getByText("Продавец сообщил об отправке")).toBeInTheDocument();
+    expect(
+      within(deliverySection).getByText(
+        "Доставку организует продавец. Заказ подтверждает продавец после передачи товара.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(deliverySection).getByText("Почта России · RA123456789RU")).toBeInTheDocument();
+
+    const history = screen.getByRole("region", { name: "История заказа" });
+    expect(await within(history).findByRole("list")).toBeInTheDocument();
+    expect(within(history).getByText("Оплачен → Отправлен")).toBeInTheDocument();
+    expect(within(history).getByText(/Продавец/)).toBeInTheDocument();
+    expect(within(history).getByText(formatOrderDate(createdAt)).closest("time")).toHaveAttribute(
+      "dateTime",
+      createdAt,
+    );
+
+    expect(screen.queryByRole("button", { name: /Оплатить/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Подтвердить получение/ })).not.toBeInTheDocument();
+  });
+
+  it("shows delivered status and the full lifecycle history without actions", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": {
+        body: {
+          order: {
+            ...order,
+            status: "delivered",
+            shippedAt: createdAt,
+            deliveredAt: createdAt,
+            delivery: deliveredDelivery,
+          },
+        },
+      },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": {
+        body: {
+          events: [
+            {
+              fromStatus: "paid",
+              toStatus: "shipped",
+              actorRole: "seller",
+              occurredAt: createdAt,
+            },
+            {
+              fromStatus: "shipped",
+              toStatus: "delivered",
+              actorRole: "buyer",
+              occurredAt: createdAt,
+            },
+          ],
+        },
+      },
+    });
+
+    renderApp(["/orders/42"]);
+
+    expect(await screen.findByText("Доставлен")).toBeInTheDocument();
+    const history = screen.getByRole("region", { name: "История заказа" });
+    expect(await within(history).findByText("Отправлен → Доставлен")).toBeInTheDocument();
+    expect(within(history).getByText(/Покупатель/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Оплатить/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Подтвердить получение/ })).not.toBeInTheDocument();
+  });
+
+  it("shows a 429 hint and retry for the history read", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": {
+        body: { order: { ...order, status: "shipped", delivery: deliveredDelivery } },
+      },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": {
+        status: 429,
+        body: { error: "rate_limited" },
+      },
+    });
+
+    renderApp(["/orders/42"]);
+
+    const history = await screen.findByRole("region", { name: "История заказа" });
+    expect(
+      await within(history).findByText(
+        "Слишком много запросов. Подождите минуту и обновите историю.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(history).getByRole("button", { name: "Повторить" })).toBeInTheDocument();
   });
 
   it("creates a payment with an idempotency key and opens the confirmation page", async () => {
@@ -387,6 +518,7 @@ describe("OrderPage", () => {
           payment: payment({ status: "succeeded", confirmationUrl: null, paidAt }),
         },
       },
+      "GET /orders/42/events": { body: { events: [] } },
     });
 
     renderApp(["/orders/42"]);

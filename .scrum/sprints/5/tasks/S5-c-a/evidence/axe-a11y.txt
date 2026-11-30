@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/a11y.spec.ts:76:1 › axe has no serious or critical findings on buyer pages in light and dark (44.8s)
+  -  2 [chromium] › e2e/a11y.spec.ts:190:1 › axe has no serious or critical findings on the lifecycle order page
+
+  1 skipped
+  1 passed (45.4s)

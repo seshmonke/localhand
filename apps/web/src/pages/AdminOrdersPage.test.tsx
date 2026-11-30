@@ -188,6 +188,35 @@ describe("AdminOrdersPage", () => {
     expect(within(table).queryByText("Нет платежа")).not.toBeInTheDocument();
   });
 
+  it("shows lifecycle labels and the paid-or-later fallback in the seller list", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/shop": { body: { shop: publishedShop } },
+      "GET /seller/orders": {
+        body: {
+          orders: [
+            { ...firstOrder, status: "shipped", shippedAt: createdAt },
+            {
+              ...secondOrder,
+              status: "delivered",
+              shippedAt: createdAt,
+              deliveredAt: createdAt,
+            },
+          ],
+        },
+      },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+      "GET /seller/orders/43/payment": { body: { payment: null } },
+    });
+
+    renderApp(["/admin/orders"]);
+
+    const table = await screen.findByRole("table", { name: "Заказы вашего магазина" });
+    expect(within(table).getByText("Отправлен")).toBeInTheDocument();
+    expect(within(table).getByText("Доставлен")).toBeInTheDocument();
+    expect((await within(table).findAllByText("Оплачен")).length).toBeGreaterThan(0);
+  });
+
   it("shows an onboarding state for a seller without a shop and skips the orders request", async () => {
     const fetchMock = installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
@@ -342,7 +371,9 @@ describe("AdminOrderPage", () => {
     };
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
-      "GET /seller/orders/42": { body: { order: { ...firstOrder, delivery } } },
+      "GET /seller/orders/42": {
+        body: { order: { ...firstOrder, status: "paid", delivery } },
+      },
       "GET /seller/orders/42/payment": { body: { payment: null } },
     });
 
@@ -437,6 +468,19 @@ describe("AdminOrderPage", () => {
     expect(
       within(paymentSection).queryByRole("button", { name: /Оплатить/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("hides the delivery card until the order is paid", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/orders/42": { body: { order: firstOrder } },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+    });
+
+    renderApp(["/admin/orders/42"]);
+
+    expect(await screen.findByText("Новый")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Доставка" })).not.toBeInTheDocument();
   });
 
   it("shows a retryable payment read error on the seller order", async () => {
