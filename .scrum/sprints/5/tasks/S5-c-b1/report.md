@@ -16,7 +16,7 @@ evidence read видим. Код и тесты flow сохранены.
 
 Review #124 закрыт: P1 вернул отдельные assert заказа и доставки;
 P2-3 проверяет optional после трёх обязательных; P2-2 browser e2e
-отложен на QA/D3; P3 — paid+ gate, `key`, `aria-required`, доки,
+отложен на QA/D4; P3 — paid+ gate, `key`, `aria-required`, доки,
 draft-hash, verify.
 
 - Size additions: **1051** code+tests (≤1200), deletions 2.
@@ -32,7 +32,7 @@ draft-hash, verify.
 |---|---|---|
 | P1: confirm success доказывает смену статуса заказа | `findByText("Доставлен", { exact: true })` для badge заказа + отдельно `Доставлено` в карточке доставки; delivered-тест страницы снова проверяет badge | `evidence/green-web.txt` |
 | P2-3: optional return_policy | submit enabled сразу после 3 обязательных, **до** optional; optional проверяется отдельно (`not.toBeRequired()`) | `evidence/green-web.txt` |
-| P2-2: browser e2e confirm/ack | не в этом PR; owner **QA**, срок **D3**, причина — size 1051 и отдельные fixtures; jsdom + axe | `evidence/e2e-deferred.txt` |
+| P2-2: browser e2e confirm/ack | не в этом PR; owner **QA**, срок **D4**, причина — size 1051 и отдельные fixtures; jsdom + axe | `evidence/e2e-deferred.txt` |
 | P3: ack только paid+ | `paid`/`shipped`, не `new`/`payment_pending`; тесты hidden/paid | `evidence/green-web.txt` |
 | P3: `key={order.id}` | confirm и ack state сбрасываются при смене заказа | `apps/web/src/pages/OrderPage.tsx` |
 | P3: `aria-required` | три обязательных чекбокса `aria-required="true"`, optional — нет; тест `toBeRequired` | `evidence/green-web.txt` |
@@ -88,7 +88,7 @@ draft-hash, verify.
   badge заказа.
 - P2-3: submit становится enabled сразу после трёх обязательных, до
   optional; optional отмечен отдельно, остаётся enabled.
-- P2-2: browser e2e confirm/ack не добавлялся; записан owner QA/D3,
+- P2-2: browser e2e confirm/ack не добавлялся; записан owner QA/D4,
   причина — size и отдельные fixtures; evidence — jsdom + axe.
 - P3: manual ack только `paid`/`shipped`; `key={order.id}` для confirm и
   ack state; `aria-required` на обязательных чекбоксах; copy-review 32;
@@ -135,7 +135,7 @@ draft-hash, verify.
 ## Browser e2e
 
 - Confirm/ack browser e2e **не входит** в этот PR: owner **QA**, срок
-  **D3**; причина — size 1051 и отдельные lifecycle fixtures.
+  **D4**; причина — size 1051 и отдельные lifecycle fixtures.
 - Текущее evidence: jsdom 317/317 + axe off/on; см.
   `evidence/e2e-deferred.txt`.
 
@@ -164,7 +164,7 @@ draft-hash, verify.
 
 - Флаги default `false`: до research/council buyer confirm и manual ack
   не видны; evidence read доступен.
-- Browser e2e confirm/ack — QA/D3, не в этом PR.
+- Browser e2e confirm/ack — QA/D4, не в этом PR.
 - Manual evidence endpoint отдаёт подписанный URL; UI доверяет только
   `https://` и не показывает storage key.
 - `delivery card hidden new/payment_pending` — решение PO/brief, не

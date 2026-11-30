@@ -19,7 +19,7 @@ evidence read видим. API B1/B2 не менялся. Seller actions — C-B2
   **`copy_pending`**, legal OPEN, нужен lawyer.
 - `termsVersion/termsHash` — draft, hash не финальный; legal gate.
 - `Doc change: docs/design/copy-decisions.md (T0); host docs unchanged.`
-- Browser e2e confirm/ack — owner QA, срок D3, не в этом PR.
+- Browser e2e confirm/ack — owner QA, срок D4, не в этом PR.
 
 ## Review fixes #124
 
@@ -28,7 +28,7 @@ evidence read видим. API B1/B2 не менялся. Seller actions — C-B2
   badge заказа.
 - P2-3: submit enabled сразу после трёх обязательных, до optional;
   optional проверяется отдельно.
-- P2-2: browser e2e confirm/ack отложен — owner QA, D3, причина size +
+- P2-2: browser e2e confirm/ack отложен — owner QA, D4, причина size +
   fixtures; evidence jsdom + axe.
 - P3: ack только `paid`/`shipped`; `key={order.id}`; `aria-required` на
   обязательных; copy-review 32; copy-decisions C-B1 (T0); brief;
@@ -74,7 +74,7 @@ evidence read видим. API B1/B2 не менялся. Seller actions — C-B2
 5. P3: ack не виден в `new`/`payment_pending`, виден в `paid`;
    обязательные чекбоксы `aria-required`.
 6. Copy: `copy-review.md` — 32 значения, APPROVE copy only; legal OPEN.
-7. Size 1051 ≤1200; browser e2e confirm/ack — QA/D3.
+7. Size 1051 ≤1200; browser e2e confirm/ack — QA/D4.
 
 ## Команды
 
@@ -107,7 +107,7 @@ DATABASE_URL_TEST=... pnpm verify
 
 - Review PR не-автором; Copywriter/lawyer — `copy_pending`/legal OPEN;
   research/council — нужен ли buyer confirm и seller terms ack вообще.
-- Browser e2e confirm/ack — QA, D3.
+- Browser e2e confirm/ack — QA, D4.
 - C-B2 seller actions — отдельный PR.
 - Detail-payment 429 hint — P3, owner Frontend, срок C-B2/D4.
 - `delivery card hidden new/payment_pending` — PO/brief решение, не
