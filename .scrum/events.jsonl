@@ -167,3 +167,12 @@
 {"ts":"2026-11-30T06:30:00Z","type":"pause","sprint":5,"cycle":1,"reason":"owner_request_until_tomorrow","open_prs":[113,110,112],"state":"checkpointing_no_merges"}
 {"ts":"2026-11-30T07:00:00Z","type":"pause","sprint":5,"cycle":1,"reason":"safe_point_owner_until_tomorrow","open_prs":{"113":"plan","110":"fd8e56b","112":"f2102b9"},"merges":0}
 {"ts":"2026-11-30T08:00:00Z","type":"resume","sprint":5,"cycle":1,"task":"S5-PLAN","scope":"sprint_5_plan_review"}
+{"ts":"2026-11-30T11:46:46Z","type":"merge","sprint":5,"task":"S5-PLAN","pr":113,"merge_commit":"6b4c934","scope":"sprint_5_plan","status":"done"}
+{"ts":"2026-11-30T11:53:50Z","type":"merge","sprint":5,"task":"S5-5","pr":110,"merge_commit":"e1dcf02","scope":"ai_agent_plan","status":"done"}
+{"ts":"2026-11-30T15:00:00Z","type":"task_started","sprint":5,"task":"S5-DOCS-size","scope":"size_policy_1000_pm_200"}
+{"ts":"2026-11-29T21:09:26Z","type":"merge","sprint":5,"task":"AI-111","pr":111,"merge_commit":"63a57a7","scope":"ai_ui_registry","status":"done"}
+{"ts":"2026-11-30T12:37:06Z","type":"merge","sprint":5,"task":"DEPS-114","pr":114,"merge_commit":"ecadfbb","scope":"lucide_1_82","status":"done"}
+{"ts":"2026-11-30T13:04:58Z","type":"merge","sprint":5,"task":"S5-1a-spec","pr":112,"merge_commit":"b82fa99","scope":"08_order_lifecycle_spec","status":"done"}
+{"ts":"2026-11-30T14:37:43Z","type":"merge","sprint":5,"task":"S5-1a-A1","pr":116,"merge_commit":"11886a4","scope":"08_lifecycle_foundation","status":"done"}
+{"ts":"2026-11-30T15:16:14Z","type":"merge","sprint":5,"task":"S5-1a-A2","pr":119,"merge_commit":"6c063c0","scope":"08_lifecycle_runtime","status":"done"}
+{"ts":"2026-11-30T15:00:00Z","type":"decision","scope":"pr_size_policy","owner":"human","change":"tolerance","limit":1000,"tolerance":200,"max_additions":1200,"unit":"code+tests","counting":"additions; evidence/docs excluded","artifact":"docs/quality/methodologies.md","date":"2026-11-30"}

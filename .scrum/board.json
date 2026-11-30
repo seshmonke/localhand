@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T07:00:00Z",
+  "updated_at": "2026-11-30T15:35:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -300,11 +300,11 @@
     {
       "id": "S5-1a",
       "title": "Order lifecycle 08 spec+code",
-      "status": "review",
+      "status": "in_progress",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": 112,
-      "note": "08 spec @ #112; buyer confirm only CDEK DELIVERED"
+      "pr": 119,
+      "note": "A1 #116/A2 #119 merged; B API in progress"
     },
     {
       "id": "S5-2",
@@ -336,11 +336,11 @@
     {
       "id": "S5-5",
       "title": "AI agent discovery",
-      "status": "review",
+      "status": "done",
       "owner": "Architect+roles",
       "change": "10-ai-agent",
       "pr": 110,
-      "note": "AI plan #110 review fixes"
+      "note": "ADR 0007 + OpenSpec 10 + threat/eval merged"
     },
     {
       "id": "S5-6",
@@ -363,20 +363,20 @@
     {
       "id": "S5-1b",
       "title": "Cancel/refund 11 spec",
-      "status": "review",
+      "status": "waiting",
       "owner": "Architect",
       "change": "11-order-cancel-refund",
-      "pr": 112,
-      "note": "11 split from 08; auto/manual matrix; owner questions"
+      "pr": null,
+      "note": "11 spec ready; PR after 08 archive"
     },
     {
       "id": "S5-PLAN",
       "title": "Sprint 5 plan",
-      "status": "review",
+      "status": "done",
       "owner": "SM",
       "change": null,
       "pr": 113,
-      "note": "plan/sprint/INDEX/README"
+      "note": "Sprint 5 plan merged"
     },
     {
       "id": "S5-8",
@@ -386,6 +386,15 @@
       "change": null,
       "pr": null,
       "note": "Sprint 4 retro actions; T1"
+    },
+    {
+      "id": "S5-DOCS-size",
+      "title": "PR size policy 1000±200",
+      "status": "review",
+      "owner": "SM",
+      "change": "no spec change",
+      "pr": 120,
+      "note": "owner tolerance 30.11.2026; approved, merging"
     }
   ]
 }

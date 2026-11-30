@@ -130,4 +130,4 @@ Tier: T0 docs.
   full cancel/refund — отдельный change 11; auto-cancel только когда
   безопасно.
 - 30.11.2026: eztgshop — источник-основа юрпакета.
-- 30.11.2026: PR limit 1000 code+tests.
+- 30.11.2026: PR limit 1000±200 code+tests (до 1200 additions — допуск).
