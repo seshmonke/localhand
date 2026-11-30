@@ -3,9 +3,9 @@
   "phase": "BUILDING",
   "init_closed": true,
   "sprint": 5,
-  "cycle": 2,
-  "updated_at": "2026-11-30T20:40:00Z",
+  "cycle": 3,
+  "updated_at": "2026-12-01T00:45:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5. C-B2a PR #126 review fixes (keyboard, polling, manual no-track). Next C-B2b, D e2e, archive 08, PR 11."
+  "notes": "CHECKPOINT 01.12.2026, model switch. Main #126 (C-B2a). C-B2b seller deliver/evidence/ack on branch task/S5-c-b2b-seller-deliver@d054214, final copy check after buyer/seller ack API split. Next: copy APPROVE -> PR -> scrum/security -> merge flags off -> D e2e -> archive 08 -> PR 11. Legal/DPA/S3 live owner gates."
 }
