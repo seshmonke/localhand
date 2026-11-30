@@ -26,7 +26,7 @@
   битых/без cookie — 401.
 - P2-2 scrum: ship/seller deliver — один bucket `seller-lifecycle` 30;
   mixed test.
-- P3-1 scrum: body проверяется до replay; CDEK `{trackNumber}` на
+- P3-1 scrum: на replay body валидируется; CDEK `{trackNumber}` на
   shipped → 400, manual mismatch → 400.
 - P1 scrum: AC-проверки восстановлены полностью: manual track/shippedAt,
   canceled/failed 409, buyer manual 409, buyer order_not_shipped,
