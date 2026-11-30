@@ -38,9 +38,10 @@ ACCEPT, change `02-seller-onboarding` заархивирован.
   S4-1…S4-5 (PR #87–#100), baseline 752 → 0, W1/W2 copy, strict 100%
   gate, axe 88/0, preview LCP 544/720/888. Durable workspace:
   [.scrum/sprints/4/sprint.md](../../.scrum/sprints/4/sprint.md).
-- Sprint 5 — не начат, ждёт команды владельца. Кандидаты:
-  `08-order-lifecycle`, `09-orders-pagination`, Q1.1/Q1.2, Text review
-  W3; live-интеграции и юрпакет — owner-гейты.
+- [Спринт 5: MVP foundation](05-mvp-foundation.md) — BUILDING 30.11.2026;
+  S5-1a `08-order-lifecycle`, S5-1b `11-order-cancel-refund`,
+  S5-2 `09-orders-pagination`, Q1.1/Q1.2, AI discovery, legal, W3.
+  Durable workspace: [.scrum/sprints/5/sprint.md](../../.scrum/sprints/5/sprint.md).
 
 ## Бэклог
 
