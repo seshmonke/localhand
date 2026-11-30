@@ -13,10 +13,11 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.1/Q1.2; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: промежуточный [консилиум Sprint 5](sprints/5/tasks/S5-COUNCIL/brief.md)
-  и независимое T2-ревью черновика [#128](https://github.com/seshmonke/localhand/pull/128).
-- WIP: один кодовый срез [S5-c-b2b](sprints/5/tasks/S5-c-b2b/brief.md)
-  и один обзор. Оба UI-флага продавца выключены по умолчанию.
+- Next gate: независимое T2-ревью черновика [#128](https://github.com/seshmonke/localhand/pull/128);
+  серверный контракт и RED — первые вопросы из
+  [протокола консилиума](sprints/5/tasks/S5-COUNCIL/report.md).
+- WIP: один кодовый срез [S5-c-b2b](sprints/5/tasks/S5-c-b2b/brief.md).
+  Оба UI-флага продавца выключены по умолчанию.
 - После C-B2b: D e2e и остальные гейты 08. S5-1b ждёт архивации 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.

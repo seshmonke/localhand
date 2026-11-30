@@ -192,3 +192,4 @@
 {"ts":"2026-11-30T22:03:52Z","type":"merge","sprint":5,"task":"S5-checkpoint","pr":127,"merge_commit":"5c577ee","artifact":".scrum/CHECKPOINT.md","status":"done"}
 {"ts":"2026-11-30T22:12:53Z","type":"pr_opened","sprint":5,"task":"S5-c-b2b","pr":128,"commit":"bee5197","artifact":".scrum/sprints/5/tasks/S5-c-b2b/report.md"}
 {"ts":"2026-11-30T22:12:53Z","type":"task_started","sprint":5,"task":"S5-COUNCIL","artifact":".scrum/sprints/5/tasks/S5-COUNCIL/brief.md"}
+{"ts":"2026-11-30T22:16:34Z","type":"council_completed","sprint":5,"cycle":3,"task":"S5-COUNCIL","related_pr":128,"artifact":".scrum/sprints/5/tasks/S5-COUNCIL/report.md","status":"done"}
