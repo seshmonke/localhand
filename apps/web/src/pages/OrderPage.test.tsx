@@ -277,7 +277,9 @@ describe("OrderPage", () => {
 
     renderApp(["/orders/42"]);
 
-    expect(await screen.findByText("Доставлено")).toBeInTheDocument();
+    expect(await screen.findByText("Доставлен", { exact: true })).toBeInTheDocument();
+    const deliverySection = screen.getByRole("region", { name: "Доставка" });
+    expect(within(deliverySection).getByText("Доставлено")).toBeInTheDocument();
     const history = screen.getByRole("region", { name: "История заказа" });
     expect(await within(history).findByText("Отправлен → Доставлен")).toBeInTheDocument();
     expect(within(history).getByText(/Покупатель/)).toBeInTheDocument();
@@ -362,6 +364,62 @@ describe("OrderPage", () => {
     ).toBeInTheDocument();
     expect(within(history).getByRole("button", { name: "Повторить" })).toBeInTheDocument();
     expect(within(history).queryByText("Заказ не найден")).not.toBeInTheDocument();
+  });
+
+  it.each(["new", "payment_pending"] as const)(
+    "hides manual ack before payment (%s)",
+    async (status) => {
+      const manualOrder: OrderSummary = {
+        ...order,
+        status,
+        delivery: {
+          ...deliveredDelivery,
+          provider: "manual",
+          status: "manual",
+          carrier: "Почта России",
+          trackNumber: "RA123456789RU",
+        },
+      };
+      installFetchMock({
+        "GET /auth/me": { body: { user: demoUser } },
+        "GET /orders/42": { body: { order: manualOrder } },
+        "GET /orders/42/payment": { body: { payment: null } },
+      });
+
+      renderApp(["/orders/42"]);
+
+      expect(await screen.findByRole("heading", { name: /Заказ №/ })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Условия доставки продавцом" }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it("shows manual ack on a paid order", async () => {
+    const paidOrder: OrderSummary = {
+      ...order,
+      status: "paid",
+      delivery: {
+        ...deliveredDelivery,
+        provider: "manual",
+        status: "manual",
+        carrier: "Почта России",
+        trackNumber: "RA123456789RU",
+      },
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: paidOrder } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+      "GET /orders/42/manual-evidence": { body: { evidence: [] } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    expect(
+      await screen.findByRole("region", { name: "Условия доставки продавцом" }),
+    ).toBeInTheDocument();
   });
 
   it("hides the confirm flow when the confirm flag is off", async () => {
@@ -472,7 +530,9 @@ describe("OrderPage", () => {
         ),
       ).toHaveLength(1),
     );
-    expect(await screen.findByText("Доставлено")).toBeInTheDocument();
+    expect(await screen.findByText("Доставлен", { exact: true })).toBeInTheDocument();
+    const deliverySection = screen.getByRole("region", { name: "Доставка" });
+    expect(within(deliverySection).getByText("Доставлено")).toBeInTheDocument();
     expect(orderReads).toBeGreaterThan(1);
   });
 
@@ -667,13 +727,18 @@ describe("OrderPage", () => {
       "Я прочитал условия продавца: срок отправки, порядок возврата и стоимость доставки.",
       "Даю согласие на передачу продавцу имени получателя, телефона для связи и адреса доставки для выполнения заказа.",
     ];
-    await browser.click(within(ack).getByLabelText(boxes[0]!));
-    await browser.click(within(ack).getByLabelText(boxes[1]!));
+    const requiredBoxes = boxes.map((label) => within(ack).getByLabelText(label));
+    for (const box of requiredBoxes) expect(box).toBeRequired();
+    await browser.click(requiredBoxes[0]!);
+    await browser.click(requiredBoxes[1]!);
     expect(submit).toBeDisabled();
-    await browser.click(within(ack).getByLabelText(boxes[2]!));
-    await browser.click(
-      within(ack).getByLabelText("Я прочитал правила возврата продавца (необязательно)."),
+    await browser.click(requiredBoxes[2]!);
+    expect(submit).toBeEnabled();
+    const optional = within(ack).getByLabelText(
+      "Я прочитал правила возврата продавца (необязательно).",
     );
+    expect(optional).not.toBeRequired();
+    await browser.click(optional);
     expect(submit).toBeEnabled();
     await browser.click(submit);
 

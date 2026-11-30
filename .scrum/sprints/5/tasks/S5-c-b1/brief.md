@@ -15,6 +15,10 @@ C-B1: buyer actions — подтверждение получения (толь�
 
 T1 UI; API B1/B2 уже в main.
 
+Owner decision 2026-11-30: C-B1 вливается за флагом; оба `VITE_*`
+default `false`, confirm/ack UI скрыты до research/council. Copy values
+Copywriter применяются, `copy_pending`/legal OPEN не снимаются.
+
 ## AC
 
 - [ ] C1 RED: web-тесты падают на confirm button, ack checkboxes,

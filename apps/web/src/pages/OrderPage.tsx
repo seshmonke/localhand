@@ -648,9 +648,13 @@ export function OrderPage() {
                 <OrderHistory orderId={order.id} enabled={isValidId} />
               ) : null}
 
-              {order.status === "shipped" ? <BuyerDeliveryActions order={order} /> : null}
+              {order.status === "shipped" ? (
+                <BuyerDeliveryActions key={order.id} order={order} />
+              ) : null}
 
-              {order.delivery?.provider === "manual" ? <ManualDeliveryAck order={order} /> : null}
+              {order.delivery?.provider === "manual" ? (
+                <ManualDeliveryAck key={order.id} order={order} />
+              ) : null}
 
               {order.delivery?.provider === "manual" && isPaidOrderStatus(order.status) ? (
                 <OrderEvidenceCard orderId={order.id} enabled={isValidId} />

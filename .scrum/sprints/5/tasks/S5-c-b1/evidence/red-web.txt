@@ -2,20 +2,307 @@ $ vitest run
 
  RUN  v5.1.2 <worktree>/apps/web
 
- ❯ src/pages/OrderPage.test.tsx (36 tests | 10 failed) 13177ms
-   ❯ OrderPage (36)
-     × hides the manual ack when its flag is off and keeps evidence read-only 1050ms
-     × confirms a CDEK delivery with a two-step action and refetches 1040ms
-     × reads manual evidence with an https-only preview and no storage key 1024ms
-     × shows evidence loading/error and retries 1022ms
-     × shows a 401 confirm error without retrying 1023ms
-     × shows a 404 confirm error without retrying 1024ms
-     × shows the manual hint and submits the three buyer acknowledgments 1022ms
-     × keeps the buyer ack form after a rate limit and allows retry 1018ms
-     × shows a 409 conflict and refetches a delivery confirm 1022ms
-     × shows a 429 hint and retry after confirm rate limit 1025ms
+ ❯ src/pages/OrderPage.test.tsx (39 tests | 11 failed) 15829ms
+   ❯ OrderPage (39)
+     × shows manual ack on a paid order 1049ms
+     × hides the manual ack when its flag is off and keeps evidence read-only 1018ms
+     × confirms a CDEK delivery with a two-step action and refetches 1034ms
+     × reads manual evidence with an https-only preview and no storage key 1031ms
+     × shows evidence loading/error and retries 1030ms
+     × shows a 401 confirm error without retrying 1058ms
+     × shows a 404 confirm error without retrying 1054ms
+     × shows the manual hint and submits the three buyer acknowledgments 1029ms
+     × keeps the buyer ack form after a rate limit and allows retry 1025ms
+     × shows a 409 conflict and refetches a delivery confirm 1040ms
+     × shows a 429 hint and retry after confirm rate limit 1065ms
 
-⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows manual ack on a paid order
+TestingLibraryElementError: Unable to find role="region" and name "Условия доставки продавцом"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-dvh flex-col bg-paper text-ink"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-40 border-b-[3px] border-ink bg-paper"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mx-auto flex w-full px-4 sm:px-6 lg:px-10 max-w-page min-h-16 flex-row flex-wrap items-center justify-between gap-4 sm:min-h-20"[39m
+          [33mdata-page-shell[39m=[32m""[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center font-display text-lg font-extrabold uppercase leading-none tracking-tight sm:text-xl"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0mLocal Hand[0m
+          [36m</a>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"hidden flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"[39m
+            [33mdata-header-nav[39m=[32m""[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0mКаталог[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#how"[39m
+            [36m>[39m
+              [0mКак это работает[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#sellers"[39m
+            [36m>[39m
+              [0mПродавцам[0m
+            [36m</a>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex shrink-0 items-center gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Поиск"[39m
+              [33mclass[39m=[32m"hidden size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper sm:inline-flex"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-search size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m21 21-4.34-4.34"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"11"[39m
+                  [33mcy[39m=[32m"11"[39m
+                  [33mr[39m=[32m"8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"hidden shrink-0 lg:inline-flex"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-10 px-3 text-sm h-11"[39m
+                [33mdata-discover[39m=[32m"true"[39m
+                [33mdata-header-control[39m=[32m""[39m
+                [33mdata-header-cta[39m=[32m""[39m
+                [33mhref[39m=[32m"/login"[39m
+              [36m>[39m
+                [0mОткрыть магазин[0m
+              [36m</a>[39m
+            [36m</span>[39m
+            [36m<a[39m
+              [33maria-label[39m=[32m"Корзина"[39m
+              [33mclass[39m=[32m"relative inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mhref[39m=[32m"/cart"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-shopping-bag size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M16 10a4 4 0 0 1-8 0"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.103 6.034h17.794"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</a>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Меню"[39m
+              [33mclass[39m=[32m"inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper md:hidden"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-menu size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-wid...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-dvh flex-col bg-paper text-ink"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-40 border-b-[3px] border-ink bg-paper"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mx-auto flex w-full px-4 sm:px-6 lg:px-10 max-w-page min-h-16 flex-row flex-wrap items-center justify-between gap-4 sm:min-h-20"[39m
+          [33mdata-page-shell[39m=[32m""[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center font-display text-lg font-extrabold uppercase leading-none tracking-tight sm:text-xl"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0mLocal Hand[0m
+          [36m</a>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"hidden flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"[39m
+            [33mdata-header-nav[39m=[32m""[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0mКаталог[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#how"[39m
+            [36m>[39m
+              [0mКак это работает[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#sellers"[39m
+            [36m>[39m
+              [0mПродавцам[0m
+            [36m</a>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex shrink-0 items-center gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Поиск"[39m
+              [33mclass[39m=[32m"hidden size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper sm:inline-flex"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-search size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m21 21-4.34-4.34"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"11"[39m
+                  [33mcy[39m=[32m"11"[39m
+                  [33mr[39m=[32m"8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"hidden shrink-0 lg:inline-flex"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-10 px-3 text-sm h-11"[39m
+                [33mdata-discover[39m=[32m"true"[39m
+                [33mdata-header-control[39m=[32m""[39m
+                [33mdata-header-cta[39m=[32m""[39m
+                [33mhref[39m=[32m"/login"[39m
+              [36m>[39m
+                [0mОткрыть магазин[0m
+              [36m</a>[39m
+            [36m</span>[39m
+            [36m<a[39m
+              [33maria-label[39m=[32m"Корзина"[39m
+              [33mclass[39m=[32m"relative inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mhref[39m=[32m"/cart"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-shopping-bag size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M16 10a4 4 0 0 1-8 0"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.103 6.034h17.794"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</a>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Меню"[39m
+              [33mclass[39m=[32m"inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper md:hidden"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-menu size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-wid...
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/OrderPage.test.tsx:421:20
+    419|
+    420|     expect(
+    421|       await screen.findByRole("region", { name: "Условия доставки прод…
+       |                    ^
+    422|     ).toBeInTheDocument();
+    423|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
 
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > hides the manual ack when its flag is off and keeps evidence read-only
 TestingLibraryElementError: Unable to find role="region" and name "Доказательства доставки"
@@ -293,15 +580,15 @@ Ignored nodes: comments, script, style
                 [33mstroke-wid...
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/OrderPage.test.tsx:414:20
-    412|
-    413|     expect(
-    414|       await screen.findByRole("region", { name: "Доказательства достав…
+ ❯ src/pages/OrderPage.test.tsx:472:20
+    470|
+    471|     expect(
+    472|       await screen.findByRole("region", { name: "Доказательства достав…
        |                    ^
-    415|     ).toBeInTheDocument();
-    416|     expect(
+    473|     ).toBeInTheDocument();
+    474|     expect(
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
 
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > confirms a CDEK delivery with a two-step action and refetches
 TestingLibraryElementError: Unable to find role="region" and name "Получение"
@@ -579,15 +866,15 @@ Ignored nodes: comments, script, style
                 [33mstroke-wid...
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/OrderPage.test.tsx:456:34
-    454|     renderApp(["/orders/42"]);
-    455|
-    456|     const actions = await screen.findByRole("region", { name: "Получен…
+ ❯ src/pages/OrderPage.test.tsx:514:34
+    512|     renderApp(["/orders/42"]);
+    513|
+    514|     const actions = await screen.findByRole("region", { name: "Получен…
        |                                  ^
-    457|     expect(
-    458|       within(actions).queryByText(
+    515|     expect(
+    516|       within(actions).queryByText(
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
 
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > reads manual evidence with an https-only preview and no storage key
 TestingLibraryElementError: Unable to find role="region" and name "Доказательства доставки"
@@ -865,15 +1152,15 @@ Ignored nodes: comments, script, style
                 [33mstroke-wid...
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/OrderPage.test.tsx:514:35
-    512|     renderApp(["/orders/42"]);
-    513|
-    514|     const evidence = await screen.findByRole("region", { name: "Доказа…
+ ❯ src/pages/OrderPage.test.tsx:574:35
+    572|     renderApp(["/orders/42"]);
+    573|
+    574|     const evidence = await screen.findByRole("region", { name: "Доказа…
        |                                   ^
-    515|     expect(within(evidence).getByText("Загружаем доказательства достав…
-    516|     await act(async () => {
+    575|     expect(within(evidence).getByText("Загружаем доказательства достав…
+    576|     await act(async () => {
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
 
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows evidence loading/error and retries
 TestingLibraryElementError: Unable to find role="region" and name "Доказательства доставки"
@@ -1151,15 +1438,15 @@ Ignored nodes: comments, script, style
                 [33mstroke-wid...
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/OrderPage.test.tsx:564:35
-    562|     renderApp(["/orders/42"]);
-    563|
-    564|     const evidence = await screen.findByRole("region", { name: "Доказа…
+ ❯ src/pages/OrderPage.test.tsx:624:35
+    622|     renderApp(["/orders/42"]);
+    623|
+    624|     const evidence = await screen.findByRole("region", { name: "Доказа…
        |                                   ^
-    565|     expect(
-    566|       await within(evidence).findByText("Доказательства не загрузились…
+    625|     expect(
+    626|       await within(evidence).findByText("Доказательства не загрузились…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
 
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows a 401 confirm error without retrying
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows a 404 confirm error without retrying
@@ -1438,15 +1725,15 @@ Ignored nodes: comments, script, style
                 [33mstroke-wid...
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/OrderPage.test.tsx:600:34
-    598|     renderApp(["/orders/42"]);
-    599|
-    600|     const actions = await screen.findByRole("region", { name: "Получен…
+ ❯ src/pages/OrderPage.test.tsx:660:34
+    658|     renderApp(["/orders/42"]);
+    659|
+    660|     const actions = await screen.findByRole("region", { name: "Получен…
        |                                  ^
-    601|     await browser.click(within(actions).getByRole("button", { name: "П…
-    602|     await browser.click(within(actions).getByRole("button", { name: "Д…
+    661|     await browser.click(within(actions).getByRole("button", { name: "П…
+    662|     await browser.click(within(actions).getByRole("button", { name: "Д…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
 
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows the manual hint and submits the three buyer acknowledgments
 TestingLibraryElementError: Unable to find role="region" and name "Получение"
@@ -1724,15 +2011,15 @@ Ignored nodes: comments, script, style
                 [33mstroke-wid...
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/OrderPage.test.tsx:652:34
-    650|     renderApp(["/orders/42"]);
-    651|
-    652|     const actions = await screen.findByRole("region", { name: "Получен…
+ ❯ src/pages/OrderPage.test.tsx:712:34
+    710|     renderApp(["/orders/42"]);
+    711|
+    712|     const actions = await screen.findByRole("region", { name: "Получен…
        |                                  ^
-    653|     expect(
-    654|       within(actions).getByText(
+    713|     expect(
+    714|       within(actions).getByText(
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
 
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > keeps the buyer ack form after a rate limit and allows retry
 TestingLibraryElementError: Unable to find role="region" and name "Условия доставки продавцом"
@@ -2010,15 +2297,15 @@ Ignored nodes: comments, script, style
                 [33mstroke-wid...
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/OrderPage.test.tsx:733:30
-    731|     renderApp(["/orders/42"]);
-    732|
-    733|     const ack = await screen.findByRole("region", { name: "Условия дос…
+ ❯ src/pages/OrderPage.test.tsx:798:30
+    796|     renderApp(["/orders/42"]);
+    797|
+    798|     const ack = await screen.findByRole("region", { name: "Условия дос…
        |                              ^
-    734|     for (const label of [
-    735|       "Я понимаю, что доставку организует продавец. Он — сторона догов…
+    799|     for (const label of [
+    800|       "Я понимаю, что доставку организует продавец. Он — сторона догов…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
 
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows a 409 conflict and refetches a delivery confirm
 TestingLibraryElementError: Unable to find role="region" and name "Получение"
@@ -2296,15 +2583,15 @@ Ignored nodes: comments, script, style
                 [33mstroke-wid...
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/OrderPage.test.tsx:769:34
-    767|     renderApp(["/orders/42"]);
-    768|
-    769|     const actions = await screen.findByRole("region", { name: "Получен…
+ ❯ src/pages/OrderPage.test.tsx:834:34
+    832|     renderApp(["/orders/42"]);
+    833|
+    834|     const actions = await screen.findByRole("region", { name: "Получен…
        |                                  ^
-    770|     await browser.click(within(actions).getByRole("button", { name: "П…
-    771|     await browser.click(within(actions).getByRole("button", { name: "Д…
+    835|     await browser.click(within(actions).getByRole("button", { name: "П…
+    836|     await browser.click(within(actions).getByRole("button", { name: "Д…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
 
  FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows a 429 hint and retry after confirm rate limit
 TestingLibraryElementError: Unable to find role="region" and name "Получение"
@@ -2582,23 +2869,23 @@ Ignored nodes: comments, script, style
                 [33mstroke-wid...
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/pages/OrderPage.test.tsx:801:34
-    799|     renderApp(["/orders/42"]);
-    800|
-    801|     const actions = await screen.findByRole("region", { name: "Получен…
+ ❯ src/pages/OrderPage.test.tsx:866:34
+    864|     renderApp(["/orders/42"]);
+    865|
+    866|     const actions = await screen.findByRole("region", { name: "Получен…
        |                                  ^
-    802|     await browser.click(within(actions).getByRole("button", { name: "П…
-    803|     await browser.click(within(actions).getByRole("button", { name: "Д…
+    867|     await browser.click(within(actions).getByRole("button", { name: "П…
+    868|     await browser.click(within(actions).getByRole("button", { name: "Д…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
 
 
  Test Files  1 failed | 37 passed (38)
-      Tests  10 failed | 304 passed (314)
-   Start at  22:23:42
-   Duration  16.58s (tests 44%, environment 30%, import 17%, setup 7%, transform 2%)
+      Tests  11 failed | 306 passed (317)
+   Start at  22:57:28
+   Duration  21.65s (tests 42%, environment 30%, import 17%, setup 8%, transform 2%)
 
-Environment  jsdom was created 38 times · 31.81s total, 30% of tracked time
+Environment  jsdom was created 38 times · 41.41s total, 30% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 

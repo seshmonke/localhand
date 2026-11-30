@@ -7,7 +7,7 @@
 
 ## Вердикт
 
-**APPROVE по copy.** 15 значений применены 1:1, ключи не менялись.
+**APPROVE по copy.** 32 значения применены 1:1, ключи не менялись.
 Legal OPEN остаётся отдельным owner/lawyer gate; ack/confirm скрыты
 флагами по умолчанию, поэтому draft-текст не публикуется.
 
@@ -24,7 +24,7 @@ Legal OPEN остаётся отдельным owner/lawyer gate; ack/confirm с
 - `order.evidence.preview` — «Открыть файл» + aria-label с типом;
   empty/rate-limit/hint согласованы с C-A.
 - `slop-check` 0; `motif-check` — false-positive «врем» зафиксирован;
-  web 314/314; i18n 702 keys, baseline 0.
+  web 317/317; i18n 702 keys, baseline 0.
 
 ## Legal gate (не copy)
 
@@ -36,4 +36,4 @@ Legal OPEN остаётся отдельным owner/lawyer gate; ack/confirm с
 
 `Text: .scrum/sprints/5/tasks/S5-c-b1/evidence/copy-review.md` —
 Copywriter final check C-B1: APPROVE (copy only), legal OPEN, flags
-default off; 15 values applied 1:1, web 314/314, P3 follow-up only.
+default off; 32 values applied 1:1, web 317/317, P3 follow-up only.

@@ -1,0 +1,12 @@
+# Browser e2e confirm/ack — deferred
+
+- Task: S5-c-b1.
+- Decision: not in this PR.
+- Owner: QA.
+- Due: D3.
+- Reason: PR size 1051 additions (limit 1200); a confirm/ack browser
+  scenario needs its own fixtures and lifecycle setup, so it would expand
+  this PR past a reviewable size. jsdom covers the flow (317 tests) and
+  axe covers 320/1440 light/dark with flags off/on.
+- Evidence in this PR: green-web.txt, axe-lifecycle-off.txt,
+  axe-lifecycle-on.txt.

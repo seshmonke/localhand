@@ -2,8 +2,8 @@ $ pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:public && pnpm 
 $ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r typecheck
 $ tsc -p tsconfig.build.json
 $ tsc -p tsconfig.build.json
-packages/i18n typecheck$ tsc --noEmit
 packages/ui typecheck$ tsc --noEmit
+packages/i18n typecheck$ tsc --noEmit
 packages/shared typecheck$ tsc --noEmit
 packages/ui typecheck: Done
 packages/shared typecheck: Done
@@ -17,7 +17,7 @@ $ prettier --check .
 Checking formatting...
 All matched files use Prettier code style!
 $ node scripts/check-public-repo.mjs
-Public repo check: 1224 tracked files, no secrets/PII patterns found
+Public repo check: 1226 tracked files, no secrets/PII patterns found
 $ node scripts/check-i18n.mjs
 i18n scan: 137 production files, 104 test files; 702 keys, 697 production usages
 cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
@@ -27,35 +27,35 @@ $ tsc -p tsconfig.build.json
 $ tsc -p tsconfig.build.json
 Scope: 5 of 6 workspace projects
 packages/i18n test$ vitest run
-packages/shared test$ vitest run --passWithNoTests
 packages/ui test$ vitest run --passWithNoTests
-packages/ui test:
-packages/ui test:  RUN  v5.1.2 <worktree>/packages/ui
-packages/ui test:
+packages/shared test$ vitest run --passWithNoTests
+packages/shared test:
+packages/shared test:  RUN  v5.1.2 <worktree>/packages/shared
+packages/shared test:
 packages/i18n test:
 packages/i18n test:  RUN  v5.1.2 <worktree>/packages/i18n
 packages/i18n test:
-packages/shared test:
+packages/ui test:
+packages/ui test:  RUN  v5.1.2 <worktree>/packages/ui
+packages/ui test:
 packages/ui test: No test files found, exiting with code 0
 packages/ui test:
 packages/ui test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
 packages/ui test: exclude:  **/node_modules/**, **/.git/**
 packages/ui test:
-packages/shared test:  RUN  v5.1.2 <worktree>/packages/shared
-packages/shared test:
 packages/ui test: Done
 packages/i18n test:
 packages/i18n test:  Test Files  1 passed (1)
 packages/i18n test:       Tests  4 passed (4)
-packages/i18n test:    Start at  22:31:02
-packages/i18n test:    Duration  478ms (transform 76%, import 15%, tests 6%, worker 3%)
+packages/i18n test:    Start at  23:01:21
+packages/i18n test:    Duration  307ms (import 49%, transform 24%, tests 16%, worker 9%, environment 1%)
 packages/i18n test:
 packages/i18n test: Done
 packages/shared test:
 packages/shared test:  Test Files  12 passed (12)
 packages/shared test:       Tests  171 passed (171)
-packages/shared test:    Start at  22:31:02
-packages/shared test:    Duration  873ms (import 67%, tests 23%, transform 7%, worker 3%)
+packages/shared test:    Start at  23:01:21
+packages/shared test:    Duration  927ms (import 66%, tests 20%, transform 10%, worker 4%)
 packages/shared test:
 packages/shared test: Done
 apps/api test$ vitest run
@@ -68,11 +68,11 @@ apps/web test:  RUN  v5.1.2 <worktree>/apps/web
 apps/web test:
 apps/web test:
 apps/web test:  Test Files  38 passed (38)
-apps/web test:       Tests  314 passed (314)
-apps/web test:    Start at  22:31:03
-apps/web test:    Duration  17.62s (tests 37%, environment 34%, import 18%, setup 8%, transform 2%)
+apps/web test:       Tests  317 passed (317)
+apps/web test:    Start at  23:01:23
+apps/web test:    Duration  21.74s (environment 35%, tests 33%, import 20%, setup 9%, transform 2%)
 apps/web test:
-apps/web test: Environment  jsdom was created 38 times · 37.50s total, 34% of tracked time
+apps/web test: Environment  jsdom was created 38 times · 47.18s total, 35% of tracked time
 apps/web test:              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
 apps/web test:              learn more: https://vitest.dev/guide/improving-performance#test-environments
 apps/web test:
@@ -80,21 +80,21 @@ apps/web test: Done
 apps/api test:
 apps/api test:  Test Files  50 passed (50)
 apps/api test:       Tests  442 passed (442)
-apps/api test:    Start at  22:31:03
-apps/api test:    Duration  56.74s (tests 82%, import 17%)
+apps/api test:    Start at  23:01:23
+apps/api test:    Duration  81.01s (tests 83%, import 16%)
 apps/api test:
-apps/api test:     Isolate  50 workers spawned · ~111ms startup each (spawn + environment, per file)
-apps/api test:              at least ~5.45s faster with isolate: false — reuses workers across files instead of one per file
+apps/api test:     Isolate  50 workers spawned · ~142ms startup each (spawn + environment, per file)
+apps/api test:              at least ~6.94s faster with isolate: false — reuses workers across files instead of one per file
 apps/api test:
 apps/api test: Done
-✔ scanner catches fixture kinds and ignores comments/clean source (158.39609ms)
-✔ fails closed when a project config is missing (3.729475ms)
-✔ scans packages/ui and packages/i18n outside the catalog (72.788226ms)
-✔ allowlist matches file+kind+text and index strips only html-text (143.386123ms)
-✔ new violation and count growth fail the gate (157.462042ms)
-✔ baseline init/update is idempotent, prunes, and refuses to mask (411.380363ms)
-✔ missing and dead keys fail the gate (134.550036ms)
-✔ allowlist requires texts+kinds (0.282685ms)
+✔ scanner catches fixture kinds and ignores comments/clean source (153.619669ms)
+✔ fails closed when a project config is missing (3.402876ms)
+✔ scans packages/ui and packages/i18n outside the catalog (78.704548ms)
+✔ allowlist matches file+kind+text and index strips only html-text (152.559091ms)
+✔ new violation and count growth fail the gate (147.419904ms)
+✔ baseline init/update is idempotent, prunes, and refuses to mask (483.426011ms)
+✔ missing and dead keys fail the gate (146.349405ms)
+✔ allowlist requires texts+kinds (0.518673ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -102,7 +102,7 @@ apps/api test: Done
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1254.78123
+ℹ duration_ms 1344.440692
 ℹ start of coverage report
 ℹ --------------------------------------------------------------------------------------------------------------------------
 ℹ file            | line % | branch % | funcs % | uncovered lines
@@ -114,9 +114,9 @@ apps/api test: Done
 ℹ --------------------------------------------------------------------------------------------------------------------------
 ℹ end of coverage report
 $ pnpm -r build
-packages/ui build$ tsc --noEmit
-packages/shared build$ tsc -p tsconfig.build.json
 packages/i18n build$ tsc -p tsconfig.build.json
+packages/shared build$ tsc -p tsconfig.build.json
+packages/ui build$ tsc --noEmit
 packages/shared build: Done
 packages/ui build: Done
 packages/i18n build: Done
@@ -136,14 +136,14 @@ apps/web build: dist/assets/golos-text-cyrillic-wght-normal-mKek_fSS.woff2      
 apps/web build: dist/assets/martian-mono-latin-wght-normal-5W32yIyr.woff2        23.55 kB
 apps/web build: dist/assets/golos-text-latin-wght-normal-BS5oQT7X.woff2          37.91 kB
 apps/web build: dist/assets/index-mDmS5nDI.css                                   42.78 kB │ gzip:  11.45 kB
-apps/web build: dist/assets/index-D4Jfhnpm.js                                   728.03 kB │ gzip: 199.70 kB
+apps/web build: dist/assets/index-C8Uw977Q.js                                   728.07 kB │ gzip: 199.72 kB
 apps/web build:
 apps/web build: [plugin builtin:vite-reporter]
 apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
 apps/web build: - Using dynamic import() to code-split the application
 apps/web build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-apps/web build: ✓ built in 984ms
+apps/web build: ✓ built in 1.53s
 apps/web build: Done
 apps/api build: Done
 $ openspec validate --all --strict

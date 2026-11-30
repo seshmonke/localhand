@@ -38,7 +38,7 @@ function ManualDeliveryAckInner({ order }: { order: OrderSummary }) {
   const [error, setError] = useState<string | null>(null);
   const allRequired = REQUIRED_SCOPES.every((scope) => checked[scope]);
   const manual = order.delivery?.provider === "manual";
-  const visible = manual && order.status !== "delivered" && order.status !== "new";
+  const visible = manual && (order.status === "paid" || order.status === "shipped");
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -113,6 +113,7 @@ function ManualDeliveryAckInner({ order }: { order: OrderSummary }) {
                     setChecked((current) => ({ ...current, [scope]: event.target.checked }))
                   }
                   aria-describedby={noteId}
+                  aria-required="true"
                 />
                 <span>{labels[scope]}</span>
               </label>
