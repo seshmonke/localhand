@@ -72,6 +72,7 @@ function parseBody<T>(schema: z.ZodType<T>, body: unknown): T | null {
   const parsed = schema.safeParse(body ?? {});
   return parsed.success ? parsed.data : null;
 }
+const isEmptyBody = (body: unknown) => z.strictObject({}).safeParse(body ?? {}).success;
 export type OrderLifecycleRouteOptions = {
   evidenceStorage: EvidenceStorage | null;
   manualEvidenceFilesEnabled: boolean;
@@ -164,7 +165,7 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       },
     },
     async (request, reply) => {
-      if (request.body && Object.keys(request.body as object).length > 0) {
+      if (!isEmptyBody(request.body) || Array.isArray(request.body)) {
         return reply.code(400).send({ error: "invalid_request" });
       }
       const result = await deliver(getSessionUser(request).id, request.params.id, "buyer");

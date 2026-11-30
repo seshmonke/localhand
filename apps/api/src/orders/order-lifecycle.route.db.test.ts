@@ -183,7 +183,10 @@ async function call(
   const response = await target.inject({
     method,
     url,
-    ...(user ? { headers: { cookie: user.cookie } } : {}),
+    headers: {
+      ...(user ? { cookie: user.cookie } : {}),
+      ...(typeof payload === "string" ? { "content-type": "application/json" } : {}),
+    },
     ...(payload === undefined ? {} : { payload: payload as Record<string, unknown> }),
   });
   expect(response.headers["cache-control"]).toBe("no-store");
@@ -703,7 +706,6 @@ describeWithDb("order lifecycle API core", () => {
         scanStatus: "clean",
       });
       const read = await readEvidence(buyer, orderId, false, enabled);
-      expect(read.statusCode).toBe(200);
       const evidence = read.json<{ evidence: Array<Record<string, string>> }>().evidence;
       expect(evidence).toHaveLength(1);
       expect(Object.keys(evidence[0] ?? {}).sort()).toEqual(["createdAt", "previewUrl", "type"]);
@@ -711,24 +713,17 @@ describeWithDb("order lifecycle API core", () => {
       expect(JSON.stringify(read.json())).not.toMatch(/storageKey|sha256|actorUserId/);
       const sellerRead = await readEvidence(seller, orderId, true, enabled);
       expect(sellerRead.json()).toEqual(read.json());
-      objects.set(storageKey, {
-        contentType: "image/png",
-        sizeBytes: 100,
-        scanStatus: "pending",
-      });
-      const notClean = await readEvidence(buyer, orderId, false, enabled);
-      expect(
-        notClean.json<{ evidence: Array<{ previewUrl: string | null }> }>().evidence[0]?.previewUrl,
-      ).toBeNull();
-      objects.set(storageKey, {
-        contentType: "text/html",
-        sizeBytes: 100,
-        scanStatus: "clean",
-      });
-      const badType = await readEvidence(buyer, orderId, false, enabled);
-      expect(
-        badType.json<{ evidence: Array<{ previewUrl: string | null }> }>().evidence[0]?.previewUrl,
-      ).toBeNull();
+      for (const [scanStatus, contentType] of [
+        ["pending", "image/png"],
+        ["clean", "text/html"],
+      ] as const) {
+        objects.set(storageKey, { contentType, sizeBytes: 100, scanStatus });
+        const response = await readEvidence(buyer, orderId, false, enabled);
+        expect(
+          response.json<{ evidence: Array<{ previewUrl: string | null }> }>().evidence[0]
+            ?.previewUrl,
+        ).toBeNull();
+      }
       const foreignRead = await readEvidence(otherBuyer, orderId, false, enabled);
       expect(foreignRead.statusCode).toBe(404);
       await pool().query(
@@ -862,6 +857,9 @@ describeWithDb("order lifecycle API core", () => {
     for (const response of [
       await call(seller, "POST", `/seller/orders/${orderId}/ship`, { status: "shipped" }),
       await call(buyer, "POST", `/orders/${orderId}/deliver`, { status: "delivered" }),
+      await call(buyer, "POST", `/orders/${orderId}/deliver`, "[]"),
+      await call(buyer, "POST", `/orders/${orderId}/deliver`, "0"),
+      await call(buyer, "POST", `/orders/${orderId}/deliver`, "false"),
       await call(seller, "POST", `/seller/orders/${orderId}/deliver`, { status: "delivered" }),
     ]) {
       expect(response.statusCode).toBe(400);

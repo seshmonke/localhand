@@ -196,17 +196,10 @@ async function resolveEvidence(
   }
   if (
     !(MANUAL_EVIDENCE_CONTENT_TYPES as readonly string[]).includes(object.contentType) ||
-    object.sizeBytes <= 0
+    object.sizeBytes <= 0 ||
+    object.sizeBytes > MANUAL_EVIDENCE_FILE_MAX_BYTES
   ) {
-    await storage.delete(input.evidenceRef);
-    return fail("manual_evidence_invalid");
-  }
-  if (object.sizeBytes > MANUAL_EVIDENCE_FILE_MAX_BYTES) {
-    try {
-      await storage.delete(input.evidenceRef);
-    } catch {
-      // Object remains; runbook schedules orphan cleanup/manual review.
-    }
+    await storage.delete(input.evidenceRef).catch(() => undefined);
     return fail("manual_evidence_invalid");
   }
   if (!canReadManualEvidence(type, filesEnabled, object.scanStatus)) {
@@ -247,9 +240,6 @@ async function applyShip(
     return fail(decision.code, context);
   }
   if (decision.outcome === "replay") {
-    // The transition gates ran first (no delivery/no track/canceled => 409);
-    // on replay the body is still validated so a shipped CDEK order cannot
-    // accept a track and a mismatched manual body is not a replay.
     if (trackNumber !== undefined) {
       if (delivery?.provider === "manual") {
         if (trackNumber !== delivery.trackNumber) {

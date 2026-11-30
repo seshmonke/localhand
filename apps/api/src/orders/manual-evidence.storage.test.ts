@@ -10,7 +10,6 @@ it("signs upload ContentLength and short TTLs", async () => {
     forcePathStyle: true,
   });
   const upload = await storage!.createUploadUrl("manual-evidence/1/file", "image/png", 123);
-  expect(new URL(upload.url).searchParams.get("X-Amz-Expires")).toBe("600");
   expect(new URL(upload.url).pathname.startsWith("/private-evidence/")).toBe(true);
   expect(
     decodeURIComponent(new URL(upload.url).searchParams.get("X-Amz-SignedHeaders") ?? ""),

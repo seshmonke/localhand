@@ -9,8 +9,9 @@
 - CORS: allow `PUT`/`GET` from `WEB_ORIGIN` only; allowed/signed headers
   include `content-type`, `content-length`, `x-amz-content-sha256`,
   `x-amz-checksum-*`.
-- IAM: API key needs `s3:PutObject`, `s3:GetObject`, `s3:HeadObject`,
-  `s3:DeleteObject` on `arn:aws:s3:::${S3_EVIDENCE_BUCKET}/manual-evidence/*`.
+- IAM: API key needs `s3:PutObject`, `s3:GetObject` (HeadObject is
+  authorized by GetObject), `s3:DeleteObject` on
+  `arn:aws:s3:::${S3_EVIDENCE_BUCKET}/manual-evidence/*`.
 - Keys: `manual-evidence/{orderId}/{uuid}`; no PII. `storage_key`/sha256
   never leave the API.
 - Oversized object: API attempts `DeleteObject` and returns 400

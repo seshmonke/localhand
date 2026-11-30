@@ -155,18 +155,18 @@ const EnvSchema = z
       }
     }
 
-    const s3Complete =
+    const s3Ready =
       value.S3_ENDPOINT &&
       value.S3_REGION &&
-      value.S3_EVIDENCE_BUCKET &&
       value.S3_ACCESS_KEY_ID &&
-      value.S3_SECRET_ACCESS_KEY;
-    if (value.MANUAL_EVIDENCE_FILES_ENABLED && !s3Complete) {
+      value.S3_SECRET_ACCESS_KEY &&
+      value.S3_EVIDENCE_BUCKET &&
+      value.S3_EVIDENCE_BUCKET !== value.S3_BUCKET;
+    if (value.MANUAL_EVIDENCE_FILES_ENABLED && !s3Ready) {
       ctx.addIssue({
         code: "custom",
-        path: ["MANUAL_EVIDENCE_FILES_ENABLED"],
-        message:
-          "MANUAL_EVIDENCE_FILES_ENABLED requires S3_EVIDENCE_BUCKET and complete S3 settings",
+        path: ["S3_EVIDENCE_BUCKET"],
+        message: "private_dedicated_s3_required",
       });
     }
 

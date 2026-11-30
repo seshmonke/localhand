@@ -12,7 +12,7 @@
   `markManualDelivered`, deferred binary cookie/max-50.
 - Commit: см. handoff (SHA возвращён); PR **#122**, push — оркестратор.
 - Evidence: [evidence/](evidence/).
-- Size additions: **1200** code+tests (лимит; все файлы в `evidence/size.txt`).
+- Size additions: **1195** code+tests (лимит; все файлы в `evidence/size.txt`).
 - Tests: targeted 20/20, API 442/442, verify 0.
 - B6: payments late/replay/new-key подтверждены `payments-b6.txt`.
 - Residual: AV scanner пишет `scan-status` metadata; legal source OPEN;
@@ -41,10 +41,14 @@
   paid/shipped (new/payment_pending/delivered/canceled/failed 409);
   oversized → 400 + delete; checksum mode; vitest sequence non-concurrent.
 - Security P3-1: `MANUAL_EVIDENCE_FILES_ENABLED=true` требует полный
-  S3_EVIDENCE_BUCKET/S3; fallback на media bucket убран, env-тест.
+  S3_EVIDENCE_BUCKET/S3 и bucket ≠ S3_BUCKET; fallback на media bucket
+  убран, env-тест.
 - Security P3-3: runbook IAM `s3:DeleteObject`; delete error → объект
-  остаётся, лог/alert/orphan cleanup, не accepted.
-- size 1200; report PR #122.
+  остаётся, лог/alert/orphan cleanup, не accepted. HeadObject
+  авторизуется `s3:GetObject`.
+- Buyer deliver body regression: `[]`/`0`/`false` → 400 `invalid_request`;
+  `isEmptyBody` + array guard.
+- size 1195; report PR #122.
 
 ## AC и evidence
 
@@ -102,7 +106,7 @@
 - `docs/quality/threat-model.md`: API↔S3 boundary, private prefix,
   ContentLength, clean-only GET; `.env.example`: private bucket policy,
   `S3_FORCE_PATH_STYLE` (default virtual-hosted).
-- Stale claims: исправлены — PR #122, size 1200, tests 20/442.
+- Stale claims: исправлены — PR #122, size 1195, tests 20/442.
 - Legal source/review terms/ack — OPEN (owner/legal), не блокирует код.
 - AV scanner contract: API читает `scan-status` metadata; сам scanner —
   внешний контур, не заявлен сделанным.
