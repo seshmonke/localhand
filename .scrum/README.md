@@ -15,7 +15,7 @@
   OpenSpec) и legal kickoff без прод-риска.
 - Next gate: 08 B API (ship/deliver/ack/evidence/events) review+merge →
   C UI → D e2e → archive 08 → PR 11.
-- WIP: 2 (S5-1a 08 code, S5-1b 11 spec waiting 08 archive).
+- WIP: 1 (S5-1a 08 B API); S5-1b waiting 08 archive.
 - Active tasks: S5-1a (08 code), S5-1b (11 spec), S5-6 (legal kickoff).
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention; live-ключи/деплой —
   owner-гейты.
@@ -37,7 +37,7 @@
 |---|---|
 | Где я и какая фаза? | [state.json](state.json) |
 | Какая задача, owner, PR? | [board.json](board.json), [sprint](sprints/5/sprint.md) |
-| Что меняется? | [Sprint 5 plan](../docs/tasks/05-mvp-foundation.md), [08](../openspec/changes/08-order-lifecycle/), [11](../openspec/changes/11-order-cancel-refund/), [ADR 0007](../docs/stack/adr/0007-ai-agent.md) |
+| Что меняется? | [Sprint 5 plan](../docs/tasks/05-mvp-foundation.md), [08](../openspec/changes/08-order-lifecycle/), [ADR 0007](../docs/stack/adr/0007-ai-agent.md) |
 | Где evidence? | `sprints/5/tasks/`, `.scrum/reviews/` |
 | Что было раньше? | `sprints/4/`, `sprints/3/`, `openspec/changes/archive/` |
 | Что считается Done? | [DoD](../docs/quality/dod.md) |

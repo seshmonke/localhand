@@ -4,34 +4,39 @@
 > `owner: SM` · `sprint: 5` · `task: S5-DOCS-size` ·
 > `change: no spec change` ·
 > links: [brief](brief.md) · [verify](evidence/verify.txt) ·
-> [methodologies](../../../../docs/quality/methodologies.md) ·
-> [AGENTS](../../../../AGENTS.md) · [map](../../../README.md)
+> [methodologies](../../../../../docs/quality/methodologies.md) ·
+> [AGENTS](../../../../../AGENTS.md) · [map](../../../../README.md)
 
 ## Итог
 
-- `AGENTS.md`: PR **1000 ± 200** code+tests; до 1200 additions — допуск;
-  больше 1200 — split или owner-approved исключение.
-- `docs/quality/methodologies.md` §2: допуск ±200, подсчёт не изменился;
-  A1 #116 1121 и A2 #119 1044 — в допуске; нижняя граница не минимум.
+- `AGENTS.md`: PR **1000 ± 200** code+tests; до 1200 additions — допуск,
+  меньше — всегда допустимо; больше 1200 — split или owner-approved
+  исключение.
+- `docs/quality/methodologies.md` §2: гейт `>1200 — split/исключение`;
+  подсчёт additions не изменился; A1 #116 — 1100 additions (1121 с
+  deletions), A2 #119 — 1044; нижняя граница не минимум.
+- Skill refs синхронизированы: `scrum-crew/references/git-quality.md`,
+  `roles.md` — 1000 ± 200 / >1200, без старого «≤1000».
 - `.scrum/README.md`: next gate B API → C UI → D e2e → archive 08 → 11;
-  WIP 2; active S5-1a/S5-1b/S5-6; ссылки на 08 и ADR 0007.
-- `sprint.md`: trace S5-1a #116/#119, S5-1b ждёт archive, S5-5 merged;
-  cycles 2–5 обновлены.
+  WIP 1 (B API), S5-1b waiting; active S5-1a/S5-1b/S5-6; ссылки на 08 и
+  ADR 0007; ссылка на 11 убрана до merge (была битой).
+- `sprint.md`: trace S5-1a #116/#119, S5-1b ждёт archive, S5-5 merged,
+  S5-DOCS-size #120; cycles 2–5 обновлены.
 - `board.json`: S5-1b без PR #112, status waiting; S5-1a #119 + B API.
-  `state.json`/`events.jsonl`: S5-DOCS-size, B API.
+- `state.json`/`events.jsonl`: merge #111/#112/#114/#116/#119 с реальными
+  `mergedAt`; решение о допуске ±200; S5-DOCS-size.
 
 ## Проверки
 
 | Команда | Exit | Результат |
 |---|---:|---|
 | `pnpm verify` | 0 | shared 170, web 287, api 242 pass / 180 skipped (нет `DATABASE_URL_TEST`), build, OpenSpec 11/11 |
-| `prettier --check` (5 md) | 0 | all matched |
-| `node scripts/check-public-repo.mjs` | 0 | 1153 files, 0 secrets/PII |
+| `prettier --check` (6 md) | 0 | all matched |
+| `node scripts/check-public-repo.mjs` | 0 | 1155 files, 0 secrets/PII |
 | `git diff --check` | 0 | чисто |
-| links | 0 | methodologies/08/ADR 0007/brief резолвятся |
+| link-check (изменённые md) | 0 | 0 broken; methodologies/AGENTS/map/08/ADR 0007 резолвятся |
 
-Кода и поведения не менял; 08/11 спеки не трогал. Baseline i18n не
-затронут (0).
+Кода, поведения и спек 08/11 не менял; baseline i18n не затронут (0).
 
 ## Риски
 

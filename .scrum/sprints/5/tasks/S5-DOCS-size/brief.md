@@ -2,8 +2,8 @@
 
 > **Context:** `status: active` · `updated: 2026-11-30` · `owner: SM` ·
 > `sprint: 5` · `task: S5-DOCS-size` · `change: no spec change` ·
-> links: [methodologies](../../../../docs/quality/methodologies.md) ·
-> [AGENTS](../../../../AGENTS.md) · [map](../../../README.md)
+> links: [methodologies](../../../../../docs/quality/methodologies.md) ·
+> [AGENTS](../../../../../AGENTS.md) · [map](../../../../README.md)
 
 ## Objective
 

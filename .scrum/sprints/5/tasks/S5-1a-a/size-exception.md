@@ -1,9 +1,10 @@
 # Size exception: A1/A2 lifecycle foundation
 
 - **Owner decision:** 30.11.2026, tolerance ±200 (800–1200 code+tests).
-- **A1:** 1121 code+tests (method: [evidence/size-a1.txt](evidence/size-a1.txt)).
-- **A2 clean:** 1031 code+tests added (8 deleted; method:
-  [evidence/size-a2.txt](evidence/size-a2.txt)); within 1000±200.
+- **A1:** 1100 additions code+tests (1121 с deletions; method:
+  [evidence/size-a1.txt](evidence/size-a1.txt)).
+- **A2:** 1044 additions code+tests (8 deleted; method:
+  [evidence/size-a2.txt](evidence/size-a2.txt)); within tolerance.
 - **Reason:** A1 is one cohesive schema `0007` + contracts + PG18/constraint
   tests; A2 is the runtime state/audit/files/payments slice. Splitting either
   creates an intermediate stack where schema, contracts and migration tests

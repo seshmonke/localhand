@@ -80,8 +80,8 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [ ] A7a Retention/erasure/audit FK policy: срок audit/orders —
       owner/legal; erasure PII не удаляет audit; `actor_user_id`
       restrict, no cascade; runbook/ADR. Owner decision OPEN.
-- [ ] A8 `pnpm verify`; PR A evidence; размер code+tests ≤ 1000 или
-      split.
+- [ ] A8 `pnpm verify`; PR A evidence; размер code+tests ≤ 1200
+      (1000±200) или split.
 
 ## B. API (PR B)
 
