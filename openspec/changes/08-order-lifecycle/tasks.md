@@ -21,7 +21,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [x] 0.6 Owner decision manual delivery (research 114): seller-managed
       принят с условиями — seller сторона/организатор, платформа не
       перевозчик/не сторона, деньги напрямую, terms не ниже закона,
-      acknowledgments, track+evidence, dispute; не blanket disclaimer.
+      acknowledgments, track+evidence, dispute; delivered **сразу после
+      evidence**, без 24h hold; buyer confirm недоступен; не blanket
+      disclaimer.
 
 ## A. Schema/contracts/events (PR A)
 
@@ -149,6 +151,6 @@ worker-PR после review этой спеки; в spec-PR ни один код
       role/terms/evidence/acknowledgment; runbook rollback, docs;
       OpenSpec `verify-change` + archive + `validate --all --strict`.
 - [ ] D7 Preview smoke; после merge — повторный `pnpm verify`; manual
-      delivery принят с условиями (seller-managed/evidence/ack/legal
-      floor/dispute), но delay-guard и cancel/refund — внешние гейты;
-      не мержить до owner decision по guard.
+      delivery decision resolved (delivered сразу после evidence, без
+      24h hold); cancel/refund — отдельный change; не мержить без
+      review не-автора.

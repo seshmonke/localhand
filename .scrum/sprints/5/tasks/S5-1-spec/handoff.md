@@ -39,8 +39,8 @@
 - Manual delivery — seller-managed, platform не перевозчик/не сторона,
   деньги напрямую; track+evidence (квитанция/фото/handover), buyer/
   seller acknowledgments, terms не ниже закона, dispute; без evidence —
-  «сообщил», не «в пути/доставлено»; delay-guard OPEN; не выдавать
-  self-attestation за fraud-митигацию.
+  «сообщил», не «в пути/доставлено»; delivered сразу после evidence,
+  без 24h hold; buyer confirm недоступен; не self-attestation-only.
 - Payments: `paid|shipped|delivered` 409; поздний вебхук не меняет
   lifecycle; код-гейты обновить, не только текст.
 - Migration 0007: `status::text`/`from_status::text`; существующие
@@ -58,8 +58,8 @@
 
 ## Блокеры / owner
 
-- Manual delivery model принят с условиями; дополнительный delay-guard —
-  owner decision OPEN. PR не мержить до решения.
+- Manual delivery model принят: delivered сразу после evidence, без
+  24h hold; buyer confirm недоступен; 7-дневный return/dispute в 11.
 - Cancel/refund — отдельная ветка/change, PR после merge 08; owner
   decisions 11 OPEN.
 - #112 не мержить до review не-автора.

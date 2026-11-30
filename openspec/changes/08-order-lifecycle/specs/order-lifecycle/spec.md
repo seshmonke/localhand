@@ -118,7 +118,8 @@
 - **WHEN** продавец подтверждает доставку заказа в `shipped`, у
   которого delivery provider `manual`/seller-managed, заполнен
   `trackNumber` и есть evidence (квитанция/фото/handover-код)
-- **THEN** система возвращает 200 и ставит `delivered`
+- **THEN** система возвращает 200 и сразу ставит `delivered` (без 24h
+  hold); buyer confirm недоступен
 
 #### Scenario: Manual без трека
 

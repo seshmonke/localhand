@@ -51,7 +51,7 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | --------- | ----------- | -------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------- |
 | `paid`    | `shipped`   | seller of the order's shop | CDEK delivery `in_transit`/`delivered` или manual `trackNumber`; `created` не evidence; не `quoted/canceled/failed`| `shipped_at`, событие `paid→shipped`        |
 | `shipped` | `delivered` | buyer of the order         | delivery provider с трекингом (CDEK/fake) и delivery `delivered`; manual — запрещён | `delivered_at`, событие `shipped→delivered` |
-| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или manual `trackNumber`+evidence (квитанция/фото/handover)    | `delivered_at`, событие `shipped→delivered` |
+| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или manual `trackNumber`+evidence; сразу, без 24h hold         | `delivered_at`, событие `shipped→delivered` |
 | `paid`    | `paid`      | payment webhook            | платёж `payment_pending`                                                            | платёжные поля; lifecycle не меняет         |
 
 Инварианты:
@@ -296,7 +296,8 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   видимый hint, пока нет трека; не убирать из tab-порядка, чтобы hint
   читался; API всё равно возвращает `shipment_required`.
 - Seller deliver: `aria-disabled` + `aria-describedby` hint, пока CDEK
-  не `delivered`; manual — только track+evidence; без evidence 409.
+  не `delivered`; manual — только track+evidence, сразу без 24h hold;
+  без evidence 409.
 - Manual UI: «Доставка продавцом», не «manual»; продавец — сторона/
   организатор, Local Hand — не перевозчик/не сторона; деньги напрямую
   продавцу. Safe wording, без blanket disclaimer и «под контролем».
@@ -377,8 +378,9 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   terms не ниже закона, buyer/seller acknowledgments, track+evidence,
   dispute. Остаточный риск: подделка evidence/ложный delivered; это не
   fraud-митигация, компенсация — dispute/return/refund в отдельном
-  change; abuse test обязателен. Дополнительный delay-guard — owner
-  decision OPEN, PR не мержить до решения.
+  change; abuse test обязателен. Owner decision: manual delivered сразу
+  после evidence, без 24h hold; residual false evidence закрывается
+  7-дневным return/dispute в 11, не заявкой «мы проверили».
 - Спор buyer/seller: заказ может остаться `shipped`/`delivered`;
   деньги возвращает отдельный change, не 08. До его реализации — ручной разбор.
 - CDEK delivered раньше seller ship: заказ временно `paid`; UI просит
