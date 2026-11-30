@@ -5,10 +5,10 @@ state machine, files gate, audit helper, payments gates. No API routes/UI.
 
 ## Base
 
-- A1 fixed SHA: `2fc61b1` (security P2 #116, text gate, P3).
+- A1 PR: #116 (fixed base; security P2, text gate, P3, size exception).
 - Runtime commit: `9cc4604` (cherry-pick of old A2 `88a15d2`); old
   `task/S5-1a-a2-runtime` not used.
-- Final A2v2 SHA: returned in the task comment/PR after docs commit.
+- A2v2 head: see PR #117.
 
 ## Checks
 

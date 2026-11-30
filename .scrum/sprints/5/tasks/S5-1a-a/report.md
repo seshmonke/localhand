@@ -21,8 +21,8 @@
   **перенесены в C2**; A1/A2 оставляют compile fallback и characterization.
 - Rollback: additive schema, enum values не удаляются, A7/D6 runbook.
 - Threat model: раздел 08 обновлён — A1 implemented, API/UI pending, D5 owner.
-- Evidence source: commit `3db6963`; A1 `a1-*.txt`, A2 `a2v2-verify.txt`.
-- Handoff: PR #116 для A1; A2v2 — stacked branch, push/PR см. handoff.
+- Evidence: A1 `a1-*.txt` + `size-a1.txt`; A2 `a2v2-verify.txt`.
+- Handoff: PR #116 для A1; A2v2 — PR #117 (stacked).
 
 ## Security P2 #116
 
@@ -31,8 +31,8 @@
 | storageKey superRefine | track/handover → только null; receipt/photo → required, `manual-evidence/{orderId}/{file}`, нет `://`/`..` | `security-p2-contracts.txt` |
 | DB CHECK storageKey | track/handover `IS NULL`; receipt/photo prefix с `order_id` + regex + `position('://')`/`position('..')` | `security-p2-migration.txt` |
 | Presigned URL | production только `https:`; `http://localhost`/`127.0.0.1` только non-production; `http://s3.example` отклонён | `security-p2-contracts.txt` |
-| Task/evidence в A1 | brief/report/handoff/evidence перенесены в A1 | commits `1d596a8`, `91fd3b3` |
-| A2 rebranch | `task/S5-1a-a2-runtime-v2` от fixed A1 | см. handoff |
+| Task/evidence в A1 | brief/report/handoff/evidence перенесены в A1 | PR #116 |
+| A2 rebranch | `task/S5-1a-a2-runtime-v2` от fixed A1 | PR #117 |
 
 ## Проверки
 
