@@ -1,0 +1,16 @@
+Base: 5c577ee2956d24bd71df307ab245040bdba46ec3
+Head: 438e25ff6a1a44b4bfa4e026bf881851f5941948
+Command: DATABASE_URL_TEST=<isolated local PostgreSQL 18 test database> pnpm verify
+Exit: 0
+Public repo check: 1259 tracked files, no secrets/PII patterns found
+cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 0 findings)
+packages/i18n test:       Tests  4 passed (4)
+packages/shared test:       Tests  171 passed (171)
+apps/web test:       Tests  354 passed (354)
+apps/api test:       Tests  442 passed (442)
+✔ baseline init/update is idempotent, prunes, and refuses to mask (321.594155ms)
+Totals: 11 passed, 0 failed (11 items)
+Command: openspec validate 08-order-lifecycle --strict
+Exit: 0
+Change '08-order-lifecycle' is valid

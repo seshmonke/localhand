@@ -19,6 +19,9 @@ photo; track работает всегда; handover скрыт до генер�
 - Tests: web **354/354**; api 442; shared 171; i18n 4; openspec 11.
 - `pnpm verify` — 0; i18n baseline 0 (748 keys); axe off/on — pass.
 - Copy keys — `copy_pending`, legal OPEN; terms draft.
+- После синхронизации с `main` (`5c577ee`) оркестратор повторил `pnpm verify`
+  на отдельной тестовой PostgreSQL 18 и `openspec validate 08-order-lifecycle
+  --strict`: оба exit 0. [Команды и результаты](evidence/verify-resume.txt).
 
 ## Review fixes (Copywriter 7 P1 + 10 P2)
 
