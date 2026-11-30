@@ -6,37 +6,73 @@
 
 ## Сделано
 
-- Worktree `<worktree>`, ветка `task/S5-1a-b1-api` от
-  `main 6c063c0`; commit — `git log -1` (SHA возвращён координатору).
-- PR не открыт, push запрещён средой. Старая
-  `task/S5-1a-b-api` (`c243344`/`b2be3c7`) не удалена.
-- API: `POST /seller/orders/:id/ship`, `POST /orders/:id/deliver`,
+- Worktree `<worktree>`, ветка `task/S5-1a-b1-api` от `main 6c063c0`.
+- PR **#121** (base head `56e42d8`); review-fix commit — SHA возвращён
+  координатору. Push не выполнялся (среда запрещает), оркестратор пушит.
+- Старая ветка `task/S5-1a-b-api` не удалена (B2-референс).
+- B1 API: `POST /seller/orders/:id/ship`, `POST /orders/:id/deliver`,
   `POST /seller/orders/:id/deliver`, `GET .../events` buyer/seller.
 - Одна tx: advisory lock `order:{id}` → `FOR UPDATE order` → manual
   delivery status/event + order status/event; replay 200 без события.
-- B1 не требует compile-only каркаса B2: ветка компилируется и
-  проходит verify без ack/evidence/S3/DTO.
+- Body проверяется до replay: CDEK `{trackNumber}` → 400, manual
+  mismatch → 400.
+- Rate: ship + seller deliver — один bucket `seller-lifecycle` 30;
+  buyer confirm 10; events 60; keyGenerator с fallback.
 - Evidence: [evidence/](evidence/).
 
-## Что в B2 (следующий PR)
+## Trace mapping (не закрывать целиком)
 
-- `POST /orders/:id/acknowledge` + buyer 3 scopes/idempotency.
+| Task | B1 PR #121 | Остаток |
+|---|---|---|
+| B1 RED | API/DB RED/GREEN | — |
+| B2 ship manual/CDEK | да | — |
+| B2a manual ship tx | да (`seller_reported`) | — |
+| B3 deliver | buyer core + seller CDEK | seller manual evidence/ack — B2 |
+| B4 events API | да | — |
+| B5 errors/rate/no-store/logs | да (API core) | — |
+| B3a manual deliver | нет | B2 (`markManualDelivered`) |
+| B4a ack/upload/read | нет | B2 |
+| B4b seller_reported edge | частично: ship без evidence | manual delivered/evidence — B2 |
+| B6 payments | нет | B2 verification (A2-код в main) |
+| C UI / D tests | нет | C/D |
+
+## Review fixes
+
+- Security P2-1: advisory lock в `ship`; pg_locks regression, 2×ship,
+  ship+deliver, 404-до-lock.
+- Security P3-1: delivery `FOR UPDATE` в deliver; lock order
+  advisory→order→delivery, без deadlock-теста достаточно concurrency.
+- Security P3-2: rate keyGenerator fallback `anonymous`; битая/без cookie
+  401 (31 запросов), не 500/429.
+- Scrum P2-1: source-read убран из module scope; RED поведенческий
+  (404 вместо 401/400/200), `evidence/red.txt`.
+- Scrum P2-2: общий bucket ship/deliver; mixed test.
+- Scrum P3-1: replay body-check; тест CDEK shipped + body → 400.
+- Scrum P3-4: no-store 200/404/409/413; seller `order_not_shipped`;
+  `payment_pending`; 404 до lock; events ≤50 (lifecycle max 2 по DB).
+
+## Остаточные риски / owner
+
+- Rate limit in-memory, один API-процесс; запросы без сессии не
+  лимитируются (401 до 429 by design) — threat model 08, P3.
+- Metrics `order_lifecycle_transition_total/error_total/latency` **не
+  реализованы**: metrics util в repo нет. Owner D5/DevSecOps, срок —
+  close 08. Не считать сделанным.
+- Self-purchase authz — pre-existing D1; роль фиксируется endpoint,
+  отдельный тест в D1.
+- Manual evidence/ack/S3/B6 — B2; не заявлять закрытыми.
+- A7a retention/erasure — owner OPEN.
+
+## Что в B2
+
+- `POST /orders/:id/acknowledge` (3 scopes, idempotent).
 - `POST /seller/orders/:id/manual-evidence/upload-url`,
   `GET .../manual-evidence` buyer/seller, signed URL TTL, 404 foreign.
 - S3 settings/storage/presigner, shared `ManualEvidenceRead` DTO.
-- Seller manual deliver evidence/ack + `markManualDelivered` в одной tx
-  (`seller_reported→delivered`), `manual_evidence_required`/
-  `acknowledgment_required`/`manual_evidence_files_disabled`.
-- B6 verification (payments late/replay/new key) и evidence-ссылки.
-- База: `task/S5-1a-b1-api` после merge B1; референс —
-  `task/S5-1a-b-api` (не мержить как один diff).
-
-## Осталось
-
-- Review B1 не-автора.
-- После merge B1: ветка B2 от merge-коммита; затем PR B2.
-- D5: ссылки API-тестов в `docs/quality/threat-model.md` (owner QA).
-- A7a retention/erasure — owner OPEN; B2 evidence retention.
+- Seller manual deliver evidence/ack + `markManualDelivered`
+  (`seller_reported→delivered`), 409-коды evidence/ack.
+- B3a/B4a/B4b/B6 verification и evidence-ссылки.
+- База: merge B1; референс — `task/S5-1a-b-api`.
 
 ## Что не делать
 
@@ -46,31 +82,35 @@
 
 ## Грабли
 
-- Replay проверяется до вставки события; unique
-  `(order_id,to_status)` иначе уронит tx.
+- Replay проверяется после body-check; unique `(order_id,to_status)`
+  иначе уронит tx.
+- `@fastify/rate-limit` создаёт store на каждый `app.rateLimit()`;
+  общий bucket — один preHandler instance.
 - Manual delivery status/event пишет только `shipment.service` в tx
   lifecycle; CDEK не вызывается.
-- 401 обязан идти до rate-limit; keyGenerator — `user.id`, без IP.
+- 401 до rate-limit; keyGenerator — `user.id`/fallback, без IP.
 - `order_items` обязателен для `OrderSummary` (min 1) в фикстурах.
 
 ## Проверки
 
 | Команда | Exit | Результат |
 |---|---:|---|
-| `pnpm verify` (DATABASE_URL_TEST) | 0 | api 431, shared 170, web 287 |
-| lifecycle core DB test | 0 | 9 passed |
+| `pnpm verify` (DATABASE_URL_TEST) | 0 | api 433+, shared 170, web 287 |
+| lifecycle core DB test | 0 | 11 passed |
 | `openspec validate 08 --strict` | 0 | valid |
 | `pnpm check:i18n` | 0 | baseline 0 |
+| `git diff --check main...HEAD` | 0 | clean |
+| size additions | — | 1198 |
 
 ## Открытые треды
 
 - `#task-S5-1a-b1`: review B1.
 - `#spec`: расхождений нет.
-- Review: после PR.
+- Review: security/scrum fixes внесены, нужен re-review.
 
 ## Doc change
 
-- `No doc change: API реализует спеку 08; threat-model API-ссылки — D5.`
+- `docs/quality/threat-model.md`: 08 residual rate/metrics/self-purchase.
 
 ## Read-back получателя
 

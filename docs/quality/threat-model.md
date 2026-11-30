@@ -339,7 +339,13 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
   отметить отправку, автоматического пропуска нет.
 - Расширение enum — breaking для строгих потребителей; внешних
   клиентов в v1 нет, web/API деплоятся вместе.
-- Rate limit in-memory и один API-процесс; распределённый лимит — P3.
+- Rate limit in-memory и один API-процесс; запросы без сессии не
+  лимитируются (401 до 429 by design); распределённый лимит — P3.
+- Metrics `order_lifecycle_transition_total{from,to,actor_role}`,
+  `order_lifecycle_error_total{code}` и latency histogram не эмитятся в
+  B1: owner D5/DevSecOps, срок — close 08; SLO-дизайн остаётся в силе.
+- Self-purchase authz (продавец покупает у себя) — pre-existing риск
+  D1; роль фиксируется endpoint, отдельный тест остаётся в D1.
 - Аудит доступен DBA/ops; второго approver в v1 нет.
 - События lifecycle не заменяют платёжную/доставочную историю; три
   журнала остаются раздельными.

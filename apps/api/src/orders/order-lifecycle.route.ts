@@ -101,8 +101,14 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod = async (app) => {
     app.rateLimit({
       max,
       timeWindow: "1 minute",
-      keyGenerator: (request) => `order-lifecycle:${bucket}:user:${getSessionUser(request).id}`,
+      // Guard runs before this preHandler; the fallback keeps a defense-in-depth
+      // route from turning a missing session into a 500.
+      keyGenerator: (request) =>
+        `order-lifecycle:${bucket}:user:${request.sessionUser?.id ?? "anonymous"}`,
     });
+
+  // @fastify/rate-limit builds a store per call: share one instance.
+  const sellerLifecycleLimit = rateLimit("seller-lifecycle", 30);
 
   const reject = (request: FastifyRequest, reply: FastifyReply, failure: LifecycleFailure) => {
     request.log.warn(
@@ -122,7 +128,7 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod = async (app) => {
     "/seller/orders/:id/ship",
     {
       onRequest: sessionGuard,
-      preHandler: rateLimit("seller-ship", 30),
+      preHandler: sellerLifecycleLimit,
       bodyLimit: 16 * 1024,
       schema: {
         params: OrderParamsSchema,
@@ -169,7 +175,7 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod = async (app) => {
     "/seller/orders/:id/deliver",
     {
       onRequest: sessionGuard,
-      preHandler: rateLimit("seller-deliver", 30),
+      preHandler: sellerLifecycleLimit,
       bodyLimit: 16 * 1024,
       schema: {
         params: OrderParamsSchema,

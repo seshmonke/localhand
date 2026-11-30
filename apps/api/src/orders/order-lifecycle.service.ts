@@ -105,7 +105,7 @@ function toLifecycleDelivery(
   };
 }
 
-type TransactionOutcome = { ok: true; changed: boolean } | LifecycleFailure;
+type TransactionOutcome = { ok: true } | LifecycleFailure;
 
 async function applyShip(
   tx: OrderDbTransaction,
@@ -124,6 +124,18 @@ async function applyShip(
     toStatus: "shipped" as const,
     actorRole: "seller" as const,
   };
+  // Body is validated before the replay short-circuit: a CDEK ship never
+  // accepts a track, and a manual body must match the stored track even on
+  // replay. The client cannot probe or smuggle a status through a replay.
+  if (trackNumber !== undefined) {
+    if (delivery?.provider === "manual") {
+      if (trackNumber !== delivery.trackNumber) {
+        return fail("track_mismatch", context);
+      }
+    } else {
+      return fail("invalid_request", context);
+    }
+  }
   const decision = canTransition({
     action: "ship",
     orderStatus: current.status,
@@ -134,7 +146,7 @@ async function applyShip(
     return fail(decision.code, context);
   }
   if (decision.outcome === "replay") {
-    return { ok: true, changed: false };
+    return { ok: true };
   }
   if (delivery?.provider === "manual" && delivery.status !== "manual") {
     return fail("shipment_required", context);
@@ -163,7 +175,7 @@ async function applyShip(
     actorUserId: scope.sellerUserId,
     occurredAt,
   });
-  return { ok: true, changed: true };
+  return { ok: true };
 }
 
 export async function ship(
@@ -178,9 +190,10 @@ export async function ship(
 
   let outcome: TransactionOutcome;
   try {
-    outcome = await requireDb().transaction((tx) =>
-      applyShip(tx, orderId, { sellerUserId: userId }, trackNumber),
-    );
+    outcome = await requireDb().transaction(async (tx) => {
+      await lockOrder(tx, orderId);
+      return applyShip(tx, orderId, { sellerUserId: userId }, trackNumber);
+    });
   } catch (error) {
     if (error instanceof LifecycleAbort) {
       return fail(error.code, error.context);
@@ -217,7 +230,7 @@ async function applyDeliver(
     return fail(decision.code, context);
   }
   if (decision.outcome === "replay") {
-    return { ok: true, changed: false };
+    return { ok: true };
   }
 
   const occurredAt = new Date();
@@ -237,7 +250,7 @@ async function applyDeliver(
     actorUserId,
     occurredAt,
   });
-  return { ok: true, changed: true };
+  return { ok: true };
 }
 
 export async function deliver(
@@ -258,7 +271,7 @@ export async function deliver(
       if (!current) {
         return fail("not_found", { orderId });
       }
-      const delivery = await loadDelivery(tx, orderId, false);
+      const delivery = await loadDelivery(tx, orderId, true);
       return applyDeliver(tx, orderId, current.status, delivery, actor, userId);
     });
   } catch (error) {

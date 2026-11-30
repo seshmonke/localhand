@@ -1,27 +1,229 @@
 
  RUN  v5.1.2 <worktree>/apps/api
 
- ❯ src/orders/order-lifecycle.route.db.test.ts (0 test)
+ ❯ src/orders/order-lifecycle.route.db.test.ts (11 tests | 11 failed) 1507ms
+   ❯ order lifecycle API core (11)
+     × rejects missing sessions and foreign orders with 401/404 and no-store 87ms
+     × ships a manual order in one transaction, binds the track and replays as a no-op 51ms
+     × takes the order advisory lock before FOR UPDATE on ship 209ms
+     × serializes two ships and ship+deliver without a second event 56ms
+     × rejects manual ship without a track, from unpaid states and with a client status 50ms
+     × ships CDEK only after a real handoff and never accepts a body track 53ms
+     × lets the buyer confirm only a tracked delivery marked delivered 45ms
+     × lets the seller confirm a carrier delivery 49ms
+     × returns the same PII-free history to buyer and seller in ascending order 47ms
+     × rate limits by user after auth, keeps state and never caches 48ms
+     × rejects strict bodies, oversized bodies and logs without PII 45ms
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  src/orders/order-lifecycle.route.db.test.ts [ src/orders/order-lifecycle.route.db.test.ts ]
-Error: ENOENT: no such file or directory, open '<worktree>/apps/api/src/orders/order-lifecycle.route.ts'
- ❯ src/orders/order-lifecycle.route.db.test.ts:10:21
-      8| const describeWithDb = testDatabaseUrl ? describe : describe.skip;
-      9| const migrationsFolder = fileURLToPath(new URL("../../drizzle", import…
-     10| const routeSource = readFileSync(new URL("./order-lifecycle.route.ts",…
-       |                     ^
-     11| const serviceSource = readFileSync(new URL("./order-lifecycle.service.…
-     12|
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > rejects missing sessions and foreign orders with 401/404 and no-store
+AssertionError: expected 404 to be 401 // Object.is equality
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:219:35
+    217|     ] as const) {
+    218|       const response = await call(null, method, url);
+    219|       expect(response.statusCode).toBe(401);
+       |                                   ^
+    220|       expect(response.headers["cache-control"]).toBe("no-store");
+    221|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ships a manual order in one transaction, binds the track and replays as a no-op
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:258:33
+    256|       trackNumber: "OTHER",
+    257|     });
+    258|     expect(mismatch.statusCode).toBe(400);
+       |                                 ^
+    259|     expect(mismatch.json()).toEqual({ error: "track_mismatch" });
+    260|     expect((await orderRow(orderId))?.status).toBe("paid");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > takes the order advisory lock before FOR UPDATE on ship
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ src/orders/order-lifecycle.route.db.test.ts:296:61
+    294|       });
+    295|       await sleep(150);
+    296|       expect(await countOrderAdvisoryLocks(orderId, false)).toBeGreate…
+       |                                                             ^
+    297|       expect((await orderRow(orderId))?.status).toBe("paid");
+    298|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > serializes two ships and ship+deliver without a second event
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:321:30
+    319|       call(seller, "POST", `/seller/orders/${orderId}/ship`, body),
+    320|     ]);
+    321|     expect(first.statusCode).toBe(200);
+       |                              ^
+    322|     expect(second.statusCode).toBe(200);
+    323|     expect(first.json<{ order: { shippedAt: string } }>().order.shippe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > rejects manual ship without a track, from unpaid states and with a client status
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:361:35
+    359|       );
+    360|       const response = await call(seller, "POST", `/seller/orders/${or…
+    361|       expect(response.statusCode).toBe(409);
+       |                                   ^
+    362|       expect(response.json()).toEqual({ error: item.code });
+    363|       expect(response.headers["cache-control"]).toBe("no-store");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ships CDEK only after a real handoff and never accepts a body track
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:382:32
+    380|
+    381|     const created = await call(seller, "POST", `/seller/orders/${order…
+    382|     expect(created.statusCode).toBe(409);
+       |                                ^
+    383|     expect(created.json()).toEqual({ error: "delivery_not_in_transit" …
+    384|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > lets the buyer confirm only a tracked delivery marked delivered
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:419:30
+    417|
+    418|     const early = await call(buyer, "POST", `/orders/${orderId}/delive…
+    419|     expect(early.statusCode).toBe(409);
+       |                              ^
+    420|     expect(early.json()).toEqual({ error: "delivery_not_delivered" });
+    421|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > lets the seller confirm a carrier delivery
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:442:35
+    440|     const paidOrder = await createOrder(buyer, seller.shopId, "paid", …
+    441|     const notShipped = await call(seller, "POST", `/seller/orders/${pa…
+    442|     expect(notShipped.statusCode).toBe(409);
+       |                                   ^
+    443|     expect(notShipped.json()).toEqual({ error: "order_not_shipped" });
+    444|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > returns the same PII-free history to buyer and seller in ascending order
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:467:87
+    465|     const buyer = await createUser();
+    466|     const orderId = await createOrder(buyer, seller.shopId, "paid", cd…
+    467|     expect((await call(seller, "POST", `/seller/orders/${orderId}/ship…
+       |                                                                                       ^
+    468|     await pool().query("UPDATE order_deliveries SET status = 'delivere…
+    469|       orderId,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > rate limits by user after auth, keeps state and never caches
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:513:35
+    511|               headers: { cookie: `${SESSION_COOKIE_NAME}=broken` },
+    512|             });
+    513|       expect(response.statusCode).toBe(401);
+       |                                   ^
+    514|     }
+    515|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > rejects strict bodies, oversized bodies and logs without PII
+AssertionError: expected 404 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 404
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:570:35
+    568|       await call(seller, "POST", `/seller/orders/${orderId}/deliver`, …
+    569|     ]) {
+    570|       expect(response.statusCode).toBe(400);
+       |                                   ^
+    571|       expect(response.json()).toEqual({ error: "invalid_request" });
+    572|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
 
 
  Test Files  1 failed (1)
-      Tests  no tests
-   Start at  18:31:49
-   Duration  208ms (worker 95%, environment 5%)
+      Tests  11 failed (11)
+   Start at  18:48:53
+   Duration  1.66s (tests 98%, import 1%, transform 1%)
 
 Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
 
