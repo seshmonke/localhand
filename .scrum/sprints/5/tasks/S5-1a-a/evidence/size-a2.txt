@@ -1,0 +1,20 @@
+A2 clean size: code+tests
+base: 11886a4 (A1 merged)
+head: be6665f (PR #119)
+excluded: .scrum/, docs/, openspec/, generated apps/api/drizzle/meta/, .env.example
+command: git diff --numstat 11886a4..be6665f -- . ':(exclude).scrum' ':(exclude)docs' ':(exclude)openspec' ':(exclude)apps/api/drizzle/meta' ':(exclude).env.example'
+
+9	0	apps/api/src/env.test.ts
+3	0	apps/api/src/env.ts
+67	0	apps/api/src/orders/manual-evidence.files.test.ts
+60	0	apps/api/src/orders/manual-evidence.files.ts
+216	0	apps/api/src/orders/order-lifecycle.audit.db.test.ts
+45	0	apps/api/src/orders/order-lifecycle.audit.ts
+93	0	apps/api/src/orders/order-lifecycle.state.property.test.ts
+171	0	apps/api/src/orders/order-lifecycle.state.test.ts
+202	0	apps/api/src/orders/order-lifecycle.state.ts
+159	4	apps/api/src/payments/payments.flow.db.test.ts
+6	4	apps/api/src/payments/payments.service.ts
+
+TOTAL add=1031 delete=8 total=1039
+owner tolerance: 1000 +/- 200 (800-1200)

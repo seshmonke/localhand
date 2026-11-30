@@ -1,4 +1,9 @@
-import type { DeliveryProvider, DeliveryStatus, OrderStatus } from "@localhand/shared";
+import {
+  ORDER_LIFECYCLE_ERROR_CODES,
+  type DeliveryProvider,
+  type DeliveryStatus,
+  type OrderStatus,
+} from "@localhand/shared";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -64,15 +69,19 @@ describe("order lifecycle state machine (property-based)", () => {
       fc.property(actionArb, orderStatusArb, deliveryArb, (action, orderStatus, delivery) => {
         const decision = canTransition(commandFor(action, orderStatus, delivery));
         if (decision.ok && decision.outcome === "replay") {
+          expect(decision.status).toBe(orderStatus);
           expect(RANK[decision.status]).toBe(RANK[orderStatus]);
         } else if (decision.ok) {
           expect(RANK[decision.toStatus]).toBe(RANK[orderStatus] + 1);
+          expect(decision.timestampField).toBe(
+            decision.toStatus === "shipped" ? "shippedAt" : "deliveredAt",
+          );
           expect(
             (orderStatus === "paid" && decision.toStatus === "shipped") ||
               (orderStatus === "shipped" && decision.toStatus === "delivered"),
           ).toBe(true);
         } else {
-          expect(decision.code).toEqual(expect.any(String));
+          expect(ORDER_LIFECYCLE_ERROR_CODES).toContain(decision.code);
         }
       }),
       { numRuns: 200 },
@@ -83,8 +92,12 @@ describe("order lifecycle state machine (property-based)", () => {
     fc.assert(
       fc.property(actionArb, deliveryArb, (action, delivery) => {
         const decision = canTransition(commandFor(action, "delivered", delivery));
-        if (decision.ok) {
-          expect(decision.outcome).toBe("replay");
+        if (!decision.ok) {
+          expect(ORDER_LIFECYCLE_ERROR_CODES).toContain(decision.code);
+        } else if (decision.outcome === "replay") {
+          expect(decision.status).toBe("delivered");
+        } else {
+          throw new Error("delivered must never transition again");
         }
       }),
       { numRuns: 100 },

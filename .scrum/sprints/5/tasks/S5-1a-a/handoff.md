@@ -9,14 +9,15 @@
 
 - A1 branch `task/S5-1a-a1-core`, PR #116:
   `https://github.com/seshmonke/localhand/pull/116`.
-- A1 merged in PR #116 (head `95298284`); size **1121 code+tests**, owner-approved
-  exception 30.11.2026: [size-exception.md](size-exception.md).
-- A2 clean branch `task/S5-1a-a2-clean` (initial `e8af803`), PR #119:
+- A1 merged in PR #116 (head `95298284`); A2 clean implemented.
+- Size: A1 **1121**, A2 clean **1031** code+tests; owner tolerance 1000±200
+  (800–1200), 30.11.2026: [size-exception.md](size-exception.md).
+- A2 clean реализован в `task/S5-1a-a2-clean` (initial `e8af803`), PR #119:
   `https://github.com/seshmonke/localhand/pull/119`; base — main, depends on merged A1 (#116); head — см. PR #119.
   Old v2/`task/S5-1a-a2-runtime` не использовать.
 - Evidence: [evidence/](evidence/), RED (`red-state.txt`, `red-audit.txt`,
-  `red-payments.txt`), A1 verify (`a1-verify-final.txt`),
-  A2 clean verify (`a2-clean-verify-final.txt`), size (`size-a1.txt`),
+  `red-payments.txt`, `red-guards.txt`), A1 verify (`a1-verify-final.txt`),
+  A2 clean verify (`a2-clean-verify-final.txt`), size (`size-a1.txt`, `size-a2.txt`),
   migration/read-path/security logs.
 
 ## Осталось
@@ -50,7 +51,8 @@
 ## P1/P3 closure
 
 - P1 RED: `red-state.txt` (state/files/env missing), `red-audit.txt`,
-  `red-payments.txt`.
+  `red-payments.txt`; `red-guards.txt` for canceled/failed, seller_reported,
+  unknown action/files.
 - P1 A6: retryFailedPlan/saveProviderResult shipped/delivered → 409
   `order_already_paid`, provider not called, payment failed, status/events
   unchanged; race create→shipped before provider result.
@@ -63,14 +65,14 @@
 
 - Rollback note: [rollback-note.md](rollback-note.md); additive schema, enum
   values not removed; A7/D6 runbook.
-- Threat model 08 updated: A1 implemented, API/UI pending; D5 owner QA.
+- Threat model 08 updated: A1/A2 implemented, API/UI pending; D5 owner QA.
 
 ## Проверки
 
 | Команда | Exit | Результат |
 |---|---:|---|
 | `pnpm verify` A1 | 0 | API 398, web 287, shared 170, 0 skipped |
-| `pnpm verify` A2 clean | 0 | API 422, web 287, shared 170, 0 skipped |
+| `pnpm verify` A2 clean | 0 | API 422, web 287, shared 170, 0 skipped; tracked 1150 |
 | `openspec validate 08-order-lifecycle --strict` | 0 | valid |
 | migration + orders read-path DB | 0 | 16/16 |
 | `pnpm check:i18n` | 0 | baseline 0 |
@@ -83,7 +85,7 @@
 
 ## Doc change
 
-- `docs/quality/threat-model.md` — обновлён статус 08 (A1 implemented,
+- `docs/quality/threat-model.md` — обновлён статус 08 (A1/A2 implemented,
   API/UI pending, D5 owner).
 - `openspec/changes/08` и `openspec/specs/` не менялись.
 

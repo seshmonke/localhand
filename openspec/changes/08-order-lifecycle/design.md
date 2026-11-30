@@ -173,7 +173,7 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | Code                             | HTTP | Когда                                                                 |
 | -------------------------------- | ---- | --------------------------------------------------------------------- |
 | `order_not_paid`                 | 409  | ship из `new`/`payment_pending`                                       |
-| `shipment_required`              | 409  | ship из `paid` без manual-трека или delivery `quoted/canceled/failed` |
+| `shipment_required`              | 409  | ship из `paid` без manual-трека или delivery `quoted/canceled/failed`; manual seller deliver без `seller_reported`/трека |
 | `delivery_not_in_transit`        | 409  | CDEK `created`/нет handoff; ждать `in_transit`/reconcile/manual       |
 | `order_not_shipped`              | 409  | deliver из `new`/`payment_pending`/`paid`                             |
 | `delivery_not_delivered`         | 409  | buyer/seller deliver из `shipped`, а провайдер ещё не `delivered`     |

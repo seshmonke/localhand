@@ -7,20 +7,19 @@
 
 ## Итог для координатора (≤ 10 строк)
 
-- Статус: **A1 merged (#116)**, security P2 #116 закрыт; **A2 clean готов к
-  review** — ветка `task/S5-1a-a2-clean` (initial `e8af803`).
+- Статус: **A1 merged (#116)**, security P2 #116 закрыт; **A2 clean реализован (PR #119)** — ветка `task/S5-1a-a2-clean` (initial `e8af803`).
 - A1: схема/`0007`, shared-контракты статусов/event/evidence/ack/errors,
   read-path `shippedAt`/`deliveredAt`, compile-only web mapping. API 398.
 - A2 clean: PR #119, state/property, files gate, audit `RETURNING`/abort,
   payments `isPaidOrderStatus`, late webhook; runtime на A1.
-- A1 size: **1121 code+tests**, owner exception 30.11.2026
-  ([size-exception.md](size-exception.md)); A2 clean depends on A1.
+- Size: A1 **1121**, A2 clean **1031** code+tests; owner tolerance
+  1000±200 (800–1200), 30.11.2026 ([size-exception.md](size-exception.md)).
 - Проверки A2 clean: `pnpm verify` 0; API **422** (48 files), web 287, shared 170,
-  i18n 4, 0 skipped; A2 clean migration/audit/payments DB зелёные; RED: `red-state.txt`, `red-audit.txt`, `red-payments.txt`.
+  i18n 4, 0 skipped; A2 clean migration/audit/payments DB зелёные; tracked 1150; RED: `red-state.txt`, `red-audit.txt`, `red-payments.txt`, `red-guards.txt`.
 - Текст: production strings для `shipped`/`delivered`/`seller_reported`
   **перенесены в C2**; A1/A2 оставляют compile fallback и characterization.
 - Rollback: additive schema, enum values не удаляются, A7/D6 runbook.
-- Threat model: раздел 08 обновлён — A1 implemented, API/UI pending, D5 owner.
+- Threat model: раздел 08 обновлён — A1/A2 implemented, API/UI pending, D5 owner.
 - Evidence: A1 `a1-*.txt` + `size-a1.txt`; A2 `a2-clean-verify-final.txt`.
 - Handoff: A1 merged PR #116; A2 clean — PR #119.
 
@@ -73,7 +72,8 @@
 ## P1/P3 closure
 
 - P1 RED restore: `red-state.txt` (state/files/env missing), `red-audit.txt`
-  (audit conflict abort), `red-payments.txt` (shipped/delivered gates).
+  (audit conflict abort), `red-payments.txt` (shipped/delivered gates), `red-guards.txt`
+  (canceled/failed, seller_reported, unknown action/files).
 - P1 A6 tests: retryFailedPlan/saveProviderResult on shipped/delivered →
   409 `order_already_paid`, provider not called, payment failed, status/events
   unchanged; race create→shipped before provider result.
@@ -101,7 +101,7 @@
 
 ## Drift / handoff
 
-- `docs/quality/threat-model.md` 08: статус обновлён (A1 implemented, API/UI
+- `docs/quality/threat-model.md` 08: статус обновлён (A1/A2 implemented, API/UI
   pending); D5 owner QA — ссылки на API/UI-тесты после B/C.
 - `openspec/changes/08` и `openspec/specs/` не менялись.
 - A2 runtime: `task/S5-1a-a2-clean` (см. handoff).
