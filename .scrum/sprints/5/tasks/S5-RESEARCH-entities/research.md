@@ -293,7 +293,7 @@ confirm», но без таймера и без dispute-состояния. Гл
 | CDEK `DELIVERED`, покупатель молчит | carrier delivered | таймер 14 дней → completed; напоминание на 3/7/13 день | низкий; покупатель может не заходить |
 | CDEK `DELIVERED` + partial 20 | частичная доставка | не completed; `partial_delivered`; спор/допоставка | средний; легко пропустить |
 | CDEK `NOT_DELIVERED` + lost 26 | утеря | `lost`; спор; возврат продавцом; claim CDEK | средний/высокий |
-| CDEK `NOT_DELIVERED` + refused 11–22 | отказ | возврат; продавец получает товар; refund по правилам | средний |
+| CDEK `NOT_DELIVERED` + refused 11–19, 21–22 | отказ | возврат; продавец получает товар; refund по правилам | средний |
 | CDEK `NOT_DELIVERED` + storage 23 | не забрал | связаться; вернуть/утилизировать по правилам | средний |
 | CDEK `RETURNED_TO...` | возврат в пути | не считать «доставлено»; ждать `NOT_DELIVERED`/приёмку | средний |
 | CDEK статус завис > 7 дней | нет движения | `delivery_stalled`; поддержка; не completed | средний |
@@ -573,7 +573,7 @@ eBay), но там площадка не обещает buyer protection из с
 | `seller_offer` | продавец ↔ покупатель | оферта на товар: цена, доставка, возврат, гарантия, контакты | checkout; версия на заказ |
 | `return_policy` | продавец ↔ покупатель | часть оферты; 7 дней/3 месяца/10 дней; способ возврата | checkout/после доставки; optional ack |
 | `pii_consent` | покупатель ↔ продавец/платформа | отдельное согласие на передачу имени/телефона/адреса | checkout; отдельный чекбокс |
-| `platform_role_notice` | Local Hand ↔ покупатель | «не продавец/не перевозчик/не сторона» | checkout; informational |
+| `platform_role_notice` | Local Hand ↔ покупатель | «не продавец и не сторона купли-продажи; перевозка/CDEK-claim OPEN» | checkout; informational |
 | `delivery_notice` | Local Hand/продавец ↔ покупатель | кто везёт, сроки, претензии, CDEK | checkout; informational |
 | `seller_data_processing` | Local Hand ↔ продавец | поручение/самостоятельный оператор, безопасность | onboarding |
 
@@ -677,7 +677,7 @@ void clauses и путаницы.
 **Checkout:**
 
 - кто продавец и что он сторона договора;
-- что платформа не перевозчик/не сторона;
+- что платформа не перевозчик и не сторона купли-продажи; сторона договора перевозки/CDEK-claim — OPEN;
 - кто везёт, срок, стоимость, ПВЗ;
 - возврат: 7 дней/3 месяца/10 дней; способ; кто платит обратную
   доставку; памятка;
@@ -986,7 +986,7 @@ void clauses и путаницы.
 | S15 | 289-ФЗ, ст. 18 | https://www.consultant.ru/document/cons_doc_LAW_511088/2fce5934e6f3cfc7dfa59c359d84a09c07c272bf/ | логистика оператора; возврат через ПВЗ | в силе 01.10.2026 |
 | S16 | 290-ФЗ, официальный текст | http://www.kremlin.ru/acts/bank/52317/print | изменения ЗоЗПП; п. 3.1 ст. 18; оператор = агрегатор | 31.07.2025, в силе 01.10.2026 |
 | S17 | 152-ФЗ, ст. 6 | https://www.consultant.ru/document/cons_doc_LAW_61801/315f051396c88f1e4f827ba3f2ae313d999a1873/ | основания обработки; поручение; договор | ред. 26.07.2026 |
-| S18 | 152-ФЗ, ст. 9 | https://www.consultant.ru/document/cons_doc_LAW_61801/ | согласие отдельно; конкретное/информированное; отзыв | ред. 26.07.2026 |
+| S18 | 152-ФЗ, ст. 9 | https://www.consultant.ru/document/cons_doc_LAW_61801/ | согласие отдельно; конкретное/информированное; отзыв | оглавление; ст. 9 — отдельная секция, сверить |
 | S19 | ПП РФ 28.01.2026 № 54 | https://www.consultant.ru/law/hotdocs/92616.html | пороги 100 тыс. DAU + 10 тыс. продавцов/50 млрд ₽ | в силе 01.10.2026 |
 | S20 | ГК РФ, ст. 497 | https://www.consultant.ru/document/cons_doc_LAW_508506/8c729ad1778be8c2adf185e6c30a667513e26d00/ | дистанционная продажа; исполнение с доставки | ред. 24.06.2025 |
 | S21 | Яндекс Маркет, выплаты | https://yandex.ru/support/marketplace/ru/accounting/payment.md | выплата после доставки; график | accessed 30.11.2026 |
@@ -995,7 +995,7 @@ void clauses и путаницы.
 | S24 | WB Seller, детализация отчёта | https://seller.wildberries.ru/instructions/ru/ru/material/how-to-read-fimancial-reports-detalization | «дата продажи — дата выкупа» | accessed 30.11.2026; сверить |
 | S25 | Avito, оплата заказов с доставкой | https://support.avito.ru/articles/2646 | продавец получает деньги после того, как покупатель забрал заказ | accessed 30.11.2026 |
 | S26 | Avito, возврат денег за доставку | https://support.avito.ru/articles/2865 | возврат 5 рабочих дней; 14 дней на возврат; проверка 2 дня | accessed 30.11.2026 |
-| S27 | eBay Money Back Guarantee | https://www.ebay.com/help/buying/returns-refunds/ebay-money-back-guarantee?id=4210 | 30 дней; not received; payment holds; seller reimbursement | accessed 30.11.2026 |
+| S27 | eBay Money Back Guarantee | https://www.ebay.com/help/buying/returns-refunds/ebay-money-back-guarantee?id=4210 | 30 дней; not received; payment holds; seller reimbursement | accessed 30.11.2026; страница отдаёт Security Measure, сверить |
 | S28 | Amazon, Seller FAQ | https://sell.amazon.com/learn/faq | settlement/выплаты; seller account | accessed 30.11.2026 |
 | S29 | Amazon A-to-z Guarantee (public) | https://www.amazon.com/gp/help/customer/display.html?nodeId=GQ2C4Y7P4F7V6C5R | A-to-z; buyer protection | accessed 30.11.2026; страница 503, сверить |
 | S30 | Ozon, расчёты (seller docs) | https://docs.ozon.ru/global/accounting/settlements | выплаты после доставки | accessed 30.11.2026; antibot, сверить |
