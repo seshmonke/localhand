@@ -321,7 +321,7 @@ describe("OrderPage", () => {
     expect(within(history).queryByRole("button", { name: "Повторить" })).not.toBeInTheDocument();
   });
 
-  it("shows not-found for a 404 history read", async () => {
+  it("shows the generic history error for a 404 read, not page not-found", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /orders/42": { body: { order: { ...order, status: "shipped" } } },
@@ -332,8 +332,11 @@ describe("OrderPage", () => {
     renderApp(["/orders/42"]);
 
     const history = await screen.findByRole("region", { name: "История заказа" });
-    expect(await within(history).findByText("Заказ не найден")).toBeInTheDocument();
-    expect(within(history).queryByRole("button", { name: "Повторить" })).not.toBeInTheDocument();
+    expect(
+      await within(history).findByText("История заказа не загрузилась. Попробуйте ещё раз."),
+    ).toBeInTheDocument();
+    expect(within(history).getByRole("button", { name: "Повторить" })).toBeInTheDocument();
+    expect(within(history).queryByText("Заказ не найден")).not.toBeInTheDocument();
   });
 
   it("creates a payment with an idempotency key and opens the confirmation page", async () => {
@@ -562,6 +565,10 @@ describe("OrderPage", () => {
     expect(
       within(paymentSection).queryByRole("button", { name: /Оплатить/ }),
     ).not.toBeInTheDocument();
+    const history = screen.getByRole("region", { name: "История заказа" });
+    expect(
+      await within(history).findByText("История появится после отправки заказа."),
+    ).toBeInTheDocument();
   });
 
   it("refetches the active payment on a 409 payment_in_progress", async () => {

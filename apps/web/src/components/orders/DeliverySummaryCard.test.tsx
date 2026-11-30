@@ -78,6 +78,35 @@ describe("DeliverySummaryCard", () => {
     expect(deliveryStatusLabel("manual")).toBe("Доставка продавцом");
   });
 
+  it("shows the seller-managed hint only for manual and seller_reported", () => {
+    render(
+      <>
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "manual", trackNumber: "X" })}
+          role={buyerRole}
+        />
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "seller_reported", trackNumber: "X" })}
+          role={buyerRole}
+        />
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "canceled", trackNumber: "X" })}
+          role={buyerRole}
+        />
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "failed", trackNumber: "X" })}
+          role={buyerRole}
+        />
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "delivered", trackNumber: "X" })}
+          role={buyerRole}
+        />
+      </>,
+    );
+
+    expect(screen.getAllByText(/Доставку организует продавец/)).toHaveLength(2);
+  });
+
   it("shows the delivered snapshot with a wrapping address, track and formatted status date", () => {
     render(
       <DeliverySummaryCard

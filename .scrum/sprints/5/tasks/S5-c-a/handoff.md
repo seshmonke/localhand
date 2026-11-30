@@ -20,7 +20,7 @@
   «временно недоступен»), не меняет строки.
 - Axe: buyer pages incl `/orders/:id` [axe-a11y](evidence/axe-a11y.txt);
   lifecycle shipped/delivered [axe-lifecycle](evidence/axe-lifecycle.txt).
-- Size **617** additions; no API/spec/11/state/board.
+- Size **651** additions; no API/spec/11/state/board.
 
 ## Осталось
 
@@ -53,12 +53,12 @@
 
 | Команда | Exit | Результат |
 |---|---:|---|
-| `pnpm verify` (DATABASE_URL_TEST) | 0 | web 297, api 442, shared 171, openspec 11 |
+| `pnpm verify` (DATABASE_URL_TEST) | 0 | web 298, api 442, shared 171, openspec 11 |
 | `pnpm check:i18n` | 0 | baseline 0 |
 | `playwright test e2e/a11y.spec.ts` | 0 | buyer 1 passed |
 | `LIFECYCLE_A11Y=1 … -g lifecycle` | 0 | lifecycle axe passed |
 | `git diff --check main...HEAD` | 0 | clean |
-| size additions | — | 617 |
+| size additions | — | 651 |
 
 ## Открытые треды
 
