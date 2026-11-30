@@ -1,4 +1,4 @@
-import type { OrderPayment, PaymentErrorCode } from "@localhand/shared";
+import { isPaidOrderStatus, type OrderPayment, type PaymentErrorCode } from "@localhand/shared";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { requireDb } from "../db/client.js";
 import { orders, payments, sellerPaymentAccounts, sellers, shops } from "../db/schema.js";
@@ -85,7 +85,7 @@ async function retryFailedPlan(
   if (!lockedOrder) {
     return conflict(404, "not_found");
   }
-  if (lockedOrder.status === "paid") {
+  if (isPaidOrderStatus(lockedOrder.status)) {
     return conflict(409, "order_already_paid");
   }
 
@@ -209,7 +209,7 @@ export async function createOrderPayment(
       if (!lockedOrder) {
         return conflict(404, "not_found");
       }
-      if (lockedOrder.status === "paid") {
+      if (isPaidOrderStatus(lockedOrder.status)) {
         return conflict(409, "order_already_paid");
       }
 
@@ -523,7 +523,9 @@ async function saveProviderResult(
         await failAttemptRow(tx, row, new Date());
         return {
           kind: "rejected",
-          error: order.status === "paid" ? "order_already_paid" : "invalid_order_transition",
+          error: isPaidOrderStatus(order.status)
+            ? "order_already_paid"
+            : "invalid_order_transition",
         };
       }
 
