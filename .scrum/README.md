@@ -13,10 +13,10 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.1/Q1.2; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: C-B2a seller ship review+merge → C-B2b deliver/evidence → D e2e →
+- Next gate: C-B2b seller deliver/evidence/ack review+merge → D e2e →
   archive 08 → PR 11.
-- WIP: 1 (S5-c-b2a seller ship); S5-1b waiting 08 archive.
-- Active tasks: S5-1a (08 code), S5-c-b2a (seller ship), S5-1b (11 spec),
+- WIP: 1 (S5-c-b2b seller deliver); S5-1b waiting 08 archive.
+- Active tasks: S5-1a (08 code), S5-c-b2b (seller deliver), S5-1b (11 spec),
   S5-6 (legal kickoff).
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.
