@@ -27,9 +27,9 @@ E tests/e2e/threat.
 - [ ] 0.6 Lawyer review OPEN (research не юрконсультация): Декрет №6,
       ПП №657/№55, 7 дней, подписка/376-ФЗ, partial/54-ФЗ, 290-ФЗ,
       after-delivered 7/14.
-- [ ] 0.7 Manual delivery delay-guard OPEN; model accepted with
-      conditions (seller-managed/terms/ack/evidence/dispute), не
-      self-attestation-only.
+- [x] 0.7 Manual delivery decision resolved: seller-managed/terms/ack/
+      evidence/dispute; delivered сразу после evidence, без 24h hold;
+      buyer confirm недоступен; residual false evidence — 7d dispute.
 - [ ] 0.8 `08` archived; `order_status_events`/`shipped_at`/`delivered_at`
       доступны для расширения.
 
@@ -126,10 +126,10 @@ E tests/e2e/threat.
       availability/tariff, provider errors 502/manual, no duplicate.
 - [ ] C6 Delivery webhook mapping for `NOT_DELIVERED`/`RETURNED`/
       `is_return`; raw code; replay no-op.
-- [ ] C7 Manual delivery return: seller terms не ниже 7d/3mo/10d,
-      carrier/track/cost/payer/evidence/received; no buyer confirm;
-      refund after received; dispute/escalation; delay-guard OPEN, не
-      self-attestation-only.
+- [ ] C7 Manual delivery: seller terms не ниже 7d/3mo/10d, carrier/
+      track/cost/payer/evidence; delivered сразу после evidence, без
+      24h hold; buyer confirm недоступен; return received/refund;
+      dispute/escalation; не self-attestation-only.
 - [ ] C8 `pnpm verify`; PR C evidence; provider fixture review.
 
 ## D. UI (PR D)
@@ -184,5 +184,5 @@ E tests/e2e/threat.
       refusal/clientReturn), OpenSpec archive + `validate --all
       --strict`.
 - [ ] E8 Lawyer review закрыт (Декрет №6, ПП №657/№55, partial/54-ФЗ,
-      290-ФЗ, after-delivered, digital); owner manual guard; preview
-      smoke; после merge — повторный `pnpm verify`.
+      290-ФЗ, after-delivered, digital, manual delivery); preview smoke;
+      после merge — повторный `pnpm verify`.

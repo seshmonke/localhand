@@ -610,8 +610,9 @@ blanket disclaimer.
 
 - **WHEN** продавец отмечает manual отправку/доставку
 - **THEN** track+квитанция/фото/handover-код; buyer/seller
-  acknowledgments (version/hash/timestamp); без evidence — «сообщил»,
-  не «в пути/доставлено»; buyer confirm недоступен
+  acknowledgments (version/hash/timestamp); delivered **сразу после
+  evidence, без 24h hold**; без evidence — «сообщил», не «в пути/
+  доставлено»; buyer confirm недоступен
 
 #### Scenario: Manual return
 

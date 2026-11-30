@@ -30,7 +30,8 @@
 - **Money correction:** Local Hand не держит деньги/не эскроу; refund
   со счёта продавца через API по токену или кабинет ЮKassa; недостаток
   средств/ошибка → `refund_pending`/`manual_review`, не «удержали».
-- Lawyer review OPEN; research — не юрконсультация. Manual guard OPEN.
+- Lawyer review OPEN; research — не юрконсультация. Manual delivery
+  resolved: delivered сразу после evidence, без 24h hold.
 - Код не менялся; `openspec/specs/`, state/board не трогались.
 - `openspec validate 11 --strict` valid; archive 08→11 **проверен** в
   temp-копии: оба change архивируются, `validate --all --strict` 11/11;
@@ -45,8 +46,8 @@
 | payments: paid terminal/old scenario | 11 — **MODIFIED** «Переходы статуса заказа при оплате»: платёж/lifecycle/cancel-refund разделены; `isOrderClosedForPayment`; create/retry/webhook |
 | P1 C5/C7 refund abuse | buyer `paid` без delivery/manual track → **MANUAL/refund deferred** до seller/return; auto только safe + CDEK delete success; seller cancel — auto; abuse-e2e E4 |
 | P2 C3 state/event | `payment_pending→canceled` напрямую, без `new`; `payment_pending→new` остаётся payments-only и не пишется в events |
-| P2 manual guard | manual delivery accepted с conditions: seller-managed/не перевозчик, terms не ниже закона, ack, track+evidence, dispute; delay-guard OPEN; не self-attestation-only |
-| P2 owner 0.5 | SLA/reverse/term/partial/digital/after-delivered — owner decisions research 113; 0.5 `[x]`; manual guard/lawyer — OPEN 0.6/0.7 |
+| P2 manual guard | manual delivery accepted с conditions: seller-managed/не перевозчик, terms не ниже закона, ack, track+evidence, dispute; delivered сразу после evidence, без 24h hold; buyer confirm недоступен; не self-attestation-only |
+| P2 owner 0.5 | SLA/reverse/term/partial/digital/after-delivered — owner decisions research 113; 0.5 `[x]`; lawyer — OPEN 0.6; manual resolved |
 | P2 links/status/evidence | brief links fixed; report/handoff 11 отдельные; PR #112 body — 08 only |
 | P2 refund reconcile | 60 s интервал и threshold; одно значение |
 | P2 disconnect pending refund | ADDED requirement: 409, token kept; late webhook/reconcile |
@@ -88,8 +89,8 @@ Lawyer review (OPEN, research не юрконсультация):
    ранжировании; 290/289-ФЗ; safe wording/blanket; 152-ФЗ передача
    адреса/телефона; памятка/3 месяца; dispute/chargeback.
 
-Manual delivery model принят с conditions; delay-guard OPEN; не
-self-attestation-only.
+Manual delivery resolved: delivered сразу после evidence, без 24h
+hold; buyer confirm недоступен; 7d return/dispute; не self-attestation-only.
 
 ## Проверки
 

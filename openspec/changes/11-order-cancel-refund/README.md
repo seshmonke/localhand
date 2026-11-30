@@ -23,5 +23,6 @@ refund со счёта продавца (платформа не держит д
 low-value; partial line-item +
 compensation 30%/1000; after-delivered 7/14; manual delivery seller-
 managed с conditions (platform не перевозчик/не сторона, terms не ниже
-закона, ack, evidence, dispute). Lawyer review и delay-guard — OPEN;
-research не юрконсультация.
+закона, ack, evidence, dispute; delivered сразу после evidence, без 24h
+hold; buyer confirm недоступен). Lawyer review — OPEN; research не
+юрконсультация.

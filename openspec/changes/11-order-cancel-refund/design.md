@@ -179,8 +179,9 @@ Delivery additions:
 - CDEK `created` — регистрация, не handoff; delete разрешён только пока
   нет движения; ошибка delete → manual, без refund.
 - Manual delivery: buyer confirm delivered недоступен (08); seller
-  подтверждает delivered/returned; это self-attestation, компенсация —
-  case/refund, не «доказательство».
+  подтверждает delivered сразу после track+evidence (без 24h hold) и
+  returned после evidence; это self-attestation, компенсация — 7-дневный
+  return/dispute, не «доказательство».
 - Owner-числа (SLA paid-not-shipped, refund term, reverse payer,
   partial, digital, return-after-delivered) не фиксируются в коде без
   решения; в матрице отмечены owner.
@@ -307,8 +308,8 @@ Delivery additions:
   памятка, ПДн, ЗоЗПП. Версия/hash/timestamp.
 - Evidence: `seller_shipped` только с track/квитанцией/фото/handover;
   без evidence — «Продавец сообщил об отправке», не «В пути»;
-  `delivered` — seller после shipped+evidence, buyer confirm
-  недоступен; expected date + 14 дней fallback/manual.
+  `delivered` — seller сразу после shipped+evidence, без 24h hold;
+  buyer confirm недоступен; expected date + 14 дней fallback/manual.
 - Dispute: not_received/not_as_described/damaged/defect; seller reply
   3 дня; платформа медиатор/сбор evidence, не гарант возврата; при
   недостатке средств/ошибке — `refund_pending`/`manual_review`; иначе
@@ -617,8 +618,9 @@ Delivery additions:
 
 - Auto-cancel false positive (seller packing, shipment created but delete
   fails) — manual fallback, audit, SLA 48/72.
-- Manual self-attestation delivered/returned — not fraud-proof;
-  compensation case/refund; owner guard OPEN.
+- Manual delivery: delivered сразу после evidence, без 24h hold; buyer
+  confirm недоступен; residual false evidence — 7d return/dispute,
+  abuse test; не self-attestation-only.
 - Reverse payer/cost, after-delivered 7/14, partial/compensation,
   digital 7d/pro-rata — owner decisions; legal review OPEN; no promise.
 - Refund provider failure/token revoked/account disabled — manual review;
@@ -655,8 +657,9 @@ Delivery additions:
 7. Manual delivery (research 114): seller-managed принят с условиями —
    seller сторона/организатор, платформа не перевозчик/не сторона,
    деньги напрямую, terms не ниже закона, acknowledgments, evidence,
-   dispute; blanket disclaimer запрещён. Дополнительный delay-guard —
-   owner OPEN.
+   dispute; **delivered сразу после evidence, без 24h hold**; buyer
+   confirm недоступен; blanket disclaimer запрещён; residual false
+   evidence — 7-дневный return/dispute.
 
 ## Вопросы юристу (до кода)
 

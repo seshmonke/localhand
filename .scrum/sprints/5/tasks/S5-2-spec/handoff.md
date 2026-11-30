@@ -28,7 +28,7 @@
 3. Owner decisions research 113/114 внесены (SLA 48/72, digital 7d/
    pro-rata, refund T+0/3–10/10, reverse payer, partial, after-delivered
    7/14, manual seller-managed conditions). Lawyer review 0.6 OPEN;
-   manual delay-guard 0.7 OPEN.
+   manual delivery 0.7 resolved (без 24h hold).
 4. Реализация 11 PR A–E. Feature flag `ORDER_CANCEL_REFUND_ENABLED=false`
    по умолчанию; включать после preview smoke/owner/lawyer review.
 5. PR 11 открывать только после merge 08; не смешивать с #112.
@@ -53,7 +53,7 @@
   `ReturnShipment` track/cost/payer/returnless.
 - Manual delivery: seller-managed, platform не перевозчик/не сторона,
   terms не ниже 7d/3mo/10d, buyer/seller ack, track+evidence, dispute;
-  delay-guard OPEN; не self-attestation-only.
+  delivered сразу после evidence, без 24h hold; buyer confirm недоступен; не self-attestation-only.
 - Digital `items.kind`/access revoke/license end; `return_window_days`;
   partial badge/refundedKopecks; lawyer review.
 - A11y/disabled/history; `429` не меняет state; rate limit user.id,
@@ -74,6 +74,6 @@
 ## Блокеры
 
 - Lawyer review 0.6 OPEN; research не юрконсультация.
-- Manual delivery accepted with conditions; delay-guard 0.7 OPEN; не
-  выдавать self-attestation за митигацию.
+- Manual delivery resolved: delivered сразу после evidence, без 24h
+  hold; buyer confirm недоступен; 7d dispute; не self-attestation-only.
 - 08 не merged; PR 11 не открыт.
