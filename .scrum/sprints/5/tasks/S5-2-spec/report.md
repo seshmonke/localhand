@@ -21,8 +21,9 @@
   payments MODIFIED closed statuses, C5/C7 manual hold, C3 event,
   refund reconcile 60 s, disconnect 409, owner decisions открыты.
 - Код не менялся; `openspec/specs/`, state/board не трогались.
-- `openspec validate 11 --strict` valid; archive 08→11 проверяется
-  отдельно; links/prettier/check:public/diff-check — в handoff.
+- `openspec validate 11 --strict` valid; archive 08→11 **проверен** в
+  temp-копии: оба change архивируются, `validate --all --strict` 11/11;
+  links/prettier/check:public/diff-check — в handoff.
 
 ## Security re-review closure
 

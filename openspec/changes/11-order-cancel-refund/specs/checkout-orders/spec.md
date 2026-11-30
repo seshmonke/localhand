@@ -55,7 +55,7 @@
 - **THEN** `shippedAt`/`deliveredAt`/`canceledAt`/`refundRequestedAt`/
   `refundedAt` равны `null`; backfill не выполняется
 
-#### Scenario: Платёжный/refund-статус не подменяет заказ
+#### Scenario: Платёжный статус не подменяет заказ
 
 - **WHEN** платёж succeeded, refund pending/manual_review
 - **THEN** статус заказа остаётся `refund_pending`; платёжный и refund-

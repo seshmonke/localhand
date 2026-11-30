@@ -52,7 +52,9 @@
 - `openspec validate 08-order-lifecycle --strict` — valid.
 - `openspec validate --all --strict` — latest evidence.
 - links/prettier/check:public/diff-check — latest evidence.
-- Archive 08→11 — после merge 08, не раньше.
+- Archive 08→11 — проверен в temp-копии: 08 archive → 11 validate →
+  11 archive → `validate --all --strict` 11/11. В реальной ветке — после
+  merge 08, не раньше.
 - Код/тесты не запускались: code в change нет.
 
 ## Блокеры
