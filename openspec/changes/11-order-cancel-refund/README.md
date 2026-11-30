@@ -1,7 +1,7 @@
 # 11-order-cancel-refund
 
 Sprint 5, cancel/return/refund full/partial/compensation + digital по
-решению владельца 30.11.2026 (research 113). Tier T2: деньги, ЮKassa
+решению владельца 30.11.2026 (research 113/114). Tier T2: деньги, ЮKassa
 refunds, CDEK return/refusal, authz/audit/PII/legal review.
 
 - Proposal: [proposal.md](proposal.md)
@@ -18,7 +18,10 @@ refunds, CDEK return/refusal, authz/audit/PII/legal review.
 Код не входит в этот spec-PR: реализация — PR A–E после review.
 Auto — только безопасные состояния; всё, где товар передан/в пути/
 доставлен или платёж неопределён, — manual. Owner decisions: physical
-48/72 + reminders; digital 7d/pro-rata/1h/24h; refund T+0/3–10/10 +
-hold delivered+7; reverse payer/low-value; partial line-item +
-compensation 30%/1000; after-delivered 7/14. Lawyer review и manual
-guard — OPEN; research не юрконсультация.
+48/72 + reminders; digital 7d/pro-rata/1h/24h; refund T+0/3–10/10,
+refund со счёта продавца (платформа не держит деньги); reverse payer/
+low-value; partial line-item +
+compensation 30%/1000; after-delivered 7/14; manual delivery seller-
+managed с conditions (platform не перевозчик/не сторона, terms не ниже
+закона, ack, evidence, dispute). Lawyer review и delay-guard — OPEN;
+research не юрконсультация.

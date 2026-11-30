@@ -76,7 +76,7 @@ recovery-перехода `canceled→refund_pending` по позднему capt
 
 - **WHEN** покупатель отменяет свой `paid` заказ без отправления или
   manual-трека
-- **THEN** система создаёт дело `requested` и refund hold, не запускает
+- **THEN** система создаёт дело `requested` и refund deferred, не запускает
   refund до подтверждения продавца «не отправлял» или возврата
 
 #### Scenario: Заказ уже в пути
@@ -169,7 +169,7 @@ recovery-перехода `canceled→refund_pending` по позднему capt
 
 - **WHEN** покупатель отменяет `paid` заказ с delivery `quoted` или
   manual без `trackNumber`
-- **THEN** auto-cancel/refund запрещены; создаётся refund hold до
+- **THEN** auto-cancel/refund запрещены; создаётся refund deferred до
   подтверждения продавца «не отправлял» или возврата
 
 #### Scenario: Seller cancel paid без отправления
@@ -289,6 +289,14 @@ recovery-перехода `canceled→refund_pending` по позднему capt
 
 - **WHEN** сумма всех succeeded refunds равна captured amount
 - **THEN** заказ получает `refunded`, refund/order события сохранены
+
+#### Scenario: Auto-refund недоступен
+
+- **WHEN** provider refund API/скоупы недоступны или seller account не
+  active
+- **THEN** auto-refund не запускается; seller/ops делает refund в
+  кабинете ЮKassa, платформа отслеживает; статус `refund_pending`/
+  `manual_review`, не «удержали»
 
 #### Scenario: Refund не удался
 
@@ -436,11 +444,12 @@ recovery-перехода `canceled→refund_pending` по позднему capt
 - **THEN** инструкция T+0, провайдер 3–10 раб. дней, юр. потолок 10
   дней; UI показывает оба срока
 
-#### Scenario: Hold выплаты
+#### Scenario: Источник refund
 
-- **WHEN** заказ delivered
-- **THEN** выплата продавцу не раньше `delivered + 7`; refund не из
-  средств платформы
+- **WHEN** refund одобрен/инициирован
+- **THEN** деньги возвращаются со счёта продавца (API по токену или
+  кабинет ЮKassa); платформа не держит/не эскроу; недостаток средств/
+  ошибка → `refund_pending`/`manual_review`
 
 #### Scenario: Срок не обещан
 
@@ -574,7 +583,54 @@ recovery-перехода `canceled→refund_pending` по позднему capt
 
 - **WHEN** покупатель отказывается платить обратную доставку при
   «передумал»
-- **THEN** return hold/manual; refund не автоматический
+- **THEN** return manual/deferred; refund не автоматический
+
+### Requirement: Manual delivery returns
+
+Система SHALL применять к manual/seller-managed доставке условия
+продавца не ниже закона: 7 дней/3 месяца/10 дней; продавец — сторона и
+организатор, платформа не перевозчик/не сторона; evidence/dispute; без
+blanket disclaimer.
+
+#### Scenario: Роль и условия
+
+- **WHEN** заказ использует manual/seller-managed delivery
+- **THEN** продавец — сторона/организатор, Local Hand не перевозчик/не
+  сторона, деньги напрямую; seller terms не ниже 7 дней/3 месяца/10
+  дней, можно лучше; blanket disclaimer и «возврат по решению
+  продавца» запрещены
+
+#### Scenario: Legal floor
+
+- **WHEN** покупатель возвращает товар после передачи
+- **THEN** 7 дней; без письменной памятки — 3 месяца; refund 10 дней;
+  брак/не тот товар/недостача — за счёт продавца
+
+#### Scenario: Manual evidence/ack
+
+- **WHEN** продавец отмечает manual отправку/доставку
+- **THEN** track+квитанция/фото/handover-код; buyer/seller
+  acknowledgments (version/hash/timestamp); без evidence — «сообщил»,
+  не «в пути/доставлено»; buyer confirm недоступен
+
+#### Scenario: Manual return
+
+- **WHEN** manual return одобрен
+- **THEN** seller terms + law floor; reverse cost cause-based (seller
+  fault — seller, buyer changed mind — buyer); refund после returned/
+  evidence
+
+#### Scenario: Dispute/escalation
+
+- **WHEN** not_received/not_as_described/damaged/defect
+- **THEN** dispute case, seller reply 3 дня, платформа медиатор/evidence,
+  не гарант возврата из своих средств; escalation/ограничение seller
+
+#### Scenario: Legal package
+
+- **WHEN** manual delivery/refund идёт в live
+- **THEN** safe wording, 54-ФЗ чек, 290-ФЗ/289-ФЗ, 152-ФЗ проверены
+  юристом; research не выдаётся за юрконсультацию
 
 ### Requirement: Выключенный контур
 

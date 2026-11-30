@@ -9,7 +9,8 @@
 > [spec](../../../../../openspec/changes/11-order-cancel-refund/specs/order-cancel-refund/spec.md) ·
 > [tasks](../../../../../openspec/changes/11-order-cancel-refund/tasks.md) ·
 > [threat model](../../../../../docs/quality/threat-model.md) ·
-> [research](../../../../reviews/113-cancel-refund-research.md)
+> [research 113](../../../../reviews/113-cancel-refund-research.md) ·
+> [research 114](../../../../reviews/114-manual-delivery-research.md)
 
 ## Состояние
 
@@ -24,16 +25,17 @@
 1. Сначала merge `task/08-order-lifecycle` (#112), archive 08.
 2. Ребейз/merge `task/11-order-cancel-refund` на main с 08; проверить
    archive 08→11 (checkout/payments MODIFIED).
-3. Owner decisions research 113 внесены (SLA 48/72, digital 7d/pro-rata,
-   refund T+0/3–10/10, reverse payer, partial, after-delivered 7/14).
-   Lawyer review 0.6 OPEN; manual guard 0.7 OPEN.
+3. Owner decisions research 113/114 внесены (SLA 48/72, digital 7d/
+   pro-rata, refund T+0/3–10/10, reverse payer, partial, after-delivered
+   7/14, manual seller-managed conditions). Lawyer review 0.6 OPEN;
+   manual delay-guard 0.7 OPEN.
 4. Реализация 11 PR A–E. Feature flag `ORDER_CANCEL_REFUND_ENABLED=false`
    по умолчанию; включать после preview smoke/owner/lawyer review.
 5. PR 11 открывать только после merge 08; не смешивать с #112.
 
 ## 11 — фокус
 
-- Buyer `paid` без delivery/manual-трека — **MANUAL/refund hold**, не
+- Buyer `paid` без delivery/manual-трека — **MANUAL/refund deferred**, не
   auto; seller cancel — auto; CDEK `created` + delete success — auto;
   in transit/delivered/manual track — manual.
 - Payments MODIFIED: `isOrderClosedForPayment` для `paid|shipped|
@@ -42,12 +44,16 @@
 - C3: `payment_pending→canceled` напрямую, без `new`; events совпадают.
 - Refund reconcile 60 s; one active; full/partial/compensation line-item
   ledger/cap; YooKassa scopes/idempotence; disconnect 409/token kept;
-  T+0/3–10/10; hold delivered+7; 54-ФЗ receipt.
+  T+0/3–10/10; refund со счёта продавца; 54-ФЗ receipt.
+- Money: Local Hand не держит/не эскроу; API по токену или кабинет
+  ЮKassa; insufficient funds/error → pending/manual, не «удержали».
 - SLA physical 48/72 + reminders 24/48/66; digital 1h/24h; after-
   delivered 7/14; reverse payer/low-value; digital 7d/pro-rata/2y.
 - CDEK delete/refusal/clientReturn; `returning|returned`;
-  `ReturnShipment` track/cost/payer/returnless; manual self-attestation
-  явно.
+  `ReturnShipment` track/cost/payer/returnless.
+- Manual delivery: seller-managed, platform не перевозчик/не сторона,
+  terms не ниже 7d/3mo/10d, buyer/seller ack, track+evidence, dispute;
+  delay-guard OPEN; не self-attestation-only.
 - Digital `items.kind`/access revoke/license end; `return_window_days`;
   partial badge/refundedKopecks; lawyer review.
 - A11y/disabled/history; `429` не меняет state; rate limit user.id,
@@ -68,5 +74,6 @@
 ## Блокеры
 
 - Lawyer review 0.6 OPEN; research не юрконсультация.
-- Manual guard 0.7 OPEN; не выдавать self-attestation за митигацию.
+- Manual delivery accepted with conditions; delay-guard 0.7 OPEN; не
+  выдавать self-attestation за митигацию.
 - 08 не merged; PR 11 не открыт.

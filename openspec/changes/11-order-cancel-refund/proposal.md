@@ -7,7 +7,8 @@
 кабинете ЮKassa. Владелец 30.11.2026 решил закрыть cancel/refund в MVP:
 физические и цифровые товары, partial refunds, SLA 48/72 ч,
 after-delivered 7 дней (14 — seller option), правила обратной логистики.
-Research: `.scrum/reviews/113-cancel-refund-research.md`; это не
+Research: `.scrum/reviews/113-cancel-refund-research.md`,
+`.scrum/reviews/114-manual-delivery-research.md`; это не
 юридическая консультация, до кода нужен lawyer review.
 
 Tier: **T2** — деньги, внешние провайдеры (ЮKassa refunds, CDEK
@@ -32,8 +33,10 @@ Change `11` идёт **после** `08-order-lifecycle`: расширяет е�
   при невыдаче 1 ч (авто) / 24 ч (ручная выдача).
 - ЮKassa refunds (sandbox): full и partial/compensation, ledger/line
   items, `Idempotency-Key`, один активный refund, retry/reconcile;
-  refund-инструкция T+0, провайдер 3–10 раб. дней, юр. потолок 10 дней;
-  выплату продавцу держать до `delivered + 7`.
+  refund-инструкция T+0, провайдер 3–10 раб. дней, юр. потолок 10 дней.
+  Local Hand не держит деньги: refund со счёта продавца через API по
+  токену или кабинет ЮKassa; недостаток средств/ошибка → pending/manual,
+  не «удержали».
 - Partial: line-item + quantity; сумма ≤ captured; компенсация без
   возврата ≤30% и ≤1000 ₽; 54-ФЗ чек на фактическую сумму.
 - Digital: 7 дней на надлежащий цифровой продукт, подписка pro-rata,
@@ -46,7 +49,11 @@ Change `11` идёт **после** `08-order-lifecycle`: расширяет е�
   условия товарного вида, памятка о возврате (иначе 3 месяца).
 - CDEK: удаление отправления до движения, отказ/возврат в пути,
   клиентский возврат после `DELIVERED`; статусы доставки `returning` и
-  `returned`; manual-доставка — возврат подтверждает продавец.
+  `returned`.
+- Manual delivery: seller-managed, платформа не перевозчик/не сторона,
+  деньги напрямую, seller terms не ниже 7d/3mo/10d, buyer/seller ack,
+  track+evidence, reverse cause-based, dispute; safe wording/legal
+  package, no blanket disclaimer.
 - API: buyer cancel/return request, seller cancel/decision/received,
   чтение дела/истории; публичной ручки «сделать refund» нет.
 - UI: отмена/возврат, причина, статус дела/денег, трек/стоимость
@@ -101,7 +108,8 @@ Change `11` идёт **после** `08-order-lifecycle`: расширяет е�
 - Chargebacks/споры с банком, 54-ФЗ/ККТ автоматизация, налоговые
   регистры, юридические претензии — lawyer review до кода.
 - Деньги на счёте платформы, эскроу, автоматические выплаты продавцу;
-  hold `delivered + 7` — требование к выплатам, не реализация выплат.
+  платформа не держит средства и не может удерживать payout. Refund —
+  со счёта продавца, не из средств платформы.
 - Новые перевозчики, Ozon, door delivery.
 - Платформенный admin-UI: manual review — ops-runbook/SQL, seller UI
   только для своего магазина.
@@ -127,7 +135,8 @@ e2e; lawyer review закрыт до live.
 
 ## References
 
-- Owner decision 30.11.2026 + `.scrum/reviews/113-cancel-refund-research.md`
+- Owner decision 30.11.2026 + `.scrum/reviews/113-cancel-refund-research.md`,
+  `.scrum/reviews/114-manual-delivery-research.md`
   (research, не юрконсультация; lawyer review до кода).
 - `openspec/changes/08-order-lifecycle/`,
   `openspec/specs/checkout-orders/spec.md`,

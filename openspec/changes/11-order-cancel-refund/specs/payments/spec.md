@@ -147,11 +147,12 @@ lifecycle/cancel/refund меняют статус по своим правила
   платежу
 - **THEN** система возвращает 409 и не вызывает провайдера
 
-#### Scenario: Refund timing/hold
+#### Scenario: Refund timing/source
 
 - **WHEN** refund создан после approve/safe cancel
 - **THEN** инструкция T+0, провайдер 3–10 раб. дней, юр. потолок 10
-  дней; выплата продавцу не раньше `delivered + 7`
+  дней; деньги со счёта продавца (API по токену или кабинет ЮKassa);
+  платформа не держит/не эскроу; недостаток средств → manual
 
 #### Scenario: 54-ФЗ чек
 
@@ -177,6 +178,14 @@ lifecycle/cancel/refund меняют статус по своим правила
 - **WHEN** платёжный аккаунт disabled/superseded/токен недоступен
 - **THEN** refund уходит в `manual_review`, деньги не теряются, новый
   refund блокируется
+
+#### Scenario: Auto-refund недоступен
+
+- **WHEN** provider refund API/скоупы недоступны или seller account не
+  active
+- **THEN** auto-refund не запускается; seller/ops делает refund в
+  кабинете ЮKassa, платформа отслеживает; статус `refund_pending`/
+  `manual_review`, не «удержали»
 
 ### Requirement: Вебхук и reconcile возврата
 

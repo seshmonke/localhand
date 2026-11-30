@@ -373,7 +373,7 @@ refunds, CDEK return/refusal, authz, PII). Tier T2. Код не написан:
 | R2 | Replay/дубли cancel/refund | Повтор, потерянный ответ, гонка | `order:{id}` lock; один active case partial unique; один active refund partial unique; `Idempotency-Key` + provider idempotency; duplicate webhook no-op; event `RETURNING`/abort | Сбой БД/ops; инвариант-тесты |
 | R3 | Refund abuse full/partial/compensation | Buyer требует refund без возврата; seller self-attestation; повторные/частичные claims | Auto только safe/после `returned`; manual review in-transit/delivered/lost/damaged; partial line-item/ledger cap; compensation ≤30%/1000 ₽ + фото; audit; one active; evidence/ops | Спор/подделка manual-трека; owner guard |
 | R4 | Status confusion | `refunded→refund_pending`, `canceled→paid`, auto/manual mismatch | Серверные state machines; enum + `::text` checks; 409; refund только по `succeeded`; `refunded` терминален; exhaustive contracts | Ошибка guard — property/DB-тесты |
-| R5 | Auto-cancel false positive/refund abuse | Товар уже передан/упакован, CDEK delete не удался | Auto только `new` без платежа, `payment_pending` terminal, **seller**-initiated `paid` без передачи, CDEK `created` + delete success; **buyer** `paid` без delivery/manual-трека → MANUAL/refund hold до seller/return; delete 409/5xx → no refund | Продавец уже упаковал/сдал; refund/ops |
+| R5 | Auto-cancel false positive/refund abuse | Товар уже передан/упакован, CDEK delete не удался | Auto только `new` без платежа, `payment_pending` terminal, **seller**-initiated `paid` без передачи, CDEK `created` + delete success; **buyer** `paid` без delivery/manual-трека → MANUAL/refund deferred до seller/return; delete 409/5xx → no refund | Продавец уже упаковал/сдал; refund/ops |
 | R6 | Manual self-attestation delivered/returned | Произвольный manual track, seller confirm | Manual seller confirm требует track; это self-attestation, **не** fraud-митигация; buyer confirm недоступен (08 L4b); dispute/return/refund case; owner guard | Ложное delivered/returned; компенсация 11/manual |
 | R7 | Payment/refund race, double refund | Cancel vs create/webhook, two refunds | Один order-lock; cancel читает payment под lock; late capture → `canceled→refund_pending`; one active refund; duplicate webhook no-op | Провайдерский retry; reconcile |
 | R8 | Provider spoof/mismatch | Поддельный refund webhook, чужая сумма/id | Тело — подсказка; `GET /v3/refunds/{id}`; unknown → 503; сумма/currency/payment match; no-store; rate limit | DoS публичного URL; in-memory limiter |
@@ -387,6 +387,9 @@ refunds, CDEK return/refusal, authz, PII). Tier T2. Код не написан:
 | R16 | After-delivered return abuse | Возврат после использования/окна | Default 7 дней, 14 seller option, 30 нет; условия товарного вида; памятка (иначе 3 месяца); buyer cost/risk; manual approve | Спор «использован/нет»; ops/legal |
 | R17 | Digital access/refund abuse | Скачал и требует refund; не отозвали доступ; подписка pro-rata | 7 дней/подписка pro-rata/дефект 2 года; access revoke/license end; no «non-returnable» label; logs granted/revoked; lawyer review | Копирование/невозврат доступа; технически сложно |
 | R18 | Partial/compensation + 54-ФЗ | Произвольная сумма, повторные compensation, чек не пробит | Line-item/qty, ledger cap, compensation ≤30%/1000 ₽ + фото, one active, fiscal_receipt_id; lawyer/accountant | Ошибка чека/учёта; legal |
+| R19 | Manual delivery terms/disclaimer/evidence | Seller ухудшает права, blanket disclaimer, «под контролем», buyer ack pre-checked, seller word only | Seller-managed conditions: platform не перевозчик/не сторона, terms не ниже 7d/3mo/10d, safe wording, separate ack version/hash/timestamp, track+evidence, dispute; no blanket | Подделка evidence/terms; lawyer review |
+| R20 | 290-ФЗ/289-ФЗ/54-ФЗ/152-ФЗ | Direct pay/комиссия/ранжирование, ПДн продавцу, чек, агрегатор | Legal package: safe wording, separate consent/минимизация, fiscal receipt, lawyer review; не выдавать research за юрконсультацию | Юр. квалификация/договор; owner/legal |
+| R21 | Ложное впечатление escrow/гарантии refund | UI/оферта обещает «держим деньги/вернём» | Local Hand не держит/не эскроу; refund со счёта продавца через API/кабинет; insufficient funds → manual; safe wording/оферта; 54-ФЗ/290-ФЗ | Недопонимание/претензии; lawyer review |
 
 ### Security review #112 — как закрыто
 
@@ -419,11 +422,11 @@ refunds, CDEK return/refusal, authz, PII). Tier T2. Код не написан:
 - `apps/api/src/orders/order-cancel-refund.state.test.ts`: order/case/
   refund state machines, auto/manual matrix, SLA timers.
 - `apps/api/src/orders/order-cancel-refund.db.test.ts`: cancel/return
-  auto/manual, C5/C7 hold, 48/72/reminders, authz 404, case decision/
+  auto/manual, C5/C7 deferred, 48/72/reminders, authz 404, case decision/
   received, race, events, no-store, rate limit, self-purchase.
 - `apps/api/src/payments/refunds.db.test.ts`: full/partial/compensation,
-  ledger cap, idempotency, 5xx/4xx/canceled, webhook/reconcile, 54-ФЗ,
-  hold, provider mismatch, manual review.
+  ledger cap, idempotency, 5xx/4xx/canceled, webhook/reconcile, 54-ФЗ, refund source/insufficient
+  funds, provider mismatch, manual review.
 - `apps/api/src/delivery/returns.db.test.ts`: delete/refusal/
   clientReturn, returning/returned, return cost/payer/returnless,
   webhook replay, manual return.
@@ -452,7 +455,8 @@ refunds, CDEK return/refusal, authz, PII). Tier T2. Код не написан:
   configurable.
 - Reverse: seller fault/defect — seller; buyer changed mind — buyer;
   low-value ≤500 — returnless; owner decision, legal review.
-- Refund T+0, provider 3–10, legal 10; hold delivered+7 — owner; UI
+- Refund T+0, provider 3–10, legal 10; деньги со счёта продавца,
+  платформа не держит/не эскроу; insufficient funds → manual; UI
   показывает сроки, не гарантирует дату.
 - Partial/compensation — allowed line-item/qty; ≤30%/1000; 54-ФЗ
   lawyer/accountant review.

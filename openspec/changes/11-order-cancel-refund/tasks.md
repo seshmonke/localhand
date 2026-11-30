@@ -17,17 +17,19 @@ E tests/e2e/threat.
       partial/compensation ledger, one active, idempotency, auto/manual
       matrix.
 - [x] 0.4 Security re-review #112 P1/P2/P3: split 08/11, checkout
-      MODIFIED 8 статусов, payments MODIFIED closed, PG18, C5/C7 hold,
-      C3 event, reconcile, a11y, rate/FK/self-purchase.
-- [x] 0.5 Owner decisions 30.11 research 113: physical 48/72 +
+      MODIFIED 8 статусов, payments MODIFIED closed, PG18, C5/C7
+      refund deferred, C3 event, reconcile, a11y, rate/FK/self-purchase.
+- [x] 0.5 Owner decisions 30.11 research 113/114: physical 48/72 +
       reminders; digital 7d/pro-rata/1h/24h; refund T+0/3–10/10 +
-      hold delivered+7; reverse payer/low-value; partial line-item/
-      compensation 30%/1000; after-delivered 7/14; no 30.
+      refund со счёта продавца; reverse payer/low-value; partial line-item/
+      compensation 30%/1000; after-delivered 7/14; manual delivery
+      seller-managed с conditions (role/terms/ack/evidence/dispute).
 - [ ] 0.6 Lawyer review OPEN (research не юрконсультация): Декрет №6,
       ПП №657/№55, 7 дней, подписка/376-ФЗ, partial/54-ФЗ, 290-ФЗ,
       after-delivered 7/14.
-- [ ] 0.7 Manual seller deliver guard OPEN (delay/evidence) —
-      self-attestation + compensation, не fraud-митигация.
+- [ ] 0.7 Manual delivery delay-guard OPEN; model accepted with
+      conditions (seller-managed/terms/ack/evidence/dispute), не
+      self-attestation-only.
 - [ ] 0.8 `08` archived; `order_status_events`/`shipped_at`/`delivered_at`
       доступны для расширения.
 
@@ -50,7 +52,8 @@ E tests/e2e/threat.
       Recreate 08 `orders_lifecycle_timestamps_check` с 8 статусами.
 - [ ] A3 Shared contracts: `OrderStatus` (8), `OrderSummary` timestamps,
       `OrderCase`, `OrderCaseEvent`, `Refund`, `RefundEvent`,
-      `ReturnShipment` (track/cost/status), причины, статусы, ошибки,
+      `ReturnShipment` (track/cost/status), manual evidence/
+      acknowledgments/terms version, причины, статусы, ошибки,
       `isOrderClosedForPayment`; exhaustive `Record`/contract-тесты.
 - [ ] A3a Partial/compensation ledger: `refund_line_items`,
       `kind full|partial|compensation`, cumulative ≤ captured, one
@@ -77,7 +80,7 @@ E tests/e2e/threat.
       authz, 409/429/no-store.
 - [ ] B2 `POST /orders/:id/cancel` buyer: scoped authz → order-lock
       `order:{id}` → `FOR UPDATE` → auto только `new`/`payment_pending`
-      без capture; `paid` без shipment/manual → case + refund hold;
+      без capture; `paid` без shipment/manual → case + refund deferred;
       duplicate 200.
 - [ ] B3 `POST /seller/orders/:id/cancel` seller: only own shop; seller
       paid без передачи → auto refund; shipped/delivered → 409
@@ -108,11 +111,13 @@ E tests/e2e/threat.
       `checkout:refunds_create/get`, sandbox/test; full/partial/
       compensation, Idempotence-Key, one active; provider id/status/
       cancellation; missing scope → manual, no duplicate.
-- [ ] C3 Refund service: trigger after safe cancel/returned; payment
-      account version/token; `order_closed_for_payment` gate;
-      pending/succeeded/canceled/failed/manual; ledger cap; hold
-      delivered+7; failure retry; account disconnect 409/token kept;
-      caseId/kind metadata; fiscal receipt.
+- [ ] C3 Refund service: trigger after safe cancel/returned; auto
+      only if provider API/scopes + seller account active; else manual
+      cabinet; payment account version/token; `order_closed_for_payment` gate;
+      pending/succeeded/canceled/failed/manual; ledger cap; refund со
+      счёта продавца (API или кабинет), insufficient -> manual; failure
+      retry; account disconnect 409/token kept; caseId/kind metadata;
+      fiscal receipt.
 - [ ] C4 Refund webhook/reconcile: `refund.succeeded`, verify GET,
       unknown 503, replay 200, provider error 502, 60 s/3 fail/15 min
       manual review.
@@ -121,9 +126,10 @@ E tests/e2e/threat.
       availability/tariff, provider errors 502/manual, no duplicate.
 - [ ] C6 Delivery webhook mapping for `NOT_DELIVERED`/`RETURNED`/
       `is_return`; raw code; replay no-op.
-- [ ] C7 Manual delivery return: seller carrier/track/cost/received; no
-      buyer confirm; refund after received; self-attestation explicit;
-      owner guard (delay/evidence) не выдаётся за решённый.
+- [ ] C7 Manual delivery return: seller terms не ниже 7d/3mo/10d,
+      carrier/track/cost/payer/evidence/received; no buyer confirm;
+      refund after received; dispute/escalation; delay-guard OPEN, не
+      self-attestation-only.
 - [ ] C8 `pnpm verify`; PR C evidence; provider fixture review.
 
 ## D. UI (PR D)
@@ -132,11 +138,12 @@ E tests/e2e/threat.
       disabled actions, history semantics.
 - [ ] D2 Buyer `/orders/:id`: cancel/return button по state/policy,
       reason select, confirmation, case/refund/partial/digital/after-
-      delivered card, return cost/payer, no promise date, 401/404/409,
-      `aria-live`.
+      delivered/manual card, return cost/payer, safe wording, buyer
+      acknowledgment, no promise date, 401/404/409, `aria-live`.
 - [ ] D3 Seller `/admin/orders/:id`: cancel safe states, approve/reject
       return, confirm manual received, return track/cost/payer/
-      returnless, partial/compensation, refund read-only.
+      returnless, partial/compensation, manual terms/ack/evidence,
+      refund read-only.
 - [ ] D4 Lists/payment/delivery cards: статусы
       `canceled|refund_pending|refunded`, partial badge/refundedKopecks,
       case badge, refund badge separate from payment.
@@ -152,26 +159,30 @@ E tests/e2e/threat.
 
 - [ ] E1 Property: order/case/refund monotonic; partial/compensation
       ledger/cap/line items; one active; replay no-op; auto only safe;
-      C5/C7 manual hold; digital pro-rata/revoke; no double refund; 429
+      C5/C7 refund deferred; digital pro-rata/revoke; no double refund; 429
       state unchanged.
 - [ ] E2 DB-concurrency: cancel vs payment create; two cancel; two
       refund; payment webhook vs cancel/refund; late capture; deadlock.
-- [ ] E3 API/DB e2e: 48/72/reminders; buyer hold → seller confirm;
+- [ ] E3 API/DB e2e: 48/72/reminders; buyer refund deferred → seller confirm;
       seller auto; CDEK delete/refusal/clientReturn; manual return;
       lost/damaged; partial/compensation/54-ФЗ; digital 7d/pro-rata/
       revoke; after-delivered 7/14; refund failure/retry; duplicate
       webhook; closed-order payment 409.
-- [ ] E4 Abuse: buyer refund abuse C5/C7 (paid without delivery/manual),
-      false manual delivered/returned, arbitrary track, refund after
-      delivered, self-purchase, IDOR, replay; evidence/e2e.
+- [ ] E4 Abuse: buyer refund abuse C5/C7, false manual delivered/
+      returned, arbitrary track/evidence, terms below law, blanket
+      disclaimer, refund after delivered, self-purchase, IDOR, replay;
+      dispute/escalation; evidence/e2e.
 - [ ] E5 Browser e2e + axe: buyer cancel, seller approve, return,
       refund states, 409/404/401, disabled actions, 320/1440 light/dark;
       preview LCP < 2500 ms.
 - [ ] E6 Threat model evidence: IDOR, replay, refund abuse, status
-      confusion, manual self-attestation, PII; links to tests.
+      confusion, manual seller-managed/evidence/terms/ack/dispute, PII;
+      links to tests.
 - [ ] E7 ADR 0009 (если нужен; 0008 — lifecycle 08) или без ADR,
-      runbooks, integration docs (YooKassa refunds, CDEK refusal/
-      clientReturn), OpenSpec archive + `validate --all --strict`.
+      runbooks, legal package safe wording (manual delivery, 290-ФЗ/
+      289-ФЗ, 54-ФЗ, 152-ФЗ), integration docs (YooKassa refunds, CDEK
+      refusal/clientReturn), OpenSpec archive + `validate --all
+      --strict`.
 - [ ] E8 Lawyer review закрыт (Декрет №6, ПП №657/№55, partial/54-ФЗ,
       290-ФЗ, after-delivered, digital); owner manual guard; preview
       smoke; после merge — повторный `pnpm verify`.

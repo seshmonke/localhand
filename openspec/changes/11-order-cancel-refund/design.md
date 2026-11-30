@@ -11,10 +11,13 @@
   `order_status_events`, `orders.shipped_at/delivered_at`, статусы
   `paid/shipped/delivered`. `08` архивируется первым; `11` расширяет
   таблицы/события, но не переписывает lifecycle-поведение.
-- Деньги идут продавцу через ЮKassa OAuth; платформа не держит средства.
-  Refund создаётся от имени магазина через `POST /v3/refunds`
-  (`checkout:refunds_create/get`), сумма — полная сумма платежа.
-  Источник: `docs/stack/integrations/yookassa.md`,
+- Деньги идут продавцу через ЮKassa OAuth hosted page; платформа не
+  держит средства, не эскроу и не владелец денег. Refund создаётся от
+  имени магазина через `POST /v3/refunds`
+  (`checkout:refunds_create/get`) со счёта продавца, full/partial/
+  compensation; если API/скоупы недоступны — seller/ops в кабинете
+  ЮKassa, платформа отслеживает. Источник:
+  `docs/stack/integrations/yookassa.md`,
   `yookassa.ru/developers/payment-acceptance/after-the-payment/refunds`.
 - CDEK v2: `DELETE /v2/orders/{uuid}` до движения,
   `POST /v2/orders/{uuid}/refusal` — отказ с возвратом,
@@ -138,10 +141,10 @@ Delivery additions:
 | C2  | `payment_pending`, платёж `pending`                     | cancel/timeout                  | **MANUAL**              | не меняется                                                       | нет до reconcile           | нет                                                | reconcile 60 s; manual review                         |
 | C3  | `payment_pending`, платёж `canceled/failed`, active нет | cancel/timeout                  | **AUTO**                | `payment_pending→canceled` (без `new`)                            | нет                        | нет                                                | после reconcile                                       |
 | C4  | `new/payment_pending`, поздний capture после cancel     | payment webhook                 | **AUTO recovery**       | `canceled→refund_pending`                                         | full refund                | нет                                                | один refund                                           |
-| C5  | `paid`, нет delivery/`quoted`                           | **buyer** cancel                | **MANUAL/hold**         | `paid`; `refund_pending` только после seller «не отправлял»/return | refund hold                | нет                                                | paid-not-shipped SLA — owner                          |
+| C5  | `paid`, нет delivery/`quoted`                           | **buyer** cancel                | **MANUAL/deferred**         | `paid`; `refund_pending` только после seller «не отправлял»/return | refund deferred                | нет                                                | paid-not-shipped SLA — owner                          |
 | C5s | `paid`, нет delivery/`quoted`                           | **seller** cancel               | **AUTO**                | `paid→refund_pending`                                             | full auto refund           | нет                                                | seller — confirmer; SLA owner                         |
 | C6  | `paid`, CDEK `created`, движения нет                    | cancel/timeout                  | **AUTO attempt**        | `paid→refund_pending` после delete                                | full auto refund           | `DELETE /v2/orders/{uuid}`; 409/5xx → MANUAL       | timeout 10 s                                          |
-| C7  | `paid`, manual без `trackNumber`                        | **buyer** cancel                | **MANUAL/hold**         | `paid`; refund_pending после seller «не отправлял»/return          | refund hold                | нет                                                | paid-not-shipped SLA — owner                          |
+| C7  | `paid`, manual без `trackNumber`                        | **buyer** cancel                | **MANUAL/deferred**         | `paid`; refund_pending после seller «не отправлял»/return          | refund deferred                | нет                                                | paid-not-shipped SLA — owner                          |
 | C7s | `paid`, manual без `trackNumber`                        | **seller** cancel               | **AUTO**                | `paid→refund_pending`                                             | full auto refund           | нет                                                | seller — confirmer                                    |
 | C8  | `paid`, manual с track / seller ship                    | cancel                          | **MANUAL**              | не меняется до решения                                            | нет до возврата            | seller подтверждает, что не передал/принял возврат | SLA — owner                                           |
 | C9  | `shipped`, CDEK `created/in_transit`                    | cancel/refusal                  | **MANUAL**              | `shipped→refund_pending` после approve                            | refund после `returned`    | CDEK refusal; delete только `created`              | reverse payer — owner                                 |
@@ -168,7 +171,7 @@ Delivery additions:
 - AUTO только: `new` без платежа, `payment_pending` с terminal payment,
   seller-инициированный `paid` без передачи, CDEK `created` + успешный
   delete. **Buyer** cancel `paid` без delivery/manual-трека — MANUAL/
-  refund hold до подтверждения продавца/возврата (C5/C7); seller cancel
+  refund deferred до подтверждения продавца/возврата (C5/C7); seller cancel
   — AUTO (C5s/C7s), потому что продавец сам подтверждает.
 - `shipped`/`delivered`/manual track/`manual_review` — MANUAL.
 - AUTO refund до возврата товара запрещён для `shipped`/`delivered`:
@@ -200,15 +203,19 @@ Delivery additions:
   рейтинг; эквайринговая комиссия на возврат — расход продавца
   (оферта).
 
-### Refund timing и hold выплат
+### Refund timing и источник денег
 
 - Refund-инструкция ЮKassa — **T+0** после approve/safe cancel; статус
   `refund_pending` до `succeeded`.
 - Провайдер — **3–10 рабочих дней**; юридический потолок — **10 дней**;
   UI показывает оба срока, без ложного обещания даты.
-- Выплату продавцу держать до **`delivered + 7`** (или return window +
-  3); если ЮKassa выплачивает автоматически — оферта/согласие продавца
-  на debit/refund; платформа не платит из своих средств.
+- **Local Hand не держит деньги:** покупатель платит на hosted-странице
+  продавца, деньги зачисляются продавцу; платформа хранит только
+  токен/метаданные (ADR 0004). Refund идёт со счёта продавца:
+  1) платформа инициирует `POST /v3/refunds` по OAuth-токену продавца,
+  если партнёрская схема/скоупы позволяют; 2) seller/ops делает refund
+  в кабинете ЮKassa, платформа отслеживает статус. Недостаток средств/
+  ошибка провайдера → `refund_pending`/`manual_review`, не «удержали».
 - 54-ФЗ: каждый refund — чек «возврат прихода» на фактическую сумму,
   `fiscal_receipt_id`; partial — объект `receipt`; самозанятый —
   отмена в «Мой налог». Бухгалтер/юрист, не продукт.
@@ -280,6 +287,35 @@ Delivery additions:
 - Owner decision: **да, по правилам**; lawyer review 7 vs 14 и бремя
   доказывания.
 
+### Manual delivery (seller-managed)
+
+- Термин: внутренний `delivery_mode=seller_managed`, UI «Доставка
+  продавцом», не «manual». Продавец — сторона/организатор, Local Hand —
+  не перевозчик и не сторона договора доставки; деньги идут напрямую
+  продавцу.
+- Seller terms не ниже закона: 7 дней после передачи, 3 месяца без
+  письменной памятки, refund 10 дней, брак/не тот товар/недостача — за
+  счёт продавца; можно улучшать, нельзя ухудшать. Blanket disclaimer,
+  «возврат по решению продавца», «под контролем/гарантия возврата» —
+  запрещены.
+- Seller fields: срок отправки, перевозчик, стоимость, трек, регион,
+  return policy/памятка. Платформа генерирует printable memo; seller
+  вкладывает.
+- Buyer acknowledgment (3 непредзаполненных чекбокса): seller —
+  сторона/организатор; условия прочитаны; согласие на передачу имени/
+  телефона/адреса продавцу. Seller acknowledgment: данные, срок,
+  памятка, ПДн, ЗоЗПП. Версия/hash/timestamp.
+- Evidence: `seller_shipped` только с track/квитанцией/фото/handover;
+  без evidence — «Продавец сообщил об отправке», не «В пути»;
+  `delivered` — seller после shipped+evidence, buyer confirm
+  недоступен; expected date + 14 дней fallback/manual.
+- Dispute: not_received/not_as_described/damaged/defect; seller reply
+  3 дня; платформа медиатор/сбор evidence, не гарант возврата; при
+  недостатке средств/ошибке — `refund_pending`/`manual_review`; иначе
+  evidence-пакет/ограничение seller.
+- Legal: 54-ФЗ чек, 290-ФЗ/289-ФЗ, 152-ФЗ, 38-ФЗ; safe wording;
+  lawyer review. PII продавцу — отдельное основание/минимизация.
+
 ### API
 
 | Method | Path                                        | Actor                  | Body                 | Success                      | Errors              |
@@ -301,7 +337,7 @@ Delivery additions:
   принимается.
 - `cancel` для `new`/`payment_pending` без capture — `cancellation`;
   seller `paid` до передачи — `cancellation` + refund; buyer `paid` —
-  request + refund hold.
+  request + refund deferred.
 - Дубликат активного case — 200 с тем же case (idempotent); после
   `completed/rejected` — 409 `order_not_cancellable`/`invalid_case_transition`.
 - Seller decision только `requested`/`manual_review`; approve/reject
@@ -426,7 +462,11 @@ Delivery additions:
     `paid`/`shipped`/`delivered` + approved case, status не меняется;
   - amount ≤ captured, RUB; one active; line items/compensation checks;
   - payment's seller account version/token (even if superseded); account
-    disabled/revoked → `manual_review`, no retry loop.
+    disabled/revoked → `manual_review`, no retry loop;
+  - **auto-refund только если** provider refund API доступен и seller
+    account active; иначе seller/ops refund в кабинете ЮKassa, платформа
+    отслеживает статус. Недостаток средств/ошибка → pending/manual, не
+    «удержали».
   - `Idempotency-Key` stored; same key returns same refund; new key while
     active → 409 `refund_in_progress`; after succeeded → 409
     `refund_already_completed`.
@@ -527,6 +567,9 @@ Delivery additions:
 - Disabled actions: `aria-disabled` + `aria-describedby` visible hint;
   history `<ol>/<time>`; focus/contrast; axe 320/1440 light/dark;
   typography gate.
+- Оферта/UI: Local Hand не эскроу/не владелец денег; refund — от
+  продавца через API/кабинет; не обещать «гарантию возврата»; при
+  недостатке средств — manual, не «удержали».
 - Copy keys `order.status.canceled/refund_pending/refunded`,
   `order.cancel.*`, `order.return.*`, `order.refund.*`; Copywriter
   review не-автора, slop/motif.
@@ -560,7 +603,8 @@ Delivery additions:
 
 - Only manual refunds — rejected: owner wants auto max/safe.
 - Auto-cancel all paid — rejected: goods may be handed/return costs.
-- Platform-held money/escrow — rejected: v1 money to seller.
+- Platform-held money/escrow — rejected: деньги сразу у продавца;
+  платформа не может удерживать чужие средства.
 - Partial refunds — owner decision: line-item/qty + compensation; произ-
   вольная сумма и full-only отклонены; 54-ФЗ/lawyer review обязателен.
 - New return carrier — rejected: CDEK/manual seam first; Ozon later.
@@ -578,7 +622,8 @@ Delivery additions:
 - Reverse payer/cost, after-delivered 7/14, partial/compensation,
   digital 7d/pro-rata — owner decisions; legal review OPEN; no promise.
 - Refund provider failure/token revoked/account disabled — manual review;
-  seller/ops capacity; hold delivered+7.
+  seller/ops capacity; refund со счёта продавца; недостаток средств —
+  manual_review.
 - YooKassa refund limits (card 15 months, 3 years) — manual/offline.
 - 54-ФЗ receipts, digital/PP657/PP55/Decree 6, 290-ФЗ — lawyer review;
   P0 before real money.
@@ -590,7 +635,7 @@ Delivery additions:
 - Enum expansion/rollback with money states — feature flag + runbook;
   forward-fix preferred.
 
-## Owner decisions (30.11.2026, research 113)
+## Owner decisions (30.11.2026, research 113/114)
 
 Решено владельцем; не выдавать за юрконсультацию:
 
@@ -599,7 +644,7 @@ Delivery additions:
 2. Digital: доступ сразу; невыдача — auto 1 ч / manual 24 ч; 7 дней на
    надлежащий digital, подписка pro-rata, дефекты 2 года.
 3. Refund: инструкция T+0, провайдер 3–10 раб. дней, юр. потолок 10
-   дней; hold выплаты `delivered + 7`.
+   дней; refund со счёта продавца, платформа не держит деньги.
 4. Reverse: вина продавца/брак — продавец; передумал — покупатель
    (товар + первоначальная доставка минус фактическая обратная);
    low-value ≤500 ₽ — returnless.
@@ -607,7 +652,11 @@ Delivery additions:
    ≤30%/1000 ₽; ledger/checks; 54-ФЗ receipts.
 6. After delivered: default 7 дней, 14 — seller option, 30 нет;
    памятка (иначе 3 месяца), условия товарного вида.
-7. Manual seller deliver guard — owner OPEN (delay/evidence).
+7. Manual delivery (research 114): seller-managed принят с условиями —
+   seller сторона/организатор, платформа не перевозчик/не сторона,
+   деньги напрямую, terms не ниже закона, acknowledgments, evidence,
+   dispute; blanket disclaimer запрещён. Дополнительный delay-guard —
+   owner OPEN.
 
 ## Вопросы юристу (до кода)
 
@@ -624,3 +673,7 @@ Delivery additions:
    refund при сбое ЮKassa, платформа не плательщик.
 7. After-delivered: 7 vs 14, бремя доказывания, удержание обратной
    доставки, low-value, 152-ФЗ/149-ФЗ при digital return.
+8. Manual delivery: не становимся ли владельцем агрегатора/агентом при
+   direct pay/комиссии/ранжировании; 290-ФЗ/289-ФЗ; safe wording,
+   blanket disclaimer, 152-ФЗ передача адреса/телефона продавцу,
+   памятка/3 месяца, dispute/chargeback.
