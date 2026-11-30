@@ -4,29 +4,25 @@ import { OrderStatusEventsResponseSchema } from "@localhand/shared";
 import type { QueryResultRow } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_COOKIE_NAME } from "../auth/session.js";
-
 const testDatabaseUrl = process.env.DATABASE_URL_TEST;
 const describeWithDb = testDatabaseUrl ? describe : describe.skip;
 const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
-
 type AppModule = typeof import("../app.js");
 type DbClientModule = typeof import("../db/client.js");
 type TestApp = ReturnType<AppModule["buildApp"]>;
 type Session = { id: number; phone: string; cookie: string };
-
 let appModule!: AppModule;
 let app!: TestApp;
 let dbClient!: DbClientModule;
 let userSequence = 0;
-
 const objects = new Map<
   string,
   { contentType: string; sizeBytes: number; scanStatus: "pending" | "clean" | "infected" }
 >();
 const fakeStorage = {
-  async createUploadUrl(key: string, contentType: string) {
+  async createUploadUrl(key: string, contentType: string, sizeBytes: number) {
     return {
-      url: `https://s3.example/${key}?x-amz-sig=put&content-type=${encodeURIComponent(contentType)}`,
+      url: `https://s3.example/${key}?x-amz-sig=put&content-type=${encodeURIComponent(contentType)}&content-length=${sizeBytes}`,
       expiresAt: new Date(Date.now() + 600_000).toISOString(),
     };
   },
@@ -36,21 +32,20 @@ const fakeStorage = {
   async head(key: string) {
     return objects.get(key) ?? null;
   },
+  async delete(key: string) {
+    objects.delete(key);
+  },
 };
-
 function pool() {
   return dbClient.requirePool();
 }
-
 function nextPhone(): string {
   userSequence += 1;
   return `+7999${String(userSequence).padStart(7, "0")}`;
 }
-
 function cookieFor(id: number): string {
   return `${SESSION_COOKIE_NAME}=${app.jwt.sign({ sub: id })}`;
 }
-
 async function createUser(): Promise<Session> {
   const phone = nextPhone();
   const result = await pool().query<{ id: number }>(
@@ -60,9 +55,7 @@ async function createUser(): Promise<Session> {
   const id = result.rows[0]?.id as number;
   return { id, phone, cookie: cookieFor(id) };
 }
-
 type Seller = Session & { shopId: number };
-
 async function createSeller(): Promise<Seller> {
   const user = await createUser();
   const seller = await pool().query<{ id: number }>(
@@ -75,20 +68,16 @@ async function createSeller(): Promise<Seller> {
   );
   return { ...user, shopId: shop.rows[0]?.id as number };
 }
-
 type DeliveryFixture = { provider: string; status: string; trackNumber?: string | null };
-
 function manualDelivery(
   status = "manual",
   trackNumber: string | null = "TRACK-1",
 ): DeliveryFixture {
   return { provider: "manual", status, trackNumber };
 }
-
 function cdekDelivery(status: string, trackNumber: string | null = "CDEK-TRACK"): DeliveryFixture {
   return { provider: "cdek", status, trackNumber };
 }
-
 async function createOrder(
   buyer: Session,
   shopId: number,
@@ -135,31 +124,51 @@ async function createOrder(
   }
   return orderId;
 }
-
 const sha = "a".repeat(64);
-
-async function acknowledgeBuyer(buyer: Session, orderId: number, version = "v1") {
-  for (const scope of ["platform_role", "seller_terms", "pii_transfer"] as const) {
-    const body = {
-      scope,
-      termsVersion: version,
-      termsHash: sha,
-      acknowledged: true,
-    };
-    const response = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
-    expect(response.statusCode).toBe(200);
-    const replay = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
-    expect(replay.json()).toEqual(response.json());
+async function buildWithEvidence(
+  filesEnabled = true,
+  storage: typeof fakeStorage | null = fakeStorage,
+) {
+  const target = appModule.buildApp({
+    evidenceStorage: storage ?? undefined,
+    manualEvidenceFilesEnabled: filesEnabled,
+    reconcile: false,
+    deliveryReconcile: false,
+  });
+  await target.ready();
+  return target;
+}
+async function insertBuyerAcks(
+  buyer: Session,
+  orderId: number,
+  scopes = ["platform_role", "seller_terms", "pii_transfer"],
+  version = "v1",
+  hash = sha,
+) {
+  for (const scope of scopes) {
+    await pool().query(
+      `INSERT INTO order_terms_acknowledgments
+         (order_id, party, user_id, scope, terms_version, terms_hash)
+       VALUES ($1, 'buyer', $2, $3, $4, $5)`,
+      [orderId, buyer.id, scope, version, hash],
+    );
   }
 }
-
+async function insertEvidence(orderId: number, storageKey: string, type = "receipt") {
+  await pool().query(
+    `INSERT INTO order_manual_evidence
+       (order_id, delivery_id, type, storage_key, content_type, size_bytes, sha256, actor_user_id)
+     VALUES ($1, (SELECT id FROM order_deliveries WHERE order_id = $1), $2, $3,
+             'image/png', 100, $4, (SELECT buyer_user_id FROM orders WHERE id = $1))`,
+    [orderId, type, storageKey, sha],
+  );
+}
 async function setup(status = "paid", delivery?: DeliveryFixture) {
   const seller = await createSeller();
   const buyer = await createUser();
   const orderId = await createOrder(buyer, seller.shopId, status, delivery);
   return { seller, buyer, orderId };
 }
-
 async function call(
   user: Session | null,
   method: "GET" | "POST",
@@ -176,13 +185,11 @@ async function call(
   expect(response.headers["cache-control"]).toBe("no-store");
   return response;
 }
-
 async function repeat(times: number, run: (index: number) => Promise<unknown>): Promise<void> {
   for (let index = 0; index < times; index += 1) {
     await run(index);
   }
 }
-
 async function hitLimit<T extends { statusCode: number }>(
   run: () => Promise<T>,
   priorStatus: number,
@@ -191,7 +198,6 @@ async function hitLimit<T extends { statusCode: number }>(
   await repeat(max, async () => expect((await run()).statusCode).toBe(priorStatus));
   return run();
 }
-
 async function queryRow<T extends QueryResultRow>(
   sql: string,
   orderId: number,
@@ -199,25 +205,21 @@ async function queryRow<T extends QueryResultRow>(
   const result = await pool().query<T>(sql, [orderId]);
   return result.rows[0];
 }
-
 const orderRow = (orderId: number) =>
   queryRow<{ status: string; shipped_at: Date | null; delivered_at: Date | null }>(
     "SELECT status, shipped_at, delivered_at FROM orders WHERE id = $1",
     orderId,
   );
-
 const deliveryRow = (orderId: number) =>
   queryRow<{ status: string; track_number: string | null }>(
     "SELECT status, track_number FROM order_deliveries WHERE order_id = $1",
     orderId,
   );
-
 const count = (table: string, orderId: number, extra = "") =>
   queryRow<{ count: number }>(
     `SELECT count(*)::int AS count FROM ${table} WHERE order_id = $1 ${extra}`,
     orderId,
   ).then((row) => row?.count ?? 0);
-
 const countDeliveryEvents = (orderId: number, extra = "") =>
   queryRow<{ count: number }>(
     `SELECT count(*)::int AS count
@@ -226,7 +228,6 @@ const countDeliveryEvents = (orderId: number, extra = "") =>
       WHERE delivery.order_id = $1 ${extra}`,
     orderId,
   ).then((row) => row?.count ?? 0);
-
 /** Advisory lock `order:{id}` awaited by a transaction right now. */
 async function countOrderAdvisoryLocks(orderId: number): Promise<number> {
   const result = await pool().query<{ count: number }>(
@@ -240,9 +241,7 @@ async function countOrderAdvisoryLocks(orderId: number): Promise<number> {
   );
   return result.rows[0]?.count ?? 0;
 }
-
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
 async function waitFor(predicate: () => Promise<boolean>, timeoutMs = 2_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -253,7 +252,6 @@ async function waitFor(predicate: () => Promise<boolean>, timeoutMs = 2_000): Pr
   }
   throw new Error("condition was not met before timeout");
 }
-
 describeWithDb("order lifecycle API core", () => {
   beforeAll(async () => {
     if (!testDatabaseUrl) {
@@ -272,36 +270,44 @@ describeWithDb("order lifecycle API core", () => {
     });
     await app.ready();
   });
-
   afterAll(async () => {
     await app?.close();
     await dbClient?.requirePool().end();
   });
-
   beforeEach(async () => {
     objects.clear();
     await pool().query(
       "TRUNCATE TABLE order_terms_acknowledgments, order_manual_evidence, order_status_events, delivery_events, order_deliveries, payments, seller_payment_accounts, order_items, orders, products, shops, sellers, users, otp_codes CASCADE",
     );
   });
-
   it("rejects missing sessions and foreign orders with 401/404 and no-store", async () => {
     const { orderId } = await setup("paid", manualDelivery());
     const intruder = await createSeller();
-    for (const [method, url] of [
-      ["POST", `/seller/orders/${orderId}/ship`],
-      ["POST", `/seller/orders/${orderId}/deliver`],
-      ["GET", `/seller/orders/${orderId}/events`],
-      ["POST", `/orders/${orderId}/deliver`],
-      ["GET", `/orders/${orderId}/events`],
-    ] as const) {
-      expect((await call(null, method, url)).statusCode).toBe(401);
-      const foreign = await call(intruder, method, url);
+    const ackBody = {
+      scope: "platform_role",
+      termsVersion: "v1",
+      termsHash: sha,
+      acknowledged: true,
+    };
+    const uploadBody = { type: "photo", contentType: "image/png", sizeBytes: 100 };
+    const routes = [
+      ["POST", `/seller/orders/${orderId}/ship`, undefined],
+      ["POST", `/seller/orders/${orderId}/deliver`, undefined],
+      ["GET", `/seller/orders/${orderId}/events`, undefined],
+      ["POST", `/orders/${orderId}/deliver`, undefined],
+      ["GET", `/orders/${orderId}/events`, undefined],
+      ["POST", `/orders/${orderId}/acknowledge`, ackBody],
+      ["POST", `/seller/orders/${orderId}/manual-evidence/upload-url`, uploadBody],
+      ["GET", `/orders/${orderId}/manual-evidence`, undefined],
+      ["GET", `/seller/orders/${orderId}/manual-evidence`, undefined],
+    ] as const;
+    for (const [method, url, payload] of routes) {
+      expect((await call(null, method, url, payload)).statusCode).toBe(401);
+      const foreign = await call(intruder, method, url, payload);
       expect(foreign.statusCode).toBe(404);
       expect(foreign.json()).toEqual({ error: "not_found" });
     }
   });
-
   it("returns 404 before waiting on the order lock", async () => {
     const { orderId } = await setup("paid", manualDelivery());
     const intruder = await createSeller();
@@ -319,7 +325,6 @@ describeWithDb("order lifecycle API core", () => {
       blocker.release();
     }
   });
-
   it("ships a manual order in one transaction, binds the track and replays as a no-op", async () => {
     const { seller, orderId } = await setup("paid", manualDelivery());
     const mismatch = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
@@ -349,7 +354,6 @@ describeWithDb("order lifecycle API core", () => {
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await countDeliveryEvents(orderId)).toBe(1);
   });
-
   it("takes the order advisory lock before FOR UPDATE on ship", async () => {
     const { seller, orderId } = await setup("paid", manualDelivery());
     const blocker = await pool().connect();
@@ -374,7 +378,6 @@ describeWithDb("order lifecycle API core", () => {
       blocker.release();
     }
   });
-
   it("serializes two ships and ship+deliver without a second event", async () => {
     const { seller, buyer, orderId } = await setup("paid", manualDelivery());
     const body = { trackNumber: "TRACK-1" };
@@ -398,7 +401,6 @@ describeWithDb("order lifecycle API core", () => {
     expect((await orderRow(mixedOrder))?.status).toBe("shipped");
     expect(await count("order_status_events", mixedOrder)).toBe(1);
   });
-
   it("rejects manual ship without a track, from unpaid states and with a client status", async () => {
     const { seller, buyer } = await setup("paid", manualDelivery());
     const trackBody = { trackNumber: "TRACK-1" };
@@ -453,7 +455,6 @@ describeWithDb("order lifecycle API core", () => {
     expect(body.json()).toEqual({ error: "invalid_request" });
     expect((await orderRow(orderId))?.status).toBe("paid");
   });
-
   it("ships CDEK only after a real handoff and never accepts a body track", async () => {
     const { seller, orderId } = await setup("paid", cdekDelivery("created"));
     const created = await call(seller, "POST", `/seller/orders/${orderId}/ship`);
@@ -482,7 +483,6 @@ describeWithDb("order lifecycle API core", () => {
     expect(replayWithBody.json()).toEqual({ error: "invalid_request" });
     expect(await count("order_status_events", orderId)).toBe(1);
   });
-
   it("lets the buyer confirm only a tracked delivery marked delivered", async () => {
     const { seller, buyer, orderId } = await setup("shipped", cdekDelivery("in_transit"));
     const early = await call(buyer, "POST", `/orders/${orderId}/deliver`);
@@ -513,24 +513,35 @@ describeWithDb("order lifecycle API core", () => {
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);
   });
-
   it("rejects seller deliver before shipment", async () => {
     const { seller, orderId } = await setup("paid", cdekDelivery("delivered"));
     const response = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({ error: "order_not_shipped" });
   });
-
-  it("lets the seller finish a manual delivery only with evidence and all acks", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const orderId = await createOrder(
-      buyer,
-      seller.shopId,
-      "shipped",
-      manualDelivery("seller_reported"),
-    );
-    const evidenceBody = {
+  it("requires three buyer ack scopes and is idempotent", async () => {
+    const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const scopes = ["platform_role", "seller_terms", "pii_transfer"] as const;
+    for (const scope of scopes) {
+      const body = { scope, termsVersion: "v1", termsHash: sha, acknowledged: true };
+      const response = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
+      expect(response.statusCode).toBe(200);
+      const replay = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
+      expect(replay.json()).toEqual(response.json());
+    }
+    const sellerOnly = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, {
+      scope: "manual_delivery",
+      termsVersion: "v1",
+      termsHash: sha,
+      acknowledged: true,
+    });
+    expect(sellerOnly.statusCode).toBe(400);
+    expect(sellerOnly.json()).toEqual({ error: "invalid_request" });
+  });
+  it("requires evidence and ack for manual seller deliver in one transaction", async () => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, orderId, ["platform_role", "seller_terms"]);
+    const body = {
       evidenceType: "track",
       evidenceRef: "TRACK-1",
       evidenceSha256: sha,
@@ -538,32 +549,74 @@ describeWithDb("order lifecycle API core", () => {
       termsVersion: "v1",
       termsHash: sha,
     };
-
     const noEvidence = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
     expect(noEvidence.statusCode).toBe(409);
     expect(noEvidence.json()).toEqual({ error: "manual_evidence_required" });
-
-    const noAcks = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
-      evidenceType: "track",
-      evidenceRef: "TRACK-1",
-      evidenceSha256: sha,
-      sellerAcknowledged: true,
-      termsVersion: "v1",
-      termsHash: sha,
+    const noSellerAck = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+      ...body,
+      sellerAcknowledged: false,
     });
-    expect(noAcks.statusCode).toBe(409);
-    expect(noAcks.json()).toEqual({ error: "acknowledgment_required" });
-
-    await acknowledgeBuyer(buyer, orderId);
-    const filesDisabled = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
-      ...evidenceBody,
+    expect(noSellerAck.statusCode).toBe(409);
+    expect(noSellerAck.json()).toEqual({ error: "acknowledgment_required" });
+    const noTerms = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+      ...body,
+      termsVersion: undefined,
+      termsHash: undefined,
+    });
+    expect(noTerms.statusCode).toBe(409);
+    expect(noTerms.json()).toEqual({ error: "acknowledgment_required" });
+    const foreignKey = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+      ...body,
       evidenceType: "receipt",
-      evidenceRef: `manual-evidence/${orderId}/${randomUUID()}`,
+      evidenceRef: `manual-evidence/${orderId + 1}/${randomUUID()}`,
     });
-    expect(filesDisabled.statusCode).toBe(409);
-    expect(filesDisabled.json()).toEqual({ error: "manual_evidence_files_disabled" });
-
-    const delivered = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, evidenceBody);
+    expect(foreignKey.statusCode).toBe(400);
+    expect(foreignKey.json()).toEqual({ error: "manual_evidence_invalid" });
+    const wrongHash = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+      ...body,
+      termsHash: "b".repeat(64),
+    });
+    expect(wrongHash.statusCode).toBe(409);
+    expect(wrongHash.json()).toEqual({ error: "acknowledgment_required" });
+    const partialAck = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
+    expect(partialAck.statusCode).toBe(409);
+    expect(partialAck.json()).toEqual({ error: "acknowledgment_required" });
+    await insertBuyerAcks(buyer, orderId, ["pii_transfer"]);
+    const enabled = await buildWithEvidence();
+    try {
+      const oversizedKey = `manual-evidence/${orderId}/${randomUUID()}`;
+      objects.set(oversizedKey, {
+        contentType: "image/png",
+        sizeBytes: 10 * 1024 * 1024 + 1,
+        scanStatus: "clean",
+      });
+      const oversized = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        { ...body, evidenceType: "receipt", evidenceRef: oversizedKey },
+        enabled,
+      );
+      expect(oversized.statusCode).toBe(409);
+      expect(oversized.json()).toEqual({ error: "manual_evidence_files_disabled" });
+      expect(objects.has(oversizedKey)).toBe(false);
+      const missing = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        {
+          ...body,
+          evidenceType: "receipt",
+          evidenceRef: `manual-evidence/${orderId}/${randomUUID()}`,
+        },
+        enabled,
+      );
+      expect(missing.statusCode).toBe(404);
+      expect(missing.json()).toEqual({ error: "evidence_not_found" });
+    } finally {
+      await enabled.close();
+    }
+    const delivered = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
     expect(delivered.statusCode).toBe(200);
     expect(delivered.json().order.status).toBe("delivered");
     expect((await deliveryRow(orderId))?.status).toBe("delivered");
@@ -571,20 +624,13 @@ describeWithDb("order lifecycle API core", () => {
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await count("order_manual_evidence", orderId)).toBe(1);
     expect(await count("order_terms_acknowledgments", orderId, "AND party = 'seller'")).toBe(1);
-    expect(await count("order_terms_acknowledgments", orderId, "AND party = 'buyer'")).toBe(3);
-
-    const replay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, evidenceBody);
+    const replay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await count("order_manual_evidence", orderId)).toBe(1);
   });
-
-  it("serves upload-url and evidence reads without leaking storage keys", async () => {
-    const seller = await createSeller();
-    const buyer = await createUser();
-    const otherBuyer = await createUser();
-    const orderId = await createOrder(buyer, seller.shopId, "paid", manualDelivery());
-
+  it("serves upload-url only when files are enabled and returns a private key", async () => {
+    const { seller, buyer, orderId } = await setup("paid", manualDelivery());
     const disabled = await call(
       seller,
       "POST",
@@ -593,14 +639,7 @@ describeWithDb("order lifecycle API core", () => {
     );
     expect(disabled.statusCode).toBe(409);
     expect(disabled.json()).toEqual({ error: "manual_evidence_files_disabled" });
-
-    const enabled = appModule.buildApp({
-      evidenceStorage: fakeStorage,
-      manualEvidenceFilesEnabled: true,
-      reconcile: false,
-      deliveryReconcile: false,
-    });
-    await enabled.ready();
+    const enabled = await buildWithEvidence();
     try {
       const upload = await call(
         seller,
@@ -610,69 +649,67 @@ describeWithDb("order lifecycle API core", () => {
         enabled,
       );
       expect(upload.statusCode).toBe(200);
-      const body = upload.json<{
-        storageKey: string;
-        uploadUrl: string;
-        expiresAt: string;
-      }>();
+      const body = upload.json<{ storageKey: string; uploadUrl: string; expiresAt: string }>();
       expect(body.storageKey).toMatch(new RegExp(`^manual-evidence/${orderId}/`));
       expect(body.uploadUrl).toContain("x-amz-sig=put");
+      expect(body.uploadUrl).toContain("content-length=100");
       expect(new Date(body.expiresAt).getTime()).toBeGreaterThan(Date.now() + 500_000);
-
       const foreign = await call(
-        otherBuyer,
+        buyer,
         "POST",
         `/seller/orders/${orderId}/manual-evidence/upload-url`,
         { type: "receipt", contentType: "image/png", sizeBytes: 100 },
         enabled,
       );
       expect(foreign.statusCode).toBe(404);
-
-      expect(
-        (
-          await call(
-            seller,
-            "POST",
-            `/seller/orders/${orderId}/ship`,
-            { trackNumber: "TRACK-1" },
-            enabled,
-          )
-        ).statusCode,
-      ).toBe(200);
-      await acknowledgeBuyer(buyer, orderId);
-      const deliverBody = {
-        evidenceType: "receipt" as const,
-        evidenceRef: body.storageKey,
-        evidenceSha256: sha,
-        sellerAcknowledged: true,
-        termsVersion: "v1",
-        termsHash: sha,
-      };
-      objects.set(body.storageKey, {
-        contentType: "image/png",
-        sizeBytes: 100,
-        scanStatus: "pending",
-      });
-      const pending = await call(
+      const deliveredOrder = await createOrder(
+        buyer,
+        seller.shopId,
+        "delivered",
+        cdekDelivery("delivered"),
+      );
+      const tooLate = await call(
         seller,
         "POST",
-        `/seller/orders/${orderId}/deliver`,
-        deliverBody,
+        `/seller/orders/${deliveredOrder}/manual-evidence/upload-url`,
+        { type: "receipt", contentType: "image/png", sizeBytes: 100 },
         enabled,
       );
-      expect(pending.statusCode).toBe(409);
-      expect(pending.json()).toEqual({ error: "manual_evidence_files_disabled" });
-
-      objects.set(body.storageKey, {
+      expect(tooLate.statusCode).toBe(409);
+      expect(tooLate.json()).toEqual({ error: "invalid_order_transition" });
+    } finally {
+      await enabled.close();
+    }
+  });
+  it("fails closed when S3 storage is not configured", async () => {
+    const { seller, orderId } = await setup("paid", manualDelivery());
+    const enabled = await buildWithEvidence(true, null);
+    try {
+      const response = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/manual-evidence/upload-url`,
+        { type: "receipt", contentType: "image/png", sizeBytes: 100 },
+        enabled,
+      );
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({ error: "manual_evidence_files_disabled" });
+    } finally {
+      await enabled.close();
+    }
+  });
+  it("reads evidence with a clean-only preview and no storage fields", async () => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const storageKey = `manual-evidence/${orderId}/${randomUUID()}`;
+    await insertEvidence(orderId, storageKey);
+    const otherBuyer = await createUser();
+    const enabled = await buildWithEvidence();
+    try {
+      objects.set(storageKey, {
         contentType: "image/png",
         sizeBytes: 100,
         scanStatus: "clean",
       });
-      expect(
-        (await call(seller, "POST", `/seller/orders/${orderId}/deliver`, deliverBody, enabled))
-          .statusCode,
-      ).toBe(200);
-
       const read = await call(
         buyer,
         "GET",
@@ -694,8 +731,7 @@ describeWithDb("order lifecycle API core", () => {
         enabled,
       );
       expect(sellerRead.json()).toEqual(read.json());
-
-      objects.set(body.storageKey, {
+      objects.set(storageKey, {
         contentType: "image/png",
         sizeBytes: 100,
         scanStatus: "pending",
@@ -710,7 +746,21 @@ describeWithDb("order lifecycle API core", () => {
       expect(
         notClean.json<{ evidence: Array<{ previewUrl: string | null }> }>().evidence[0]?.previewUrl,
       ).toBeNull();
-
+      objects.set(storageKey, {
+        contentType: "text/html",
+        sizeBytes: 100,
+        scanStatus: "clean",
+      });
+      const badType = await call(
+        buyer,
+        "GET",
+        `/orders/${orderId}/manual-evidence`,
+        undefined,
+        enabled,
+      );
+      expect(
+        badType.json<{ evidence: Array<{ previewUrl: string | null }> }>().evidence[0]?.previewUrl,
+      ).toBeNull();
       const foreignRead = await call(
         otherBuyer,
         "GET",
@@ -719,7 +769,6 @@ describeWithDb("order lifecycle API core", () => {
         enabled,
       );
       expect(foreignRead.statusCode).toBe(404);
-
       await pool().query(
         "UPDATE order_manual_evidence SET deleted_at = now() WHERE order_id = $1",
         [orderId],
@@ -736,7 +785,6 @@ describeWithDb("order lifecycle API core", () => {
       await enabled.close();
     }
   });
-
   it("lets the seller confirm a carrier delivery", async () => {
     const { seller, orderId } = await setup("shipped", cdekDelivery("in_transit"));
     const early = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
@@ -754,7 +802,6 @@ describeWithDb("order lifecycle API core", () => {
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);
   });
-
   it("returns the same PII-free history to buyer and seller in ascending order", async () => {
     const { seller, buyer, orderId } = await setup("paid", cdekDelivery("in_transit"));
     expect((await call(seller, "POST", `/seller/orders/${orderId}/ship`)).statusCode).toBe(200);
@@ -786,7 +833,6 @@ describeWithDb("order lifecycle API core", () => {
     const oldOrder = await createOrder(buyer, seller.shopId, "paid");
     expect((await call(buyer, "GET", `/orders/${oldOrder}/events`)).json()).toEqual({ events: [] });
   });
-
   it("caps event history at 50 rows in the API contract", () => {
     const event = {
       fromStatus: "paid",
@@ -800,7 +846,6 @@ describeWithDb("order lifecycle API core", () => {
       }).success,
     ).toBe(false);
   });
-
   it("rate limits by user after auth, keeps state and never caches", async () => {
     const { seller, buyer, orderId } = await setup("paid");
     for (let index = 0; index < 31; index += 1) {
@@ -808,7 +853,7 @@ describeWithDb("order lifecycle API core", () => {
       const broken = await app.inject({
         method: "POST",
         url: `/seller/orders/${orderId}/ship`,
-        headers: { cookie: `${SESSION_COOKIE_NAME}=broken` },
+        headers: { cookie: `${SESSION_COOKIE_NAME}=\xff\xfe` },
       });
       expect(broken.statusCode).toBe(401);
     }
@@ -856,7 +901,6 @@ describeWithDb("order lifecycle API core", () => {
     expect((await orderRow(mixedOrder))?.status).toBe("paid");
     expect(await count("order_status_events", mixedOrder)).toBe(0);
   });
-
   it("rejects strict bodies, oversized bodies and logs without PII", async () => {
     const { seller, buyer, orderId } = await setup("paid", manualDelivery());
     for (const response of [

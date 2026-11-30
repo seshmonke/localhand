@@ -244,7 +244,10 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
    как evidence).
 4. API ↔ payments/delivery: общий order-lock `order:{id}`; lifecycle
    читает delivery snapshot, но не вызывает провайдеров.
-5. Логи/ошибки: только id/status/role/code; без PII, трека и тела.
+5. API ↔ S3: private prefix `manual-evidence/{orderId}/`; presigned PUT
+   TTL 10 мин с ContentLength, GET TTL 5 мин только clean; bucket policy
+   без public read/list; `storage_key`/sha256 наружу не отдаются.
+6. Логи/ошибки: только id/status/role/code; без PII, трека и тела.
 
 ### Активы
 

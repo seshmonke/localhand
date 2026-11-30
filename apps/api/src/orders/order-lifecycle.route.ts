@@ -32,13 +32,10 @@ import {
   type SellerDeliverInput,
   type UploadInput,
 } from "./order-lifecycle.service.js";
-
 const OrderParamsSchema = z.object({ id: OrderIdSchema });
-
 const ShipBodySchema = z
   .object({ trackNumber: DeliveryManualTrackSchema.shape.trackNumber.optional() })
   .strict();
-
 const SellerDeliverBodySchema = z
   .object({
     evidenceType: ManualEvidenceTypeSchema.optional(),
@@ -50,7 +47,6 @@ const SellerDeliverBodySchema = z
     returnPolicyVersion: z.string().trim().min(1).max(TERMS_VERSION_MAX_LENGTH).optional(),
   })
   .strict();
-
 const lifecycleResponses = {
   400: ApiErrorSchema,
   401: ApiErrorSchema,
@@ -60,7 +56,6 @@ const lifecycleResponses = {
   429: ApiErrorSchema,
   500: ApiErrorSchema,
 };
-
 const ERROR_STATUS: Partial<Record<LifecycleFailure["code"], 400 | 401 | 404 | 429>> = {
   invalid_request: 400,
   track_mismatch: 400,
@@ -70,16 +65,13 @@ const ERROR_STATUS: Partial<Record<LifecycleFailure["code"], 400 | 401 | 404 | 4
   unauthorized: 401,
   rate_limited: 429,
 };
-
 function errorStatus(code: LifecycleFailure["code"]): 400 | 401 | 404 | 409 | 429 {
   return ERROR_STATUS[code] ?? 409;
 }
-
 function parseBody<T>(schema: z.ZodType<T>, body: unknown): T | null {
   const parsed = schema.safeParse(body ?? {});
   return parsed.success ? parsed.data : null;
 }
-
 function isEmptyBody(body: unknown): boolean {
   return (
     body === undefined ||
@@ -87,23 +79,19 @@ function isEmptyBody(body: unknown): boolean {
     (typeof body === "object" && !Array.isArray(body) && Object.keys(body).length === 0)
   );
 }
-
 export type OrderLifecycleRouteOptions = {
   evidenceStorage: EvidenceStorage | null;
   manualEvidenceFilesEnabled: boolean;
 };
-
 export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOptions> = async (
   app,
   options,
 ) => {
   const sessionGuard = createSessionGuard(app);
-
   app.addHook("onSend", async (_request, reply, payload) => {
     reply.header("Cache-Control", "no-store");
     return payload;
   });
-
   app.setErrorHandler<FastifyError>((error, request, reply) => {
     if (error.validation) {
       return reply.code(400).send({ error: "invalid_request" });
@@ -127,7 +115,6 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
     request.log.error({ code: error.code ?? "internal_error" }, "order lifecycle failed");
     return reply.code(500).send({ error: "internal_error" });
   });
-
   const rateLimit = (bucket: string, max: number) =>
     app.rateLimit({
       max,
@@ -135,9 +122,7 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       keyGenerator: (request) =>
         `order-lifecycle:${bucket}:user:${request.sessionUser?.id ?? "anonymous"}`,
     });
-
   const sellerLifecycleLimit = rateLimit("seller-lifecycle", 30);
-
   const reject = (request: FastifyRequest, reply: FastifyReply, failure: LifecycleFailure) => {
     request.log.warn(
       {
@@ -151,7 +136,6 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
     );
     return reply.code(errorStatus(failure.code)).send({ error: failure.code });
   };
-
   app.post(
     "/seller/orders/:id/ship",
     {
@@ -175,7 +159,6 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       return { order: result.order };
     },
   );
-
   app.post(
     "/orders/:id/deliver",
     {
@@ -198,7 +181,6 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       return { order: result.order };
     },
   );
-
   app.post(
     "/seller/orders/:id/deliver",
     {
@@ -229,7 +211,6 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       return { order: result.order };
     },
   );
-
   app.post(
     "/orders/:id/acknowledge",
     {
@@ -253,7 +234,6 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       return { acknowledgment: result.acknowledgment };
     },
   );
-
   app.post(
     "/seller/orders/:id/manual-evidence/upload-url",
     {
@@ -293,7 +273,6 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       };
     },
   );
-
   for (const [prefix, actor, bucket] of [
     ["/orders", "buyer", "buyer-history"],
     ["/seller/orders", "seller", "seller-history"],
@@ -322,7 +301,6 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
         return { evidence: result.evidence };
       },
     );
-
     app.get(
       `${prefix}/:id/events`,
       {

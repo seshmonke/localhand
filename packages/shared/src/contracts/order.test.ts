@@ -408,6 +408,14 @@ describe("terms acknowledgment contract", () => {
     };
     expect(AcknowledgeOrderBodySchema.safeParse(body).success).toBe(false);
     expect(
+      AcknowledgeOrderBodySchema.safeParse({
+        scope: "manual_delivery",
+        termsVersion: body.termsVersion,
+        termsHash: body.termsHash,
+        acknowledged: true,
+      }).success,
+    ).toBe(false);
+    expect(
       AcknowledgeOrderBodySchema.parse({
         scope: body.scope,
         termsVersion: body.termsVersion,

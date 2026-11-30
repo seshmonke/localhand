@@ -3,15 +3,16 @@ import {
   MANUAL_EVIDENCE_FILE_MAX_BYTES,
   MANUAL_EVIDENCE_READ_MAX,
   MANUAL_EVIDENCE_STORAGE_KEY_PATTERN,
+  ManualEvidenceStorageKeySchema,
   ORDER_STATUS_EVENTS_MAX,
   REQUIRED_MANUAL_DELIVERY_ACK_SCOPES,
   type DeliveryProvider,
   type DeliveryStatus,
+  type BuyerAckScope,
   type ManualEvidence,
   type ManualEvidenceRead,
   type ManualEvidenceType,
   type OrderActorRole,
-  type OrderAckScope,
   type OrderLifecycleErrorCode,
   type OrderStatus,
   type OrderStatusEvent,
@@ -30,28 +31,21 @@ import {
   shops,
 } from "../db/schema.js";
 import { markManualDelivered, markManualSellerReported } from "../delivery/shipment.service.js";
-import {
-  canReadManualEvidence,
-  canRequestManualEvidenceUpload,
-  type ManualEvidenceGateError,
-} from "./manual-evidence.files.js";
+import { canReadManualEvidence, canRequestManualEvidenceUpload } from "./manual-evidence.files.js";
 import { createManualEvidenceStorageKey, type EvidenceStorage } from "./manual-evidence.storage.js";
 import { recordOrderStatusEvent, type OrderDbTransaction } from "./order-lifecycle.audit.js";
 import { canTransition, type LifecycleDelivery } from "./order-lifecycle.state.js";
 import { getBuyerOrder, getSellerOrder } from "./orders.service.js";
-
 type Database = ReturnType<typeof requireDb>;
 type QueryExecutor = Pick<Database, "select">;
 type Scope = { buyerUserId: number } | { sellerUserId: number };
 type Actor = "buyer" | "seller";
-
 type FailureContext = {
   orderId?: number;
   fromStatus?: OrderStatus;
   toStatus?: OrderStatus;
   actorRole?: OrderActorRole;
 };
-
 export type LifecycleFailure = { ok: false; code: OrderLifecycleErrorCode } & FailureContext;
 export type OrderLifecycleResult = { ok: true; order: OrderSummary } | LifecycleFailure;
 export type OrderEventsResult = { ok: true; events: OrderStatusEvent[] } | LifecycleFailure;
@@ -60,7 +54,6 @@ export type AcknowledgeResult =
 export type UploadResult =
   { ok: true; storageKey: string; uploadUrl: string; expiresAt: string } | LifecycleFailure;
 export type EvidenceResult = { ok: true; evidence: ManualEvidenceRead[] } | LifecycleFailure;
-
 export type SellerDeliverInput = {
   evidenceType?: ManualEvidenceType;
   evidenceRef?: string;
@@ -70,24 +63,20 @@ export type SellerDeliverInput = {
   termsHash?: string;
   returnPolicyVersion?: string;
 };
-
 export type AcknowledgeInput = {
-  scope: OrderAckScope;
+  scope: BuyerAckScope;
   termsVersion: string;
   termsHash: string;
   returnPolicyVersion?: string;
 };
-
 export type UploadInput = {
   type: "receipt" | "photo";
   contentType: string;
   sizeBytes: number;
 };
-
 function fail(code: OrderLifecycleErrorCode, context: FailureContext = {}): LifecycleFailure {
   return { ok: false, code, ...context };
 }
-
 class LifecycleAbort extends Error {
   constructor(
     readonly code: OrderLifecycleErrorCode,
@@ -97,11 +86,9 @@ class LifecycleAbort extends Error {
     this.name = "LifecycleAbort";
   }
 }
-
 async function lockOrder(tx: OrderDbTransaction, orderId: number): Promise<void> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`order:${orderId}`}, 0))`);
 }
-
 async function findScopedOrder(
   db: QueryExecutor,
   orderId: number,
@@ -119,11 +106,9 @@ async function findScopedOrder(
     .innerJoin(sellers, eq(shops.sellerId, sellers.id))
     .where(and(eq(orders.id, orderId), scopeCondition))
     .limit(1);
-
   const rows = forUpdate ? await query.for("update", { of: orders }) : await query;
   return rows[0] ?? null;
 }
-
 async function loadDelivery(db: QueryExecutor, orderId: number, forUpdate = false) {
   const query = db
     .select({
@@ -138,7 +123,6 @@ async function loadDelivery(db: QueryExecutor, orderId: number, forUpdate = fals
   const rows = forUpdate ? await query.for("update") : await query;
   return rows[0] ?? null;
 }
-
 function toLifecycleDelivery(
   delivery: Awaited<ReturnType<typeof loadDelivery>>,
 ): LifecycleDelivery | null {
@@ -151,11 +135,11 @@ function toLifecycleDelivery(
     trackNumber: delivery.trackNumber,
   };
 }
-
 async function hasBuyerAcknowledged(
   tx: OrderDbTransaction,
   orderId: number,
   termsVersion: string,
+  termsHash: string,
 ): Promise<boolean> {
   const rows = await tx
     .select({ scope: orderTermsAcknowledgments.scope })
@@ -165,6 +149,7 @@ async function hasBuyerAcknowledged(
         eq(orderTermsAcknowledgments.orderId, orderId),
         eq(orderTermsAcknowledgments.party, "buyer"),
         eq(orderTermsAcknowledgments.termsVersion, termsVersion),
+        eq(orderTermsAcknowledgments.termsHash, termsHash),
         inArray(orderTermsAcknowledgments.scope, [...REQUIRED_MANUAL_DELIVERY_ACK_SCOPES]),
       ),
     );
@@ -172,14 +157,12 @@ async function hasBuyerAcknowledged(
     rows.some((row) => row.scope === scope),
   );
 }
-
 type EvidencePlan = {
   evidence: ManualEvidence;
   storageKey: string | null;
   contentType: string | null;
   sizeBytes: number | null;
 };
-
 async function resolveEvidence(
   orderId: number,
   input: SellerDeliverInput,
@@ -192,7 +175,6 @@ async function resolveEvidence(
   if (!/^[0-9a-f]{64}$/.test(input.evidenceSha256)) {
     return fail("manual_evidence_invalid");
   }
-
   const type = input.evidenceType;
   const base = { type, ref: input.evidenceRef, sha256: input.evidenceSha256 };
   if (type === "track" || type === "handover_code") {
@@ -203,7 +185,13 @@ async function resolveEvidence(
       sizeBytes: null,
     };
   }
-
+  if (
+    !ManualEvidenceStorageKeySchema.safeParse(input.evidenceRef).success ||
+    !input.evidenceRef.startsWith(`manual-evidence/${orderId}/`) ||
+    !MANUAL_EVIDENCE_STORAGE_KEY_PATTERN.test(input.evidenceRef)
+  ) {
+    return fail("manual_evidence_invalid");
+  }
   const gate = canRequestManualEvidenceUpload(type, filesEnabled);
   if (!gate.allowed) {
     return fail(gate.code);
@@ -211,20 +199,20 @@ async function resolveEvidence(
   if (!storage) {
     return fail("manual_evidence_files_disabled");
   }
+  const object = await storage.head(input.evidenceRef);
+  if (!object) {
+    return fail("evidence_not_found");
+  }
   if (
-    !input.evidenceRef.startsWith(`manual-evidence/${orderId}/`) ||
-    !MANUAL_EVIDENCE_STORAGE_KEY_PATTERN.test(input.evidenceRef)
+    !(MANUAL_EVIDENCE_CONTENT_TYPES as readonly string[]).includes(object.contentType) ||
+    object.sizeBytes <= 0
   ) {
+    await storage.delete(input.evidenceRef);
     return fail("manual_evidence_invalid");
   }
-  const object = await storage.head(input.evidenceRef);
-  if (
-    !object ||
-    !(MANUAL_EVIDENCE_CONTENT_TYPES as readonly string[]).includes(object.contentType) ||
-    object.sizeBytes <= 0 ||
-    object.sizeBytes > MANUAL_EVIDENCE_FILE_MAX_BYTES
-  ) {
-    return fail("manual_evidence_invalid");
+  if (object.sizeBytes > MANUAL_EVIDENCE_FILE_MAX_BYTES) {
+    await storage.delete(input.evidenceRef);
+    return fail("manual_evidence_files_disabled");
   }
   if (!canReadManualEvidence(type, filesEnabled, object.scanStatus)) {
     return fail("manual_evidence_files_disabled");
@@ -236,9 +224,7 @@ async function resolveEvidence(
     sizeBytes: object.sizeBytes,
   };
 }
-
 type TransactionOutcome = { ok: true } | LifecycleFailure;
-
 async function applyShip(
   tx: OrderDbTransaction,
   orderId: number,
@@ -283,7 +269,6 @@ async function applyShip(
   if (delivery?.provider === "manual" && delivery.status !== "manual") {
     return fail("shipment_required", context);
   }
-
   const occurredAt = new Date();
   const [updated] = await tx
     .update(orders)
@@ -309,7 +294,6 @@ async function applyShip(
   });
   return { ok: true };
 }
-
 export async function ship(
   userId: number,
   orderId: number,
@@ -319,7 +303,6 @@ export async function ship(
   if (!(await findScopedOrder(requireDb(), orderId, scope))) {
     return fail("not_found", { orderId });
   }
-
   let outcome: TransactionOutcome;
   try {
     outcome = await requireDb().transaction(async (tx) => {
@@ -338,7 +321,6 @@ export async function ship(
   const order = await getSellerOrder(userId, orderId);
   return order ? { ok: true, order } : fail("not_found", { orderId });
 }
-
 async function applyDeliver(
   tx: OrderDbTransaction,
   orderId: number,
@@ -356,7 +338,6 @@ async function applyDeliver(
     toStatus: "delivered" as const,
     actorRole: actor,
   };
-
   let plan: EvidencePlan | null = null;
   let buyerAcknowledged = false;
   if (actor === "buyer") {
@@ -393,14 +374,18 @@ async function applyDeliver(
       if (!input?.sellerAcknowledged || !input.termsVersion || !input.termsHash) {
         return fail("acknowledgment_required", context);
       }
-      buyerAcknowledged = await hasBuyerAcknowledged(tx, orderId, input.termsVersion);
+      buyerAcknowledged = await hasBuyerAcknowledged(
+        tx,
+        orderId,
+        input.termsVersion,
+        input.termsHash,
+      );
       if (!buyerAcknowledged) {
         return fail("acknowledgment_required", context);
       }
     } else if (delivery.status !== "delivered") {
       return fail("delivery_not_delivered", context);
     }
-
     const decision = canTransition({
       action: "seller_deliver",
       orderStatus: currentStatus,
@@ -413,7 +398,6 @@ async function applyDeliver(
       return decision.ok ? { ok: true } : fail(decision.code, context);
     }
   }
-
   const occurredAt = new Date();
   const [updated] = await tx
     .update(orders)
@@ -423,7 +407,6 @@ async function applyDeliver(
   if (!updated) {
     throw new LifecycleAbort("invalid_order_transition", context);
   }
-
   if (plan && delivery) {
     const marked = await markManualDelivered(tx, orderId);
     if (!marked) {
@@ -452,7 +435,6 @@ async function applyDeliver(
       })
       .onConflictDoNothing();
   }
-
   await recordOrderStatusEvent(tx, {
     orderId,
     fromStatus: "shipped",
@@ -463,7 +445,6 @@ async function applyDeliver(
   });
   return { ok: true };
 }
-
 export async function deliver(
   userId: number,
   orderId: number,
@@ -476,7 +457,6 @@ export async function deliver(
   if (!(await findScopedOrder(requireDb(), orderId, scope))) {
     return fail("not_found", { orderId });
   }
-
   let outcome: TransactionOutcome;
   try {
     outcome = await requireDb().transaction(async (tx) => {
@@ -513,7 +493,6 @@ export async function deliver(
       : await getSellerOrder(userId, orderId);
   return order ? { ok: true, order } : fail("not_found", { orderId });
 }
-
 export async function listOrderEvents(
   userId: number,
   orderId: number,
@@ -523,7 +502,6 @@ export async function listOrderEvents(
   if (!(await findScopedOrder(requireDb(), orderId, scope))) {
     return fail("not_found", { orderId });
   }
-
   const rows = await requireDb()
     .select({
       fromStatus: orderStatusEvents.fromStatus,
@@ -535,7 +513,6 @@ export async function listOrderEvents(
     .where(eq(orderStatusEvents.orderId, orderId))
     .orderBy(asc(orderStatusEvents.occurredAt), asc(orderStatusEvents.id))
     .limit(ORDER_STATUS_EVENTS_MAX);
-
   return {
     ok: true,
     events: rows.map((row) => ({
@@ -546,7 +523,6 @@ export async function listOrderEvents(
     })),
   };
 }
-
 export async function acknowledge(
   userId: number,
   orderId: number,
@@ -555,7 +531,6 @@ export async function acknowledge(
   if (!(await findScopedOrder(requireDb(), orderId, { buyerUserId: userId }))) {
     return fail("not_found", { orderId });
   }
-
   const row = await requireDb().transaction(async (tx) => {
     await lockOrder(tx, orderId);
     await tx
@@ -570,7 +545,6 @@ export async function acknowledge(
         returnPolicyVersion: input.returnPolicyVersion ?? null,
       })
       .onConflictDoNothing();
-
     const [acknowledgment] = await tx
       .select({
         party: orderTermsAcknowledgments.party,
@@ -592,7 +566,6 @@ export async function acknowledge(
       .limit(1);
     return acknowledgment;
   });
-
   if (!row) {
     throw new Error("acknowledgment insert returned no row");
   }
@@ -600,7 +573,7 @@ export async function acknowledge(
     ok: true,
     acknowledgment: {
       party: "buyer",
-      scope: row.scope as OrderAckScope,
+      scope: row.scope as BuyerAckScope,
       termsVersion: row.termsVersion,
       termsHash: row.termsHash,
       returnPolicyVersion: row.returnPolicyVersion,
@@ -608,7 +581,6 @@ export async function acknowledge(
     },
   };
 }
-
 export async function createManualEvidenceUpload(
   userId: number,
   orderId: number,
@@ -616,21 +588,28 @@ export async function createManualEvidenceUpload(
   storage: EvidenceStorage | null,
   filesEnabled: boolean,
 ): Promise<UploadResult> {
-  if (!(await findScopedOrder(requireDb(), orderId, { sellerUserId: userId }))) {
+  const order = await findScopedOrder(requireDb(), orderId, { sellerUserId: userId });
+  if (!order) {
     return fail("not_found", { orderId });
   }
-
+  const delivery = await loadDelivery(requireDb(), orderId);
+  if (
+    order.status === "delivered" ||
+    delivery?.status === "canceled" ||
+    delivery?.status === "failed"
+  ) {
+    return fail("invalid_order_transition", { orderId, fromStatus: order.status });
+  }
   const gate = canRequestManualEvidenceUpload(input.type, filesEnabled);
   if (!gate.allowed) {
-    return fail(gate.code as ManualEvidenceGateError, { orderId });
+    return fail(gate.code, { orderId });
   }
   if (!storage) {
     return fail("manual_evidence_files_disabled", { orderId });
   }
-
   try {
     const storageKey = createManualEvidenceStorageKey(orderId);
-    const uploaded = await storage.createUploadUrl(storageKey, input.contentType);
+    const uploaded = await storage.createUploadUrl(storageKey, input.contentType, input.sizeBytes);
     return {
       ok: true,
       storageKey,
@@ -641,7 +620,6 @@ export async function createManualEvidenceUpload(
     return fail("manual_evidence_files_disabled", { orderId });
   }
 }
-
 export async function listManualEvidence(
   userId: number,
   orderId: number,
@@ -653,7 +631,6 @@ export async function listManualEvidence(
   if (!(await findScopedOrder(requireDb(), orderId, scope))) {
     return fail("not_found", { orderId });
   }
-
   const rows = await requireDb()
     .select({
       type: orderManualEvidence.type,
@@ -664,7 +641,6 @@ export async function listManualEvidence(
     .where(and(eq(orderManualEvidence.orderId, orderId), isNull(orderManualEvidence.deletedAt)))
     .orderBy(desc(orderManualEvidence.createdAt), desc(orderManualEvidence.id))
     .limit(MANUAL_EVIDENCE_READ_MAX);
-
   const evidence: ManualEvidenceRead[] = [];
   for (const row of rows) {
     let previewUrl: string | null = null;
@@ -676,7 +652,13 @@ export async function listManualEvidence(
     ) {
       try {
         const object = await storage.head(row.storageKey);
-        if (object && canReadManualEvidence(row.type, filesEnabled, object.scanStatus)) {
+        const readable =
+          object !== null &&
+          canReadManualEvidence(row.type, filesEnabled, object.scanStatus) &&
+          (MANUAL_EVIDENCE_CONTENT_TYPES as readonly string[]).includes(object.contentType) &&
+          object.sizeBytes > 0 &&
+          object.sizeBytes <= MANUAL_EVIDENCE_FILE_MAX_BYTES;
+        if (readable) {
           previewUrl = await storage.createReadUrl(row.storageKey);
         }
       } catch {

@@ -152,7 +152,12 @@ export const ManualEvidenceReadSchema = z
   .object({
     type: ManualEvidenceTypeSchema,
     createdAt: z.iso.datetime({ offset: true }),
-    previewUrl: z.url().nullable(),
+    previewUrl: z
+      .url()
+      .refine((value) => isAllowedPresignedUploadUrl(value, "production"), {
+        message: "presigned_preview_url",
+      })
+      .nullable(),
   })
   .strict();
 export type ManualEvidenceRead = z.infer<typeof ManualEvidenceReadSchema>;
@@ -171,6 +176,16 @@ export const ORDER_ACK_SCOPES = [
 ] as const;
 export const OrderAckScopeSchema = z.enum(ORDER_ACK_SCOPES);
 export type OrderAckScope = z.infer<typeof OrderAckScopeSchema>;
+
+/** Buyer acknowledgments never accept the seller-only manual_delivery scope. */
+export const BUYER_ACK_SCOPES = [
+  "platform_role",
+  "seller_terms",
+  "pii_transfer",
+  "return_policy",
+] as const;
+export const BuyerAckScopeSchema = z.enum(BUYER_ACK_SCOPES);
+export type BuyerAckScope = z.infer<typeof BuyerAckScopeSchema>;
 
 /** Three unchecked scopes are required before a manual order can be delivered. */
 export const REQUIRED_MANUAL_DELIVERY_ACK_SCOPES = [
@@ -193,7 +208,7 @@ export type TermsAcknowledgment = z.infer<typeof TermsAcknowledgmentSchema>;
 
 export const AcknowledgeOrderBodySchema = z
   .object({
-    scope: OrderAckScopeSchema,
+    scope: BuyerAckScopeSchema,
     termsVersion: BoundedText(TERMS_VERSION_MAX_LENGTH),
     termsHash: Sha256HexSchema,
     returnPolicyVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),

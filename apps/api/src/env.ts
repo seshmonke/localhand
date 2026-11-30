@@ -95,6 +95,8 @@ const EnvSchema = z
     S3_ENDPOINT: z.preprocess(emptyToUndefined, z.url().optional()),
     S3_REGION: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     S3_BUCKET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    S3_EVIDENCE_BUCKET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    S3_FORCE_PATH_STYLE: BooleanFlagSchema,
     S3_ACCESS_KEY_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     S3_SECRET_ACCESS_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     CDEK_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
@@ -137,6 +139,21 @@ const EnvSchema = z
           code: "custom",
           path: ["SMSRU_API_ID"],
           message: "SMSRU_API_ID is required when SMS_PROVIDER=smsru",
+        });
+      }
+    }
+
+    if (value.S3_ENDPOINT) {
+      const endpoint = new URL(value.S3_ENDPOINT);
+      if (
+        endpoint.protocol !== "https:" &&
+        !(value.NODE_ENV !== "production" && isLocalhost(endpoint.hostname))
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["S3_ENDPOINT"],
+          message:
+            "S3_ENDPOINT must use https (http is allowed only for localhost outside production)",
         });
       }
     }
@@ -498,6 +515,7 @@ export type EvidenceStorageSettings = {
   bucket: string;
   accessKeyId: string;
   secretAccessKey: string;
+  forcePathStyle: boolean;
 };
 
 /**
@@ -506,15 +524,17 @@ export type EvidenceStorageSettings = {
  */
 export function resolveEvidenceStorageSettings(parsed: ParsedEnv): EvidenceStorageSettings | null {
   const { S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = parsed;
-  if (!S3_ENDPOINT || !S3_REGION || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
+  const bucket = parsed.S3_EVIDENCE_BUCKET ?? S3_BUCKET;
+  if (!S3_ENDPOINT || !S3_REGION || !bucket || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
     return null;
   }
   return {
     endpoint: S3_ENDPOINT,
     region: S3_REGION,
-    bucket: S3_BUCKET,
+    bucket,
     accessKeyId: S3_ACCESS_KEY_ID,
     secretAccessKey: S3_SECRET_ACCESS_KEY,
+    forcePathStyle: parsed.S3_FORCE_PATH_STYLE,
   };
 }
 

@@ -1,0 +1,35 @@
+===== RED: requires three buyer ack scopes =====
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > requires three buyer ack scopes and is idempotent
+AssertionError: expected 404 to be 200 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 skipped (19)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+===== RED: requires evidence and ack for manual seller =====
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > requires evidence and ack for manual seller deliver in one transaction
+AssertionError: expected 400 to be 409 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 skipped (19)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+===== RED: serves upload-url only =====
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > serves upload-url only when files are enabled and returns a private key
+AssertionError: expected 404 to be 409 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 skipped (19)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+===== RED: fails closed when S3 storage =====
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > fails closed when S3 storage is not configured
+AssertionError: expected 404 to be 409 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 skipped (19)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+===== RED: reads evidence with a clean-only =====
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > reads evidence with a clean-only preview and no storage fields
+AssertionError: expected 404 to be 200 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 skipped (19)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL

@@ -25,5 +25,6 @@ export default defineConfig({
     // DB-backed test files share a single PostgreSQL test database and
     // truncate it; running them in parallel makes them delete each other's data.
     fileParallelism: false,
+    sequence: { concurrent: false },
   },
 });
