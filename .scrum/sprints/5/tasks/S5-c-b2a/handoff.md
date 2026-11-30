@@ -13,11 +13,11 @@ CDEK — без body после `in_transit`/`delivered`; после `shipped` �
 read-only, `seller_reported`, история заказа. API B1 уже в main и не
 менялся. C-B2b (deliver/evidence/ack) — отдельный PR.
 
-- Web **329/329**; `pnpm verify` 0; i18n baseline 0; size **599**
-  additions / 27 deletions (≤1200); axe lifecycle pass.
+- Web **339/339**; `pnpm verify` 0; i18n baseline 0; size **641**
+  additions / 7 deletions (≤1200); axe lifecycle pass.
 - Copy keys — `copy_reviewed`; Copywriter REQUEST_CHANGES закрыт, legal parts нет.
 - API/spec/11 не тронуты; trace board/state/sprint — внешний SM-коммит
-  `bcb9385`, не код C-B2a.
+  `bd314a1`/`e8840eb`, не код C-B2a.
 
 ## Что сделано
 
@@ -45,7 +45,7 @@ read-only, `seller_reported`, история заказа. API B1 уже в main
    ship UI исчезает; история показывает `Оплачен → Отправлен`.
 4. 400/409/429: сообщения; 409/429 перезапрашивают order/events/delivery.
 5. Copy: `evidence/copy-draft.txt` — `copy_reviewed`; legal parts нет.
-6. Size 599/27 ≤1200; C-B2b не затронут.
+6. Size 641/7 ≤1200; C-B2b не затронут.
 
 ## Команды
 
@@ -60,12 +60,12 @@ DATABASE_URL_TEST=... pnpm verify
 
 | Проверка | Exit | Результат |
 |---|---|---|
-| web tests | 0 | 329/329 |
-| RED против pre-fix src | 1 | 12 failed / 317 passed |
+| web tests | 0 | 339/339 |
+| RED против pre-fix src | 1 | 18 failed / 321 passed |
 | i18n | 0 | baseline 0 |
 | axe lifecycle (admin paid/shipped) | 0 | 1 passed |
-| `pnpm verify` | 0 | web 329, api 442, shared 171, openspec 11; 1241 tracked |
-| size additions | — | 599 / 27 deletions |
+| `pnpm verify` | 0 | web 339, api 442, shared 171, openspec 11; 1242 tracked |
+| size additions | — | 641 / 7 deletions |
 
 ## Следующее
 

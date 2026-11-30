@@ -14,19 +14,42 @@ C-B2a seller ship реализован: продавец отмечает опл
 После `shipped` доставка read-only, показывается `seller_reported` и
 история заказа. Manual deliver/evidence upload/ack — C-B2b, не в PR.
 
-- Size additions: **599** code+tests (≤1200), deletions 27.
-- Tests: web **329/329**; api 442; shared 171; i18n 4; openspec 11.
+- Size additions: **641** code+tests (≤1200), deletions 7.
+- Tests: web **339/339**; api 442; shared 171; i18n 4; openspec 11.
 - `pnpm verify` — 0; i18n baseline 0; axe lifecycle — pass.
 - Copy keys — `copy_reviewed`: Copywriter REQUEST_CHANGES закрыт, legal parts нет.
 - API/spec/11 не менялись; trace board/state/sprint — внешний SM-коммит
-  `bcb9385`, не код C-B2a.
+  `bd314a1`/`e8840eb`, не код C-B2a.
+
+## Review #126
+
+- P1-1: blocked ship-кнопка больше не native `disabled`; остались
+  `aria-disabled` и guard в `onClick`; keyboard-тест проверяет focus,
+  доступное описание и то, что Enter не отправляет POST.
+- P1-2: negative polling-тест
+  `it.each(["quoted","delivered","manual","canceled","failed"])`
+  восстановлен.
+- P2: manual без сохранённого трека показывает disabled-действие + hint
+  (не скрывается); CDEK `delivered` активен; `order_not_paid` 409 в
+  матрице ошибок; «Доставка доступна после оплаты.» не показывается на
+  shipped/delivered.
+- P3: trace board/sprint — PR #126 проверен; i18n 716 keys; tracked 1242;
+  replay/UI ссылки ниже; preview не запускался.
+
+## Replay и UI
+
+- API replay: [order-lifecycle.route.db.test.ts](../../../../apps/api/src/orders/order-lifecycle.route.db.test.ts)
+  — `ships a manual order in one transaction, binds the track and replays
+  as a no-op`.
+- UI status: [AdminOrdersPage.test.tsx](../../../../apps/web/src/pages/AdminOrdersPage.test.tsx)
+  — `ships a paid manual order and shows the read-only shipped state`.
 
 ## AC
 
 | AC | Результат | Evidence |
 |---|---|---|
-| C1 RED: seller-тесты падают на ship action, track, disabled hint, read-only, 409/429 | pass: 12 failed / 317 passed против pre-fix `src` | `evidence/red-web.txt` |
-| Ship-блок только manual с треком вне canceled/failed и CDEK created/in_transit/delivered; quoted/canceled/failed скрыты; 409 `delivery_not_in_transit` в UI | pass | `evidence/green-web.txt` |
+| C1 RED: seller-тесты падают на ship action, track, disabled hint, read-only, 409/429 | pass: 18 failed / 321 passed против pre-fix `src` | `evidence/red-web.txt` |
+| Ship-блок: manual (с треком или disabled без трека) вне canceled/failed; CDEK created/in_transit/delivered; quoted/canceled/failed скрыты; CDEK delivered active; 409 `delivery_not_in_transit` и `order_not_paid` в UI | pass | `evidence/green-web.txt` |
 | Ship: `POST /seller/orders/:id/ship`; manual `{trackNumber}`, CDEK без body; `seller_reported`; replay 200; 400/409/429 | pass (API B1 + UI) | `evidence/green-web.txt` |
 | UI `/admin/orders/:id`: «Отметить отправленным», поле трека, `aria-disabled` + `aria-describedby` без трека; после shipped — read-only, статус/история | pass | `evidence/green-web.txt` |
 | C6 a11y: labels, focus, disabled, live-region, axe 320/1440 light/dark | pass: admin paid + shipped | `evidence/axe-lifecycle.txt` |
@@ -37,20 +60,21 @@ C-B2a seller ship реализован: продавец отмечает опл
 
 - RED: финальные web-тесты против pre-fix `apps/web/src` (только
   `AdminDeliveryCard.tsx`, `lib/api.ts`, `lib/queries.ts` откатаны к
-  `e5c0816`; тесты оставлены) — **12 failed, 317 passed**: ship manual,
+  `e5c0816`; тесты оставлены) — **18 failed, 321 passed**: ship manual,
   disabled без трека, CDEK created/in_transit, read-only+history,
   page integration, 401/404/400/409/429 — `evidence/red-web.txt`.
-- GREEN после восстановления `src` — **329/329** web,
+- GREEN после восстановления `src` — **339/339** web,
   `evidence/green-web.txt`.
 
 ## Что сделано
 
 - `AdminDeliveryCard.tsx`:
-  - секция «Отправка» для `paid`: manual с треком и статусом не
-    canceled/failed; CDEK `created`/`in_transit`/`delivered`; `quoted`,
-    canceled, failed скрыты. Поле трека для manual, кнопка «Отметить
-    отправленным»; button `aria-disabled` + `aria-describedby` с hint без
-    трека/CDEK handoff; manual body `{trackNumber}`, CDEK — без body.
+  - секция «Отправка» для `paid`: manual с треком и без трека (disabled +
+    hint), статус не canceled/failed; CDEK `created`/`in_transit`/
+    `delivered`; `quoted`, canceled, failed скрыты. Blocked button не
+    имеет native `disabled`: `aria-disabled` + guard в onClick, доступна
+    с клавиатуры; `aria-describedby` читает hint. Manual body
+    `{trackNumber}`, CDEK — без body.
   - `POST /seller/orders/:id/ship`; success обновляет order cache и
     delivery cache, инвалидирует orders/events/delivery; replay не
     создаёт второй UI-переход.
@@ -91,22 +115,24 @@ C-B2a seller ship реализован: продавец отмечает опл
 
 | Команда | Exit | Результат |
 |---|---|---|
-| `pnpm --filter @localhand/web test` | 0 | 329/329, 38 files |
+| `pnpm --filter @localhand/web test` | 0 | 339/339, 38 files |
 | `pnpm check:i18n` | 0 | baseline 0, 0 Cyrillic finds |
 | `playwright test -g "lifecycle"` (`LIFECYCLE_A11Y=1`) | 0 | 1 passed |
-| `pnpm verify` (`DATABASE_URL_TEST`) | 0 | web 329, api 442, shared 171, openspec 11 |
+| `pnpm verify` (`DATABASE_URL_TEST`) | 0 | web 339, api 442, shared 171, openspec 11 |
 | `git diff --check main...HEAD` | 0 | clean |
-| tracked files (`check:public`) | 0 | 1241 (final tree) |
+| tracked files (`check:public`) | 0 | 1242 (final tree) |
+| preview | — | не запускался |
 
 ## Риски и границы
 
 - Manual track в ship-поле должен совпадать с сохранённым; mismatch — 400
   `track_mismatch`, delivery не меняется.
 - CDEK ship недоступен до `in_transit`/`delivered`; `created` — 409.
-- Browser e2e ship — C-B2b/D4, не в этом PR; evidence jsdom + axe.
+- Browser e2e ship — C-B2b/D4, не в этом PR; preview не запускался,
+  evidence jsdom + axe.
 - Seller deliver/evidence upload/ack — C-B2b, вне PR.
 - API/spec/11 не менялись; trace board/state/sprint — внешний SM-коммит
-  `bcb9385`, не код C-B2a.
+  `bd314a1`/`e8840eb`, не код C-B2a.
 
 ## Files
 

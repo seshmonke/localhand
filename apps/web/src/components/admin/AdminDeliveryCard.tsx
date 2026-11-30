@@ -257,11 +257,9 @@ export function AdminDeliveryCard({
     (tariff) => tariff.tariffCode === quota.paid.tariffCode,
   )?.tariffName;
   const manualCurrent = current?.provider === "manual";
-  const manualShip =
-    manualCurrent &&
-    current.trackNumber !== null &&
-    current.status !== "canceled" &&
-    current.status !== "failed";
+  const manualVisible =
+    manualCurrent && current.status !== "canceled" && current.status !== "failed";
+  const manualReady = manualVisible && current.trackNumber !== null;
   const cdekVisible =
     current?.provider === "cdek" &&
     (current.status === "created" ||
@@ -275,9 +273,9 @@ export function AdminDeliveryCard({
     paid &&
     current !== null &&
     !sessionExpired &&
-    (manualShip ? shipTrackValue.trim().length > 0 : cdekReady);
+    (manualReady ? shipTrackValue.trim().length > 0 : cdekReady);
   const showShip =
-    paid && current !== null && !sessionExpired && !notFound && (manualShip || cdekVisible);
+    paid && current !== null && !sessionExpired && !notFound && (manualVisible || cdekVisible);
   const shipHint = manualCurrent ? t("admin.ship.withoutTrack") : t("admin.ship.cdekNotInTransit");
 
   const createMutation = useMutation({
@@ -484,7 +482,7 @@ export function AdminDeliveryCard({
               setShipNotice(null);
               shipMutation.mutate(manualCurrent ? shipTrackValue.trim() : undefined);
             }}
-            disabled={!canShip || shipMutation.isPending}
+            disabled={shipMutation.isPending}
             aria-disabled={!canShip || shipMutation.isPending}
             aria-describedby={!canShip ? shipHintId : undefined}
           >
@@ -504,7 +502,9 @@ export function AdminDeliveryCard({
         <SellerOrderHistory orderId={orderId} />
       ) : null}
 
-      {paid ? null : <p className="mt-4 text-sm leading-relaxed">{t("admin.delivery.notPaid")}</p>}
+      {orderStatus === "new" || orderStatus === "payment_pending" ? (
+        <p className="mt-4 text-sm leading-relaxed">{t("admin.delivery.notPaid")}</p>
+      ) : null}
 
       {sessionExpired ? <SessionExpiredState next={`/admin/orders/${orderId}`} /> : null}
       {queryError !== null && !sessionExpired ? (
