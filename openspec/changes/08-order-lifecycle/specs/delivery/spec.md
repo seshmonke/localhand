@@ -19,6 +19,13 @@ track/квитанции/фото/handover-кода и acknowledgments.
 - **WHEN** seller предоставил evidence и buyer/seller ack
 - **THEN** delivery `delivered`, order `delivered` сразу, без 24h hold
 
+#### Scenario: Transition/event
+
+- **WHEN** manual ship/deliver успешно меняет delivery status
+- **THEN** `manual→seller_reported`/`seller_reported→delivered` и
+  `delivery_events` пишутся в одной транзакции с order-lock; CDEK не
+  вызывается
+
 #### Scenario: Нет evidence
 
 - **WHEN** seller пытается manual delivered без evidence/ack

@@ -210,12 +210,43 @@ acknowledgments для manual delivered; без evidence статус
 - **THEN** создаются `order_manual_evidence`/seller ack, order
   `shipped→delivered` сразу; buyer confirm недоступен
 
-#### Scenario: Без evidence
+#### Scenario: Manual ship без evidence
 
-- **WHEN** manual seller ship без evidence или deliver без
-  evidence/buyer ack
+- **WHEN** seller отправляет manual-заказ `paid` только с track
+- **THEN** 200, delivery `seller_reported`, order `shipped`; UI
+  «Продавец сообщил об отправке»; delivered не ставится
+
+#### Scenario: Manual ship с evidence
+
+- **WHEN** seller отправляет manual-заказ `paid` с track и evidence
+- **THEN** 200, delivery `seller_reported`, evidence сохранён; order
+  `shipped`; delivered не ставится
+
+#### Scenario: Deliver без evidence/ack
+
+- **WHEN** seller подтверждает delivered без evidence/buyer ack
 - **THEN** 409 `manual_evidence_required`/`acknowledgment_required`;
-  delivery `seller_reported`, order `shipped`, не `delivered`
+  delivery остаётся `seller_reported`, order `shipped`
+
+#### Scenario: Manual ship transaction
+
+- **WHEN** seller отправляет manual-заказ `paid` с track
+- **THEN** в одной транзакции/order-lock delivery `manual→seller_reported`,
+  `delivery_events` и order `paid→shipped`/order event; CDEK не
+  вызывается, provider/track не меняются
+
+#### Scenario: Manual deliver transaction
+
+- **WHEN** seller отправляет manual-заказ `shipped` с evidence/ack
+- **THEN** в одной транзакции seller_reported→delivered,
+  `delivery_events`, order `shipped→delivered`/order event; CDEK не
+  вызывается; без evidence delivery остаётся seller_reported
+
+#### Scenario: Payment webhook не меняет delivery
+
+- **WHEN** платёжный вебхук/reconcile приходит после ship/deliver
+- **THEN** delivery/status/evidence не меняются; меняются только
+  payments/order payment-переходы
 
 #### Scenario: Buyer acknowledgment
 
@@ -242,6 +273,13 @@ acknowledgments для manual delivered; без evidence статус
 - **THEN** bucket private, key без PII, sha256/size/content-type
   валидируются, retention = order policy, delete — runbook
 
+#### Scenario: Files gate/AV
+
+- **WHEN** receipt/photo upload requested при
+  `MANUAL_EVIDENCE_FILES_ENABLED=false`
+- **THEN** 409 `manual_evidence_files_disabled`; track/handover_code
+  работают. При включении — AV/quarantine, доступ только после clean
+
 #### Scenario: seller_reported
 
 - **WHEN** manual ship с треком, но без evidence
@@ -253,6 +291,12 @@ acknowledgments для manual delivered; без evidence статус
 - **WHEN** `paid` заказ пытается auto-deliver
 - **THEN** 409 `order_not_shipped`; auto-deliver нет, только seller
   после shipped+evidence
+
+#### Scenario: Seller ack timing
+
+- **WHEN** seller включает manual delivery или отправляет deliver
+- **THEN** ack/terms version/hash обязательны; смена версии требует
+  re-ack; stale/чужой ack → 409 `acknowledgment_required`
 
 #### Scenario: Legal source
 

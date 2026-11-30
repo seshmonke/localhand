@@ -47,12 +47,12 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
                                   └───seller confirm (carrier delivered/manual)──> delivered
 ```
 
-| From      | To          | Actor                      | Guard                                                                               | Side effects                                |
-| --------- | ----------- | -------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------- |
-| `paid`    | `shipped`   | seller of the order's shop | CDEK delivery `in_transit`/`delivered` или manual `trackNumber`; `created` не evidence; не `quoted/canceled/failed`| `shipped_at`, событие `paid→shipped`        |
-| `shipped` | `delivered` | buyer of the order         | delivery provider с трекингом (CDEK/fake) и delivery `delivered`; manual — запрещён | `delivered_at`, событие `shipped→delivered` |
-| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или manual `trackNumber`+evidence; сразу, без 24h hold         | `delivered_at`, событие `shipped→delivered` |
-| `paid`    | `paid`      | payment webhook            | платёж `payment_pending`                                                            | платёжные поля; lifecycle не меняет         |
+| From      | To          | Actor                      | Guard                                                                                                               | Side effects                                |
+| --------- | ----------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `paid`    | `shipped`   | seller of the order's shop | CDEK delivery `in_transit`/`delivered` или manual `trackNumber`; `created` не evidence; не `quoted/canceled/failed` | `shipped_at`, событие `paid→shipped`        |
+| `shipped` | `delivered` | buyer of the order         | delivery provider с трекингом (CDEK/fake) и delivery `delivered`; manual — запрещён                                 | `delivered_at`, событие `shipped→delivered` |
+| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или manual `trackNumber`+evidence; сразу, без 24h hold                                         | `delivered_at`, событие `shipped→delivered` |
+| `paid`    | `paid`      | payment webhook            | платёж `payment_pending`                                                                                            | платёжные поля; lifecycle не меняет         |
 
 Инварианты:
 
@@ -93,21 +93,21 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 
 ### API
 
-| Method | Path | Actor | Body | Success | Errors |
-|---|---|---|---|---|---|
-| `POST` | `/seller/orders/:id/ship` | seller своего магазина | пустой | `200 {order}` | 400/401/404/409/429 |
-| `POST` | `/orders/:id/deliver` | buyer своего заказа | пустой | `200 {order}` | 400/401/404/409/429 |
-| `POST` | `/seller/orders/:id/deliver` | seller своего магазина | `evidenceType/evidenceRef/evidenceSha256/sellerAcknowledged/termsVersion/termsHash` | `200 {order}` | 400/401/404/409/429 |
-| `POST` | `/orders/:id/acknowledge` | buyer своего заказа | `{scope,termsVersion,termsHash,returnPolicyVersion?,acknowledged:true}` | `200 {ack}` | 400/401/404/409/429 |
-| `POST` | `/seller/orders/:id/manual-evidence/upload-url` | seller своего магазина | `{type,contentType,sizeBytes}` | `200 {storageKey,uploadUrl,expiresAt}` | 400/401/404/409/429 |
-| `GET` | `/orders/:id/manual-evidence` | buyer своего заказа | — | `200 {evidence}` | 401/404 |
-| `GET` | `/seller/orders/:id/manual-evidence` | seller своего магазина | — | `200 {evidence}` | 401/404 |
-| `GET` | `/orders/:id/events` | buyer своего заказа | — | `200 {events}` | 401/404 |
-| `GET` | `/seller/orders/:id/events` | seller своего магазина | — | `200 {events}` | 401/404 |
+| Method | Path                                            | Actor                  | Body                                                                                | Success                                | Errors              |
+| ------ | ----------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------- | -------------------------------------- | ------------------- |
+| `POST` | `/seller/orders/:id/ship`                       | seller своего магазина | пустой                                                                              | `200 {order}`                          | 400/401/404/409/429 |
+| `POST` | `/orders/:id/deliver`                           | buyer своего заказа    | пустой                                                                              | `200 {order}`                          | 400/401/404/409/429 |
+| `POST` | `/seller/orders/:id/deliver`                    | seller своего магазина | `evidenceType/evidenceRef/evidenceSha256/sellerAcknowledged/termsVersion/termsHash` | `200 {order}`                          | 400/401/404/409/429 |
+| `POST` | `/orders/:id/acknowledge`                       | buyer своего заказа    | `{scope,termsVersion,termsHash,returnPolicyVersion?,acknowledged:true}`             | `200 {ack}`                            | 400/401/404/409/429 |
+| `POST` | `/seller/orders/:id/manual-evidence/upload-url` | seller своего магазина | `{type,contentType,sizeBytes}`                                                      | `200 {storageKey,uploadUrl,expiresAt}` | 400/401/404/409/429 |
+| `GET`  | `/orders/:id/manual-evidence`                   | buyer своего заказа    | —                                                                                   | `200 {evidence}`                       | 401/404             |
+| `GET`  | `/seller/orders/:id/manual-evidence`            | seller своего магазина | —                                                                                   | `200 {evidence}`                       | 401/404             |
+| `GET`  | `/orders/:id/events`                            | buyer своего заказа    | —                                                                                   | `200 {events}`                         | 401/404             |
+| `GET`  | `/seller/orders/:id/events`                     | seller своего магазина | —                                                                                   | `200 {events}`                         | 401/404             |
 
 - Ship/buyer deliver — пустое тело; seller deliver/ack/upload — strict
-  DTO. Неизвестные поля, включая `status`, отклоняются `400
-  invalid_request`. Это исключает client-controlled статус.
+  DTO. Неизвестные поля, включая `status`, отклоняются
+  `400 invalid_request`. Это исключает client-controlled статус.
 - Ответ действия — полный `OrderSummary` с `shippedAt`/`deliveredAt` и
   delivery snapshot; ответы `no-store`.
 - Seller manual deliver: `evidenceType` (`track|receipt|photo|handover_code`),
@@ -120,8 +120,14 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 - Receipt/photo: `storageKey` только из upload-url с prefix
   `manual-evidence/{orderId}/`; сервер проверяет object exists/size/
   content-type; GET — signed URL TTL 5 мин; public URL нет.
-- Buyer `POST /orders/:id/acknowledge`: scope `platform_role|seller_terms|
-  pii_transfer|return_policy`; version/hash; idempotent unique; без PII.
+- Files gate: `MANUAL_EVIDENCE_FILES_ENABLED=false` default; при false
+  receipt/photo upload-url → 409 `manual_evidence_files_disabled`;
+  track/handover_code работают. При true — AV/карантин: объект в
+  quarantine, доступен только после scan clean; infected → delete/
+  manual_review, GET 404.
+- Buyer `POST /orders/:id/acknowledge`: scope
+  `platform_role|seller_terms|pii_transfer|return_policy`;
+  version/hash; idempotent unique; без PII.
 - `GET .../manual-evidence` — buyer/own seller only, 404 foreign; DTO
   type/createdAt/previewUrl (signed), без storage_key/sha256/actor.
 - 429 UI: показывать retry/hint, не менять статус; refetch после.
@@ -132,12 +138,13 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 - Все чтения/действия требуют cookie-сессию; иначе `401`. Чужой или
   несуществующий заказ — `404`, не `403`: существование id не
   раскрывается.
-- Rate limit: ship/deliver — 30 действий в минуту на пользователя;
-  buyer confirm — 10 в минуту на покупателя; `GET events` — 60 в
-  минуту; превышение — `429` без изменения заказа. KeyGenerator берёт
-  JWT `sub` (`user.id`), **без IP fallback**; session guard (401)
-  выполняется до rate-limit, потому что ручки доступны только с
-  сессией.
+- Rate limit: ship/deliver/upload — 30 действий в минуту на
+  пользователя; buyer confirm/ack — 10 в минуту; evidence read/GET
+  events — 60 в минуту; превышение — `429` без изменения заказа.
+  Custom rate-limit
+  hook стоит после JWT/session guard; keyGenerator берёт `sub`
+  (`user.id`), **без IP fallback**; no-cookie → 401, не 429. Тест
+  401 vs 429 отдельный.
 - Lifecycle не трогает деньги: ship/deliver не меняют `payments`,
   `orders.total_kopecks`, `delivery_kopecks`; отдельный invariant-тест
   (задача D1).
@@ -147,23 +154,24 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 
 ### Errors
 
-| Code                        | HTTP | Когда                                                                      |
-| --------------------------- | ---- | -------------------------------------------------------------------------- |
-| `order_not_paid`            | 409  | ship из `new`/`payment_pending`                                            |
-| `shipment_required`         | 409  | ship из `paid` без manual-трека или delivery `quoted/canceled/failed`      |
-| `delivery_not_in_transit`   | 409  | CDEK `created`/нет handoff; ждать `in_transit`/reconcile/manual             |
-| `order_not_shipped`         | 409  | deliver из `new`/`payment_pending`/`paid`                                  |
-| `delivery_not_delivered`    | 409  | buyer/seller deliver из `shipped`, а провайдер ещё не `delivered`          |
-| `buyer_confirm_unavailable` | 409  | buyer confirm для manual/без трекинга; завершает продавец                  |
-| `manual_evidence_required`  | 409  | manual seller deliver без evidence/ack; статус `seller_reported`           |
-| `manual_evidence_invalid`   | 400  | неверный type/ref/hash/storageKey/content-type/size                        |
-| `acknowledgment_required`   | 409  | нет buyer/seller ack с version/hash                                       |
-| `evidence_not_found`        | 404  | чужой/удалённый evidence или storageKey                                   |
-| `invalid_order_transition`  | 409  | обратный/недопустимый переход, гонка после lock                            |
-| `not_found`                 | 404  | чужой/неизвестный заказ или история                                        |
-| `unauthorized`              | 401  | нет/истекла сессия                                                         |
-| `invalid_request`           | 400  | невалидный id, непустое/неизвестное тело                                   |
-| `rate_limited`              | 429  | превышен лимит                                                             |
+| Code                             | HTTP | Когда                                                                 |
+| -------------------------------- | ---- | --------------------------------------------------------------------- |
+| `order_not_paid`                 | 409  | ship из `new`/`payment_pending`                                       |
+| `shipment_required`              | 409  | ship из `paid` без manual-трека или delivery `quoted/canceled/failed` |
+| `delivery_not_in_transit`        | 409  | CDEK `created`/нет handoff; ждать `in_transit`/reconcile/manual       |
+| `order_not_shipped`              | 409  | deliver из `new`/`payment_pending`/`paid`                             |
+| `delivery_not_delivered`         | 409  | buyer/seller deliver из `shipped`, а провайдер ещё не `delivered`     |
+| `buyer_confirm_unavailable`      | 409  | buyer confirm для manual/без трекинга; завершает продавец             |
+| `manual_evidence_required`       | 409  | manual seller deliver без evidence/ack; статус `seller_reported`      |
+| `manual_evidence_invalid`        | 400  | неверный type/ref/hash/storageKey/content-type/size                   |
+| `manual_evidence_files_disabled` | 409  | receipt/photo при `MANUAL_EVIDENCE_FILES_ENABLED=false`/AV quarantine |
+| `acknowledgment_required`        | 409  | нет buyer/seller ack с version/hash                                   |
+| `evidence_not_found`             | 404  | чужой/удалённый evidence или storageKey                               |
+| `invalid_order_transition`       | 409  | обратный/недопустимый переход, гонка после lock                       |
+| `not_found`                      | 404  | чужой/неизвестный заказ или история                                   |
+| `unauthorized`                   | 401  | нет/истекла сессия                                                    |
+| `invalid_request`                | 400  | невалидный id, непустое/неизвестное тело                              |
+| `rate_limited`                   | 429  | превышен лимит                                                        |
 
 Повтор целевого действия — не ошибка: `ship` при `shipped` и `deliver`
 при `delivered` возвращают `200` с текущим заказом. `ship` при
@@ -284,6 +292,20 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 
 ### Delivery/track link
 
+### Delivery status ownership
+
+- **Owner `order_deliveries`/`delivery_events` — delivery service.** CDEK
+  webhook/reconcile меняет только delivery, никогда order. Lifecycle
+  service владеет order/order_status_events.
+- Manual ship/deliver: lifecycle service берёт `order:{id}` lock и в
+  **одной транзакции** вызывает delivery service
+  `markManualSellerReported(tx,orderId,actor)` /
+  `markManualDelivered(tx,orderId,evidenceAck)`; delivery service пишет
+  status+delivery_event, lifecycle — order+order_event. Ошибка любого —
+  rollback; partial state нет.
+- Lifecycle не пишет `order_deliveries` напрямую и не вызывает CDEK;
+  payment webhook не трогает delivery/evidence. Тесты на boundary.
+
 - Ship guard: CDEK delivery `in_transit`/`delivered` (не `created`:
   регистрация ≠ handoff) или manual `trackNumber`; delivery не
   `quoted/canceled/failed`. `provider_order_id` без `in_transit` — не
@@ -291,14 +313,33 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 - Legacy `paid` без `order_deliveries`: `ship` → `409 shipment_required`;
   продавец сначала использует существующий manual
   `PATCH /seller/orders/:id/delivery`, затем ship.
-- Lifecycle не создаёт отправление, не вызывает CDEK и не меняет
-  delivery status. Трек для UI берётся из `DeliverySnapshot`.
-- `delivery=delivered` от CDEK — evidence для seller confirm и сигнал
-  покупателю; заказ не завершается вебхуком.
-- `delivery=manual` — seller confirm разрешён после `shipped`: у manual
-  нет провайдерского подтверждения, ответственность продавца
-  фиксируется аудитом.
-- Новых провайдеров и полей трека нет.
+- Manual ship (одна транзакция): `order:{id}` advisory lock →
+  `FOR UPDATE` order + delivery → проверить `paid` и manual track →
+  `order_deliveries.status manual→seller_reported`, вставить
+  `delivery_events(status_code=seller_reported)`, order `paid→shipped` +
+  `order_status_events`; **CDEK не вызывается**, delivery/provider не
+  меняются. Legacy paid без delivery: сначала manual PATCH создаёт
+  delivery, затем ship.
+- Manual deliver (одна транзакция): тот же order-lock → `FOR UPDATE`
+  order/delivery/evidence/ack → проверить `shipped`, `seller_reported`,
+  evidence и buyer/seller ack →
+  `order_deliveries.status seller_reported→delivered`, вставить
+  `delivery_events(delivered)`,
+  order `shipped→delivered` + `order_status_events`; **CDEK не
+  вызывается**. Без evidence/ack — 409, delivery остаётся
+  `seller_reported`.
+- CDEK ship/deliver: lifecycle только меняет order status/events;
+  delivery status/trek остаются CDEK; `delivery=delivered` — evidence
+  для seller confirm, но заказ не завершается вебхуком.
+- Payment webhook/reconcile не меняют delivery/status/evidence; только
+  payments/order payment-переходы. Отдельный invariant-тест.
+- `seller_reported` — только manual; CDEK `created` не используется как
+  manual evidence. Новых провайдеров/полей трека нет.
+- Manual ship **без evidence** (только track) — 200, delivery
+  `seller_reported`, order `shipped`; ship **с evidence** — тоже
+  `seller_reported`, evidence сохранён. Только deliver требует
+  evidence/ack; deliver без них — 409, delivery остаётся
+  `seller_reported`.
 
 ### Payments integration
 
@@ -322,13 +363,13 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 
 ### UI states
 
-| Статус            | Покупатель                                                     | Продавец                                                              |
-| ----------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `new`             | оплата/ожидание                                                | оплата, без lifecycle                                                 |
-| `payment_pending` | «Проверяем оплату»                                             | платёж, без lifecycle                                                 |
-| `paid`            | оплачен, ждёт отправки                                         | создать отправление/manual, затем «Отметить отправленным»             |
+| Статус            | Покупатель                                                     | Продавец                                                                                |
+| ----------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `new`             | оплата/ожидание                                                | оплата, без lifecycle                                                                   |
+| `payment_pending` | «Проверяем оплату»                                             | платёж, без lifecycle                                                                   |
+| `paid`            | оплачен, ждёт отправки                                         | создать отправление/manual, затем «Отметить отправленным»                               |
 | `shipped`         | трек; confirm только после `DELIVERED`; manual — ждёт продавца | трек/evidence read-only, «Отметить доставленным» если carrier delivered/manual+evidence |
-| `delivered`       | «Доставлен», история, без действий                             | «Доставлен», история, без действий                                    |
+| `delivered`       | «Доставлен», история, без действий                             | «Доставлен», история, без действий                                                      |
 
 - Header badge: для `shipped`/`delivered` показывается статус заказа, а
   не платёжный badge; для `new`/`payment_pending`/`paid` — как сейчас.
@@ -350,6 +391,10 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   Seller acknowledgment: данные, срок, памятка, ПДн, ЗоЗПП.
 - Seller terms: не ниже 7 дней/3 месяца/10 дней; брак — seller; можно
   лучше, нельзя хуже; «возврат по решению продавца» запрещён.
+- Seller ack timing: обязателен при включении manual/seller-managed
+  delivery и подтверждается в deliver body (`sellerAcknowledged`,
+  текущие `termsVersion/hash`); при смене версии — re-ack. Buyer ack
+  обязателен до deliver; старый/чужой ack → 409.
 - Legal source/review: terms/ack version/hash сохраняются; точные
   формулировки — legal review OPEN (owner/legal), research 114 — не
   финальная оферта/не юрконсультация; blanket disclaimer запрещён.
@@ -393,8 +438,11 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   должно упасть, а не пропустить аудит. Затем задеплоить предыдущий SHA.
   Это ops-действие с backup и подтверждением владельца; обычный код
   назад не откатывает.
-- Down SQL (staging/test): drop `order_status_events`, drop checks/
-  columns, enum-значения оставить. Перед drop — выгрузка событий.
+- Down SQL (staging/test): drop `order_status_events`,
+  `order_manual_evidence`, `order_terms_acknowledgments`; drop checks/
+  columns; enum-значения оставить. Перед drop — выгрузка событий/
+  evidence metadata/ack; private S3 objects удалить после выгрузки,
+  retention/legal подтверждение; orphan S3 — проверить.
 - Обязательный тест: reset `shipped/delivered → paid` + удаление
   событий → повторный ship создаёт ровно одно новое событие; без
   удаления событий переход падает и не меняет статус (задача D1).

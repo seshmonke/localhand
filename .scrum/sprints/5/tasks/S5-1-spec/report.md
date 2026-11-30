@@ -28,8 +28,8 @@
 - PG18: checks через `::text`, migration test; event insert abort;
   rollback удаляет events; a11y disabled/history.
 - Код не менялся; state/board, `openspec/specs/` не трогались.
-- `openspec validate 08 --strict` valid; `--all`, links, prettier,
-  check:public, diff-check — в handoff/PR.
+- `openspec validate 08 --strict` valid; `--all` **11/11**, links/prettier/
+  check:public/diff-check — в handoff/PR.
 
 ## Что изменено
 
@@ -60,7 +60,9 @@
 | P3 | rate/FK/strict/self-purchase/CDEK created/lifecycle-money | JWT `user.id` keyGenerator без IP fallback; 60/min history; strict body; self-purchase test; CDEK `created` не handoff → 409; lifecycle не трогает деньги |
 | P3 | retention/erasure/audit FK | A7a: срок audit/orders — owner/legal; erasure PII не удаляет audit; `actor_user_id` restrict/no cascade; owner OPEN |
 | P3 | paid auto-deliver edge | deliver только из `shipped`; `paid` auto-deliver → 409 `order_not_shipped`; D3/B4b |
-| P3 | UI 429 | 429 не меняет state, hint/refetch; C5/D4 |
+| P3 | rollback/evidence orphan | A7: export/delete evidence/ack/S3; orphan test; retention/legal OPEN |
+| P3 | seller ack timing | enable manual + deliver, version/hash; stale → 409; A3/B3a |
+| P3 | UI 429/rate endpoints | 429 не меняет state; rate limit ship/deliver/upload 30, buyer ack 10, evidence/history 60; 401 vs 429 test |
 | split | one capability one active change | 11 удалён из #112; отдельная ветка; PR 11 после merge 08 |
 | ADR | 0007 занят AI | 08 — ADR 0008 (tasks D6) |
 | legal | ToS/legal source | version/hash; legal review OPEN; research 114 не оферта; blanket disclaimer запрещён |

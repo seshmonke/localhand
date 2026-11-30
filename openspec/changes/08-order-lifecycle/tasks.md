@@ -30,8 +30,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [ ] A1 RED: contract/state-тесты падают на `shipped`/`delivered`,
       `shippedAt`/`deliveredAt`, событии и допустимых переходах.
 - [ ] A2 Миграция `0007`: `order_status += shipped|delivered`;
-      `delivery_status += seller_reported`; `orders.shipped_at/
-      delivered_at`; checks статус↔время и `shipped_at <= delivered_at`
+      `delivery_status += seller_reported`;
+      `orders.shipped_at/delivered_at`; checks статус↔время и
+      `shipped_at <= delivered_at`
       **через `status::text`**; enum `order_actor_role`/`manual_evidence_type`;
       `order_status_events`, `order_manual_evidence` (private storage/
       sha256/retention), `order_terms_acknowledgments` (version/hash/
@@ -40,9 +41,16 @@ worker-PR после review этой спеки; в spec-PR ни один код
       pending-миграции в одной транзакции; `ALTER TYPE ADD VALUE` +
       checks не дают `unsafe use of new value`; новые значения не
       используются в `INSERT/UPDATE/DEFAULT` этой миграции.
+- [ ] A2b Evidence files gate: `MANUAL_EVIDENCE_FILES_ENABLED=false`
+      default, track/handover allowed; receipt/photo 409; when enabled —
+      AV/quarantine scan, infected delete/manual_review, GET only clean;
+      tests/config.
 - [ ] A3 Shared contracts: `ORDER_STATUSES`, `PAID_ORDER_STATUSES`,
       `isPaidOrderStatus`, `OrderSummary.shippedAt/deliveredAt`,
-      `OrderStatusEvent`, `OrderStatusEventsResponse`, `ManualEvidence`
+      `OrderStatusEvent`, `OrderStatusEventsResponse`,
+      `DeliveryStatusSchema += seller_reported`,
+      `DeliverySnapshot.status`, `OrderSummary.delivery`, UI label,
+      contract-test; `ManualEvidence`
       (`type/ref/sha256/storageKey?`), `TermsAcknowledgment`
       (party/scope/version/hash/timestamp), upload-url/response DTO;
       errors `manual_evidence_required/invalid`,
@@ -65,9 +73,10 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `docs/stack/runbooks/order-lifecycle-rollback.md`; до первых
       переходов revert; после — export events, reset
       `shipped/delivered` → `paid`, обнуление timestamp, **удаление
-      lifecycle-событий этих заказов**, только ops/owner; enum-значения
-      не удаляются. Тест reset→re-ship: ровно одно новое событие; без
-      cleanup — abort/409, не silent.
+      lifecycle-событий этих заказов, evidence/ack metadata, S3
+      objects после export), только ops/owner; enum-значения не
+      удаляются. Тест reset→re-ship: ровно одно новое событие; без
+      cleanup — abort/409, не silent; orphan S3/evidence test.
 - [ ] A7a Retention/erasure/audit FK policy: срок audit/orders —
       owner/legal; erasure PII не удаляет audit; `actor_user_id`
       restrict, no cascade; runbook/ADR. Owner decision OPEN.
@@ -83,27 +92,40 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `paid`+handoff (CDEK `in_transit`/`delivered` или manual track;
       `created` → 409 `delivery_not_in_transit`) → conditional update →
       событие; replay 200.
+- [ ] B2a Manual ship: order-lock → `FOR UPDATE` order/delivery →
+      track-only 200 (`seller_reported`) или evidence 200 (evidence
+      saved); delivery `manual→seller_reported` + `delivery_events` +
+      order ship/event в одной транзакции; delivery service owner,
+      CDEK не вызывается.
 - [ ] B3 `POST /orders/:id/deliver` (buyer) и
       `POST /seller/orders/:id/deliver` (seller): buyer — только
       delivery с трекингом `delivered`, иначе `delivery_not_delivered`/
       `buyer_confirm_unavailable`; seller — delivered/manual с
       `evidenceType/ref/sha256/sellerAck/terms/hash`; buyer ack
       обязателен; без evidence/ack 409; 409-коды; replay 200.
+- [ ] B3a Manual deliver: order-lock → evidence/ack → seller_reported→
+      delivered + `delivery_events` + order deliver/event в одной
+      транзакции; delivery service owner; CDEK не вызывается; без
+      evidence/ack 409.
 - [ ] B4 `GET /orders/:id/events` и `GET /seller/orders/:id/events`:
       scoped authz, ascending, max 50, только
       `fromStatus/toStatus/actorRole/occurredAt`.
-- [ ] B4a `POST /orders/:id/acknowledge` buyer; `POST
-      /seller/orders/:id/manual-evidence/upload-url`; `GET .../manual-
-      evidence` buyer/own seller; private S3 signed URL TTL, 404 foreign,
-      no storage_key/hash/actor in DTO; retention/PII tests.
+- [ ] B4a `POST /orders/:id/acknowledge` buyer;
+      `POST /seller/orders/:id/manual-evidence/upload-url`;
+      `GET .../manual-evidence` buyer/own seller; private S3 signed URL
+      TTL, 404 foreign, no storage_key/hash/actor in DTO; retention/PII
+      tests.
 - [ ] B4b `seller_reported`: manual ship без evidence → delivery
       `seller_reported`; delivered только после evidence+ack; paid
       auto-deliver → 409 `order_not_shipped`; 429 не меняет state (UI
       hint/refetch).
 - [ ] B5 Общий error handler lifecycle: 400/401/404/409/429,
-      `no-store`, body limit, rate limit 30/10 в минуту, history
-      60/мин; keyGenerator из JWT `sub` (`user.id`), **не** IP fallback;
-      401 до rate-limit; логи без PII/трека/тела; strict empty body.
+      `no-store`, body limit, rate limit ship/deliver/upload 30, buyer
+      ack 10, evidence/history 60; custom hook после JWT-проверки,
+      keyGenerator `sub`
+      (`user.id`), **не** IP fallback; 401 до rate-limit; тест
+      no-cookie→401 vs valid-user→429; логи без PII/трека/тела; strict
+      empty body.
 - [ ] B6 Payment integration: поздний/повторный вебхук не меняет
       `shipped/delivered`; canceled не возвращает в `new`; новый ключ
       на shipped/delivered — 409; reconcile/manual_review не трогают
@@ -148,13 +170,18 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `payments`/`total`/`delivery`; reset→re-ship создаёт ровно одно
       новое событие; self-purchase/authz; evidence unique/hash/retention;
       ack unique/version; seller_reported не delivered.
-- [ ] D2 DB-concurrency: два ship; buyer+seller deliver; ship vs
-      deliver; payment webhook vs ship; lock не даёт deadlock.
+- [ ] D2 DB-concurrency/authz: два ship; buyer+seller deliver; ship vs
+      deliver; payment webhook vs ship/deliver; lock не даёт deadlock;
+      payment webhook не меняет delivery/evidence; CDEK mock не
+      вызывается; foreign 404.
 - [ ] D3 API/DB e2e: checkout → pay → ship (CDEK/manual) → buyer
       confirm только после CDEK delivered; manual deliver продавцом с
       evidence/ack; seller_reported без evidence; seller deliver после
       CDEK delivered; legacy paid + manual track; paid auto-deliver 409;
-      replay/409; authz 404; evidence storage/access; abuse manual-трека.
+      replay/409; authz 404; evidence storage/access;
+      `manual→seller_reported→delivered`/delivery_events; no CDEK;
+      payment webhook no
+      delivery; abuse manual-трека.
 - [ ] D4 Browser e2e: seller ship, buyer confirm только после CDEK
       delivered, manual seller confirm с evidence/ack, seller_reported,
       history semantics, 409/429 refetch, 404/401, disabled actions a11y,
@@ -165,8 +192,8 @@ worker-PR после review этой спеки; в spec-PR ни один код
       limit; legal source/review OPEN; ссылки на тесты в threat model.
 - [ ] D6 ADR 0008 `order-lifecycle` (0007 занят AI) + manual delivery
       role/terms/evidence/acknowledgment/storage-retention; runbook
-      rollback, docs; OpenSpec `verify-change` + archive + `validate
-      --all --strict`.
+      rollback, docs; OpenSpec `verify-change` + archive +
+      `validate --all --strict`.
 - [ ] D7 Preview smoke; после merge — повторный `pnpm verify`; manual
       delivery decision resolved (delivered сразу после evidence, без
       24h hold); cancel/refund — отдельный change; не мержить без
