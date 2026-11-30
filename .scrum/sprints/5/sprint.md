@@ -16,7 +16,7 @@ prod risk.
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #121, #122 | B1 merged; B2 review |
+| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122 | B1 merged; B2 review |
 | S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |
 | S5-DOCS-size Size policy | No spec change | SM | #120 | merged |
 | S5-2 Orders pagination | 09-orders-pagination | scrum-worker | — | pending |

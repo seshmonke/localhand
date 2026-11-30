@@ -41,7 +41,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       pending-миграции в одной транзакции; `ALTER TYPE ADD VALUE` +
       checks не дают `unsafe use of new value`; новые значения не
       используются в `INSERT/UPDATE/DEFAULT` этой миграции.
-- [x] A2b Evidence files gate: `MANUAL_EVIDENCE_FILES_ENABLED=false`
+- [ ] A2b Evidence files gate: `MANUAL_EVIDENCE_FILES_ENABLED=false`
       default, track/handover allowed; receipt/photo 409; when enabled —
       AV/quarantine scan, infected delete/manual_review, GET only clean;
       tests/config.
@@ -111,7 +111,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [x] B4 `GET /orders/:id/events` и `GET /seller/orders/:id/events`:
       scoped authz, ascending, max 50, только
       `fromStatus/toStatus/actorRole/occurredAt`.
-- [x] B4a `POST /orders/:id/acknowledge` buyer: 3 required scopes
+- [ ] B4a `POST /orders/:id/acknowledge` buyer: 3 required scopes
       (`platform_role|seller_terms|pii_transfer`), `return_policy`
       optional; `POST /seller/orders/:id/manual-evidence/upload-url`;
       `GET .../manual-evidence` buyer/own seller; private S3 signed URL
@@ -128,7 +128,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       (`user.id`), **не** IP fallback; 401 до rate-limit; тест
       no-cookie→401 vs valid-user→429; логи без PII/трека/тела; strict
       empty body.
-- [x] B6 Payment integration: поздний/повторный вебхук не меняет
+- [ ] B6 Payment integration: поздний/повторный вебхук не меняет
       `shipped/delivered`; canceled не возвращает в `new`; новый ключ
       на shipped/delivered — 409; reconcile/manual_review не трогают
       lifecycle.

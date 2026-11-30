@@ -17,8 +17,8 @@
   archive 08 → PR 11.
 - WIP: 1 (S5-1a 08 B2 API); S5-1b waiting 08 archive.
 - Active tasks: S5-1a (08 code), S5-1b (11 spec), S5-6 (legal kickoff).
-- Blocked: DPA Selectel/live AI; lawyer/ToS/retention; live-ключи/деплой —
-  owner-гейты.
+- Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
+  smoke/AV; live-ключи/деплой — owner-гейты.
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
   [methodologies](../docs/quality/methodologies.md) §2.
 
