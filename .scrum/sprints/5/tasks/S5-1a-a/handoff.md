@@ -8,7 +8,7 @@
 ## Сделано
 
 - A1 branch `task/S5-1a-a1-core`, PR #116:
-  `https://github.com/seshmonke/localhand/pull/116`, remote head `8e09842`.
+  `https://github.com/seshmonke/localhand/pull/116`, head — см. PR #116.
 - A1 scope: schema/`0007`, contracts, read-path, compile-only web mapping,
   security P2 #116, docs/evidence. Size **1121 code+tests**, owner
   exception 30.11.2026: [size-exception.md](size-exception.md).
