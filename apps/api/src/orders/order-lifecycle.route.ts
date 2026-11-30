@@ -32,24 +32,18 @@ const lifecycleResponses = {
   500: ApiErrorSchema,
 };
 
+const ERROR_STATUS: Partial<Record<LifecycleFailure["code"], 400 | 401 | 404 | 429>> = {
+  invalid_request: 400,
+  track_mismatch: 400,
+  manual_evidence_invalid: 400,
+  not_found: 404,
+  evidence_not_found: 404,
+  unauthorized: 401,
+  rate_limited: 429,
+};
+
 function errorStatus(code: LifecycleFailure["code"]): 400 | 401 | 404 | 409 | 429 {
-  if (
-    code === "invalid_request" ||
-    code === "track_mismatch" ||
-    code === "manual_evidence_invalid"
-  ) {
-    return 400;
-  }
-  if (code === "not_found" || code === "evidence_not_found") {
-    return 404;
-  }
-  if (code === "unauthorized") {
-    return 401;
-  }
-  if (code === "rate_limited") {
-    return 429;
-  }
-  return 409;
+  return ERROR_STATUS[code] ?? 409;
 }
 
 function parseBody<T>(schema: z.ZodType<T>, body: unknown): T | null {
@@ -101,13 +95,10 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod = async (app) => {
     app.rateLimit({
       max,
       timeWindow: "1 minute",
-      // Guard runs before this preHandler; the fallback keeps a defense-in-depth
-      // route from turning a missing session into a 500.
       keyGenerator: (request) =>
         `order-lifecycle:${bucket}:user:${request.sessionUser?.id ?? "anonymous"}`,
     });
 
-  // @fastify/rate-limit builds a store per call: share one instance.
   const sellerLifecycleLimit = rateLimit("seller-lifecycle", 30);
 
   const reject = (request: FastifyRequest, reply: FastifyReply, failure: LifecycleFailure) => {

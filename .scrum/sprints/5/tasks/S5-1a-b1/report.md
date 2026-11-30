@@ -11,7 +11,7 @@
   seller CDEK deliver, events, authz/404/409/413/429/no-store/body limit.
 - Commit: review-fix HEAD (SHA возвращён); base PR #121 — `56e42d8`.
 - Evidence: [evidence/](evidence/).
-- Size additions: **1198** code+tests (≤1200).
+- Size additions: **1196** code+tests (≤1200).
 - B1 trace: tasks B1(part)/B2/B2a/B3(CDEK)/B4(events)/B5; B3a/B4a/B4b/B6
   и manual evidence — B2, не закрываются этим PR.
 - Блокеры: нет для B1; push — оркестратор.
@@ -28,9 +28,18 @@
   mixed test.
 - P3-1 scrum: body проверяется до replay; CDEK `{trackNumber}` на
   shipped → 400, manual mismatch → 400.
-- P3-4 scrum: no-store на 200/404/409/413; seller `order_not_shipped`;
-  `payment_pending`; 404-до-lock; max events ≤50 (lifecycle max 2 по
-  DB invariant, contract max 50 в A1).
+- P1 scrum: AC-проверки восстановлены полностью: manual track/shippedAt,
+  canceled/failed 409, buyer manual 409, buyer order_not_shipped,
+  status в 409-цикле, event/status после 429, deliveredAt.
+- P2-1: body-check после transition-гейтов; no delivery/manual no track/
+  canceled + body → 409 `shipment_required`; manual mismatch → 400.
+- P3-1: lock-тест poll до pg_locks waiter с timeout; unlock в finally.
+- P2-2 CI flake CheckoutPage:374 локально не воспроизведён: web 287/287,
+  verify 0; перегон CI — оркестратор.
+- P3-4 scrum: P3-edge тесты перенесены в B2:
+  no-store 200/404/409/413, binary cookie, max 50, payment_pending,
+  seller `order_not_shipped`, 404-до-lock. Lifecycle max events = 2 по
+  DB invariant, contract max 50 в A1.
 - P3-3: residual in-memory rate/401 не лимитируется — threat model 08;
   metrics — owner D5, close 08; self-purchase — D1.
 
@@ -44,7 +53,7 @@
 | Buyer deliver | CDEK-only, 409, replay 200 | pass | `evidence/green.txt` |
 | Seller CDEK deliver | delivered 200, иначе 409, replay 200 | pass | `evidence/green.txt` |
 | Events | scoped buyer/seller, ascending, PII-free, старый заказ пуст | pass | `evidence/green.txt` |
-| Authz/rate/errors | 401/404/409/413/429, no-store, общий seller bucket, body limit | pass | `evidence/green.txt` |
+| Authz/rate/errors | 401/404/409/413/429, общий seller bucket, body limit; no-store реализован, edge-тесты — B2 | pass | `evidence/green.txt` |
 | Logs | только `order_id/from_status/to_status/actor_role/code` | pass | `evidence/green.txt` |
 | Verify | `pnpm verify` 0; openspec 08 valid; i18n baseline 0 | pass | `evidence/verify.txt`, `evidence/openspec-08.txt`, `evidence/i18n.txt` |
 

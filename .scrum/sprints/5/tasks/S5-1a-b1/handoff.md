@@ -29,7 +29,7 @@
 | B2a manual ship tx | да (`seller_reported`) | — |
 | B3 deliver | buyer core + seller CDEK | seller manual evidence/ack — B2 |
 | B4 events API | да | — |
-| B5 errors/rate/no-store/logs | да (API core) | — |
+| B5 errors/rate/no-store/logs | API core + rate/body/logs | no-store edge-тесты — B2 |
 | B3a manual deliver | нет | B2 (`markManualDelivered`) |
 | B4a ack/upload/read | нет | B2 |
 | B4b seller_reported edge | частично: ship без evidence | manual delivered/evidence — B2 |
@@ -48,8 +48,18 @@
   (404 вместо 401/400/200), `evidence/red.txt`.
 - Scrum P2-2: общий bucket ship/deliver; mixed test.
 - Scrum P3-1: replay body-check; тест CDEK shipped + body → 400.
-- Scrum P3-4: no-store 200/404/409/413; seller `order_not_shipped`;
-  `payment_pending`; 404 до lock; events ≤50 (lifecycle max 2 по DB).
+- Scrum P1: AC-проверки восстановлены (manual track/shippedAt, canceled/
+  failed 409, buyer manual 409, buyer order_not_shipped, status в 409,
+  event/status после 429, deliveredAt).
+- Scrum P2-1: body-check после transition-гейтов; no delivery/manual no
+  track/canceled + body → 409; manual mismatch → 400.
+- Scrum P3-1: lock poll до pg_locks waiter с timeout, unlock в finally.
+- Scrum P2-2: CI flake CheckoutPage:374 локально 0; web 287/287,
+  verify 0; перегон CI — оркестратор.
+- Scrum P3-4: P3-edge тесты перенесены в
+  B2: no-store 200/404/409/413, binary cookie, max 50, payment_pending,
+  seller `order_not_shipped`, 404-до-lock. Events max 2 по DB invariant,
+  contract max 50 в A1.
 
 ## Остаточные риски / owner
 
@@ -100,7 +110,7 @@
 | `openspec validate 08 --strict` | 0 | valid |
 | `pnpm check:i18n` | 0 | baseline 0 |
 | `git diff --check main...HEAD` | 0 | clean |
-| size additions | — | 1198 |
+| size additions | — | 1196 |
 
 ## Открытые треды
 

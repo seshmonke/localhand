@@ -61,12 +61,7 @@ async function findScopedOrder(
       ? eq(orders.buyerUserId, scope.buyerUserId)
       : eq(sellers.userId, scope.sellerUserId);
   const query = db
-    .select({
-      id: orders.id,
-      status: orders.status,
-      shopId: orders.shopId,
-      buyerUserId: orders.buyerUserId,
-    })
+    .select({ id: orders.id, status: orders.status })
     .from(orders)
     .innerJoin(shops, eq(orders.shopId, shops.id))
     .innerJoin(sellers, eq(shops.sellerId, sellers.id))
@@ -80,7 +75,6 @@ async function findScopedOrder(
 async function loadDelivery(db: QueryExecutor, orderId: number, forUpdate = false) {
   const query = db
     .select({
-      id: orderDeliveries.id,
       provider: orderDeliveries.provider,
       status: orderDeliveries.status,
       trackNumber: orderDeliveries.trackNumber,
@@ -124,18 +118,6 @@ async function applyShip(
     toStatus: "shipped" as const,
     actorRole: "seller" as const,
   };
-  // Body is validated before the replay short-circuit: a CDEK ship never
-  // accepts a track, and a manual body must match the stored track even on
-  // replay. The client cannot probe or smuggle a status through a replay.
-  if (trackNumber !== undefined) {
-    if (delivery?.provider === "manual") {
-      if (trackNumber !== delivery.trackNumber) {
-        return fail("track_mismatch", context);
-      }
-    } else {
-      return fail("invalid_request", context);
-    }
-  }
   const decision = canTransition({
     action: "ship",
     orderStatus: current.status,
@@ -146,6 +128,18 @@ async function applyShip(
     return fail(decision.code, context);
   }
   if (decision.outcome === "replay") {
+    // The transition gates ran first (no delivery/no track/canceled => 409);
+    // on replay the body is still validated so a shipped CDEK order cannot
+    // accept a track and a mismatched manual body is not a replay.
+    if (trackNumber !== undefined) {
+      if (delivery?.provider === "manual") {
+        if (trackNumber !== delivery.trackNumber) {
+          return fail("track_mismatch", context);
+        }
+      } else {
+        return fail("invalid_request", context);
+      }
+    }
     return { ok: true };
   }
   if (delivery?.provider === "manual" && delivery.status !== "manual") {
