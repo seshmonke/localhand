@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-29T17:10:00Z",
+  "updated_at": "2026-11-30T07:00:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -223,6 +223,169 @@
       "pr": 99,
       "note": "82 values; buyer/admin APPROVE; merged",
       "branch": "task/S4-3e-copy-edits"
+    },
+    {
+      "id": "TEXT-102-DOCS",
+      "title": "Copywriting docs: system + decisions",
+      "status": "done",
+      "owner": "Copywriter",
+      "change": null,
+      "pr": 102,
+      "note": "copywriting system/decisions merged"
+    },
+    {
+      "id": "TEXT-102-T0",
+      "title": "Copy audit P2/P3 fixes",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": null,
+      "pr": 103,
+      "note": "9 P2 + 60 P3 + title merged"
+    },
+    {
+      "id": "TEXT-102-P1",
+      "title": "Seller CTA enable (owner: onboarding open)",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": null,
+      "pr": 104,
+      "note": "CTA enabled; commission PBI-8/open; merged",
+      "branch": "task/TEXT-102-p1"
+    },
+    {
+      "id": "TEXT-105-H1",
+      "title": "H1 typography variant B + line-box tests",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": null,
+      "pr": 106,
+      "note": "H1 1024 48/3, 1440 60/3; merged"
+    },
+    {
+      "id": "TEXT-105-GATE",
+      "title": "Typography docs/toolbox/skill/gate",
+      "status": "done",
+      "owner": "Designer+Copywriter",
+      "change": null,
+      "pr": 105,
+      "note": "merged; no role"
+    },
+    {
+      "id": "PROC-107",
+      "title": "PR limit 600→1000",
+      "status": "done",
+      "owner": "SM",
+      "change": null,
+      "pr": 107,
+      "note": "limit 1000 code+tests merged"
+    },
+    {
+      "id": "LEGAL-108",
+      "title": "eztgshop legal template source",
+      "status": "done",
+      "owner": "SM",
+      "change": null,
+      "pr": 108,
+      "note": "eztgshop source recorded; lawyer/rights caveat"
+    },
+    {
+      "id": "TEXT-109-PBI",
+      "title": "Backlog PBI-8/9/10",
+      "status": "done",
+      "owner": "SM",
+      "change": null,
+      "pr": 109,
+      "note": "PBI-9 done; PBI-8/10 pending Sprint 5"
+    },
+    {
+      "id": "S5-1a",
+      "title": "Order lifecycle 08 spec+code",
+      "status": "review",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 112,
+      "note": "08 spec @ #112; buyer confirm only CDEK DELIVERED"
+    },
+    {
+      "id": "S5-2",
+      "title": "Orders pagination 09",
+      "status": "pending",
+      "owner": "scrum-worker",
+      "change": "09-orders-pagination",
+      "pr": null,
+      "note": "T1"
+    },
+    {
+      "id": "S5-3",
+      "title": "Q1.1 TDD/ATDD",
+      "status": "pending",
+      "owner": "QA+SM",
+      "change": null,
+      "pr": null,
+      "note": "T0 process"
+    },
+    {
+      "id": "S5-4",
+      "title": "Q1.2 contract tests",
+      "status": "pending",
+      "owner": "Backend+Frontend",
+      "change": null,
+      "pr": null,
+      "note": "T1"
+    },
+    {
+      "id": "S5-5",
+      "title": "AI agent discovery",
+      "status": "review",
+      "owner": "Architect+roles",
+      "change": "10-ai-agent",
+      "pr": 110,
+      "note": "AI plan #110 review fixes"
+    },
+    {
+      "id": "S5-6",
+      "title": "Legal package kickoff",
+      "status": "pending",
+      "owner": "SM+Legal",
+      "change": null,
+      "pr": null,
+      "note": "eztgshop basis; lawyer gate"
+    },
+    {
+      "id": "S5-7",
+      "title": "Text review W3",
+      "status": "pending",
+      "owner": "Copywriter",
+      "change": null,
+      "pr": null,
+      "note": "public/process docs"
+    },
+    {
+      "id": "S5-1b",
+      "title": "Cancel/refund 11 spec",
+      "status": "review",
+      "owner": "Architect",
+      "change": "11-order-cancel-refund",
+      "pr": 112,
+      "note": "11 split from 08; auto/manual matrix; owner questions"
+    },
+    {
+      "id": "S5-PLAN",
+      "title": "Sprint 5 plan",
+      "status": "review",
+      "owner": "SM",
+      "change": null,
+      "pr": 113,
+      "note": "plan/sprint/INDEX/README"
+    },
+    {
+      "id": "S5-8",
+      "title": "Hardening: deflake CheckoutPage + i18n scanner limits",
+      "status": "pending",
+      "owner": "QA+Architect",
+      "change": null,
+      "pr": null,
+      "note": "Sprint 4 retro actions; T1"
     }
   ]
 }

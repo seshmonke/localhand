@@ -11,10 +11,10 @@
 
 ## Sprint Goal
 
-Довести заказ до полного lifecycle, убрать долг пагинации заказов,
-включить quality-гейты Q1.1/Q1.2; начать AI-агента и юрпакет без
-прод-риска. AI-агент в этом спринте — research + OpenSpec/ADR/threat
-model, не прод-код.
+S5-1a lifecycle code, S5-1b cancel/refund spec/design, orders
+pagination, Q1.1/Q1.2; AI agent discovery and legal kickoff without
+prod risk. AI-агент — research + OpenSpec/ADR/threat model, не прод-код;
+11 cancel/refund — spec/design в S5, код в S6.
 
 ## PBI
 
@@ -28,7 +28,7 @@ Tier: T2 (статусы/деньги/authz).
   seller, с компенсацией/спором в 11.
 - OpenSpec change `08-order-lifecycle`; MODIFIED delta `payments`;
   threat model для переходов.
-- Gate: contract/property, API/DB e2e, browser e2e, axe.
+- Gate: contract/property, API/DB e2e, browser e2e, axe; SLO/логи/runbook/rollback; mutation/SAST/alert/RUM — owner exception до Q1.0–Q1.6.
 
 ### S5-1b. Cancel/refund (`11-order-cancel-refund`)
 

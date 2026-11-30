@@ -15,7 +15,7 @@
   OpenSpec) и legal kickoff без прод-риска.
 - Next gate: 08 lifecycle spec review + 11 cancel/refund design; AI plan
   #110 review; then 08 code, 09, Q1.1/Q1.2.
-- WIP: 2 (08 spec, AI plan).
+- WIP: 3 (08/11 spec, AI plan, plan #113).
 - Active tasks: S5-1a (08 spec), S5-1b (11 design), S5-5 (AI plan #110).
 - Blocked: DPA Selectel/live AI; live-ключи/юрпакет/деплой — owner-гейты.
 
@@ -34,9 +34,9 @@
 |---|---|
 | Где я и какая фаза? | [state.json](state.json) |
 | Какая задача, owner, PR? | [board.json](board.json), [sprint](sprints/5/sprint.md) |
-| Что меняется? | [sprint plan](../docs/tasks/04-i18n.md), [ADR 0006](../docs/stack/adr/0006-i18n.md) |
-| Где evidence? | `sprints/5/tasks/`, `.scrum/reviews/110-112` |
-| Что было раньше? | `sprints/3/`, `openspec/changes/archive/` |
+| Что меняется? | [Sprint 5 plan](../docs/tasks/05-mvp-foundation.md), [ADR 0007 (PR #110)](https://github.com/seshmonke/localhand/pull/110), `openspec/changes/` |
+| Где evidence? | `sprints/5/tasks/`, `.scrum/reviews/110-113` |
+| Что было раньше? | `sprints/4/`, `sprints/3/`, `openspec/changes/archive/` |
 | Что считается Done? | [DoD](../docs/quality/dod.md) |
 
 ## Что не читать

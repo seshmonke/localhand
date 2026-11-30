@@ -66,8 +66,8 @@
 {"ts":"2026-11-27T15:58:00Z","type":"change_archived","sprint":3,"task":"S3-1","change":"06-payments","archive":"2026-11-27-06-payments","spec":"payments"}
 {"ts":"2026-11-27T16:16:00Z","type":"decision","scope":"delivery_contract","sprint":3,"task":"S3-2","owner":"human","decision":"platform_cdek_contract_one_account","ozon":"later_second_provider"}
 {"ts":"2026-11-27T16:18:00Z","type":"cycle_started","sprint":3,"cycle":5,"task":"S3-2","scope":"delivery_planning","change":"07-delivery"}
-{"ts":"2026-11-27T16:45:00Z","type":"decision","scope":"t2_exceptions","sprint":3,"task":"S3-2","change":"07-delivery","owner":"human","decision":"extend_b2_exception_scope_to_s3_2","mutation_sast":"defer_until_Q1.3_Q1.4","alert_rum":"until_public_launch","property_contract_threat_model":"required_in_s3_2"}
 {"ts":"2026-11-27T16:42:34Z","type":"merge","sprint":3,"cycle":5,"task":"S3-2","pr":47,"merge_commit":"72bfbd5","scope":"delivery_planning","status":"done"}
+{"ts":"2026-11-27T16:45:00Z","type":"decision","scope":"t2_exceptions","sprint":3,"task":"S3-2","change":"07-delivery","owner":"human","decision":"extend_b2_exception_scope_to_s3_2","mutation_sast":"defer_until_Q1.3_Q1.4","alert_rum":"until_public_launch","property_contract_threat_model":"required_in_s3_2"}
 {"ts":"2026-11-27T17:10:39Z","type":"merge","sprint":3,"cycle":5,"task":"S3-2","pr":48,"merge_commit":"f651e46","scope":"delivery_contracts","status":"done"}
 {"ts":"2026-11-27T17:13:01Z","type":"merge","sprint":3,"cycle":5,"task":"S3-2","pr":51,"merge_commit":"09887cf","scope":"delivery_env_quote_signing","status":"done"}
 {"ts":"2026-11-27T17:14:53Z","type":"merge","sprint":3,"cycle":5,"task":"S3-2","pr":52,"merge_commit":"a4d69b5","scope":"delivery_provider_seam","status":"done"}
@@ -127,4 +127,46 @@
 {"ts":"2026-11-28T16:35:00Z","type":"decision","scope":"sprint_5_scope","owner":"human","decision":"move_08_09_q1_to_sprint_5","reason":"Sprint 4 dedicated to i18n runtime copy","date":"2026-11-28"}
 {"ts":"2026-11-28T16:35:00Z","type":"decision","scope":"tdd_exception_deadline","owner":"human","decision":"extend_to_q1_1_sprint_5","reason":"Q1.1 moved to Sprint 5; exception not overdue","date":"2026-11-28"}
 {"ts":"2026-11-28T16:45:00Z","type":"decision","scope":"quality_wave_shift","owner":"human","decision":"shift_q1_3_to_7","reason":"Sprint 4 i18n and Q1.1/Q1.2 in Sprint 5; keep capacity","date":"2026-11-28"}
+{"ts":"2026-11-28T18:10:00Z","type":"merge","sprint":4,"cycle":2,"task":"S4-1a","pr":87,"merge_commit":"05ad63b","scope":"i18n_package","status":"done"}
+{"ts":"2026-11-28T18:10:00Z","type":"merge","sprint":4,"cycle":2,"task":"S4-1b","pr":88,"merge_commit":"6773120","scope":"i18n_scanner_gate","status":"done"}
+{"ts":"2026-11-28T18:10:00Z","type":"phase","sprint":4,"cycle":3,"from":"cycle_2","to":"cycle_3","task":"S4-2","scope":"w1_catalog_migration"}
+{"ts":"2026-11-28T19:30:00Z","type":"merge","sprint":4,"cycle":3,"task":"S4-2a1","pr":89,"merge_commit":"0eff488","scope":"w1_checkout_catalog","status":"done"}
+{"ts":"2026-11-28T19:30:00Z","type":"merge","sprint":4,"cycle":3,"task":"S4-2a2","pr":90,"merge_commit":"26971a7","scope":"w1_payment_order_catalog","status":"done"}
+{"ts":"2026-11-28T19:30:00Z","type":"phase","sprint":4,"cycle":4,"from":"cycle_3","to":"cycle_4","task":"S4-2b1","scope":"orders_catalog"}
+{"ts":"2026-11-28T20:20:00Z","type":"merge","sprint":4,"cycle":4,"task":"S4-2b1","pr":91,"merge_commit":"92f6675","scope":"w1_orders_catalog","status":"done"}
+{"ts":"2026-11-28T20:20:00Z","type":"phase","sprint":4,"cycle":5,"from":"cycle_4","to":"cycle_5","task":"S4-2b2","scope":"delivery_catalog"}
+{"ts":"2026-11-28T21:10:00Z","type":"merge","sprint":4,"cycle":5,"task":"S4-2b2","pr":92,"merge_commit":"304e3d7","scope":"w1_delivery_catalog","status":"done"}
+{"ts":"2026-11-28T21:10:00Z","type":"phase","sprint":4,"cycle":6,"from":"cycle_5","to":"cycle_6","task":"S4-3","scope":"w2_catalog_migration"}
+{"ts":"2026-11-28T21:40:00Z","type":"pause","sprint":4,"cycle":6,"task":"S4-3a","pr":93,"reason":"owner_request","state":"review_open_not_merged"}
+{"ts":"2026-11-28T21:50:00Z","type":"review","sprint":4,"cycle":6,"task":"S4-3a","pr":93,"verdict":"APPROVE","p2_open":1,"merged":false}
+{"ts":"2026-11-29T08:20:00Z","type":"merge","sprint":4,"cycle":6,"task":"S4-3a","pr":93,"merge_commit":"61d5868","scope":"w2_storefront_catalog","status":"done"}
+{"ts":"2026-11-29T08:20:00Z","type":"phase","sprint":4,"cycle":6,"from":"S4-3a","to":"S4-3b","task":"S4-3b","scope":"cart_auth_app_catalog"}
+{"ts":"2026-11-29T09:40:00Z","type":"merge","sprint":4,"cycle":6,"task":"S4-3b","pr":94,"merge_commit":"43d5696","scope":"w2_cart_auth_app_catalog","status":"done"}
+{"ts":"2026-11-29T09:40:00Z","type":"phase","sprint":4,"cycle":6,"from":"S4-3b","to":"S4-3c","task":"S4-3c","scope":"admin_shop_catalog"}
+{"ts":"2026-11-29T10:10:00Z","type":"pause","sprint":4,"cycle":6,"task":"S4-3c","branch":"task/S4-3c-admin-shop-catalog","head":"be2b068","reason":"owner_request_next_day","state":"checkpoint_pushed_pr_not_opened"}
+{"ts":"2026-11-29T11:10:00Z","type":"merge","sprint":4,"cycle":6,"task":"S4-3d1","pr":96,"merge_commit":"27d0324","scope":"w2_admin_product_form_catalog","status":"done"}
+{"ts":"2026-11-29T11:10:00Z","type":"phase","sprint":4,"cycle":6,"from":"S4-3d1","to":"S4-3d2","task":"S4-3d2","scope":"admin_products_list_catalog"}
+{"ts":"2026-11-29T12:00:00Z","type":"merge","sprint":4,"cycle":6,"task":"S4-3d2","pr":97,"merge_commit":"13c5c30","scope":"w2_admin_products_list_catalog","status":"done"}
+{"ts":"2026-11-29T12:00:00Z","type":"phase","sprint":4,"cycle":6,"from":"S4-3d2","to":"S4-4","task":"S4-4","scope":"shared_sms_meta_100"}
+{"ts":"2026-11-29T13:00:00Z","type":"merge","sprint":4,"cycle":6,"task":"S4-4","pr":98,"merge_commit":"004182b","scope":"shared_sms_shipment_strict_100","status":"done"}
+{"ts":"2026-11-29T13:00:00Z","type":"phase","sprint":4,"cycle":6,"from":"S4-4","to":"S4-3e","task":"S4-3e","scope":"w2_copy_review"}
+{"ts":"2026-11-29T15:10:00Z","type":"merge","sprint":4,"cycle":6,"task":"S4-3e","pr":99,"merge_commit":"756b42a","scope":"w2_copy_edits","status":"done"}
+{"ts":"2026-11-29T15:10:00Z","type":"phase","sprint":4,"cycle":6,"from":"S4-3e","to":"S4-5","task":"S4-5","scope":"sprint_close"}
+{"ts":"2026-11-29T17:10:00Z","type":"merge","sprint":4,"cycle":6,"task":"S4-5","pr":100,"merge_commit":"44468b5","scope":"sprint_4_close","status":"done"}
+{"ts":"2026-11-29T17:10:00Z","type":"sprint_closed","sprint":4,"verdict":"ACCEPT","baseline":0,"prs":"#87-#100"}
+{"ts":"2026-11-29T21:40:00Z","type":"merge","sprint":4,"cycle":6,"task":"S4-3c","pr":95,"merge_commit":"c37e9ab","scope":"w2_admin_shop_catalog","status":"done"}
+{"ts":"2026-11-29T21:40:00Z","type":"phase","sprint":4,"cycle":6,"from":"S4-3c","to":"S4-3d1","task":"S4-3d1","scope":"admin_product_form_catalog"}
 {"ts":"2026-11-29T23:00:00Z","type":"decision","scope":"pr_size_policy","owner":"human","old_limit":600,"new_limit":1000,"unit":"code+tests","counting":"code+tests; evidence/docs excluded","reason":"line-box/200% e2e and multi-surface typography tests; #106=626 additions","artifact":"docs/quality/methodologies.md#2","review_after":"Sprint 5","date":"2026-11-30"}
+{"ts":"2026-11-30T03:10:00Z","type":"merge","task":"TEXT-105-H1","pr":106,"merge_commit":"984b8e0","scope":"hero_typography","status":"done"}
+{"ts":"2026-11-30T03:10:00Z","type":"merge","task":"PROC-107","pr":107,"merge_commit":"6eea89f","scope":"pr_limit_1000","status":"done"}
+{"ts":"2026-11-30T03:10:00Z","type":"merge","task":"LEGAL-108","pr":108,"merge_commit":"d613064","scope":"legal_template_source","status":"done"}
+{"ts":"2026-11-30T03:50:00Z","type":"merge","task":"TEXT-105-GATE","pr":105,"merge_commit":"04a0e8d","scope":"typography_gate","status":"done"}
+{"ts":"2026-11-30T03:50:00Z","type":"merge","task":"TEXT-105-H1","pr":106,"merge_commit":"984b8e0","scope":"hero_typography","status":"done"}
+{"ts":"2026-11-30T03:50:00Z","type":"merge","task":"PROC-107","pr":107,"merge_commit":"6eea89f","scope":"pr_limit_1000","status":"done"}
+{"ts":"2026-11-30T03:50:00Z","type":"merge","task":"LEGAL-108","pr":108,"merge_commit":"d613064","scope":"legal_template_source","status":"done"}
+{"ts":"2026-11-30T03:50:00Z","type":"merge","task":"TEXT-109-PBI","pr":109,"merge_commit":"e3ed0ba","scope":"typography_pbi_backlog","status":"done"}
+{"ts":"2026-11-30T03:50:00Z","type":"pause","reason":"post_sprint_copy_typography_done","state":"awaiting_owner_sprint_5"}
+{"ts":"2026-11-30T04:30:00Z","type":"sprint_started","sprint":5,"goal":"mvp_foundation","owner":"human","scope":"08,09,Q1.1,Q1.2,ai_discovery,legal,W3"}
+{"ts":"2026-11-30T06:30:00Z","type":"pause","sprint":5,"cycle":1,"reason":"owner_request_until_tomorrow","open_prs":[113,110,112],"state":"checkpointing_no_merges"}
+{"ts":"2026-11-30T07:00:00Z","type":"pause","sprint":5,"cycle":1,"reason":"safe_point_owner_until_tomorrow","open_prs":{"113":"plan","110":"fd8e56b","112":"f2102b9"},"merges":0}
+{"ts":"2026-11-30T08:00:00Z","type":"resume","sprint":5,"cycle":1,"task":"S5-PLAN","scope":"sprint_5_plan_review"}
