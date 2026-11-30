@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-11-30
+goal: Buyer-only AI assistant answers from database facts with citations, stays
+  read-only, enforces authz/redaction/audit, and ships behind a kill switch
+  after eval gates.
