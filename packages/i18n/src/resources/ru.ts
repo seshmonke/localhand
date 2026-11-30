@@ -175,7 +175,7 @@ export const ru = {
   "order.lifecycle.event": "{{from}} → {{to}}",
   "order.lifecycle.actor.buyer": "Покупатель",
   "order.lifecycle.actor.seller": "Продавец",
-  // copy_pending: C-B1 draft keys for Copywriter review, not final.
+  // copy_pending: legal OPEN; Copywriter approved 2026-11-30; flags default off.
   "order.lifecycle.actionsTitle": "Получение",
   "order.lifecycle.confirm": "Подтвердить получение",
   "order.lifecycle.confirmPrompt": "Подтвердите, что получили заказ.",
