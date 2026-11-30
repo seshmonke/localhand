@@ -328,8 +328,10 @@ test("axe has no serious or critical findings on the lifecycle order page", asyn
       evidenceRef: track,
       evidenceSha256: sha,
       sellerAcknowledged: true,
-      termsVersion: "v1",
-      termsHash: sha,
+      termsVersion: "seller-v1",
+      termsHash: "b".repeat(64),
+      buyerTermsVersion: "v1",
+      buyerTermsHash: sha,
     },
   });
   expect(deliver.status(), await deliver.text()).toBe(200);

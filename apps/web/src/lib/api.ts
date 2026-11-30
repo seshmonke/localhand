@@ -11,7 +11,7 @@ import {
   type DeliveryQuoteRequest,
   DeliveryCityListResponseSchema,
   type DeliveryManualTrack,
-  type ManualEvidenceType,
+  type SellerDeliverBody,
   createManualEvidenceUploadResponseSchema,
   type ManualEvidenceUploadRequest,
   DeliveryPointListResponseSchema,
@@ -322,14 +322,7 @@ export function fetchSellerOrder(id: number) {
 export type SellerEvidenceFileType = "receipt" | "photo";
 export type SellerEvidenceContentType = "image/jpeg" | "image/png" | "application/pdf";
 
-export type SellerDeliverBody = {
-  evidenceType: ManualEvidenceType;
-  evidenceRef: string;
-  evidenceSha256: string;
-  sellerAcknowledged: true;
-  termsVersion: string;
-  termsHash: string;
-};
+export type { SellerDeliverBody };
 
 export function deliverSellerOrder(orderId: number, input?: SellerDeliverBody) {
   return requestJson(

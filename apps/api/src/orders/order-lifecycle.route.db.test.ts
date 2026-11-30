@@ -551,8 +551,10 @@ describeWithDb("order lifecycle API core", () => {
       evidenceRef: "TRACK-1",
       evidenceSha256: sha,
       sellerAcknowledged: true,
-      termsVersion: "v1",
-      termsHash: sha,
+      termsVersion: "seller-v1",
+      termsHash: "b".repeat(64),
+      buyerTermsVersion: "v1",
+      buyerTermsHash: sha,
     };
     const noEvidence = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
     expect(noEvidence.statusCode).toBe(409);
@@ -579,10 +581,17 @@ describeWithDb("order lifecycle API core", () => {
     expect(foreignKey.json()).toEqual({ error: "manual_evidence_invalid" });
     const wrongHash = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
       ...body,
-      termsHash: "b".repeat(64),
+      buyerTermsHash: "c".repeat(64),
     });
     expect(wrongHash.statusCode).toBe(409);
     expect(wrongHash.json()).toEqual({ error: "acknowledgment_required" });
+    const missingBuyerTerms = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+      ...body,
+      buyerTermsVersion: undefined,
+      buyerTermsHash: undefined,
+    });
+    expect(missingBuyerTerms.statusCode).toBe(409);
+    expect(missingBuyerTerms.json()).toEqual({ error: "acknowledgment_required" });
     const partialAck = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
     expect(partialAck.statusCode).toBe(409);
     expect(partialAck.json()).toEqual({ error: "acknowledgment_required" });
@@ -629,6 +638,14 @@ describeWithDb("order lifecycle API core", () => {
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await count("order_manual_evidence", orderId)).toBe(1);
     expect(await count("order_terms_acknowledgments", orderId, "AND party = 'seller'")).toBe(1);
+    const sellerAck = await pool().query<{ terms_version: string; terms_hash: string }>(
+      "SELECT terms_version, terms_hash FROM order_terms_acknowledgments WHERE order_id = $1 AND party = 'seller'",
+      [orderId],
+    );
+    expect(sellerAck.rows[0]).toEqual({
+      terms_version: "seller-v1",
+      terms_hash: "b".repeat(64),
+    });
     const replay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);

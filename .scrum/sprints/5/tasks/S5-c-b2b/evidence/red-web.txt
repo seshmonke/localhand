@@ -2,9 +2,9 @@ $ vitest run
 
  RUN  v5.1.2 <worktree>/apps/web
 
- ❯ src/pages/AdminOrdersPage.test.tsx (21 tests | 1 failed) 3121ms
+ ❯ src/pages/AdminOrdersPage.test.tsx (21 tests | 1 failed) 3066ms
    ❯ AdminOrderPage (10)
-     × delivers a manual order and shows the read-only delivered state 1025ms
+     × delivers a manual order and shows the read-only delivered state 1028ms
  ❯ src/components/admin/AdminDeliverCard.test.tsx (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
@@ -12,9 +12,9 @@ $ vitest run
  FAIL  src/components/admin/AdminDeliverCard.test.tsx [ src/components/admin/AdminDeliverCard.test.tsx ]
 Error: Failed to resolve import "./AdminDeliverCard.js" from "src/components/admin/AdminDeliverCard.test.tsx". Does the file exist?
   Plugin: vite:import-analysis
-  File: <worktree>/apps/web/src/components/admin/AdminDeliverCard.test.tsx:9:33
+  File: <worktree>/apps/web/src/components/admin/AdminDeliverCard.test.tsx:14:33
   6  |  import { installFetchMock } from "../../test/mock-api.js";
-  7  |  import { SELLER_ACK_HASH, SELLER_ACK_VERSION } from "../../lib/terms.js";
+  7  |  import { BUYER_TERMS_HASH, BUYER_TERMS_VERSION, SELLER_ACK_HASH, SELLER_ACK_VERSION } from "../../lib/terms.js";
   8  |  import { AdminDeliverCard } from "./AdminDeliverCard.js";
      |                                    ^
   9  |  var _jsxFileName = "<worktree>/apps/web/src/components/admin/AdminDeliverCard.test.tsx";
@@ -303,10 +303,10 @@ Ignored nodes: comments, script, style
 
  Test Files  2 failed | 37 passed (39)
       Tests  1 failed | 339 passed (340)
-   Start at  00:33:56
-   Duration  15.68s (tests 38%, environment 35%, import 17%, setup 8%, transform 2%)
+   Start at  00:47:10
+   Duration  14.80s (tests 38%, environment 34%, import 18%, setup 8%, transform 2%)
 
-Environment  jsdom was created 39 times · 34.52s total, 35% of tracked time
+Environment  jsdom was created 39 times · 31.47s total, 34% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 

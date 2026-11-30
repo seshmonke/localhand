@@ -1,11 +1,16 @@
 import type { DeliverySnapshot, OrderSummary } from "@localhand/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installFetchMock, type MockRoutes } from "../../test/mock-api.js";
-import { SELLER_ACK_HASH, SELLER_ACK_VERSION } from "../../lib/terms.js";
+import {
+  BUYER_TERMS_HASH,
+  BUYER_TERMS_VERSION,
+  SELLER_ACK_HASH,
+  SELLER_ACK_VERSION,
+} from "../../lib/terms.js";
 import { AdminDeliverCard } from "./AdminDeliverCard.js";
 
 const createdAt = "2026-11-27T10:00:00.000Z";
@@ -108,11 +113,7 @@ describe("AdminDeliverCard", () => {
       </QueryClientProvider>,
     );
     const section = screen.getByRole("region", { name: "Подтверждение доставки" });
-    expect(
-      within(section).getByText(
-        "Заказ ещё не отправлен. Сначала завершите отправку в блоке «Доставка».",
-      ),
-    ).toBeInTheDocument();
+    expect(within(section).getByText(/Доставку можно подтвердить/)).toBeInTheDocument();
     expect(
       within(section).queryByRole("button", { name: "Подтвердить доставку" }),
     ).not.toBeInTheDocument();
@@ -147,6 +148,8 @@ describe("AdminDeliverCard", () => {
       sellerAcknowledged: true,
       termsVersion: SELLER_ACK_VERSION,
       termsHash: SELLER_ACK_HASH,
+      buyerTermsVersion: BUYER_TERMS_VERSION,
+      buyerTermsHash: BUYER_TERMS_HASH,
     });
     expect((body as { evidenceSha256: string }).evidenceSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(await within(section).findByText("Доставка подтверждена.")).toBeInTheDocument();
@@ -189,6 +192,36 @@ describe("AdminDeliverCard", () => {
     expect((deliverBody as { evidenceSha256: string }).evidenceSha256).toMatch(/^[0-9a-f]{64}$/);
   });
 
+  it("rejects a file with an unsupported type without uploading", async () => {
+    vi.stubEnv("VITE_MANUAL_EVIDENCE_FILES_ENABLED", "true");
+    const { fetchMock } = setup();
+    const browser = userEvent.setup();
+    const section = screen.getByRole("region", { name: "Подтверждение доставки" });
+    await browser.click(within(section).getByRole("radio", { name: "Квитанция" }));
+    fireEvent.change(within(section).getByLabelText("Файл"), {
+      target: { files: [new File(["text"], "receipt.txt", { type: "text/plain" })] },
+    });
+    expect(within(section).getByText("Выберите JPEG, PNG или PDF.")).toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("upload-url"))).toHaveLength(
+      0,
+    );
+  });
+
+  it("rejects a file larger than 10 MB", async () => {
+    vi.stubEnv("VITE_MANUAL_EVIDENCE_FILES_ENABLED", "true");
+    setup();
+    const browser = userEvent.setup();
+    const section = screen.getByRole("region", { name: "Подтверждение доставки" });
+    await browser.click(within(section).getByRole("radio", { name: "Квитанция" }));
+    const large = new File([new Uint8Array(10 * 1024 * 1024 + 1)], "receipt.png", {
+      type: "image/png",
+    });
+    await browser.upload(within(section).getByLabelText("Файл"), large);
+    expect(
+      within(section).getByText("Файл больше 10 МБ. Выберите файл меньше."),
+    ).toBeInTheDocument();
+  });
+
   it("submits CDEK deliver after the carrier delivered", async () => {
     let body: unknown = "not-called";
     installFetchMock({
@@ -209,6 +242,11 @@ describe("AdminDeliverCard", () => {
     );
     const browser = userEvent.setup();
     const section = screen.getByRole("region", { name: "Доставка по данным СДЭК" });
+    expect(
+      within(section).getByText(
+        "СДЭК сообщил о доставке. Подтвердите — статус заказа станет «Доставлен».",
+      ),
+    ).toBeInTheDocument();
     await browser.click(within(section).getByRole("button", { name: "Подтвердить доставку" }));
     await waitFor(() => expect(body).toBeUndefined());
   });
@@ -226,6 +264,9 @@ describe("AdminDeliverCard", () => {
       </QueryClientProvider>,
     );
     const section = screen.getByRole("region", { name: "Доставка по данным СДЭК" });
+    expect(
+      within(section).getByText("Статус доставки обновляется по данным СДЭК."),
+    ).toBeInTheDocument();
     const button = within(section).getByRole("button", { name: "Подтвердить доставку" });
     expect(button).toHaveAttribute("aria-disabled", "true");
     expect(
@@ -240,6 +281,9 @@ describe("AdminDeliverCard", () => {
       409,
       "Покупатель ещё не подтвердил условия доставки. Без этого подтверждения заказ не станет «Доставлен».",
     ],
+    ["shipment_required", 409, "Данные доставки не готовы. Проверьте блок «Доставка»."],
+    ["manual_evidence_invalid", 400, "Проверьте тип доказательства, номер или файл."],
+    ["manual_evidence_files_disabled", 409, "Загрузка файлов недоступна. Используйте трек."],
     ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите."],
   ] as const)("maps a %s deliver error", async (code, status, message) => {
     setup({

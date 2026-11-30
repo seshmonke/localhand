@@ -126,8 +126,10 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 - Seller manual deliver: `evidenceType` (`track|receipt|photo|handover_code`),
   `evidenceRef` (track/handover value или private `storageKey`),
   `evidenceSha256` (64 hex), `sellerAcknowledged=true`,
-  `termsVersion`/`termsHash`; buyer должен иметь ack
-  `platform_role|seller_terms|pii_transfer`; иначе 409
+  `termsVersion`/`termsHash` (seller ack) и
+  `buyerTermsVersion`/`buyerTermsHash` (buyer ack); версии/hash
+  независимы. Buyer должен иметь ack
+  `platform_role|seller_terms|pii_transfer` по buyer-версии; иначе 409
   `acknowledgment_required`. Создаются `order_manual_evidence` +
   seller ack; order `shipped→delivered` сразу, без 24h.
 - Receipt/photo: `storageKey` только из upload-url с prefix

@@ -13,8 +13,8 @@
 `seller_reported` + evidence + seller ack; CDEK — только delivery
 `delivered`. Ship C-B2a не менялся. C-B2b/D4 browser e2e — отдельно.
 
-- Web **349/349**; `pnpm verify` 0; i18n baseline 0 (747 keys);
-  size **811** additions / 2 deletions (≤1200); axe off/on pass.
+- Web **354/354**; `pnpm verify` 0; i18n baseline 0 (748 keys);
+  size **911** additions / 25 deletions (≤1200); axe off/on pass.
 - Copy keys — `copy_pending`, legal OPEN; `SELLER_ACK_VERSION/HASH` draft, handover PBI.
 - API/spec/11 не тронуты.
 
@@ -36,8 +36,9 @@
   delivered.
 - CDEK deliver: кнопка только при delivery `delivered`, иначе
   disabled + hint.
-- `SELLER_ACK_VERSION/HASH` из текста ack (`lib/terms.ts`), не buyer
-  hash; `sellerAcknowledged:true`, legal OPEN.
+- `SELLER_ACK_VERSION/HASH` из текста ack (`lib/terms.ts`), buyer
+  `BUYER_TERMS_*` отдельно; body несёт оба набора, API проверяет buyer
+  ack по buyer-полям; legal OPEN.
 - a11y: fieldset/legend, labels/hints, focus, disabled, aria-live;
   axe admin shipped 320/1440 light/dark off/on (+ files).
 
@@ -53,6 +54,9 @@
 4. После delivered: actions исчезают, badge «Доставлен».
 5. Copy: `evidence/copy-draft.txt` — `copy_pending`, legal OPEN;
    `SELLER_ACK_VERSION/HASH` draft не выдан за оферту; handover PBI.
+6. Legal OPEN: seller ack не покрывает памятку/срок; owner lawyer/PO;
+   path — памятка/clause + SLA/{{deadline}}/опоздавшая отправка; snapshot/
+   version в UI — до launch lawyer.
 6. Size 772 ≤1200.
 
 ## Команды
@@ -76,13 +80,13 @@ DATABASE_URL_TEST=... pnpm verify
 
 | Проверка | Exit | Результат |
 |---|---|---|
-| web tests | 0 | 349/349 |
+| web tests | 0 | 354/354 |
 | RED против pre-fix src | 1 | suite не загружается + page deliver fail |
 | i18n | 0 | baseline 0, 747 keys |
 | axe lifecycle, flags off | 0 | 1 passed |
 | axe lifecycle, flags on | 0 | 1 passed |
-| `pnpm verify` | 0 | web 349, api 442, shared 171, openspec 11; 1257 tracked |
-| size additions | — | 811 / 2 deletions |
+| `pnpm verify` | 0 | web 354, api 442, shared 171, openspec 11; 1257 tracked |
+| size additions | — | 911 / 25 deletions |
 
 ## Следующее
 

@@ -18,7 +18,12 @@ import {
 } from "../../lib/api.js";
 import { isManualEvidenceFilesEnabled, isSellerDeliverActionsEnabled } from "../../lib/features.js";
 import { sellerKeys } from "../../lib/queries.js";
-import { SELLER_ACK_HASH, SELLER_ACK_VERSION } from "../../lib/terms.js";
+import {
+  BUYER_TERMS_HASH,
+  BUYER_TERMS_VERSION,
+  SELLER_ACK_HASH,
+  SELLER_ACK_VERSION,
+} from "../../lib/terms.js";
 import { Card } from "../layout/index.js";
 import { fieldControlClass, fieldDescribedBy, FormError, FormField } from "../FormField.js";
 
@@ -150,6 +155,8 @@ function AdminDeliverCardInner({
         sellerAcknowledged: true,
         termsVersion: SELLER_ACK_VERSION,
         termsHash: SELLER_ACK_HASH,
+        buyerTermsVersion: BUYER_TERMS_VERSION,
+        buyerTermsHash: BUYER_TERMS_HASH,
       };
       return deliverSellerOrder(order.id, body);
     },
@@ -206,7 +213,11 @@ function AdminDeliverCardInner({
         {manual ? t("admin.deliver.title") : t("admin.deliver.title.cdek")}
       </h2>
       <p className="mt-3 text-sm leading-relaxed">
-        {manual ? t("admin.deliver.description.manual") : t("admin.deliver.description.cdek")}
+        {manual
+          ? t("admin.deliver.description.manual")
+          : cdekReady
+            ? t("admin.deliver.description.cdek.ready")
+            : t("admin.deliver.description.cdek")}
       </p>
 
       {manual ? (

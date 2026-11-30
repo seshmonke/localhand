@@ -64,6 +64,8 @@ export type SellerDeliverInput = {
   sellerAcknowledged?: boolean;
   termsVersion?: string;
   termsHash?: string;
+  buyerTermsVersion?: string;
+  buyerTermsHash?: string;
   returnPolicyVersion?: string;
 };
 function fail(code: OrderLifecycleErrorCode, context: FailureContext = {}): LifecycleFailure {
@@ -360,14 +362,20 @@ async function applyDeliver(
         return { ...resolved, ...context };
       }
       plan = resolved;
-      if (!input?.sellerAcknowledged || !input.termsVersion || !input.termsHash) {
+      if (
+        !input?.sellerAcknowledged ||
+        !input.termsVersion ||
+        !input.termsHash ||
+        !input.buyerTermsVersion ||
+        !input.buyerTermsHash
+      ) {
         return fail("acknowledgment_required", context);
       }
       buyerAcknowledged = await hasBuyerAcknowledged(
         tx,
         orderId,
-        input.termsVersion,
-        input.termsHash,
+        input.buyerTermsVersion,
+        input.buyerTermsHash,
       );
       if (!buyerAcknowledged) {
         return fail("acknowledgment_required", context);

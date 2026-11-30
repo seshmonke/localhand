@@ -462,7 +462,8 @@ export const ru = {
   "admin.deliver.title.cdek": "Доставка по данным СДЭК",
   "admin.deliver.description.manual":
     "Вы организуете доставку. Укажите, чем её подтвердить, и отметьте, что данные верны.",
-  "admin.deliver.description.cdek":
+  "admin.deliver.description.cdek": "Статус доставки обновляется по данным СДЭК.",
+  "admin.deliver.description.cdek.ready":
     "СДЭК сообщил о доставке. Подтвердите — статус заказа станет «Доставлен».",
   "admin.deliver.evidence": "Доказательство доставки",
   "admin.deliver.type.track": "Трек",
@@ -483,8 +484,7 @@ export const ru = {
   "admin.deliver.error.ackRequired": "Подтвердите, что данные о доставке верны.",
   "admin.deliver.error.buyerAckRequired":
     "Покупатель ещё не подтвердил условия доставки. Без этого подтверждения заказ не станет «Доставлен».",
-  "admin.deliver.error.shipmentRequired":
-    "Заказ ещё не отправлен. Сначала завершите отправку в блоке «Доставка».",
+  "admin.deliver.error.shipmentRequired": "Данные доставки не готовы. Проверьте блок «Доставка».",
   "admin.deliver.error.notDelivered": "СДЭК ещё не сообщил о доставке.",
   "admin.deliver.error.notShipped": "Заказ ещё не отправлен.",
   "admin.deliver.error.filesDisabled": "Загрузка файлов недоступна. Используйте трек.",
@@ -494,7 +494,7 @@ export const ru = {
   "admin.deliver.error.fileSize": "Файл больше 10 МБ. Выберите файл меньше.",
   "admin.deliver.cdekWaiting": "Подтвердить доставку можно, когда СДЭК сообщит о доставке.",
   "admin.deliver.manualWaiting":
-    "Заказ ещё не отправлен. Сначала завершите отправку в блоке «Доставка».",
+    "Доставку можно подтвердить, когда в блоке «Доставка» появятся трек и статус «Продавец сообщил об отправке».",
   "marketplace.hero.eyebrow": "Витрина локальных магазинов",
   "marketplace.hero.title": "Секонд-хенд, винтаж и\u00A0локальные бренды в\u00A0одном\u00A0месте",
   "marketplace.hero.lead":

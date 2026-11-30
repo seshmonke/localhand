@@ -228,6 +228,22 @@ export const AcknowledgeOrderResponseSchema = z.object({
 });
 export type AcknowledgeOrderResponse = z.infer<typeof AcknowledgeOrderResponseSchema>;
 
+/** Seller deliver carries independent seller-ack and buyer-ack versions. */
+export const SellerDeliverBodySchema = z
+  .object({
+    evidenceType: ManualEvidenceTypeSchema.optional(),
+    evidenceRef: z.string().trim().min(1).max(MANUAL_EVIDENCE_REF_MAX_LENGTH).optional(),
+    evidenceSha256: Sha256HexSchema.optional(),
+    sellerAcknowledged: z.boolean().optional(),
+    termsVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),
+    termsHash: Sha256HexSchema.optional(),
+    buyerTermsVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),
+    buyerTermsHash: Sha256HexSchema.optional(),
+    returnPolicyVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),
+  })
+  .strict();
+export type SellerDeliverBody = z.infer<typeof SellerDeliverBodySchema>;
+
 export const MANUAL_EVIDENCE_FILE_TYPES = ["receipt", "photo"] as const;
 export const ManualEvidenceFileTypeSchema = z.enum(MANUAL_EVIDENCE_FILE_TYPES);
 export const MANUAL_EVIDENCE_CONTENT_TYPES = [
