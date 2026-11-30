@@ -160,8 +160,8 @@ async function insertBuyerAcks(
   buyer: Session,
   orderId: number,
   scopes = ["platform_role", "seller_terms", "pii_transfer"],
-  version = BUYER_TERMS_POLICY.version,
-  hash = BUYER_TERMS_POLICY.hash,
+  version: string = BUYER_TERMS_POLICY.version,
+  hash: string = BUYER_TERMS_POLICY.hash,
 ) {
   await pool().query(
     `INSERT INTO order_terms_acknowledgments
@@ -545,6 +545,14 @@ describeWithDb("order lifecycle API core", () => {
       const replay = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
       expect(replay.json()).toEqual(response.json());
     }
+    const wrongBuyerHash = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, {
+      scope: "platform_role",
+      termsVersion: BUYER_TERMS_POLICY.version,
+      termsHash: "e".repeat(64),
+      acknowledged: true,
+    });
+    expect(wrongBuyerHash.statusCode).toBe(409);
+    expect(wrongBuyerHash.json()).toEqual({ error: "acknowledgment_required" });
     const sellerOnly = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, {
       scope: "manual_delivery",
       termsVersion: BUYER_TERMS_POLICY.version,

@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (20 tests | 2 failed) 3063ms
+   ❯ order lifecycle API core (20)
+     × gates buyer ack and manual seller deliver behind MANUAL_DELIVERY_API_ENABLED 72ms
+     × requires evidence and ack for manual seller deliver in one transaction 140ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > gates buyer ack and manual seller deliver behind MANUAL_DELIVERY_API_ENABLED
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:580:30
+    578|         closed,
+    579|       );
+    580|       expect(ack.statusCode).toBe(409);
+       |                              ^
+    581|       expect(ack.json()).toEqual({ error: "manual_delivery_disabled" }…
+    582|       expect(await count("order_terms_acknowledgments", orderId)).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > requires evidence and ack for manual seller deliver in one transaction
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:720:34
+    718|     }
+    719|     const delivered = await call(seller, "POST", `/seller/orders/${ord…
+    720|     expect(delivered.statusCode).toBe(200);
+       |                                  ^
+    721|     expect(delivered.json().order.status).toBe("delivered");
+    722|     expect((await deliveryRow(orderId))?.status).toBe("delivered");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  01:28:56
+   Duration  3.29s (tests 96%, import 3%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api

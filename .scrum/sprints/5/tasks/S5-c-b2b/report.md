@@ -154,7 +154,7 @@ photo; track работает всегда; handover скрыт до генер�
 | `playwright test -g "lifecycle"` (flags on) | 0 | 1 passed |
 | `pnpm verify` (`DATABASE_URL_TEST`) | 0 | web 356, api 443, shared 171, openspec 11 |
 | `git diff --check main...HEAD` | 0 | clean |
-| tracked files (`check:public`) | 0 | 1267 (final tree) |
+| tracked files (`check:public`) | 0 | 1266 (final tree) |
 
 ## Риски и границы
 

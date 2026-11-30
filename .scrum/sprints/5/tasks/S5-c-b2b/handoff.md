@@ -86,7 +86,7 @@ DATABASE_URL_TEST=... pnpm verify
 | i18n | 0 | baseline 0, 747 keys |
 | axe lifecycle, flags off | 0 | 1 passed |
 | axe lifecycle, flags on | 0 | 1 passed |
-| `pnpm verify` | 0 | web 356, api 443, shared 171, openspec 11; 1267 tracked |
+| `pnpm verify` | 0 | web 356, api 443, shared 171, openspec 11; 1266 tracked |
 | size additions | — | 1086 / 39 deletions |
 
 ## Следующее
