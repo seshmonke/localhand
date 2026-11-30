@@ -1,6 +1,6 @@
 # Brief: 08-order-lifecycle — OpenSpec spec (S5-1)
 
-> **Context:** `status: active` · `updated: 2026-11-30` · `owner: Architect` ·
+> **Context:** `status: ready-for-review` · `updated: 2026-11-30` · `owner: Architect` ·
 > `sprint: 5` · `task: S5-1` · `change: 08-order-lifecycle` ·
 > links: [board](../../../../../docs/tasks/INDEX.md) ·
 > [plan](../../../../../docs/tasks/03-money-path.md) ·

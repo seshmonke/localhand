@@ -40,14 +40,17 @@
   деньги напрямую; track+evidence (квитанция/фото/handover), buyer/
   seller acknowledgments, terms не ниже закона, dispute; без evidence —
   «сообщил», не «в пути/доставлено»; delivered сразу после evidence,
-  без 24h hold; buyer confirm недоступен; не self-attestation-only.
+  без 24h hold; buyer confirm недоступен. Evidence: `order_manual_evidence`
+  private S3/sha256/retention; ack: `order_terms_acknowledgments`;
+  API upload/ack/read; `seller_reported` до evidence; legal review OPEN.
 - Payments: `paid|shipped|delivered` 409; поздний вебхук не меняет
   lifecycle; код-гейты обновить, не только текст.
 - Migration 0007: `status::text`/`from_status::text`; существующие
   строки + все pending в одной транзакции.
 - Event insert `RETURNING`; rollback export+delete events; reset→
   re-ship test.
-- A11y: `aria-disabled`+`aria-describedby`, `<ol>/<time>`, 320/1440.
+- A11y: `aria-disabled`+`aria-describedby`, `<ol>/<time>`, 320/1440;
+  429 hint/refetch; paid auto-deliver 409.
 
 ## Проверки
 

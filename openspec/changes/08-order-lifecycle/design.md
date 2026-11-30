@@ -93,19 +93,38 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 
 ### API
 
-| Method | Path                         | Actor                  | Body   | Success        | Errors              |
-| ------ | ---------------------------- | ---------------------- | ------ | -------------- | ------------------- |
-| `POST` | `/seller/orders/:id/ship`    | seller своего магазина | пустой | `200 {order}`  | 400/401/404/409/429 |
-| `POST` | `/orders/:id/deliver`        | buyer своего заказа    | пустой | `200 {order}`  | 400/401/404/409/429 |
-| `POST` | `/seller/orders/:id/deliver` | seller своего магазина | пустой | `200 {order}`  | 400/401/404/409/429 |
-| `GET`  | `/orders/:id/events`         | buyer своего заказа    | —      | `200 {events}` | 401/404             |
-| `GET`  | `/seller/orders/:id/events`  | seller своего магазина | —      | `200 {events}` | 401/404             |
+| Method | Path | Actor | Body | Success | Errors |
+|---|---|---|---|---|---|
+| `POST` | `/seller/orders/:id/ship` | seller своего магазина | пустой | `200 {order}` | 400/401/404/409/429 |
+| `POST` | `/orders/:id/deliver` | buyer своего заказа | пустой | `200 {order}` | 400/401/404/409/429 |
+| `POST` | `/seller/orders/:id/deliver` | seller своего магазина | `evidenceType/evidenceRef/evidenceSha256/sellerAcknowledged/termsVersion/termsHash` | `200 {order}` | 400/401/404/409/429 |
+| `POST` | `/orders/:id/acknowledge` | buyer своего заказа | `{scope,termsVersion,termsHash,returnPolicyVersion?,acknowledged:true}` | `200 {ack}` | 400/401/404/409/429 |
+| `POST` | `/seller/orders/:id/manual-evidence/upload-url` | seller своего магазина | `{type,contentType,sizeBytes}` | `200 {storageKey,uploadUrl,expiresAt}` | 400/401/404/409/429 |
+| `GET` | `/orders/:id/manual-evidence` | buyer своего заказа | — | `200 {evidence}` | 401/404 |
+| `GET` | `/seller/orders/:id/manual-evidence` | seller своего магазина | — | `200 {evidence}` | 401/404 |
+| `GET` | `/orders/:id/events` | buyer своего заказа | — | `200 {events}` | 401/404 |
+| `GET` | `/seller/orders/:id/events` | seller своего магазина | — | `200 {events}` | 401/404 |
 
-- Тело действий — только пустой объект; неизвестные поля, включая
-  `status`, отклоняются `400 invalid_request`. Это исключает
-  client-controlled статус.
+- Ship/buyer deliver — пустое тело; seller deliver/ack/upload — strict
+  DTO. Неизвестные поля, включая `status`, отклоняются `400
+  invalid_request`. Это исключает client-controlled статус.
 - Ответ действия — полный `OrderSummary` с `shippedAt`/`deliveredAt` и
   delivery snapshot; ответы `no-store`.
+- Seller manual deliver: `evidenceType` (`track|receipt|photo|handover_code`),
+  `evidenceRef` (track/handover value или private `storageKey`),
+  `evidenceSha256` (64 hex), `sellerAcknowledged=true`,
+  `termsVersion`/`termsHash`; buyer должен иметь ack
+  `platform_role|seller_terms|pii_transfer`; иначе 409
+  `acknowledgment_required`. Создаются `order_manual_evidence` +
+  seller ack; order `shipped→delivered` сразу, без 24h.
+- Receipt/photo: `storageKey` только из upload-url с prefix
+  `manual-evidence/{orderId}/`; сервер проверяет object exists/size/
+  content-type; GET — signed URL TTL 5 мин; public URL нет.
+- Buyer `POST /orders/:id/acknowledge`: scope `platform_role|seller_terms|
+  pii_transfer|return_policy`; version/hash; idempotent unique; без PII.
+- `GET .../manual-evidence` — buyer/own seller only, 404 foreign; DTO
+  type/createdAt/previewUrl (signed), без storage_key/sha256/actor.
+- 429 UI: показывать retry/hint, не менять статус; refetch после.
 - История — `events: [{fromStatus,toStatus,actorRole,occurredAt}]`,
   хронологический порядок (`occurredAt ASC, id ASC`), не более 50;
   фактически lifecycle даёт максимум два события. `actorUserId`,
@@ -136,7 +155,10 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | `order_not_shipped`         | 409  | deliver из `new`/`payment_pending`/`paid`                                  |
 | `delivery_not_delivered`    | 409  | buyer/seller deliver из `shipped`, а провайдер ещё не `delivered`          |
 | `buyer_confirm_unavailable` | 409  | buyer confirm для manual/без трекинга; завершает продавец                  |
-| `manual_evidence_required`  | 409  | manual seller deliver с треком, но без квитанции/фото/handover-кода        |
+| `manual_evidence_required`  | 409  | manual seller deliver без evidence/ack; статус `seller_reported`           |
+| `manual_evidence_invalid`   | 400  | неверный type/ref/hash/storageKey/content-type/size                        |
+| `acknowledgment_required`   | 409  | нет buyer/seller ack с version/hash                                       |
+| `evidence_not_found`        | 404  | чужой/удалённый evidence или storageKey                                   |
 | `invalid_order_transition`  | 409  | обратный/недопустимый переход, гонка после lock                            |
 | `not_found`                 | 404  | чужой/неизвестный заказ или история                                        |
 | `unauthorized`              | 401  | нет/истекла сессия                                                         |
@@ -216,6 +238,28 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   - unique `(order_id, to_status)` — не более одного события на целевой
     статус;
   - index `(order_id, occurred_at, id)`.
+- `delivery_status += seller_reported`: manual-заказ после ship без
+  подтверждённого evidence; не «в пути/доставлено». `delivered` — только
+  после evidence+ack. Check через `delivery.status::text`.
+- `manual_evidence_type` enum: `track|receipt|photo|handover_code`.
+- `order_manual_evidence`: `id`, `order_id FK orders cascade`,
+  `delivery_id FK order_deliveries cascade`, `type manual_evidence_type`,
+  `storage_key text null` (private S3, только receipt/photo),
+  `content_type text null`, `size_bytes int null`, `sha256 text not null`
+  (64 hex), `actor_user_id FK users restrict`, `created_at`,
+  `retention_until`, `deleted_at`; check storage_key для receipt/photo;
+  unique `(order_id,type,sha256)`, index `(order_id,created_at)`.
+- `order_terms_acknowledgments`: `id`, `order_id FK orders cascade`,
+  `party` (`buyer|seller`), `user_id FK users restrict`, `scope`
+  (`platform_role|seller_terms|pii_transfer|return_policy|manual_delivery`),
+  `terms_version`, `terms_hash` (sha256), `return_policy_version null`,
+  `acknowledged_at`; unique `(order_id,party,scope,terms_version)`; без
+  PII/IP; index `(order_id,party)`.
+- Evidence storage: private S3 bucket, random key
+  `manual-evidence/{orderId}/{uuid}`, no PII in key; presigned PUT TTL
+  10 мин, GET TTL 5 мин; только buyer/own seller; admin UI нет; no
+  public URL, `no-store`; retention = order policy, delete runbook;
+  sha256/size/content-type валидируются; virus-scan — отдельный gate.
 - `actor_user_id` хранится для аудита и не отдаётся API; наружу —
   только `actorRole`. FK `users` — `ON DELETE RESTRICT`; события не
   содержат PII, отдельного delete API нет. Retention/erasure: срок
@@ -306,6 +350,10 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   Seller acknowledgment: данные, срок, памятка, ПДн, ЗоЗПП.
 - Seller terms: не ниже 7 дней/3 месяца/10 дней; брак — seller; можно
   лучше, нельзя хуже; «возврат по решению продавца» запрещён.
+- Legal source/review: terms/ack version/hash сохраняются; точные
+  формулировки — legal review OPEN (owner/legal), research 114 — не
+  финальная оферта/не юрконсультация; blanket disclaimer запрещён.
+  ToS/return policy версия фиксируется; UI не обещает больше, чем есть.
 - Без трека/квитанции/фото/handover статус — «Продавец сообщил об
   отправке», не «В пути/Доставлено»; dispute — cancel/refund change.
 - 409: refetch заказа и истории, показать актуальный статус, не

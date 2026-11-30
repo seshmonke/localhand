@@ -8,7 +8,8 @@ Sprint 5, S5-1 spec. Order lifecycle `paid → shipped → delivered` для
 - Design: [design.md](design.md)
 - Specs: [order-lifecycle](specs/order-lifecycle/spec.md),
   [checkout-orders](specs/checkout-orders/spec.md),
-  [payments](specs/payments/spec.md)
+  [payments](specs/payments/spec.md),
+  [delivery](specs/delivery/spec.md)
 - Tasks: [tasks.md](tasks.md)
 - Threat model: [docs/quality/threat-model.md](../../../docs/quality/threat-model.md)
 - Brief: [.scrum/sprints/5/tasks/S5-1-spec/brief.md](../../../.scrum/sprints/5/tasks/S5-1-spec/brief.md)

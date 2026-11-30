@@ -196,6 +196,70 @@ disclaimer запрещён.
   отвечает 3 дня, платформа — медиатор/сбор evidence, не гарант возврата
   из своих средств
 
+### Requirement: Manual evidence, acknowledgments и seller_reported
+
+Система SHALL требовать private evidence и версионированные buyer/seller
+acknowledgments для manual delivered; без evidence статус
+`seller_reported`, не `delivered`.
+
+#### Scenario: Seller deliver с evidence
+
+- **WHEN** seller отправляет `POST /seller/orders/:id/deliver` с
+  `evidenceType` (`track|receipt|photo|handover_code`), `evidenceRef`,
+  `evidenceSha256`, `sellerAcknowledged=true`, `termsVersion/hash`
+- **THEN** создаются `order_manual_evidence`/seller ack, order
+  `shipped→delivered` сразу; buyer confirm недоступен
+
+#### Scenario: Без evidence
+
+- **WHEN** manual seller ship без evidence или deliver без
+  evidence/buyer ack
+- **THEN** 409 `manual_evidence_required`/`acknowledgment_required`;
+  delivery `seller_reported`, order `shipped`, не `delivered`
+
+#### Scenario: Buyer acknowledgment
+
+- **WHEN** buyer вызывает `POST /orders/:id/acknowledge` со scope
+  (`platform_role|seller_terms|pii_transfer|return_policy`),
+  version/hash
+- **THEN** сохраняется `order_terms_acknowledgments` без PII; повтор
+  идемпотентен
+
+#### Scenario: Upload/read evidence
+
+- **WHEN** seller запрашивает upload-url для photo/receipt
+- **THEN** private S3 key `manual-evidence/{orderId}/{uuid}`, presigned
+  PUT TTL 10 мин; GET signed URL TTL 5 мин только buyer/own seller
+
+#### Scenario: Чужой evidence
+
+- **WHEN** buyer/seller запрашивает evidence чужого заказа
+- **THEN** 404; storage_key/sha256/actor не отдаются, public URL нет
+
+#### Scenario: Storage/PII/retention
+
+- **WHEN** evidence сохраняется
+- **THEN** bucket private, key без PII, sha256/size/content-type
+  валидируются, retention = order policy, delete — runbook
+
+#### Scenario: seller_reported
+
+- **WHEN** manual ship с треком, но без evidence
+- **THEN** delivery `seller_reported`; UI «Продавец сообщил об
+  отправке», не «В пути/Доставлено»
+
+#### Scenario: Auto-deliver paid
+
+- **WHEN** `paid` заказ пытается auto-deliver
+- **THEN** 409 `order_not_shipped`; auto-deliver нет, только seller
+  после shipped+evidence
+
+#### Scenario: Legal source
+
+- **WHEN** terms/ack показываются в UI
+- **THEN** version/hash сохраняются; legal source/review — OPEN,
+  research 114 не финальная оферта; blanket disclaimer запрещён
+
 ### Requirement: Запрет недопустимых переходов
 
 Система SHALL отклонять переходы, которые пропускают шаг, идут назад

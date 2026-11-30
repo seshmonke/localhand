@@ -27,8 +27,9 @@ Tier: **T2** — критические переходы заказов, authz, 
   `GET /orders/:id/events`, `GET /seller/orders/:id/events`.
 - Аудит: `order_status_events` — кто/когда/из какого статуса; событие
   пишется в одной транзакции с переходом; повтор идемпотентен.
-- Схема `0007`: значения enum `order_status`, `orders.shipped_at`/
-  `delivered_at`, таблица событий, DB-инварианты.
+- Схема `0007`: значения enum `order_status`/`delivery_status`,
+  `orders.shipped_at/delivered_at`, `order_status_events`,
+  `order_manual_evidence`, `order_terms_acknowledgments`, DB-инварианты.
 - UI: статусы, время, трек из существующей доставки, действия
   buyer/seller, история заказа, состояния 401/404/409/429, a11y.
 - **BREAKING** для строгих потребителей `OrderStatus`: закрытый набор
@@ -57,9 +58,11 @@ Tier: **T2** — критические переходы заказов, authz, 
 - `payments`: `paid` терминален для платежей, но не для заказа;
   `paid|shipped|delivered` закрыты для нового платежа, поздний вебхук не
   меняет lifecycle.
+- `delivery`: manual status `seller_reported` до evidence; delivered
+  только после evidence/ack; private S3/signed URL.
 
-`delivery` не меняет требований: доставка владеет статусом и треком;
-lifecycle читает delivery как evidence отправки/доставки.
+`delivery` расширяется только manual-статусом/evidence; CDEK-статусы и
+трек остаются владением delivery.
 
 ## Impact
 
@@ -71,7 +74,7 @@ lifecycle читает delivery как evidence отправки/доставк�
   fallback в платёжной и delivery-карточках, e2e/axe.
 - `docs/quality/threat-model.md`: раздел lifecycle (IDOR, replay,
   status confusion, premature delivery, audit).
-- Runbook откатa `order-lifecycle-rollback.md`, ADR 0007 — в задачах
+- Runbook откатa `order-lifecycle-rollback.md`, ADR 0008 — в задачах
   реализации, не в этом spec-PR.
 
 ## Non-goals
