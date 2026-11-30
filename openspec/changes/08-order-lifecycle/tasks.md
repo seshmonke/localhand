@@ -132,7 +132,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `shipped/delivered`; canceled не возвращает в `new`; новый ключ
       на shipped/delivered — 409; reconcile/manual_review не трогают
       lifecycle.
-- [ ] B7 `pnpm verify`; PR B evidence; review не-автора.
+- [x] B7 `pnpm verify`; PR B evidence; review не-автора.
 
 ## C. UI (PR C)
 
