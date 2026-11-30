@@ -33,6 +33,15 @@ describe("parseEnv", () => {
     expect(parsed.OTP_SECRET).toBeUndefined();
   });
 
+  it("keeps manual evidence files disabled by default and accepts an explicit true", () => {
+    expect(parseEnv({ NODE_ENV: "test" }).MANUAL_EVIDENCE_FILES_ENABLED).toBe(false);
+    expect(
+      parseEnv({ NODE_ENV: "test", MANUAL_EVIDENCE_FILES_ENABLED: "true" })
+        .MANUAL_EVIDENCE_FILES_ENABLED,
+    ).toBe(true);
+    expect(() => parseEnv({ NODE_ENV: "test", MANUAL_EVIDENCE_FILES_ENABLED: "yes" })).toThrow();
+  });
+
   it("accepts CI secrets in test", () => {
     const parsed = parseEnv({
       NODE_ENV: "test",
