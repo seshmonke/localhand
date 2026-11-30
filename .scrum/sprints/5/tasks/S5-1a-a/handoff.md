@@ -9,13 +9,14 @@
 
 - A1 branch `task/S5-1a-a1-core`, PR #116:
   `https://github.com/seshmonke/localhand/pull/116`.
-- A1 commits: `7e0741e` (foundation), `84122bb` (security P2), `1d596a8`
-  (report/handoff), `91fd3b3` (evidence), `2fc61b1` (trace/text/P3).
+- A1 PR #116 head `13614ba`; size **1121 code+tests**, owner-approved
+  exception 30.11.2026: [size-exception.md](size-exception.md).
 - A2 v2 branch `task/S5-1a-a2-runtime-v2`, PR #117:
   `https://github.com/seshmonke/localhand/pull/117`; base — A1 PR #116,
   head — см. PR #117. Old `task/S5-1a-a2-runtime` не использовать.
 - Evidence: [evidence/](evidence/), A1 verify (`a1-verify-final.txt`),
-  A2v2 verify (`a2v2-verify.txt`), migration/read-path/security logs.
+  A2v2 verify (`a2v2-verify.txt`), size (`size-a1.txt`),
+  migration/read-path/security logs.
 
 ## Осталось
 

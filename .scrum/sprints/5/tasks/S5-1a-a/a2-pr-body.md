@@ -24,7 +24,8 @@ state machine, files gate, audit helper, payments gates. No API routes/UI.
 - A4 state machine/property, A5 audit `RETURNING`/abort, A2b files gate
   (`MANUAL_EVIDENCE_FILES_ENABLED=false` + AV scaffold), A6 payments
   `isPaidOrderStatus` + late webhook.
-- Inherits A1 rollback note (additive schema, enum values not removed, A7/D6).
+- Inherits A1 size exception (1121 code+tests, owner 30.11.2026) and
+  rollback note (additive schema, enum values not removed, A7/D6).
 - Inherits A1 text decision: lifecycle copy deferred to C2; no new `ru.ts`
   strings in A1/A2.
 - Threat model 08 status updated (A1 implemented; API/UI pending; D5 owner).

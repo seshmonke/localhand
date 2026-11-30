@@ -13,6 +13,8 @@
   read-path `shippedAt`/`deliveredAt`, compile-only web mapping. API 398.
 - A2v2: PR #117, state/property, files gate, audit `RETURNING`/abort,
   payments `isPaidOrderStatus`, late webhook; runtime `9cc4604` на A1.
+- A1 size: **1121 code+tests**, owner exception 30.11.2026
+  ([size-exception.md](size-exception.md)); A2v2 depends on A1.
 - Проверки A2v2: `pnpm verify` 0; API **417** (48 files), web 287, shared 170,
   i18n 4, 0 skipped; A2v2 migration/audit/payments DB зелёные.
 - Текст: production strings для `shipped`/`delivered`/`seller_reported`
