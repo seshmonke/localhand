@@ -16,7 +16,7 @@
 
 ## Вердикт
 
-Консенсус: **Sprint 6 — buyer-only, read-only + draft, один агент, 5 tools,
+Консенсус: **Sprint 6 — buyer-only, read-only, без draft, один агент, 5 tools,
 встроенная панель.** Один runtime/gateway и роли-наборы tools — архитектура;
 публично в v1 выходит покупатель. Seller — read-only S7, admin — только после
 RBAC/owner-admin. Это сужение `product.md` («один чат на три роли») требует
@@ -87,7 +87,7 @@ RBAC/owner-admin. Это сужение `product.md` («один чат на т�
 
 ## Решения владельца (30.11.2026)
 
-- **Scope:** buyer-only, read-only + draft на Sprint 6; seller — read-only S7,
+- **Scope:** buyer-only, read-only, без draft на Sprint 6; seller — read-only S7,
   admin — после RBAC/owner-admin.
 - **Live:** dev/eval на redacted fixtures; live-трафик только после
   письменного DPA Selectel (РФ/no-training/zero-retention).

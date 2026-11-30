@@ -86,6 +86,9 @@
 - [ ] AI-агент: чат, ролевые tools, подтверждения, аудит, Selectel.
   Критерий: покупатель/продавец/админ получают свои сценарии,
   опасные действия подтверждаются. Источник: product.md. Спринт: —.
+  **S6 scope (owner 30.11.2026):** buyer-only, read-only, без draft;
+  seller read-only и черновики — S7; admin — после RBAC/owner-admin;
+  см. `docs/stack/adr/0007-ai-agent.md`.
 - [ ] Довести реестр UI до 200 проверенных компонентов в Storybook.
   Критерий: у каждого история и a11y-проверка. Источник:
   `docs/design/ui-registry.md`. Спринт: —.

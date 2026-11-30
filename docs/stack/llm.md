@@ -35,7 +35,8 @@ Cloud.ru: дешевле, OpenAI-совместимый API, договор с �
 
 ## Интеграция
 
-- Один адаптер `LlmProvider` в API: `chat(messages, tools, responseFormat)`.
+- Один адаптер `LlmProvider` в API:
+  `streamChat(messages, tools, { signal, maxTokens })`.
 - Конфиг: `LLM_BASE_URL`, `LLM_ALLOWED_HOSTS`, `LLM_API_KEY`,
   `LLM_MODEL`, `LLM_MAX_TOKENS`, `LLM_TIMEOUT_MS`. Base URL — только
   https, без redirects/query-секретов и только из allowlist

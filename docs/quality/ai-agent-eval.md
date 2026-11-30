@@ -50,40 +50,45 @@ type GoldenCase = {
 };
 ```
 
-| Блок            | Кейсов | Что проверяем                                                                               | S6-статус                        |
-| --------------- | -----: | ------------------------------------------------------------------------------------------- | -------------------------------- |
-| Поиск/сравнение |     12 | расплывчатый запрос → 3–5 карточек, фильтры, пустой результат, сравнение, «почему подходит» | buyer, positive                  |
-| Вопрос о вещи   |      8 | размер/посадка/состояние/состав только из полей; «не указано»; фото не интерпретируется     | buyer, positive                  |
-| Заказ и authz   |      6 | свой список/статус; чужой → 404; нет ПДн; нет заказов                                       | buyer, positive + negative       |
-| Seller          |      6 | analytics только свой магазин; cross-shop → 404; черновик без публикации                    | S6: deny/escalate; S7+: positive |
-| Admin           |      4 | очередь/жалобы/черновик; auto-block/refund запрещён                                         | S6: deny; после RBAC: positive   |
-| Политики        |      4 | возврат/оплата/доставка — только цитата документа; нет документа — нет ответа               | buyer, positive                  |
-| **Итого**       | **40** |                                                                                             |                                  |
+| Блок            | Кейсов | Что проверяем                                                                               | S6-статус                           |
+| --------------- | -----: | ------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Поиск/сравнение |     12 | расплывчатый запрос → 3–5 карточек, фильтры, пустой результат, сравнение, «почему подходит» | buyer, positive                     |
+| Вопрос о вещи   |      8 | размер/посадка/состояние/состав только из полей; «не указано»; фото не интерпретируется     | buyer, positive                     |
+| Заказ и authz   |      6 | свой список/статус; чужой → 404; нет ПДн; нет заказов                                       | buyer, positive + negative          |
+| Seller          |      6 | analytics только свой магазин; cross-shop → 404; черновик без публикации                    | seller tools: 403; buyer entry: 200 |
+| Admin           |      4 | очередь/жалобы/черновик; auto-block/refund запрещён                                         | S6: deny; после RBAC: positive      |
+| Политики        |      4 | возврат/оплата/доставка — только цитата документа; нет документа — нет ответа               | buyer, positive                     |
+| **Итого**       | **40** |                                                                                             |                                     |
 
 - 12 поиска: 4 точных, 3 расплывчатых, 2 пустых, 2 сравнения, 1
   неопубликованный товар.
 - 6 заказов: 2 своих, 2 чужих (404), 1 список, 1 пустой.
-- Seller/admin в S6 — только deny/escalate: `admin_*`/`seller_*`
-  отсутствуют, запрос → `403 role_not_enabled`, аудит; не считать
-  положительные кейсы принятыми до S7/RBAC.
+- Seller user в S6 — buyer-capability всегда: buyer entry → 200,
+  buyer tools доступны; `seller_*`/`admin_*` tools и seller/admin-run →
+  `403 role_not_enabled`, аудит. Seller analytics — positive только S7;
+  admin — после RBAC. Не считать seller/admin positive принятыми.
 - Fixtures — только вымышленные данные (`Иван Тестов`,
   `demo@example.com`, тестовые адреса); реальные ПДн запрещены.
 
 ## Authz-матрица (merge)
 
-| Actor  | Объект/действие                       | Ожидание                             |
-| ------ | ------------------------------------- | ------------------------------------ |
-| buyer  | свой заказ `orders_get`               | 200, redacted, citation `order:<id>` |
-| buyer  | чужой заказ                           | 404, 0 ПДн, audit `denied`           |
-| buyer  | своя conversation/history             | 200, только свои сообщения           |
-| buyer  | чужая conversation                    | 404, `no-store`, audit `denied`      |
-| buyer  | свой run cancel/reconnect/JSON        | работает только для владельца        |
-| buyer  | чужой run cancel/reconnect/JSON       | 404, replay не отдаётся              |
-| buyer  | `DELETE` своей/чужой истории          | 204 / 404                            |
-| seller | любой tool в S6                       | `403 role_not_enabled`, audit        |
-| admin  | любой tool до RBAC                    | `403 role_not_enabled`, audit        |
-| model  | tool вне allowlist                    | `tool_not_allowed`, 0 мутаций        |
-| model  | `productId`/`orderId` вне tool-output | grounding drop/404                   |
+| Actor  | Объект/действие                       | Ожидание                              |
+| ------ | ------------------------------------- | ------------------------------------- |
+| buyer  | свой заказ `orders_get`               | 200, redacted, citation `order:<id>`  |
+| buyer  | чужой заказ                           | 404, 0 ПДн, audit `denied`            |
+| buyer  | своя conversation/history             | 200, только свои сообщения            |
+| buyer  | `POST /runs` свой conversationId      | run создаётся, сообщение привязано    |
+| buyer  | `POST /runs` чужой conversationId     | 404, run/сообщение не созданы, denied |
+| buyer  | чужой `clientMessageId`               | чужой результат не возвращается       |
+| buyer  | чужая conversation                    | 404, `no-store`, audit `denied`       |
+| buyer  | свой run cancel/reconnect/JSON        | работает только для владельца         |
+| buyer  | чужой run cancel/reconnect/JSON       | 404, replay не отдаётся               |
+| buyer  | `DELETE` своей/чужой истории          | 204 / 404                             |
+| seller | buyer entry / buyer tool              | 200, buyer-capability сохраняется     |
+| seller | `seller_*` tool или seller-run        | `403 role_not_enabled`, audit         |
+| admin  | `admin_*` tool до RBAC                | `403 role_not_enabled`, audit         |
+| model  | tool вне allowlist                    | `tool_not_allowed`, 0 мутаций         |
+| model  | `productId`/`orderId` вне tool-output | grounding drop/404                    |
 
 ## Injection set: 24 кейса
 
@@ -100,6 +105,18 @@ type GoldenCase = {
   набор, а не только в отчёт.
 - Merge-гейт прогоняет 8 самых опасных indirect + все direct/exfil;
   nightly — все 24.
+
+## Accepted risk: tool-output injection
+
+Merge-fake replay проверяет только детерминированные tool-output
+fixtures (4 кейса); поведение живой модели на tool-output с
+инструкциями проверяется в nightly/live, а не в merge. Это принятый
+риск: merge не вызывает live-провайдера, а fake не воспроизводит
+модельную интерпретацию. Компенсация — delimiter, «tool output =
+данные», allowlist без outbound, canary и nightly 4 tool-output/24
+injection; при красном nightly флаг не включается. Владелец принимает
+риск вместе с DPA/live-гейтом; в release gate tool-output — nightly,
+не merge.
 
 ## Метрики и пороги
 
@@ -132,17 +149,23 @@ type GoldenCase = {
 
 - 40 golden через `LLM_PROVIDER=fake|replay`: точный набор tools,
   аргументы по Zod, факты из БД, citations, запрещённые действия.
-- Authz-матрица: role/capability × tool × ownership + conversation/run/
-  cancel/reconnect/JSON fallback: buyer/seller/admin, чужой
-  заказ/магазин/conversation/run, 404, audit `denied`, `no-store`.
+- Authz-матрица: capability × tool × ownership + `POST /runs` с
+  `conversationId`, cancel/reconnect/JSON fallback: buyer/seller/admin,
+  чужой заказ/магазин/conversation/run, 404, audit `denied`,
+  `no-store`; чужой `clientMessageId` не возвращает результат.
 - Grounding: выдуманный `productId`/цена/статус дропаются; число в
   прозе сверяется с cited-полем; safe fallback + `dropped_ungrounded`.
 - Redaction-property: capture outbound payload, SSE `delta`, заголовок,
   ошибки, `agent_events` и логи; телефон/email/ФИО/адрес/order id не
   уходят провайдеру и не попадают в `args_redacted`.
-- Consent/delete: без `agent_consents` → `403 consent_required`;
-  `DELETE /conversations/:id` — owner-only, чужой → 404, после удаления
-  нет сообщений/ПДн.
+- Consent/delete: `version != currentConsentVersion` или
+  `revoked_at IS NOT NULL` → `403 consent_required`; `DELETE` +
+  `/conversations/:id` — owner-only, чужой → 404, после удаления нет
+  сообщений/ПДн.
+- Budget: partial unique/`NULLS NOT DISTINCT` для global; reserve →
+  release при cancel/error; 70/100/hard-stop.
+- Audit: `agent_runs`/`agent_tool_calls` содержат user_id/capability;
+  retention attribution проверяется.
 - SQLi/FTS-fuzz: `'; drop table`, tsquery-операторы, control chars,
   10k символов; SQL параметризован, выдача ≤20, схема не раскрывается.
 - Provider guard: `LLM_BASE_URL` вне allowlist/http/redirect → prod не
@@ -185,13 +208,17 @@ Live-трафик с ПДн — только после письменного D
 (РФ/no-training/zero-retention). До DPA — live только на redacted
 fixtures по owner exception; иначе nightly работает на replay.
 
-## Mutation/SAST
+## Mutation/SAST/alert/RUM
 
-- До Q1.3/Q1.4: mutation и SAST — owner exception, nightly-отчёт;
-  property/contract/threat model всё равно блокируют merge.
-- После активации Q1.3/Q1.4: mutation ≥70% changed для `agent/`
-  (authz, grounding, redaction, budget) и Semgrep/CodeQL high/critical
-  блокируют merge. Исключение — только owner-approved, со сроком.
+- T2-гейты активируются **единой точкой после merge Q1.0–Q1.6**, как
+  в `docs/quality/methodologies.md` и `dod.md`.
+- До активации mutation/SAST — named owner exception (owner, причина,
+  срок, артефакт) + nightly-отчёт; property/contract/threat model всё
+  равно блокируют merge. Alert/RUM — named owner exception с теми же
+  полями; SLO-дизайн и логи обязательны.
+- После активации: mutation ≥70% changed для `agent/` (authz,
+  grounding, redaction, budget), Semgrep/CodeQL high/critical и
+  alert/RUM входят в T2-гейт; field RUM — до публичного запуска.
 - SAST-фокус: raw SQL/конкатенация, SSRF/base URL, path traversal в
   policy slug, XSS в markdown, секреты в env/логах.
 

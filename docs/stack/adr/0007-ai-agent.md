@@ -72,9 +72,12 @@
   `AuthUser` только `id` и `phone`; роль — производная capability, а не
   доверенное поле сессии. Вторая модель-классификатор в v1 не
   используется.
-- Capability resolver: buyer — всегда; seller — если
-  `shops.seller_id = userId`; admin — только при наличии RBAC/таблицы
-  admin; сейчас admin отсутствует и tools не появляются.
+- Capability resolver: buyer — **всегда**; seller — через join
+  `sellers.user_id = userId` + `shops.seller_id = sellers.id` (не
+  сравнивать `shops.seller_id` с `users.id`); admin — только при
+  наличии RBAC/таблицы admin; сейчас admin отсутствует и tools не
+  появляются. Seller user сохраняет buyer-capability в S6; 403 — только
+  для `seller_*`/`admin_*` tools и seller/admin-run.
 - Loop: не более 6 turns, 6 tool calls и 45 секунд на run; один
   активный run на conversation. Выход за лимит — безопасная остановка
   с частичным ответом или fallback, не бесконечный spinner.
@@ -93,10 +96,11 @@
   conversation или run → `404`, без утечки существования и ПДн; для
   публичного товара дополнительно `published`.
 - Authz endpoints: `requireConversationOwner` и `requireRunOwner`
-  проверяют владельца для `GET /conversations/:id`,
-  `POST /runs/:id/cancel`, `Last-Event-ID` и JSON fallback; id —
-  случайные opaque (UUID/ULID), не последовательные. Отказ — `404`,
-  аудит `denied`, `no-store`.
+  проверяют владельца для `POST /runs` с `conversationId`,
+  `GET /conversations/:id`, `POST /runs/:id/cancel`, `Last-Event-ID` и
+  JSON fallback; id — случайные opaque (UUID/ULID), не
+  последовательные. Отказ — `404`, аудит `denied`, `no-store`; при
+  чужом `conversationId` run и сообщение не создаются.
 - SQL только параметризованный (Drizzle/`sql` с bindings); FTS-запрос
   очищается (`plainto_tsquery`/`websearch_to_tsquery`, ≤200 символов,
   control chars запрещены), лимит выдачи ≤20; raw SQL-конкатенации нет.
@@ -148,27 +152,33 @@
 - `POST /api/agent/runs` создаёт run и отвечает `text/event-stream`:
   `meta`, `delta`, `tool`, `cards`, `action`, `done`, `error`; `id` —
   последовательность, heartbeat 15 секунд, `Cache-Control: no-store`,
-  tool-аргументы клиенту не стримятся.
+  tool-аргументы клиенту не стримятся. Для `conversationId` сначала
+  `requireConversationOwner`: чужой → `404`, run/сообщение не
+  создаются, audit `denied`.
 - `POST /api/agent/runs/:id/cancel` отменяет run; reconnect —
   `Last-Event-ID` из `agent_events`; если run завершён, доступен
   JSON-fallback с сохранённым результатом. Все три пути требуют
   владельца run; чужой run → `404`, аудит `denied`, без replay событий.
-  Повтор с тем же `clientMessageId` не создаёт второй run.
+  Повтор с тем же `clientMessageId` не создаёт второй run; dedupe —
+  только в scope `(conversation_id,user_id)`, чужой результат не
+  возвращается.
 - Один активный run на conversation (`409 run_in_progress`) и не более
   двух на пользователя (`429 too_many_runs`); бюджет резервируется
   атомарно в транзакции до вызова провайдера.
 - Состояние — PostgreSQL: `agent_conversations`, `agent_messages`,
   `agent_runs`, `agent_events`, `agent_tool_calls`, `agent_actions`,
   `agent_settings`, `policy_documents`, `agent_consents`,
-  `agent_budgets`, `llm_usage`. Scope — user/shop; cross-user памяти
-  нет. История/сообщения/события — TTL 30 дней; audit-метаданные
-  `agent_runs`/`agent_tool_calls` — 12 месяцев; `agent_consents` — по
-  политике ПДн. Сырые промпты и tool-ответы не логируются; удаление
-  conversation — `DELETE /api/agent/conversations/:id`, owner-only.
+  `agent_budgets`, `safety_events`, `llm_usage`. Scope — user/shop;
+  cross-user памяти нет. История/сообщения/события — TTL 30 дней;
+  audit-метаданные `agent_runs`/`agent_tool_calls` — 12 месяцев;
+  `agent_consents` — по политике ПДн. `agent_runs`/`agent_tool_calls`
+  хранят `user_id`/`capability` для retention attribution. Сырые
+  промпты и tool-ответы не логируются; удаление conversation —
+  `DELETE /api/agent/conversations/:id`, owner-only.
 - Промпты и tool-схемы версионируются в репозитории
-  (`prompts/<profile>@<semver>.md`, `tools_hash`); run хранит
-  `prompt_version`, `prompt_hash`, `model`, `tools_hash`. Смена
-  промпта, tool-схемы или модели — новая версия и прогон eval.
+  (`apps/api/src/agent/prompts/<profile>@<semver>.md`, `tools_hash`);
+  run хранит `prompt_version`, `prompt_hash`, `model`, `tools_hash`.
+  Смена промпта, tool-схемы или модели — новая версия и прогон eval.
 
 ### Provider adapter
 
@@ -198,19 +208,24 @@
   ошибки и `agent_events.payload_json`; streaming-чанки проходят
   rolling-буфер, чтобы ПДн не утекали на границе чанка. `AgentOrderView`
   — точный allowlist: `orderId`, `status`, `createdAt`, `items`
-  (`title`, `quantity`, `priceKopecks`), `delivery` (`status`, `track`);
-  `buyer_phone`, `buyer_comment`, `recipient_name`, `recipient_phone`,
-  `point_address` и любые адреса исключены.
+  (`title`, `quantity`, `priceKopecks`), `delivery` (`status`, `track`),
+  `payment` (`status` только); `buyer_phone`, `buyer_comment`,
+  `recipient_name`, `recipient_phone`, `point_address`, provider ids и
+  любые адреса исключены.
 - Отдельное явное согласие на AI-обработку и транскрипт до первого
   сообщения; сервер пишет `agent_consents` (version, accepted_at,
-  text_hash). Отказ не блокирует каталог, корзину и покупку.
-  Пользователь видит историю, может удалить conversation; удаление —
+  text_hash). Run требует `version = currentConsentVersion` и
+  `revoked_at IS NULL`; иначе `403 consent_required`. Отказ не
+  блокирует каталог, корзину и покупку. Пользователь видит историю,
+  может удалить conversation; удаление —
   `DELETE /api/agent/conversations/:id`, owner-only.
-- `agent_tool_calls`: run, seq, tool, `args_redacted`, status, latency,
-  code; `agent_runs`: provider, model, tokens, latency, status,
-  версии промпта/tools. Полные промпты, сырые ответы и ПДн в логи не
-  попадают; доступ к аудиту — owner-only. TTL истории 30 дней, audit-
-  метаданные — 12 месяцев; это разные сроки и разные данные.
+- `agent_tool_calls`: run, user_id, capability, seq, tool,
+  `args_redacted`, status, latency, code; `agent_runs`: provider, model,
+  tokens, latency, status, user_id/capability, версии промпта/tools.
+  `safety_events`: type/severity/details_redacted. Полные промпты,
+  сырые ответы и ПДн в логи не попадают; доступ к аудиту — owner-only.
+  TTL истории 30 дней, audit-метаданные — 12 месяцев; это разные сроки
+  и разные данные.
 - Данные и инференс — в РФ. Живой трафик с ПДн — только после
   письменного DPA Selectel (РФ/no-training/zero-retention); до этого —
   redacted fixtures и fake/replay.
@@ -222,9 +237,10 @@
   Превышение — `409 run_in_progress`/`429 too_many_runs` + retry-after,
   без выполнения tool.
 - Бюджет: soft 3 ₽/run, hard 6 ₽/run, 30 ₽/user/день; месячный cap.
-  Резерв/списание атомарны (`agent_budgets`), 70% — алерт, 100% —
-  hard-stop. Стоимость считается по `usage` каждого ответа и пишется в
-  `llm_usage`/`agent_runs`.
+  `agent_budgets` резервирует/списывает атомарно и освобождает резерв
+  при cancel/error; unique — partial по user и `NULLS NOT DISTINCT` для
+  global. 70% — алерт, 100% — hard-stop. Стоимость считается по
+  `usage` каждого ответа и пишется в `llm_usage`/`agent_runs`.
 - `AGENT_ENABLED=false` по умолчанию; runtime-флаг в `agent_settings`
   (kill switch без деплоя) проверяется перед run и между tool calls.
   Выключение скрывает entry points через `GET /api/agent/config`,
@@ -257,8 +273,7 @@
   зависимость, свой CSS; nlux (MPL-2.0/React 18), chatscope, DeepChat и
   legacy Vercel AI Elements (deprecated/Radix) — не берём.
 - Ссылки: memo
-  [112-ai-ui-components.md](https://github.com/seshmonke/localhand/pull/111)
-  (PR #111; файл появится в main после merge) и
+  [112-ai-ui-components.md](../../../.scrum/reviews/112-ai-ui-components.md) и
   [ui-registry.md](../../../docs/design/ui-registry.md); UI-срез S6
   использует только утверждённые компоненты после review.
 

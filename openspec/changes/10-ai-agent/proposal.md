@@ -1,5 +1,10 @@
 # Proposal: AI-агент (buyer, read-only)
 
+> **Status: plan** · `task: S5-5` · `change: 10-ai-agent` ·
+> links: [brief](../../../.scrum/tasks/S5-5/brief.md) ·
+> [design](design.md) · [spec](specs/ai-agent/spec.md) ·
+> [tasks](tasks.md).
+
 ## Why
 
 Покупатель б/у вещи не может по карточке понять посадку, состояние и
@@ -26,19 +31,21 @@ eval — до кода.
 - Пять buyer-tools: `catalog_search`, `catalog_get_product`,
   `catalog_compare`, `orders_list_mine`, `orders_get` (redacted view).
   Только опубликованные товары; только свои заказы; чужой ресурс — 404.
+  Seller user сохраняет buyer-capability; `seller_*`/admin tools — 403.
 - API-контур: `POST /api/agent/runs` (SSE + JSON fallback),
   `POST /api/agent/runs/:id/cancel`,
   `GET /api/agent/conversations/:id`,
   `DELETE /api/agent/conversations/:id`, `POST /api/agent/consent`,
   `GET /api/agent/config`. Все run/conversation-пути — owner-only,
-  чужой id → 404, `no-store`, аудит `denied`.
+  чужой id → 404, `no-store`, аудит `denied`; чужой `conversationId`
+  в `POST /runs` не создаёт run/сообщение.
 - PostgreSQL-состояние: `agent_conversations`, `agent_messages`,
   `agent_runs`, `agent_events`, `agent_tool_calls`, `agent_actions`,
   `agent_settings`, `policy_documents`, `agent_consents`,
-  `agent_budgets`, `llm_usage`; история 30 дней, audit-метаданные
+  `agent_budgets`, `safety_events`, `llm_usage`; история 30 дней, audit-метаданные
   12 месяцев; cross-user памяти нет.
 - Redaction до провайдера и в SSE/заголовках/ошибках, server-side
-  согласие `agent_consents`, `DELETE` истории, отказ не блокирует
+  согласие `agent_consents` (current version/`revoked_at`), `DELETE` истории, отказ не блокирует
   покупку; аудит без сырых промптов и ПДн.
 - Provider adapter `LlmProvider`: Selectel primary, Cloud.ru fallback
   только после письменного DPA и при `LLM_FALLBACK_PII`; base URL —
@@ -48,8 +55,8 @@ eval — до кода.
   «Где заказ» в заказе. Отдельной страницы чата и FAB нет.
 - UI components: shadcn AI Elements (base, MIT/Base UI/Tailwind 4);
   assistant-ui — fallback; CopilotKit rejected. Ссылки —
-  [112-ai-ui-components.md](https://github.com/seshmonke/localhand/pull/111)
-  (PR #111) и [ui-registry.md](../../../docs/design/ui-registry.md).
+  [112-ai-ui-components.md](../../../.scrum/reviews/112-ai-ui-components.md)
+  и [ui-registry.md](../../../docs/design/ui-registry.md).
 - Флаги `AGENT_ENABLED`/`agent_settings`, лимиты, бюджеты,
   hard-stop и kill switch; по умолчанию выключено.
 - `prepare → diff → confirm` — future contract для S7+; shared-типы,

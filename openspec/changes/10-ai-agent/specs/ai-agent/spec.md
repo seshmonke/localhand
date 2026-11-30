@@ -14,9 +14,10 @@ tools в S6 отсутствуют.
 
 Система SHALL собирать `AgentContext` на сервере: `AuthUser` содержит
 только `id`/`phone`, capabilities определяет resolver (buyer — всегда,
-seller — при наличии магазина, admin — только при RBAC), а доступные
-tools SHALL ограничиваться закрытым allowlist; неизвестный tool, чужая
-capability или выход за scope SHALL отклоняться без выполнения.
+seller — через `sellers.user_id` = `userId` и `shops.seller_id` =
+`sellers.id`, admin — только при RBAC), а доступные tools SHALL
+ограничиваться закрытым allowlist; неизвестный tool, чужая capability
+или выход за scope SHALL отклоняться без выполнения.
 
 #### Scenario: Покупатель в S6
 
@@ -24,10 +25,16 @@ capability или выход за scope SHALL отклоняться без вы
 - **THEN** доступны только `catalog_search`, `catalog_get_product`,
   `catalog_compare`, `orders_list_mine`, `orders_get`
 
-#### Scenario: Seller или admin в S6
+#### Scenario: Seller user в buyer entry
 
-- **WHEN** пользователь имеет магазин или просит admin-run, пока роль не
-  включена
+- **WHEN** пользователь имеет магазин и открывает buyer entry
+- **THEN** он получает buyer-capability и 200 на buyer tools; seller
+  capability не блокирует покупку
+
+#### Scenario: Seller tool или admin-run в S6
+
+- **WHEN** seller просит `seller_*` tool/seller-run, а admin —
+  `admin_*`/admin-run, пока роль не включена
 - **THEN** система возвращает `403 role_not_enabled`, не вызывает tools
   и пишет отказ в аудит; роль из текста сообщения игнорируется
 
@@ -131,8 +138,8 @@ SHALL обозначать как «продавец не указал», а н�
 #### Scenario: Свой заказ
 
 - **WHEN** покупатель спрашивает «где заказ» и указывает свой `orderId`
-- **THEN** система возвращает точный статус, состав, доставку и оплату
-  в redacted-виде, с citation `order:<id>`
+- **THEN** система возвращает статус, состав, доставку и `payment.status`
+  (только allowlist) в redacted-виде, с citation `order:<id>`
 
 #### Scenario: Чужой заказ
 
@@ -160,10 +167,31 @@ SHALL обозначать как «продавец не указал», а н�
 
 ### Requirement: Владелец conversation и run
 
-Система SHALL разрешать чтение истории, отмену run, reconnect по
-`Last-Event-ID` и JSON fallback только владельцу conversation/run;
-идентификаторы SHALL быть случайными opaque, чужой id SHALL давать
-`404` без существования и ПДн, с аудитом `denied` и `no-store`.
+Система SHALL разрешать создание run в conversation, чтение истории,
+отмену run, reconnect по `Last-Event-ID` и JSON fallback только
+владельцу conversation/run; идентификаторы SHALL быть случайными
+opaque, чужой id SHALL давать `404` без существования и ПДн, с аудитом
+`denied` и `no-store`.
+
+#### Scenario: Свой conversationId
+
+- **WHEN** покупатель создаёт run с `conversationId` своей conversation
+- **THEN** `requireConversationOwner` пропускает запрос, run и
+  сообщение привязываются к этой conversation
+
+#### Scenario: Чужой conversationId при создании run
+
+- **WHEN** покупатель отправляет `POST /api/agent/runs` с чужим
+  `conversationId`
+- **THEN** `requireConversationOwner` возвращает `404`, run не
+  создаётся, сообщение не записывается, аудит `denied`, `no-store`
+
+#### Scenario: Чужой clientMessageId
+
+- **WHEN** `clientMessageId` уже существует в чужой conversation/у
+  другого пользователя
+- **THEN** система не возвращает чужой результат и не создаёт
+  cross-user run; ответ `404`/новый run только в своей conversation
 
 #### Scenario: Чужая история
 
@@ -235,7 +263,10 @@ UI.
 
 Система SHALL заменять ПДн плейсхолдерами до отправки провайдеру и в
 SSE-потоке/событиях/заголовках/ошибках, SHALL хранить согласие
-server-side и SHALL NOT логировать сырые промпты и tool-ответы.
+server-side и SHALL требовать действующую версию согласия; run SHALL
+отклоняться, если `version != currentConsentVersion` или
+`revoked_at IS NOT NULL`. Система SHALL NOT логировать сырые промпты и
+tool-ответы.
 
 #### Scenario: ПДн в сообщении
 
@@ -252,9 +283,15 @@ server-side и SHALL NOT логировать сырые промпты и tool-
 
 #### Scenario: Согласие сохранено
 
-- **WHEN** покупатель принимает версию согласия
-- **THEN** `agent_consents` содержит user, version, accepted_at и
-  text_hash; повторный run не спрашивает согласие заново
+- **WHEN** покупатель принимает текущую версию согласия
+- **THEN** `agent_consents` содержит user, version = currentConsentVersion,
+  accepted_at и text_hash; повторный run не спрашивает согласие заново
+
+#### Scenario: Старая версия или отзыв согласия
+
+- **WHEN** `version` не равна текущей или `revoked_at` заполнен
+- **THEN** run отклоняется `403 consent_required`, провайдер не
+  вызывается, аудит фиксирует причину
 
 #### Scenario: Отказ от AI
 
@@ -278,8 +315,8 @@ error, и SHALL хранить в run версии промпта, tool-схем
 #### Scenario: Успешный вызов
 
 - **WHEN** tool выполнен
-- **THEN** `agent_tool_calls` содержит run, seq, tool, redacted args,
-  статус, latency и код
+- **THEN** `agent_tool_calls` содержит run, user_id, capability, seq,
+  tool, redacted args, статус, latency и код
 
 #### Scenario: Отказ authz
 
@@ -434,6 +471,30 @@ SHALL NOT стримить аргументы tools и SHALL поддержив�
 - **WHEN** клиент вызывает `POST /api/agent/runs/:id/cancel`
 - **THEN** run переходит в `cancelled`, новые tool-вызовы не
   запускаются, частичный ответ сохраняется
+
+### Requirement: Метка AI, дисклеймер и безопасный вывод
+
+Система SHALL помечать ответ как AI, показывать дисклеймер о возможных
+ошибках и SHALL санитизировать markdown/URL/HTML: только same-origin
+ссылки, без внешних изображений и исполняемого HTML.
+
+#### Scenario: Метка и дисклеймер
+
+- **WHEN** помощник показывает ответ
+- **THEN** UI содержит бейдж «AI» и строку «Помощник может ошибаться.
+  Цена и наличие — в карточке.»
+
+#### Scenario: Внешняя ссылка или изображение
+
+- **WHEN** модель возвращает внешний URL/изображение или HTML
+- **THEN** markdown-allowlist и sanitizer не рендерят его; остаётся
+  same-origin ссылка или текст
+
+#### Scenario: Ответ про политику
+
+- **WHEN** ответ ссылается на политику/оферту
+- **THEN** ссылка ведёт на канонический документ, а дисклеймер не
+  заменяет его условия
 
 ### Requirement: Политики и юридические ответы
 

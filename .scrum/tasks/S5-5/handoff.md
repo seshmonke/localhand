@@ -16,19 +16,22 @@
 
 ## Следующему
 
-1. **Проверить closure ревью.** Security P1: conversation/run/cancel/
-   reconnect owner-only, opaque id, 404 + audit `denied` + `no-store`.
-   Security P2: server-side consent/delete, capability resolver,
-   redaction SSE/events/title/errors, `AgentOrderView` allowlist,
-   parallel/budget, SQL/FTS, base URL allowlist.
+1. **Проверить closure ревью.** N1: `POST /runs` с чужим
+   `conversationId` → 404, run/сообщение не созданы, audit `denied`,
+   `no-store`; свой id работает. N2: seller user сохраняет buyer
+   capability (buyer entry 200), 403 только seller/admin tools/run;
+   resolver join `sellers.user_id`→`shops.seller_id`. N3: mutation/SAST/
+   alert/RUM активируются после Q1.0–Q1.6, до — named owner exception.
+   P2: budget unique/release; P3: UI links, `safety_events`, consent
+   version/revoke, AI-метка/sanitize, naming, memos.
 2. **Проверить scope.** S6 — buyer-only, read-only, **без draft**;
    seller read-only и черновики — S7; admin — после RBAC. В
    `tasks.md` нет отмеченного кода; write и `prepare/confirm` — future.
-3. **Проверить спеку.** 15 requirements: role resolver, grounding,
+3. **Проверить спеку.** 16 requirements, 65 сценариев: role resolver, grounding,
    read-only, authz/404, conversation/run owner, consent/delete, audit,
    limits/kill switch, provider, SQL/FTS, errors, SSE, policies.
    `openspec validate 10-ai-agent --strict` — зелёный.
-4. **Проверить threat/eval.** 17 угроз, 17 abuse cases; golden 40 +
+4. **Проверить threat/eval.** 17 угроз, 20 abuse cases; golden 40 +
    injection 24; authz-матрица; merge fake replay; nightly live;
    pass^3 = 3/3, 85/80; 0 ungrounded/authz/PII; kappa ≥0,6.
 5. **Merge squash** после label `reviewed`; автор не мержит. После
@@ -50,8 +53,7 @@
   tools отсутствуют, кейсы — только deny+escalate.
 - Бюджет/пороги: месячный cap, кто выключает kill switch, критерий
   «оставляем/выключаем» после N сессий.
-- UI: merge PR #111 (`112-ai-ui-components.md`) или обновить ссылку на
-  файл после merge; до этого UI-срез не начинать.
+- UI: `112-ai-ui-components.md` в main (#111); ссылки локальные.
 
 ## Открытые вопросы
 
@@ -63,15 +65,13 @@
   фактических ошибок не обсуждается.
 - Стоимость nightly 40+24×3 — после первого замера; при превышении —
   1×3 nightly + weekly full.
-- Ссылка на `112-ai-ui-components.md` сейчас ведёт в PR #111; после
-  merge заменить на файл в main.
 
 ## Evidence
 
 - `report.md` — closure-таблица ревью, файлы, проверки, AC, риски.
 - `openspec validate 10-ai-agent --strict` — valid; `--all --strict` —
   10 passed, 0 failed.
-- Prettier 23/23 (включая memos/brief) — clean; `check-public-repo` —
-  1095 files, 0 secrets/PII; `git diff --check` — clean.
-- Link-check 22 md — 0 битых; CI `verify` — pass, `review-gate` ждёт `reviewed`.
+- Prettier 22/23 авторских md/yaml — clean; 1 host doc (backlog) не переформатирован; `check-public-repo` —
+  1096 files, 0 secrets/PII; `git diff --check` — clean.
+- Link-check 25 md — 0 битых; CI `verify` — pass, `review-gate` ждёт `reviewed`.
 - PR #110; merge — после `reviewed`, автор не мержит.
