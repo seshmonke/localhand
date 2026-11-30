@@ -15,7 +15,7 @@
   OpenSpec) и legal kickoff без прод-риска.
 - Next gate: C-B2b seller deliver/evidence/ack final copy → PR → scrum/security
   → merge (flags off) → D e2e → archive 08 → PR 11.
-- WIP: 1 (S5-c-b2b seller deliver, branch `task/S5-c-b2b-seller-deliver@d054214`);
+- WIP: 1 (S5-c-b2b seller deliver, branch `task/S5-c-b2b-seller-deliver@b2c8fce`);
   S5-1b waiting 08 archive.
 - Active tasks: S5-1a (08 code), S5-c-b2b (seller deliver), S5-1b (11 spec),
   S5-6 (legal kickoff).
@@ -24,7 +24,9 @@
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
   [methodologies](../docs/quality/methodologies.md) §2.
 
-## Начни здесь (5–6 ссылок)
+## Начни здесь (5–7 ссылок)
+
+0. [CHECKPOINT](CHECKPOINT.md) — где остановились и как продолжить.
 
 1. [state.json](state.json) — phase, sprint, cycle, stop.
 2. [board.json](board.json) — задачи, owner, PR, статус.

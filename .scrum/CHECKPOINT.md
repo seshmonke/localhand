@@ -24,16 +24,17 @@
   **`b2c8fce`** (запушена). Worktree: `<worktree>`.
 - Сделано: manual deliver seller_reported+evidence+seller ack, CDEK deliver,
   evidence upload (files flag), отдельные buyer/seller ack version/hash
-  (API split), handover скрыт до PBI, copy P1/P2/P3, axe.
+  (API split), handover скрыт до PBI, copy применён (P3 follow-ups), axe.
 - Флаги default false: `VITE_SELLER_DELIVER_ACTIONS_ENABLED`,
   `VITE_MANUAL_EVIDENCE_FILES_ENABLED`; ship C-B2a активен.
-- **Незавершено:** финальный Copywriter check после `d054214` (copy `pending`,
-  legal OPEN); PR не открыт; scrum/security ревью не запускались.
+- **Copy:** APPROVE (copy only) на `b2c8fce`; `copy-review.md` в ветке;
+  legal OPEN (памятка/срок, lawyer).
+- **Незавершено:** PR C-B2b не открыт; scrum/security ревью не запускались.
 - Размер 911 additions (≤1200); web 354; API 442; API/shared/spec 08 изменены ship-blocker fix (buyer/seller ack versions), change 11 не тронут.
 
 ## Следующие шаги
 
-1. Copy C-B2b уже APPROVE (copy only) на `d054214`; `copy-review.md` в `b2c8fce`.
+1. Copy C-B2b уже APPROVE (copy only); `copy-review.md` в ветке.
 2. Открыть PR C-B2b из `b2c8fce`; в PR `Text:` на copy-review.md.
 3. Scrum + security/a11y ревью (T2 из-за API buyer/seller ack split).
 4. Merge за флагами; track updates.
@@ -78,8 +79,10 @@
 cd <repo>
 git fetch origin
 gh pr list --state open
-git checkout -b task/S5-c-b2b-seller-deliver origin/task/S5-c-b2b-seller-deliver
-# или worktree:
+git worktree list   # найти существующий worktree ветки
+# если worktree есть:
+cd <existing-worktree>
+# если нет:
 git worktree add <worktree> origin/task/S5-c-b2b-seller-deliver
 cd <worktree>
 pnpm verify   # с DATABASE_URL_TEST; без apps/web/.env.local

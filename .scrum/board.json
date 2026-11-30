@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T00:45:00Z",
+  "updated_at": "2026-12-01T00:00:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -439,7 +439,16 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": null,
-      "note": "branch task/S5-c-b2b-seller-deliver@d054214; final copy; flags off"
+      "note": "branch b2c8fce; copy APPROVE; PR/scrum/security pending"
+    },
+    {
+      "id": "S5-checkpoint",
+      "title": "Sprint 5 checkpoint docs",
+      "status": "review",
+      "owner": "SM",
+      "change": "no spec change",
+      "pr": 127,
+      "note": "checkpoint before model switch"
     }
   ]
 }

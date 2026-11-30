@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 3,
-  "updated_at": "2026-12-01T00:45:00Z",
+  "updated_at": "2026-12-01T00:00:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "CHECKPOINT 01.12.2026, model switch. Main #126 (C-B2a). C-B2b seller deliver/evidence/ack on branch task/S5-c-b2b-seller-deliver@d054214, final copy check after buyer/seller ack API split. Next: copy APPROVE -> PR -> scrum/security -> merge flags off -> D e2e -> archive 08 -> PR 11. Legal/DPA/S3 live owner gates."
+  "notes": "CHECKPOINT 01.12.2026, model switch. main #126; C-B2b branch task/S5-c-b2b-seller-deliver@b2c8fce, copy APPROVE, PR not opened, scrum/security not run. Next: PR C-B2b -> reviews -> merge flags off -> D e2e -> archive 08 -> PR 11. Legal/DPA/S3 owner gates."
 }
