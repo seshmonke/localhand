@@ -58,7 +58,7 @@
 |---|---:|---|
 | `pnpm verify` (DATABASE_URL_TEST) | 0 | web 300, api 442, shared 171, openspec 11 |
 | `playwright test -g "manual fallback"` | 0 | 1 passed |
-| tracked files (check:public) | 0 | 1202 |
+| tracked files (check:public) | 0 | 1204 |
 | `pnpm check:i18n` | 0 | baseline 0 |
 | `playwright test e2e/a11y.spec.ts` | 0 | buyer 1 passed |
 | `LIFECYCLE_A11Y=1 … -g lifecycle` | 0 | lifecycle axe passed |

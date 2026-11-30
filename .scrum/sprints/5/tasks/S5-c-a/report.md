@@ -83,7 +83,7 @@ actor.seller`, `delivery.status.sellerReported` (NBSP), `delivery.status.manual`
 | `playwright test e2e/a11y.spec.ts` | 0 | buyer pages 1 passed, lifecycle skipped |
 | `LIFECYCLE_A11Y=1 … -g lifecycle` | 0 | lifecycle axe passed |
 | `playwright test -g "manual fallback"` | 0 | 1 passed |
-| tracked files (check:public) | 0 | 1202 |
+| tracked files (check:public) | 0 | 1204 |
 | `git diff --check main...HEAD` | 0 | clean |
 
 ## Doc change и drift
