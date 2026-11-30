@@ -6,15 +6,19 @@ read-path timestamps, compile-only web mapping, security P2 #116.
 ## Checks
 
 - `pnpm verify`: exit 0; API **398** (44 files; 397 before the added read-path
-  characterization), web 287, shared 170, i18n 4, **0 skipped**; 416 is A2.
+  characterization), web 287, shared 170, i18n 4, **0 skipped**. Old A2 was
+  416, not this PR.
 - `openspec validate 08-order-lifecycle --strict`: valid.
 - `pnpm check:i18n`: baseline 0.
 - `DATABASE_URL_TEST=… vitest run order-lifecycle.migration.db.test.ts
   orders.route.db.test.ts`: 16/16.
-- Evidence source: `3db6963`; A1-specific logs:
+- Evidence: A1-specific logs in this PR:
   `.scrum/sprints/5/tasks/S5-1a-a/evidence/a1-verify-final.txt`,
-  `a1-readpath-migration.txt`, `security-p2-*.txt`.
+  `a1-readpath-migration.txt`, `size-a1.txt`, `security-p2-*.txt`.
 - Task docs/evidence are in this PR (`.scrum/sprints/5/tasks/S5-1a-a/`).
+- **Size: 1121 code+tests; owner-approved exception 30.11.2026** —
+  [size-exception.md](.scrum/sprints/5/tasks/S5-1a-a/size-exception.md).
+  A2v2 PR #117 depends on A1.
 
 ## Security P2 #116
 
@@ -25,7 +29,8 @@ read-path timestamps, compile-only web mapping, security P2 #116.
 - Presigned upload URL: production `https:` only; `http://localhost`/
   `127.0.0.1` only non-production; `http://s3.example` rejected.
 - Probes: public URL, `../`, foreign order prefix, track with storageKey.
-- A2 rebranched from fixed A1 as `task/S5-1a-a2-runtime-v2`; old A2 not used.
+- A2 rebranched from fixed A1 as `task/S5-1a-a2-runtime-v2` (PR #117); old
+  A2 not used.
 
 ## Text
 

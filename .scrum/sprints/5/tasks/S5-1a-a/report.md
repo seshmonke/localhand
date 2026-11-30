@@ -18,8 +18,10 @@
   characterization-тесты. `Text:` не требуется для A1.
 - Rollback: additive schema, enum values не удаляются, A7/D6 runbook.
 - Threat model: раздел 08 обновлён — A1 implemented, API/UI pending, D5 owner.
-- Evidence source: commit `3db6963`; A1-специфичные логи — `a1-*.txt`.
-- Handoff: PR открывается из `task/S5-1a-a1-core`; push/PR — см. handoff.
+- Evidence: A1-специфичные логи в PR #116 (`a1-*.txt`, `size-a1.txt`).
+- Size: **1121 code+tests**; owner-approved exception 30.11.2026
+  ([size-exception.md](size-exception.md)).
+- Handoff: PR #116 (`task/S5-1a-a1-core`); A2v2 PR #117 зависит от A1.
 
 ## Security P2 #116
 
@@ -28,8 +30,8 @@
 | storageKey superRefine | track/handover → только null; receipt/photo → required, `manual-evidence/{orderId}/{file}`, нет `://`/`..` | `security-p2-contracts.txt` |
 | DB CHECK storageKey | track/handover `IS NULL`; receipt/photo prefix с `order_id` + regex + `position('://')`/`position('..')` | `security-p2-migration.txt` |
 | Presigned URL | production только `https:`; `http://localhost`/`127.0.0.1` только non-production; `http://s3.example` отклонён | `security-p2-contracts.txt` |
-| Task/evidence в A1 | brief/report/handoff/evidence перенесены в A1 | commits `1d596a8`, `91fd3b3` |
-| A2 rebranch | `task/S5-1a-a2-runtime-v2` от fixed A1 | см. handoff |
+| Task/evidence в A1 | brief/report/handoff/evidence перенесены в A1 | PR #116 |
+| A2 rebranch | `task/S5-1a-a2-runtime-v2` от fixed A1 | PR #117 |
 
 ## Проверки
 
@@ -41,6 +43,7 @@
 | `DATABASE_URL_TEST=… vitest run order-lifecycle.migration.db.test.ts` | 0 | 1/1, evidence/ack constraints |
 | `DATABASE_URL_TEST=… vitest run orders.route.db.test.ts` | 0 | 15/15, read-path timestamps |
 | shared contract tests | 0 | 42/42 |
+| size | — | 1121 code+tests; owner exception 30.11.2026 |
 
 ## TDD / text gate
 

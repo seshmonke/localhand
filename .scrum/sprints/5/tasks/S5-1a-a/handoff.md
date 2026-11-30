@@ -7,23 +7,25 @@
 
 ## Сделано
 
-- A1 branch `task/S5-1a-a1-core`: schema/`0007`, contracts, read-path,
-  compile-only web mapping, security P2 #116, docs/evidence.
-- A1 commits: `7e0741e` (foundation), `84122bb` (security P2), `1d596a8`
-  (report/handoff), `91fd3b3` (evidence), final docs commit — см. SHA в PR.
-- A2 v2 branch `task/S5-1a-a2-runtime-v2`: fixed A1 + cherry-pick `88a15d2`
-  (runtime) без force; SHA — см. PR/комментарий.
+- A1 branch `task/S5-1a-a1-core`, PR #116:
+  `https://github.com/seshmonke/localhand/pull/116`, remote head `8e09842`.
+- A1 scope: schema/`0007`, contracts, read-path, compile-only web mapping,
+  security P2 #116, docs/evidence. Size **1121 code+tests**, owner
+  exception 30.11.2026: [size-exception.md](size-exception.md).
+- A2v2 branch `task/S5-1a-a2-runtime-v2`, PR #117, stacked on A1:
+  `https://github.com/seshmonke/localhand/pull/117`.
 - Evidence: [evidence/](evidence/), A1 verify (`a1-verify-final.txt`),
-  migration/read-path (`a1-readpath-migration.txt`), security P2 logs.
+  migration/read-path (`a1-readpath-migration.txt`), size (`size-a1.txt`),
+  security P2 logs.
 
 ## Осталось
 
-- Следующий шаг: открыть PR A1 из `task/S5-1a-a1-core`; затем PR A2v2 из
-  `task/S5-1a-a2-runtime-v2` (stacked на A1). Не force-push.
+- Следующий шаг: review A1 PR #116; затем A2v2 PR #117 (stacked, зависит
+  от A1). Не force-push.
 - Что не делать: не мержить A2v2 на старую A1; не возвращать production
   строки `shipped/delivered/seller_reported` — они в C2.
-- Зависимости/блокеры: review не-автора; C2 copy review; D5 threat links;
-  D6 runbook.
+- Зависимости/блокеры: owner size exception A1 (30.11.2026, до Sprint 5
+  close); review не-автора; C2 copy review; D5 threat links; D6 runbook.
 
 ## Security P2 #116
 
