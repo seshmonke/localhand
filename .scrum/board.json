@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T19:45:00Z",
+  "updated_at": "2026-11-30T20:00:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -413,6 +413,15 @@
       "change": "no spec change",
       "pr": 125,
       "note": "research ready; council post-Sprint 5"
+    },
+    {
+      "id": "S5-c-b1",
+      "title": "Buyer lifecycle actions",
+      "status": "review",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 124,
+      "note": "flags off; P1 fixed; re-review"
     }
   ]
 }

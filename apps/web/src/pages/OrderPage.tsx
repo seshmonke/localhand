@@ -15,7 +15,10 @@ import { useTranslation } from "react-i18next";
 type Translate = ReturnType<typeof useTranslation>["t"];
 import { Link, useParams, useSearchParams } from "react-router";
 import { FormError } from "../components/FormField.js";
+import { BuyerDeliveryActions } from "../components/orders/BuyerDeliveryActions.js";
 import { DeliverySummaryCard } from "../components/orders/DeliverySummaryCard.js";
+import { ManualDeliveryAck } from "../components/orders/ManualDeliveryAck.js";
+import { OrderEvidenceCard } from "../components/orders/OrderEvidenceCard.js";
 import { ScreenState } from "../components/ScreenState.js";
 import { PaymentStatusBadge } from "../components/admin/PaymentStatusBadge.js";
 import { SessionExpiredState } from "../components/admin/SessionExpiredState.js";
@@ -643,6 +646,18 @@ export function OrderPage() {
 
               {isPaidOrderStatus(order.status) ? (
                 <OrderHistory orderId={order.id} enabled={isValidId} />
+              ) : null}
+
+              {order.status === "shipped" ? (
+                <BuyerDeliveryActions key={order.id} order={order} />
+              ) : null}
+
+              {order.delivery?.provider === "manual" ? (
+                <ManualDeliveryAck key={order.id} order={order} />
+              ) : null}
+
+              {order.delivery?.provider === "manual" && isPaidOrderStatus(order.status) ? (
+                <OrderEvidenceCard orderId={order.id} enabled={isValidId} />
               ) : null}
 
               <Card as="section" aria-labelledby="order-contact-title">

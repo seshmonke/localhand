@@ -175,6 +175,46 @@ export const ru = {
   "order.lifecycle.event": "{{from}} → {{to}}",
   "order.lifecycle.actor.buyer": "Покупатель",
   "order.lifecycle.actor.seller": "Продавец",
+  // copy_pending: legal OPEN; Copywriter approved 2026-11-30; flags default off.
+  "order.lifecycle.actionsTitle": "Получение",
+  "order.lifecycle.confirm": "Подтвердить получение",
+  "order.lifecycle.confirmPrompt": "Подтвердите, что получили заказ.",
+  "order.lifecycle.confirmYes": "Да, получил",
+  "order.lifecycle.confirming": "Подтверждаем…",
+  "order.lifecycle.cancel": "Отмена",
+  "order.lifecycle.manualConfirmHint":
+    "Подтверждение получения недоступно: после передачи товара заказ завершает продавец.",
+  "order.lifecycle.waitingDelivered":
+    "Подтверждение появится, когда перевозчик сообщит о доставке.",
+  "order.lifecycle.conflict": "Статус заказа изменился. Обновите страницу.",
+  "order.lifecycle.actionError": "Не удалось подтвердить получение. Попробуйте ещё раз.",
+  "order.lifecycle.rateLimitedAction": "Слишком много попыток. Подождите минуту и повторите.",
+  "order.ack.title": "Условия доставки продавцом",
+  "order.ack.description":
+    "Отметьте три обязательных пункта: без них продавец не сможет подтвердить доставку.",
+  "order.ack.platform_role":
+    "Я понимаю, что доставку организует продавец. Он — сторона договора доставки, а Local Hand не перевозчик и не сторона этого договора.",
+  "order.ack.seller_terms":
+    "Я прочитал условия продавца: срок отправки, порядок возврата и стоимость доставки.",
+  "order.ack.pii_transfer":
+    "Даю согласие на передачу продавцу имени получателя, телефона для связи и адреса доставки для выполнения заказа.",
+  "order.ack.return_policy": "Я прочитал правила возврата продавца (необязательно).",
+  "order.ack.submit": "Подтвердить условия",
+  "order.ack.submitting": "Сохраняем…",
+  "order.ack.success": "Подтверждение сохранено.",
+  "order.ack.error": "Не удалось сохранить. Попробуйте ещё раз.",
+  "order.ack.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
+  "order.evidence.title": "Доказательства доставки",
+  "order.evidence.loading": "Загружаем доказательства доставки…",
+  "order.evidence.empty":
+    "Доказательств пока нет. Продавец добавляет их при подтверждении доставки.",
+  "order.evidence.error": "Доказательства не загрузились. Попробуйте ещё раз.",
+  "order.evidence.rateLimited": "Доказательства временно недоступны. Подождите минуту и повторите.",
+  "order.evidence.preview": "Открыть файл",
+  "order.evidence.type.track": "Трек",
+  "order.evidence.type.receipt": "Квитанция",
+  "order.evidence.type.photo": "Фото",
+  "order.evidence.type.handover_code": "Код передачи",
   "order.created": "Создан {{date}}",
   "order.items.title": "Состав",
   "order.shopPrefix": "Магазин:",

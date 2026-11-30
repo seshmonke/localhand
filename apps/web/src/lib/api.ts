@@ -1,4 +1,6 @@
 import {
+  type AcknowledgeOrderBody,
+  AcknowledgeOrderResponseSchema,
   type CatalogQuery,
   CatalogResponseSchema,
   type Checkout,
@@ -17,6 +19,7 @@ import {
   IDEMPOTENCY_KEY_HEADER,
   MeResponseSchema,
   OrderListResponseSchema,
+  OrderManualEvidenceResponseSchema,
   OrderPaymentResponseSchema,
   OrderResponseSchema,
   OrderStatusEventsResponseSchema,
@@ -271,6 +274,30 @@ export function fetchMyOrders() {
 
 export function fetchOrder(id: number) {
   return requestJson(`/orders/${encodeURIComponent(String(id))}`, {}, OrderResponseSchema);
+}
+
+export function confirmOrderDelivery(id: number) {
+  return requestJson(
+    `/orders/${encodeURIComponent(String(id))}/deliver`,
+    { method: "POST" },
+    OrderResponseSchema,
+  );
+}
+
+export function acknowledgeOrder(id: number, body: AcknowledgeOrderBody) {
+  return requestJson(
+    `/orders/${encodeURIComponent(String(id))}/acknowledge`,
+    { method: "POST", body },
+    AcknowledgeOrderResponseSchema,
+  );
+}
+
+export function fetchOrderManualEvidence(id: number) {
+  return requestJson(
+    `/orders/${encodeURIComponent(String(id))}/manual-evidence`,
+    {},
+    OrderManualEvidenceResponseSchema,
+  );
 }
 
 export function fetchOrderEvents(id: number) {

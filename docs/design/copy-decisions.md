@@ -118,3 +118,13 @@ legal/trust принят владельцем. В T1 строка не меня�
 | `payment.read.rateLimited` → «Статус оплаты временно недоступен. Подождите минуту и повторите.» | C-A review: 429 в списках/карточках, retry остаётся | Copywriter | `applied` |
 | `delivery.status.manual` «Ручной трек» → «Доставка продавцом»; seller-строки статуса обновлены | C-A review: manual — seller-managed, не технический «ручной трек» | Copywriter | `applied` |
 | `delivery.status.sellerReported` → «Продавец сообщил об отправке» с NBSP между «об» и «отправке» | C-A review: не рвать короткую группу; тест 1:1 | Copywriter | `applied` |
+
+## C-B1 buyer actions — 2026-11-30
+
+| Решение | Причина / источник | Owner | Статус |
+| --- | --- | --- | --- |
+| C-B1 вливается за флагом: `VITE_BUYER_CONFIRM_DELIVERED_ENABLED=false`, `VITE_MANUAL_DELIVERY_ACK_ENABLED=false`; confirm/ack скрыты, evidence read видим | Owner decision: buyer confirm и seller terms — product uncertainty, уходит в research/council; код не финализируем | Владелец | `applied` |
+| 32 значения Copywriter применены 1:1, ключи не менялись: confirm hint/rate-limit/error, ack title/description/3 scopes/return policy/submit/success/rate-limit, evidence empty/preview, waiting-delivered | C-B1 copy review: ясность роли Local Hand, seller terms и PII; тесты 1:1 | Copywriter | `applied` |
+| Manual ack показывается только с `paid`/`shipped`, не `new`/`payment_pending`; обязательные чекбоксы `aria-required`; optional `return_policy` не блокирует submit | C-B1 review P3: не показывать условия до оплаты и не путать обязательное с необязательным | Frontend | `applied` |
+| Buyer confirm оставлен только для CDEK `delivered`; для manual — hint; флаги default off до решения research/council | Owner decision: CDEK сам отдаёт `DELIVERED`, продавец уже получил деньги; подтверждение может дублировать перевозчика | Владелец | `accepted`, research/council |
+| `termsVersion/termsHash` — draft, hash не финальный; legal gate до включения ack в production | Legal OPEN: Local Hand не сторона договора доставки; опубликованной оферты нет | Legal + Copywriter | `pending`, legal gate |
