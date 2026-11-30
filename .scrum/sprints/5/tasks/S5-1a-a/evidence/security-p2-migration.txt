@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 ./apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:35:03
+   Duration  2.67s (tests 80%, import 17%, transform 2%)
+
+MIGRATION_EXIT=0

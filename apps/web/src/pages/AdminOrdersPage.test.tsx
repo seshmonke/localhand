@@ -40,6 +40,8 @@ const firstOrder: OrderSummary = {
   buyerPhone: firstBuyerPhone,
   comment: "Позвоните после 18:00",
   createdAt,
+  shippedAt: null,
+  deliveredAt: null,
   delivery: null,
   items: [
     {

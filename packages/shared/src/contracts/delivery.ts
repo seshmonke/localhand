@@ -108,6 +108,7 @@ export const DeliveryStatusSchema = z.enum([
   "quoted",
   "created",
   "in_transit",
+  "seller_reported",
   "delivered",
   "canceled",
   "manual",

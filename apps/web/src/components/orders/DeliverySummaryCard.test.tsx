@@ -1,7 +1,11 @@
 import { formatRubles, kopecks, type DeliverySnapshot } from "@localhand/shared";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { DELIVERY_STATUS_LABELS, DeliverySummaryCard } from "./DeliverySummaryCard.js";
+import {
+  DELIVERY_STATUS_LABELS,
+  DeliverySummaryCard,
+  deliveryStatusLabel,
+} from "./DeliverySummaryCard.js";
 
 // A viewer kind, not a DOM ARIA role; non-literal values avoid jsx-a11y/aria-role.
 const buyerRole = "buyer" as const;
@@ -66,6 +70,10 @@ describe("DeliverySummaryCard", () => {
       manual: "Ручной трек",
       failed: "Ошибка доставки",
     });
+  });
+
+  it("uses the manual label for seller_reported until C2 adds its copy", () => {
+    expect(deliveryStatusLabel("seller_reported")).toBe("Ручной трек");
   });
 
   it("shows the delivered snapshot with a wrapping address, track and formatted status date", () => {

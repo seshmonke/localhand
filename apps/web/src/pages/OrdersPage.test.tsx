@@ -29,6 +29,8 @@ const order: OrderSummary = {
   buyerPhone: demoUser.phone,
   comment: null,
   createdAt,
+  shippedAt: null,
+  deliveredAt: null,
   delivery: null,
   items: [
     {

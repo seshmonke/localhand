@@ -29,6 +29,8 @@ const orderColumns = {
   buyerPhone: orders.buyerPhone,
   comment: orders.comment,
   createdAt: orders.createdAt,
+  shippedAt: orders.shippedAt,
+  deliveredAt: orders.deliveredAt,
   shopSlug: shops.slug,
   shopName: shops.name,
 };
@@ -40,6 +42,8 @@ type OrderRow = {
   buyerPhone: string;
   comment: string | null;
   createdAt: Date;
+  shippedAt: Date | null;
+  deliveredAt: Date | null;
   shopSlug: string;
   shopName: string;
 };
@@ -177,6 +181,8 @@ function toOrderSummary(
     buyerPhone: row.buyerPhone,
     comment: row.comment,
     createdAt: row.createdAt.toISOString(),
+    shippedAt: row.shippedAt?.toISOString() ?? null,
+    deliveredAt: row.deliveredAt?.toISOString() ?? null,
     delivery,
     items,
   };
@@ -382,6 +388,8 @@ export async function checkout(user: AuthUser, input: Checkout): Promise<Checkou
             buyerPhone: orders.buyerPhone,
             comment: orders.comment,
             createdAt: orders.createdAt,
+            shippedAt: orders.shippedAt,
+            deliveredAt: orders.deliveredAt,
           });
 
         if (!order) {

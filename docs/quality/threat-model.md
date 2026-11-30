@@ -221,9 +221,9 @@
 ## Жизненный цикл заказа (08-order-lifecycle)
 
 Раздел обязателен для change `08-order-lifecycle` (критические переходы
-заказов, authz, аудит). Tier T2. Код не написан: проверки ниже —
-запланированные, не доказанные; после реализации ссылки на тесты
-обязательны.
+заказов, authz, аудит). Tier T2. A1 foundation реализован: схема `0007`,
+контракты, read-path timestamps; API/UI — PR B/C. A1-проверки ниже
+доказанные; API/UI-ссылки добавляет D5 (owner QA) до close 08.
 
 Связанные документы:
 `openspec/changes/08-order-lifecycle/design.md`,
@@ -272,38 +272,24 @@
 | L11 | Подмена/удаление аудита                         | API/ops-правка событий                         | Append-only таблица; нет API update/delete; actor из сессии; unique/check; backup/restore                                                                                                                          | Прямой доступ DBA; второго approver в v1 нет                                   |
 | L12 | Расхождение статуса и времени / legacy          | Баг, ручная правка, старые заказы              | DB checks статус↔timestamp и `shipped_at <= delivered_at`; одна транзакция; backfill нет; старый `paid` остаётся `paid`; UI fallback                                                                               | Старые клиенты со строгим enum; web/API деплоятся вместе                       |
 
-### Проверки (план; код не написан)
+### Проверки (A1 реализован; API/UI — план D5)
 
-- `packages/shared/src/contracts/order.test.ts`: статусы, timestamps,
-  `PAID_ORDER_STATUSES`, event DTO, unknown values.
-- `apps/api/src/orders/order-lifecycle.state.test.ts`: pure state machine,
-  guards, запрет backward/skip.
-- `apps/api/src/orders/order-lifecycle.db.test.ts`: ship/deliver buyer/
-  seller, buyer confirm guard (L4b), manual self-attestation (L4),
-  authz 404, replay, concurrency, events, no-store, rate limit,
-  history rate limit, self-purchase.
-- `apps/api/src/orders/order-lifecycle.logs.test.ts`: PII/трек/тело не в
-  логах.
-- `apps/api/src/orders/order-lifecycle.migration.db.test.ts`: PG18/
+- A1: `packages/shared/src/contracts/order.test.ts`: статусы, timestamps,
+  `PAID_ORDER_STATUSES`, event DTO/cross-field, storageKey, upload URL,
+  full error codes.
+- A1: `apps/api/src/orders/order-lifecycle.migration.db.test.ts`: PG18/
   Drizzle one-transaction `ALTER TYPE` + checks через `status::text`;
-  существующие заказы; нет `unsafe use of new value`.
-- `apps/api/src/payments/payments.flow.db.test.ts`: платёж на
-  shipped/delivered → 409; поздний вебхук не меняет lifecycle;
-  lifecycle не меняет `payments`/суммы.
-- `apps/api/src/delivery/shipment.db.test.ts`: delivery evidence,
-  CDEK `created` не handoff, legacy paid + manual, seller deliver
-  только после `delivered`.
-- Reset→re-ship: rollback reset + удаление events → ровно одно новое
-  событие; без cleanup — abort/409.
-- `apps/web/src/pages/OrderPage.test.tsx`,
-  `AdminOrderPage.test.tsx`,
-  `components/orders/order-status.test.ts`: статусы, actions, история
-  `<ol>/<time>`, `aria-disabled`/`aria-describedby`, 409-refetch,
-  paid-or-later fallback.
-- `apps/web/e2e/order-lifecycle.spec.ts`, `a11y.spec.ts`: browser e2e,
-  axe 320/1440 light/dark.
-- Property: монотонность, ≤ 1 события на целевой статус, replay no-op,
-  `shipped_at <= delivered_at`.
+  существующие заказы; нет `unsafe use of new value`; evidence/ack
+  constraints.
+- A1: `apps/api/src/orders/orders.route.db.test.ts`: read-path
+  `shippedAt`/`deliveredAt`.
+- A2 (plan): `order-lifecycle.state.test.ts`, `order-lifecycle.audit.db.test.ts`,
+  `order-lifecycle.db.test.ts` — state machine, audit abort, ship/deliver
+  buyer/seller, authz 404, replay, concurrency, no-store, rate limit.
+- B/C (plan): `payments.flow.db.test.ts` late webhook; `delivery/shipment.db.test.ts`;
+  web order pages/history/a11y; browser e2e.
+- D1/D5 (plan): reset→re-ship ровно одно событие; property-инварианты.
+- D5 owner QA: обновить ссылки на API/UI-тесты после B/C, до close 08.
 
 ### Инструментальные ограничения (owner exception)
 

@@ -1,0 +1,347 @@
+$ vitest run --passWithNoTests -- src/contracts/order.test.ts src/contracts/delivery.test.ts
+
+ RUN  v5.1.2 ./packages/shared
+
+ ❯ src/contracts/delivery.test.ts (18 tests | 2 failed) 76ms
+   ❯ DeliveryStatusSchema (1)
+     × covers the delivery lifecycle but not order statuses 20ms
+   ❯ DeliverySnapshotSchema (1)
+     × is provider-neutral with nullable provider fields 9ms
+ ❯ src/contracts/order.test.ts (41 tests | 12 failed) 65ms
+   ❯ OrderStatusSchema (3)
+     × accepts the lifecycle order statuses 17ms
+   ❯ isPaidOrderStatus (1)
+     × treats money-received statuses as paid and earlier statuses as not paid 1ms
+   ❯ OrderSummarySchema (13)
+     × parses an order with items and a null comment 12ms
+     × accepts an order in every lifecycle status and carries transition times 4ms
+   ❯ order status events contract (2)
+     × returns only the public transition fields 2ms
+     × rejects unknown roles, statuses and more than 50 events 1ms
+   ❯ manual evidence contract (2)
+     × accepts a private file reference and rejects malformed hashes 1ms
+     × requires a supported upload type, size and https URL 0ms
+   ❯ terms acknowledgment contract (2)
+     × keeps version/hash/timestamp without PII and requires three manual scopes 1ms
+     × strictly rejects a client-supplied order status 0ms
+   ❯ order lifecycle errors contract (1)
+     × names the lifecycle-specific errors 0ms
+   ❯ order response contracts (2)
+     × parses checkout, list and detail responses 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/contracts/delivery.test.ts > DeliveryStatusSchema > covers the delivery lifecycle but not order statuses
+AssertionError: expected [ 'quoted', 'created', …(5) ] to deeply equal [ 'quoted', 'created', …(6) ]
+
+- Expected
++ Received
+
+  [
+    "quoted",
+    "created",
+    "in_transit",
+-   "seller_reported",
+    "delivered",
+    "canceled",
+    "manual",
+    "failed",
+  ]
+
+ ❯ src/contracts/delivery.test.ts:188:42
+    186| describe("DeliveryStatusSchema", () => {
+    187|   it("covers the delivery lifecycle but not order statuses", () => {
+    188|     expect(DeliveryStatusSchema.options).toEqual([
+       |                                          ^
+    189|       "quoted",
+    190|       "created",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/contracts/delivery.test.ts > DeliverySnapshotSchema > is provider-neutral with nullable provider fields
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "quoted",
+      "created",
+      "in_transit",
+      "delivered",
+      "canceled",
+      "manual",
+      "failed"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"quoted\"|\"created\"|\"in_transit\"|\"delivered\"|\"canceled\"|\"manual\"|\"failed\""
+  }
+]
+ ❯ src/contracts/delivery.test.ts:227:30
+    225|     expect(DeliverySnapshotSchema.parse(snapshot)).toEqual(snapshot);
+    226|     expect(
+    227|       DeliverySnapshotSchema.parse({
+       |                              ^
+    228|         ...snapshot,
+    229|         provider: "manual",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/contracts/order.test.ts > OrderStatusSchema > accepts the lifecycle order statuses
+AssertionError: expected [ 'new', 'payment_pending', 'paid' ] to deeply equal [ 'new', 'payment_pending', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "new",
+    "payment_pending",
+    "paid",
+-   "shipped",
+-   "delivered",
+  ]
+
+ ❯ src/contracts/order.test.ts:64:28
+     62| describe("OrderStatusSchema", () => {
+     63|   it("accepts the lifecycle order statuses", () => {
+     64|     expect(ORDER_STATUSES).toEqual(["new", "payment_pending", "paid", …
+       |                            ^
+     65|     expect(OrderStatusSchema.options).toEqual(ORDER_STATUSES);
+     66|     for (const status of OrderStatusSchema.options) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/contracts/order.test.ts > isPaidOrderStatus > treats money-received statuses as paid and earlier statuses as not paid
+AssertionError: expected undefined to deeply equal [ 'paid', 'shipped', 'delivered' ]
+
+- Expected:
+[
+  "paid",
+  "shipped",
+  "delivered",
+]
+
++ Received:
+undefined
+
+ ❯ src/contracts/order.test.ts:83:33
+     81| describe("isPaidOrderStatus", () => {
+     82|   it("treats money-received statuses as paid and earlier statuses as n…
+     83|     expect(PAID_ORDER_STATUSES).toEqual(["paid", "shipped", "delivered…
+       |                                 ^
+     84|     for (const status of PAID_ORDER_STATUSES) {
+     85|       expect(isPaidOrderStatus(status)).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/contracts/order.test.ts > OrderSummarySchema > parses an order with items and a null comment
+AssertionError: expected { id: 1, shop: { …(2) }, …(7) } to deeply equal { id: 1, shop: { …(2) }, …(9) }
+
+- Expected
++ Received
+
+@@ -1,21 +1,19 @@
+  {
+    "buyerPhone": "<phone>",
+    "comment": null,
+    "createdAt": "2026-11-27T10:00:00.000Z",
+-   "deliveredAt": null,
+    "delivery": null,
+    "id": 1,
+    "items": [
+      {
+        "name": "Куртка 90-х",
+        "priceKopecks": 420000,
+        "productId": 5,
+        "quantity": 1,
+      },
+    ],
+-   "shippedAt": null,
+    "shop": {
+      "name": "Винтаж на районе",
+      "slug": "vintage-shop",
+    },
+    "status": "new",
+
+ ❯ src/contracts/order.test.ts:142:69
+    140| describe("OrderSummarySchema", () => {
+    141|   it("parses an order with items and a null comment", () => {
+    142|     expect(OrderSummarySchema.parse({ ...summary, comment: null })).to…
+       |                                                                     ^
+    143|       ...summary,
+    144|       comment: null,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/contracts/order.test.ts > OrderSummarySchema > accepts an order in every lifecycle status and carries transition times
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "new",
+      "payment_pending",
+      "paid"
+    ],
+    "path": [
+      "status"
+    ],
+    "message": "Invalid option: expected one of \"new\"|\"payment_pending\"|\"paid\""
+  }
+]
+ ❯ src/contracts/order.test.ts:179:40
+    177|       expect(OrderSummarySchema.parse({ ...summary, status }).status).…
+    178|     }
+    179|     const shipped = OrderSummarySchema.parse({
+       |                                        ^
+    180|       ...summary,
+    181|       status: "shipped",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/contracts/order.test.ts > order status events contract > returns only the public transition fields
+TypeError: Cannot read properties of undefined (reading 'parse')
+ ❯ src/contracts/order.test.ts:228:35
+    226| describe("order status events contract", () => {
+    227|   it("returns only the public transition fields", () => {
+    228|     expect(OrderStatusEventSchema.parse(statusEvent)).toEqual(statusEv…
+       |                                   ^
+    229|     const parsed = OrderStatusEventSchema.parse({ ...statusEvent, acto…
+    230|     expect(Object.keys(parsed)).toEqual(["fromStatus", "toStatus", "ac…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/contracts/order.test.ts > order status events contract > rejects unknown roles, statuses and more than 50 events
+TypeError: Cannot read properties of undefined (reading 'safeParse')
+ ❯ src/contracts/order.test.ts:237:35
+    235|
+    236|   it("rejects unknown roles, statuses and more than 50 events", () => {
+    237|     expect(OrderStatusEventSchema.safeParse({ ...statusEvent, actorRol…
+       |                                   ^
+    238|       false,
+    239|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/contracts/order.test.ts > manual evidence contract > accepts a private file reference and rejects malformed hashes
+TypeError: Cannot read properties of undefined (reading 'parse')
+ ❯ src/contracts/order.test.ts:259:33
+    257|       storageKey: "manual-evidence/7/8",
+    258|     };
+    259|     expect(ManualEvidenceSchema.parse(evidence)).toEqual(evidence);
+       |                                 ^
+    260|     expect(ManualEvidenceSchema.safeParse({ ...evidence, sha256: "A".r…
+    261|       false,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/contracts/order.test.ts > manual evidence contract > requires a supported upload type, size and https URL
+TypeError: Cannot read properties of undefined (reading 'parse')
+ ❯ src/contracts/order.test.ts:269:46
+    267|   it("requires a supported upload type, size and https URL", () => {
+    268|     const request = { type: "photo", contentType: "image/png", sizeByt…
+    269|     expect(ManualEvidenceUploadRequestSchema.parse(request)).toEqual(r…
+       |                                              ^
+    270|     expect(
+    271|       ManualEvidenceUploadRequestSchema.safeParse({ ...request, conten…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/contracts/order.test.ts > terms acknowledgment contract > keeps version/hash/timestamp without PII and requires three manual scopes
+AssertionError: expected undefined to deeply equal [ 'platform_role', …(2) ]
+
+- Expected:
+[
+  "platform_role",
+  "seller_terms",
+  "pii_transfer",
+]
+
++ Received:
+undefined
+
+ ❯ src/contracts/order.test.ts:291:49
+    289| describe("terms acknowledgment contract", () => {
+    290|   it("keeps version/hash/timestamp without PII and requires three manu…
+    291|     expect(REQUIRED_MANUAL_DELIVERY_ACK_SCOPES).toEqual([
+       |                                                 ^
+    292|       "platform_role",
+    293|       "seller_terms",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/contracts/order.test.ts > terms acknowledgment contract > strictly rejects a client-supplied order status
+TypeError: Cannot read properties of undefined (reading 'safeParse')
+ ❯ src/contracts/order.test.ts:313:39
+    311|       status: "delivered",
+    312|     };
+    313|     expect(AcknowledgeOrderBodySchema.safeParse(body).success).toBe(fa…
+       |                                       ^
+    314|     const { status: _status, ...withoutStatus } = body;
+    315|     expect(AcknowledgeOrderBodySchema.parse(withoutStatus).acknowledge…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/contracts/order.test.ts > order lifecycle errors contract > names the lifecycle-specific errors
+TypeError: Cannot read properties of undefined (reading 'parse')
+ ❯ src/contracts/order.test.ts:328:44
+    326|       "invalid_order_transition",
+    327|     ]) {
+    328|       expect(OrderLifecycleErrorCodeSchema.parse(code)).toBe(code);
+       |                                            ^
+    329|     }
+    330|     expect(OrderLifecycleErrorCodeSchema.safeParse("payment_requires_r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/contracts/order.test.ts > order response contracts > parses checkout, list and detail responses
+AssertionError: expected { orders: [ { id: 1, …(8) } ] } to deeply equal { orders: [ { id: 1, …(10) } ] }
+
+- Expected
++ Received
+
+@@ -2,22 +2,20 @@
+    "orders": [
+      {
+        "buyerPhone": "<phone>",
+        "comment": "Позвонить перед доставкой",
+        "createdAt": "2026-11-27T10:00:00.000Z",
+-       "deliveredAt": null,
+        "delivery": null,
+        "id": 1,
+        "items": [
+          {
+            "name": "Куртка 90-х",
+            "priceKopecks": 420000,
+            "productId": 5,
+            "quantity": 1,
+          },
+        ],
+-       "shippedAt": null,
+        "shop": {
+          "name": "Винтаж на районе",
+          "slug": "vintage-shop",
+        },
+        "status": "new",
+
+ ❯ src/contracts/order.test.ts:336:65
+    334| describe("order response contracts", () => {
+    335|   it("parses checkout, list and detail responses", () => {
+    336|     expect(CheckoutResponseSchema.parse({ orders: [summary] })).toEqua…
+       |                                                                 ^
+    337|     expect(OrderListResponseSchema.parse({ orders: [] })).toEqual({ or…
+    338|     expect(OrderResponseSchema.parse({ order: summary })).toEqual({ or…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  14 failed | 155 passed (169)
+   Start at  16:15:27
+   Duration  890ms (import 47%, transform 32%, tests 17%, worker 3%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in ./packages/shared
+
+SHARED_EXIT=1

@@ -1,0 +1,28 @@
+A1 size: code+tests
+base: b82fa99 (main)
+head: 8e09842 (PR #116)
+excluded: .scrum/, docs/, generated apps/api/drizzle/meta/ (snapshot+journal)
+command: git diff --numstat b82fa99..8e09842 -- . ':(exclude).scrum' ':(exclude)docs' ':(exclude)apps/api/drizzle/meta'
+
+89	0	apps/api/drizzle/0007_dark_warpath.sql
+154	1	apps/api/src/db/schema.ts
+1	0	apps/api/src/delivery/delivery.reconcile.ts
+2	1	apps/api/src/delivery/shipment.service.ts
+281	0	apps/api/src/orders/order-lifecycle.migration.db.test.ts
+49	0	apps/api/src/orders/orders.route.db.test.ts
+8	0	apps/api/src/orders/orders.service.ts
+2	2	apps/web/src/components/admin/AdminDeliveryCard.tsx
+9	1	apps/web/src/components/orders/DeliverySummaryCard.test.tsx
+14	3	apps/web/src/components/orders/DeliverySummaryCard.tsx
+7	1	apps/web/src/components/orders/order-status.test.ts
+11	1	apps/web/src/components/orders/order-status.ts
+2	0	apps/web/src/pages/AdminOrdersPage.test.tsx
+2	0	apps/web/src/pages/CheckoutPage.test.tsx
+2	0	apps/web/src/pages/OrderPage.test.tsx
+2	0	apps/web/src/pages/OrdersPage.test.tsx
+4	2	packages/shared/src/contracts/delivery.test.ts
+1	0	packages/shared/src/contracts/delivery.ts
+238	4	packages/shared/src/contracts/order.test.ts
+222	5	packages/shared/src/contracts/order.ts
+
+TOTAL add=1100 delete=21 total=1121

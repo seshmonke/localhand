@@ -9,7 +9,7 @@ import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "../layout/index.js";
 
-export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
+export const DELIVERY_STATUS_LABELS: Record<Exclude<DeliveryStatus, "seller_reported">, string> = {
   quoted: t("delivery.status.quoted"),
   created: t("delivery.status.created"),
   in_transit: t("delivery.status.inTransit"),
@@ -18,6 +18,17 @@ export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
   manual: t("delivery.status.manual"),
   failed: t("delivery.status.failed"),
 };
+
+/**
+ * A1 adds `seller_reported` before C2 adds its buyer/seller copy. Until C2,
+ * fall back to the existing manual-delivery label; no A1 API returns the new
+ * delivery status yet.
+ */
+export function deliveryStatusLabel(status: DeliveryStatus): string {
+  return status === "seller_reported"
+    ? t("delivery.status.manual")
+    : DELIVERY_STATUS_LABELS[status];
+}
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 
@@ -96,7 +107,7 @@ export function DeliverySummaryCard({
           <div className="mt-4">
             <span className="inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]">
               <span aria-hidden="true" className="size-2.5 bg-ink/40" />
-              {DELIVERY_STATUS_LABELS[delivery.status]}
+              {deliveryStatusLabel(delivery.status)}
             </span>
           </div>
 
@@ -152,7 +163,7 @@ export function DeliveryListLine({ delivery }: { delivery: DeliverySnapshot }) {
   return (
     <p className="mt-2 break-words text-xs leading-relaxed text-ink/70">
       {t("delivery.line")} {formatRubles(kopecks(delivery.priceKopecks))} ·{" "}
-      {DELIVERY_STATUS_LABELS[delivery.status]}
+      {deliveryStatusLabel(delivery.status)}
     </p>
   );
 }

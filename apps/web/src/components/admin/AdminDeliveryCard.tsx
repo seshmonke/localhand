@@ -20,7 +20,7 @@ import {
 } from "../../lib/queries.js";
 import { fieldControlClass, fieldDescribedBy, FormError, FormField } from "../FormField.js";
 import { Card } from "../layout/index.js";
-import { DELIVERY_STATUS_LABELS } from "../orders/DeliverySummaryCard.js";
+import { deliveryStatusLabel } from "../orders/DeliverySummaryCard.js";
 import { SessionExpiredState } from "./SessionExpiredState.js";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
@@ -260,7 +260,7 @@ export function AdminDeliveryCard({
           <div className="mt-4" aria-live="polite">
             <span className="inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]">
               <span aria-hidden="true" className="size-2.5 bg-ink/40" />
-              {DELIVERY_STATUS_LABELS[current.status]}
+              {deliveryStatusLabel(current.status)}
             </span>
           </div>
           <dl className="mt-4 flex flex-col gap-3 text-sm">

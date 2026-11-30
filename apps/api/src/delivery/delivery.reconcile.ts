@@ -22,6 +22,7 @@ const STATUS_RANK: Record<DeliveryStatus, number> = {
   quoted: 0,
   created: 1,
   in_transit: 2,
+  seller_reported: 2,
   manual: 3,
   delivered: 3,
   canceled: 3,

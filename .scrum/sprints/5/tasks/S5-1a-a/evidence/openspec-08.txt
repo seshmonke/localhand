@@ -1,0 +1,2 @@
+Change '08-order-lifecycle' is valid
+OPENSPEC_EXIT=0

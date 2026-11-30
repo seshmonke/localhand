@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 ./apps/api
+
+ ❯ src/orders/order-lifecycle.audit.db.test.ts (3 tests | 3 failed) 382ms
+   ❯ order status audit helper (3)
+     × inserts the event with RETURNING and enforces one event per target status 6ms
+     × aborts the whole transition when the event conflicts, leaving the status unchanged 11ms
+     × allows exactly one new event after a rollback reset to paid 10ms
+ ❯ src/orders/order-lifecycle.migration.db.test.ts (1 test | 1 failed) 331ms
+   ❯ order lifecycle migration 0007 on PG18 (1)
+     × keeps existing orders and adds lifecycle columns, values, events and checks 215ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.audit.db.test.ts > order status audit helper > inserts the event with RETURNING and enforces one event per target status
+ FAIL  src/orders/order-lifecycle.audit.db.test.ts > order status audit helper > aborts the whole transition when the event conflicts, leaving the status unchanged
+ FAIL  src/orders/order-lifecycle.audit.db.test.ts > order status audit helper > allows exactly one new event after a rollback reset to paid
+error: relation "order_terms_acknowledgments" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ src/orders/order-lifecycle.audit.db.test.ts:63:5
+     61|
+     62|   beforeEach(async () => {
+     63|     await dbClient
+       |     ^
+     64|       .requirePool()
+     65|       .query(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/orders/order-lifecycle.migration.db.test.ts > order lifecycle migration 0007 on PG18 > keeps existing orders and adds lifecycle columns, values, events and checks
+Error: drizzle/0007_*.sql is missing
+ ❯ applyPendingLifecycleMigration src/orders/order-lifecycle.migration.db.test.ts:31:11
+     29|   const lifecycleFile = files.find((file) => file.startsWith("0007_") …
+     30|   if (!lifecycleFile) {
+     31|     throw new Error("drizzle/0007_*.sql is missing");
+       |           ^
+     32|   }
+     33|   const sql = await readFile(join(migrationsFolder, lifecycleFile), "u…
+ ❯ src/orders/order-lifecycle.migration.db.test.ts:130:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed (4)
+   Start at  16:15:50
+   Duration  1.59s (tests 53%, import 45%, transform 1%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in ./apps/api
+
+DB_EXIT=1

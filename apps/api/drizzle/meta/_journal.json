@@ -50,6 +50,13 @@
       "when": 1795798409174,
       "tag": "0006_silent_blink",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796045662925,
+      "tag": "0007_dark_warpath",
+      "breakpoints": true
     }
   ]
 }

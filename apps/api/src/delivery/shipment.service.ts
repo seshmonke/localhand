@@ -6,6 +6,7 @@ import type {
   DeliveryManualTrack,
   DeliverySnapshot,
   DeliveryTariffListResponse,
+  OrderStatus,
   SellerDeliveryResponse,
 } from "@localhand/shared";
 import { and, desc, eq, inArray, isNull, lte, or } from "drizzle-orm";
@@ -40,7 +41,7 @@ export type DeliveryActionResult =
 type DeliveryContext = {
   orderId: number;
   shopId: number;
-  orderStatus: "new" | "payment_pending" | "paid";
+  orderStatus: OrderStatus;
   buyerPhone: string;
   shopCityCode: number | null;
   shopCityName: string | null;

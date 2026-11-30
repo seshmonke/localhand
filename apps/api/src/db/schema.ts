@@ -26,7 +26,9 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 
 export const shopStatuses = ["draft", "published", "blocked"] as const;
 export const productStatuses = ["draft", "published", "hidden"] as const;
-export const orderStatuses = ["new", "payment_pending", "paid"] as const;
+export const orderStatuses = ["new", "payment_pending", "paid", "shipped", "delivered"] as const;
+export const orderActorRoles = ["buyer", "seller"] as const;
+export const manualEvidenceTypes = ["track", "receipt", "photo", "handover_code"] as const;
 export const sellerPaymentAccountStatuses = ["active", "superseded", "disabled", "error"] as const;
 export const paymentStatuses = [
   "pending",
@@ -39,6 +41,7 @@ export const deliveryStatuses = [
   "quoted",
   "created",
   "in_transit",
+  "seller_reported",
   "delivered",
   "canceled",
   "manual",
@@ -48,6 +51,8 @@ export const deliveryStatuses = [
 export const shopStatusEnum = pgEnum("shop_status", shopStatuses);
 export const productStatusEnum = pgEnum("product_status", productStatuses);
 export const orderStatusEnum = pgEnum("order_status", orderStatuses);
+export const orderActorRoleEnum = pgEnum("order_actor_role", orderActorRoles);
+export const manualEvidenceTypeEnum = pgEnum("manual_evidence_type", manualEvidenceTypes);
 export const sellerPaymentAccountStatusEnum = pgEnum(
   "seller_payment_account_status",
   sellerPaymentAccountStatuses,
@@ -147,6 +152,8 @@ export const orders = pgTable(
     clientCheckoutId: uuid("client_checkout_id").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    shippedAt: timestamp("shipped_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   },
   (table) => [
     unique("orders_buyer_user_id_client_checkout_id_shop_id_unique").on(
@@ -159,6 +166,23 @@ export const orders = pgTable(
     check(
       "orders_comment_length_check",
       sql`${table.comment} IS NULL OR char_length(${table.comment}) <= 500`,
+    ),
+    // PostgreSQL 18 forbids using an enum value added in the same transaction.
+    // Comparing status::text keeps this CHECK safe inside the 0007 migration.
+    check(
+      "orders_lifecycle_timestamps_check",
+      sql`(
+        (${table.status}::text IN ('new', 'payment_pending', 'paid')
+          AND ${table.shippedAt} IS NULL AND ${table.deliveredAt} IS NULL)
+        OR (${table.status}::text = 'shipped'
+          AND ${table.shippedAt} IS NOT NULL AND ${table.deliveredAt} IS NULL)
+        OR (${table.status}::text = 'delivered'
+          AND ${table.shippedAt} IS NOT NULL AND ${table.deliveredAt} IS NOT NULL)
+      )`,
+    ),
+    check(
+      "orders_lifecycle_time_order_check",
+      sql`${table.shippedAt} IS NULL OR ${table.deliveredAt} IS NULL OR ${table.shippedAt} <= ${table.deliveredAt}`,
     ),
     index("orders_buyer_user_id_created_at_idx").on(table.buyerUserId, table.createdAt.desc()),
     index("orders_shop_id_created_at_idx").on(table.shopId, table.createdAt.desc()),
@@ -298,6 +322,10 @@ export const orderDeliveries = pgTable(
       .where(sql`${table.providerNumber} IS NOT NULL`),
     index("order_deliveries_status_updated_at_idx").on(table.status, table.updatedAt),
     check("order_deliveries_provider_check", sql`${table.provider} IN ('cdek', 'manual', 'fake')`),
+    check(
+      "order_deliveries_seller_reported_provider_check",
+      sql`${table.status}::text <> 'seller_reported' OR ${table.provider} = 'manual'`,
+    ),
     check("order_deliveries_price_kopecks_check", sql`${table.priceKopecks} >= 0`),
     check(
       "order_deliveries_period_min_check",
@@ -330,6 +358,131 @@ export const deliveryEvents = pgTable(
       table.occurredAt,
     ),
     index("delivery_events_delivery_id_occurred_at_idx").on(table.deliveryId, table.occurredAt),
+  ],
+);
+
+export const orderStatusEvents = pgTable(
+  "order_status_events",
+  {
+    id: serial("id").primaryKey(),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    fromStatus: orderStatusEnum("from_status").notNull(),
+    toStatus: orderStatusEnum("to_status").notNull(),
+    actorRole: orderActorRoleEnum("actor_role").notNull(),
+    actorUserId: integer("actor_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("order_status_events_order_id_to_status_unique").on(table.orderId, table.toStatus),
+    index("order_status_events_order_id_occurred_at_idx").on(
+      table.orderId,
+      table.occurredAt,
+      table.id,
+    ),
+    check(
+      "order_status_events_transition_check",
+      sql`(
+        (${table.fromStatus}::text = 'paid' AND ${table.toStatus}::text = 'shipped')
+        OR (${table.fromStatus}::text = 'shipped' AND ${table.toStatus}::text = 'delivered')
+      )`,
+    ),
+  ],
+);
+
+export const orderManualEvidence = pgTable(
+  "order_manual_evidence",
+  {
+    id: serial("id").primaryKey(),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    deliveryId: integer("delivery_id")
+      .notNull()
+      .references(() => orderDeliveries.id, { onDelete: "cascade" }),
+    type: manualEvidenceTypeEnum("type").notNull(),
+    storageKey: text("storage_key"),
+    contentType: text("content_type"),
+    sizeBytes: integer("size_bytes"),
+    sha256: text("sha256").notNull(),
+    actorUserId: integer("actor_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    retentionUntil: timestamp("retention_until", { withTimezone: true }),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [
+    unique("order_manual_evidence_order_id_type_sha256_unique").on(
+      table.orderId,
+      table.type,
+      table.sha256,
+    ),
+    index("order_manual_evidence_order_id_created_at_idx").on(table.orderId, table.createdAt),
+    check("order_manual_evidence_sha256_check", sql`${table.sha256} ~ '^[0-9a-f]{64}$'`),
+    check(
+      "order_manual_evidence_size_bytes_check",
+      sql`${table.sizeBytes} IS NULL OR ${table.sizeBytes} > 0`,
+    ),
+    check(
+      "order_manual_evidence_content_type_check",
+      sql`${table.contentType} IS NULL OR ${table.contentType} IN ('image/jpeg', 'image/png', 'application/pdf')`,
+    ),
+    check(
+      "order_manual_evidence_storage_key_check",
+      sql`(
+        (${table.type}::text IN ('track', 'handover_code') AND ${table.storageKey} IS NULL)
+        OR (
+          ${table.type}::text IN ('receipt', 'photo')
+          AND ${table.storageKey} IS NOT NULL
+          AND ${table.contentType} IS NOT NULL
+          AND ${table.sizeBytes} IS NOT NULL
+          AND ${table.storageKey} ~ ('^manual-evidence/' || ${table.orderId}::text || '/[A-Za-z0-9._-]+$')
+          AND position('://' in ${table.storageKey}) = 0
+          AND position('..' in ${table.storageKey}) = 0
+        )
+      )`,
+    ),
+  ],
+);
+
+export const orderTermsAcknowledgments = pgTable(
+  "order_terms_acknowledgments",
+  {
+    id: serial("id").primaryKey(),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    party: text("party").notNull(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    scope: text("scope").notNull(),
+    termsVersion: text("terms_version").notNull(),
+    termsHash: text("terms_hash").notNull(),
+    returnPolicyVersion: text("return_policy_version"),
+    acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("order_terms_acknowledgments_order_party_scope_version_unique").on(
+      table.orderId,
+      table.party,
+      table.scope,
+      table.termsVersion,
+    ),
+    index("order_terms_acknowledgments_order_id_party_idx").on(table.orderId, table.party),
+    check("order_terms_acknowledgments_party_check", sql`${table.party} IN ('buyer', 'seller')`),
+    check(
+      "order_terms_acknowledgments_scope_check",
+      sql`${table.scope} IN ('platform_role', 'seller_terms', 'pii_transfer', 'return_policy', 'manual_delivery')`,
+    ),
+    check(
+      "order_terms_acknowledgments_terms_hash_check",
+      sql`${table.termsHash} ~ '^[0-9a-f]{64}$'`,
+    ),
   ],
 );
 
