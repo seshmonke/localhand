@@ -20,6 +20,7 @@ import { getDeliveryProvider } from "./delivery/provider-factory.js";
 import { shipmentRoutes } from "./delivery/shipment.route.js";
 import { env, jwtSecret, paymentsSettings, trustProxy, type TrustProxyConfig } from "./env.js";
 import { healthRoutes } from "./health/health.route.js";
+import { orderLifecycleRoutes } from "./orders/order-lifecycle.route.js";
 import { ordersRoutes } from "./orders/orders.route.js";
 import { createPaymentsRuntime } from "./payments/context.js";
 import { resolveFastifyLogger } from "./payments/log-redaction.js";
@@ -95,6 +96,7 @@ export function buildApp(options: BuildAppOptions = {}) {
   app.register(deliveryRoutes);
   app.register(shipmentRoutes);
   app.register(ordersRoutes);
+  app.register(orderLifecycleRoutes);
   app.register(paymentsRoutes);
 
   const reconcileEnabled =

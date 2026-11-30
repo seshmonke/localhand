@@ -1,0 +1,13 @@
+$ vitest run
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+
+ Test Files  49 passed (49)
+      Tests  431 passed (431)
+   Start at  18:32:41
+   Duration  48.59s (tests 81%, import 16%, transform 2%)
+
+    Isolate  49 workers spawned · ~100ms startup each (spawn + environment, per file)
+             at least ~4.81s faster with isolate: false — reuses workers across files instead of one per file
+

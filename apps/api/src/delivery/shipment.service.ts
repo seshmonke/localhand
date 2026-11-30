@@ -38,6 +38,8 @@ export type ShipmentError =
 export type DeliveryActionResult =
   { ok: true; delivery: DeliverySnapshot } | { ok: false; error: ShipmentError };
 
+type Transaction = Parameters<Parameters<ReturnType<typeof requireDb>["transaction"]>[0]>[0];
+
 type DeliveryContext = {
   orderId: number;
   shopId: number;
@@ -597,6 +599,58 @@ export async function saveManualTrack(
       }) as DeliverySnapshot,
     };
   });
+}
+
+/**
+ * Manual lifecycle owner writes: the caller (orders lifecycle) holds the
+ * `order:{id}` advisory lock and wraps this together with the order status and
+ * `order_status_events` in one transaction. CDEK is never called here.
+ */
+export async function markManualSellerReported(tx: Transaction, orderId: number): Promise<boolean> {
+  const [delivery] = await tx
+    .select({
+      id: orderDeliveries.id,
+      provider: orderDeliveries.provider,
+      status: orderDeliveries.status,
+      trackNumber: orderDeliveries.trackNumber,
+    })
+    .from(orderDeliveries)
+    .where(eq(orderDeliveries.orderId, orderId))
+    .for("update");
+  if (
+    !delivery ||
+    delivery.provider !== "manual" ||
+    delivery.status !== "manual" ||
+    !delivery.trackNumber
+  ) {
+    return false;
+  }
+
+  const occurredAt = new Date();
+  const [updated] = await tx
+    .update(orderDeliveries)
+    .set({
+      status: "seller_reported",
+      lastStatusCode: "seller_reported",
+      lastStatusAt: occurredAt,
+      updatedAt: occurredAt,
+    })
+    .where(and(eq(orderDeliveries.id, delivery.id), eq(orderDeliveries.status, "manual")))
+    .returning({ id: orderDeliveries.id });
+  if (!updated) {
+    return false;
+  }
+  await tx
+    .insert(deliveryEvents)
+    .values({
+      deliveryId: delivery.id,
+      statusCode: "seller_reported",
+      statusName: "seller_reported",
+      occurredAt,
+      payloadHash: statusEventHash("seller_reported", occurredAt),
+    })
+    .onConflictDoNothing();
+  return true;
 }
 
 export type WebhookResult =
