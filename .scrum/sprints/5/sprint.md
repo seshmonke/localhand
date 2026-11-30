@@ -16,10 +16,12 @@ prod risk.
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122 | B1/B2/C-A/C-B1 merged; C-B2a review |
+| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126 | B1/B2/C-A/C-B1/C-B2a merged; C-B2b review |
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
-| S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | review |
+| S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
+| S5-c-b2b Seller deliver | 08-order-lifecycle | scrum-worker | — | review (branch b2c8fce) |
+| S5-checkpoint Checkpoint docs | No spec change | SM | #127 | review |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
 | S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |
 | S5-DOCS-size Size policy | No spec change | SM | #120 | merged |
