@@ -15,7 +15,7 @@ C-B2b seller deliver реализован: manual deliver после `seller_rep
 Files-gate `VITE_MANUAL_EVIDENCE_FILES_ENABLED=false` скрывает receipt/
 photo; track работает всегда; handover скрыт до генератора (PBI).
 
-- Size additions: **1086** code+tests (≤1200), deletions 39.
+- Size additions: **1094** code+tests (≤1200), deletions 39.
 - Tests: web **356/356**; api 443; shared 171; i18n 4; openspec 11.
 - `pnpm verify` — 0; i18n baseline 0 (750 keys); axe off/on — pass.
 - Copy keys — `copy_pending`, legal OPEN; terms draft.
@@ -154,7 +154,7 @@ photo; track работает всегда; handover скрыт до генер�
 | `playwright test -g "lifecycle"` (flags on) | 0 | 1 passed |
 | `pnpm verify` (`DATABASE_URL_TEST`) | 0 | web 356, api 443, shared 171, openspec 11 |
 | `git diff --check main...HEAD` | 0 | clean |
-| tracked files (`check:public`) | 0 | 1267 (final tree) |
+| tracked files (`check:public`) | 0 | 1266 (final tree) |
 
 ## Риски и границы
 
