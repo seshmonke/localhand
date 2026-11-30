@@ -7,19 +7,22 @@
 
 ## Сделано
 
-- A1 branch `task/S5-1a-a1-core`: schema/`0007`, contracts, read-path,
-  compile-only web mapping, security P2 #116, docs/evidence.
+- A1 branch `task/S5-1a-a1-core`, PR #116:
+  `https://github.com/seshmonke/localhand/pull/116`.
 - A1 commits: `7e0741e` (foundation), `84122bb` (security P2), `1d596a8`
-  (report/handoff), `91fd3b3` (evidence), final docs commit — см. SHA в PR.
-- A2 v2 branch `task/S5-1a-a2-runtime-v2`: fixed A1 + cherry-pick `88a15d2`
-  (runtime) без force; SHA — см. PR/комментарий.
+  (report/handoff), `91fd3b3` (evidence), `2fc61b1` (trace/text/P3).
+- A2 v2 branch `task/S5-1a-a2-runtime-v2`: fixed A1 `2fc61b1` +
+  cherry-pick `88a15d2` (runtime) → `9cc4604`; docs commit — final SHA в
+  PR/комментарии. Old `task/S5-1a-a2-runtime` не использовать.
 - Evidence: [evidence/](evidence/), A1 verify (`a1-verify-final.txt`),
-  migration/read-path (`a1-readpath-migration.txt`), security P2 logs.
+  A2v2 verify (`a2v2-verify.txt`), migration/read-path/security logs.
 
 ## Осталось
 
-- Следующий шаг: открыть PR A1 из `task/S5-1a-a1-core`; затем PR A2v2 из
+- Следующий шаг: A1 PR #116 обновлён; открыть PR A2v2 из
   `task/S5-1a-a2-runtime-v2` (stacked на A1). Не force-push.
+- Push: ветки запушены fast-forward; если push из окружения снова запрещён,
+  координатор использует SHA из комментария.
 - Что не делать: не мержить A2v2 на старую A1; не возвращать production
   строки `shipped/delivered/seller_reported` — они в C2.
 - Зависимости/блокеры: review не-автора; C2 copy review; D5 threat links;
@@ -52,7 +55,8 @@
 
 | Команда | Exit | Результат |
 |---|---:|---|
-| `pnpm verify` | 0 | API 398, web 287, shared 170, 0 skipped |
+| `pnpm verify` A1 | 0 | API 398, web 287, shared 170, 0 skipped |
+| `pnpm verify` A2v2 | 0 | API 417, web 287, shared 170, 0 skipped |
 | `openspec validate 08-order-lifecycle --strict` | 0 | valid |
 | migration + orders read-path DB | 0 | 16/16 |
 | `pnpm check:i18n` | 0 | baseline 0 |

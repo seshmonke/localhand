@@ -107,12 +107,14 @@ async function createOrder(
   buyerId: number,
   shopId: number,
   totalKopecks = 420_000,
-  status: "new" | "payment_pending" | "paid" = "new",
+  status: "new" | "payment_pending" | "paid" | "shipped" | "delivered" = "new",
 ): Promise<number> {
+  const shippedAt = status === "shipped" || status === "delivered" ? new Date() : null;
+  const deliveredAt = status === "delivered" ? new Date() : null;
   const result = await pool().query<{ id: number }>(
-    `INSERT INTO orders (buyer_user_id, shop_id, status, total_kopecks, buyer_phone, client_checkout_id)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-    [buyerId, shopId, status, totalKopecks, phone(), randomUUID()],
+    `INSERT INTO orders (buyer_user_id, shop_id, status, total_kopecks, buyer_phone, client_checkout_id, shipped_at, delivered_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+    [buyerId, shopId, status, totalKopecks, phone(), randomUUID(), shippedAt, deliveredAt],
   );
   const id = result.rows[0]?.id;
   if (!id) {
@@ -1215,6 +1217,51 @@ describeWithDb("payments flow API", () => {
     } finally {
       await target.close();
     }
+  });
+
+  it("blocks a new payment after shipped/delivered and ignores a late webhook", async () => {
+    const seller = await createSeller();
+    const buyer = await createUser();
+    const orderId = await createOrder(buyer.id, seller.shopId);
+    await connectAccount(app, seller);
+
+    const created = await createPayment(app, buyer, orderId);
+    expect(created.statusCode).toBe(201);
+    const payment = created.json<{ payment: PaymentBody }>().payment;
+    const row = await paymentRow(payment.id);
+    if (!row.provider_payment_id) {
+      throw new Error("provider payment id missing");
+    }
+    await completeFakePayment(app, row.provider_payment_id);
+    expect((await sendWebhook(app, row.provider_payment_id)).statusCode).toBe(200);
+    expect(await orderStatus(orderId)).toBe("paid");
+
+    await pool().query("UPDATE orders SET status = 'shipped', shipped_at = now() WHERE id = $1", [
+      orderId,
+    ]);
+    const paymentsBefore = await countPayments(orderId);
+    const afterShip = await createPayment(app, buyer, orderId);
+    expect(afterShip.statusCode).toBe(409);
+    expect(afterShip.json()).toEqual({ error: "order_already_paid" });
+    expect(await countPayments(orderId)).toBe(paymentsBefore);
+
+    expect((await sendWebhook(app, row.provider_payment_id)).statusCode).toBe(200);
+    expect(await orderStatus(orderId)).toBe("shipped");
+    const events = await pool().query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM order_status_events WHERE order_id = $1",
+      [orderId],
+    );
+    expect(events.rows[0]?.count).toBe(0);
+
+    await pool().query(
+      "UPDATE orders SET status = 'delivered', delivered_at = now() WHERE id = $1",
+      [orderId],
+    );
+    const afterDeliver = await createPayment(app, buyer, orderId);
+    expect(afterDeliver.statusCode).toBe(409);
+    expect(afterDeliver.json()).toEqual({ error: "order_already_paid" });
+    expect((await sendWebhook(app, row.provider_payment_id)).statusCode).toBe(200);
+    expect(await orderStatus(orderId)).toBe("delivered");
   });
 
   it("cancels the provider payment when the order becomes paid during create", async () => {

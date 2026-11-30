@@ -89,6 +89,9 @@ const EnvSchema = z
     DELIVERY_ENV: z.enum(["test", "live"]).default("test"),
     DELIVERY_QUOTE_SECRET: OptionalSecretSchema,
     DELIVERY_LIVE_PII: BooleanFlagSchema,
+    // Private receipt/photo evidence is off until S3/AV quarantine exists.
+    // track/handover_code work regardless of this flag.
+    MANUAL_EVIDENCE_FILES_ENABLED: BooleanFlagSchema,
     CDEK_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     CDEK_CLIENT_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     CDEK_API_URL: z.preprocess(emptyToUndefined, WebhookUrlSchema.optional()),
@@ -487,6 +490,7 @@ export function resolveDeliverySettings(parsed: ParsedEnv): DeliverySettings | n
 export const env = parseEnv(process.env);
 export const paymentsSettings = resolvePaymentsSettings(env);
 export const deliverySettings = resolveDeliverySettings(env);
+export const manualEvidenceFilesEnabled = env.MANUAL_EVIDENCE_FILES_ENABLED;
 
 function parseProxyEntry(entry: string): string {
   const [address, prefix, extra] = entry.split("/");

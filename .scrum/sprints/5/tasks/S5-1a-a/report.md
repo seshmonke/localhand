@@ -1,4 +1,4 @@
-# Report: Task S5-1a-a — A1 lifecycle foundation (schema/contracts)
+# Report: Task S5-1a-a — A1 foundation + A2 runtime v2
 
 > **Context:** `status: active` · `updated: 2026-11-30` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-a` · `change: 08-order-lifecycle` ·
@@ -7,19 +7,20 @@
 
 ## Итог для координатора (≤ 10 строк)
 
-- Статус: **A1 готов к review**, security P2 #116 закрыт; A2 runtime — отдельная
-  ветка `task/S5-1a-a2-runtime-v2` от этого A1.
-- Сделано: схема/`0007`, shared-контракты статусов/event/evidence/ack/errors,
-  read-path `shippedAt`/`deliveredAt`, compile-only web mapping.
-- Проверки: `pnpm verify` 0; API **398** (44 files), web 287, shared 170,
-  i18n 4, 0 skipped; migration/read-path DB tests 16/16.
+- Статус: **A1 готов (PR #116)**, security P2 #116 закрыт; **A2v2 готов к
+  review** — ветка `task/S5-1a-a2-runtime-v2` от fixed A1.
+- A1: схема/`0007`, shared-контракты статусов/event/evidence/ack/errors,
+  read-path `shippedAt`/`deliveredAt`, compile-only web mapping. API 398.
+- A2v2: state/property, files gate, audit `RETURNING`/abort, payments
+  `isPaidOrderStatus`, late webhook; + runtime commit `9cc4604` на A1 `2fc61b1`.
+- Проверки A2v2: `pnpm verify` 0; API **417** (48 files), web 287, shared 170,
+  i18n 4, 0 skipped; A2v2 migration/audit/payments DB зелёные.
 - Текст: production strings для `shipped`/`delivered`/`seller_reported`
-  **перенесены в C2**; A1 оставляет только compile fallback (paid/manual) и
-  characterization-тесты. `Text:` не требуется для A1.
+  **перенесены в C2**; A1/A2 оставляют compile fallback и characterization.
 - Rollback: additive schema, enum values не удаляются, A7/D6 runbook.
 - Threat model: раздел 08 обновлён — A1 implemented, API/UI pending, D5 owner.
-- Evidence source: commit `3db6963`; A1-специфичные логи — `a1-*.txt`.
-- Handoff: PR открывается из `task/S5-1a-a1-core`; push/PR — см. handoff.
+- Evidence source: commit `3db6963`; A1 `a1-*.txt`, A2 `a2v2-verify.txt`.
+- Handoff: PR #116 для A1; A2v2 — stacked branch, push/PR см. handoff.
 
 ## Security P2 #116
 
@@ -35,7 +36,8 @@
 
 | Команда | Exit | Результат |
 |---|---:|---|
-| `pnpm verify` | 0 | API 398, web 287, shared 170, i18n 4, 0 skipped; openspec 11/11 |
+| `pnpm verify` A1 | 0 | API 398, web 287, shared 170, i18n 4, 0 skipped; openspec 11/11 |
+| `pnpm verify` A2v2 | 0 | API 417, web 287, shared 170, i18n 4, 0 skipped; openspec 11/11 |
 | `openspec validate 08-order-lifecycle --strict` | 0 | valid |
 | `pnpm check:i18n` | 0 | baseline 0 |
 | `DATABASE_URL_TEST=… vitest run order-lifecycle.migration.db.test.ts` | 0 | 1/1, evidence/ack constraints |
