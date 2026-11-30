@@ -13,8 +13,8 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.1/Q1.2; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: C-B2b seller deliver/evidence/ack final copy → PR → scrum/security
-  → merge (flags off) → D e2e → archive 08 → PR 11.
+- Next gate: C-B2b seller deliver/evidence/ack PR → scrum/security → merge
+  (flags off) → D e2e → archive 08 → PR 11. Copy APPROVE (`b2c8fce`).
 - WIP: 1 (S5-c-b2b seller deliver, branch `task/S5-c-b2b-seller-deliver@b2c8fce`);
   S5-1b waiting 08 archive.
 - Active tasks: S5-1a (08 code), S5-c-b2b (seller deliver), S5-1b (11 spec),
