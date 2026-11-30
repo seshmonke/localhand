@@ -10,4 +10,3 @@ $ vitest run
 
     Isolate  49 workers spawned · ~94ms startup each (spawn + environment, per file)
              at least ~4.51s faster with isolate: false — reuses workers across files instead of one per file
-

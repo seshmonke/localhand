@@ -228,4 +228,3 @@ AssertionError: expected 404 to be 400 // Object.is equality
 Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
 
   × "pnpm recursive exec" failed in <worktree>/apps/api
-
