@@ -1,5 +1,5 @@
 {
-  "id": "af723cb0-c874-4c57-970b-086300c22855",
+  "id": "a45fe77e-fe17-4f61-9ddb-50e4031a672d",
   "prevId": "0081481e-d5e0-4094-86ac-cba805c01021",
   "version": "7",
   "dialect": "postgresql",
@@ -663,7 +663,7 @@
         },
         "order_manual_evidence_storage_key_check": {
           "name": "order_manual_evidence_storage_key_check",
-          "value": "\"order_manual_evidence\".\"type\"::text NOT IN ('receipt', 'photo')\n        OR (\"order_manual_evidence\".\"storage_key\" IS NOT NULL AND \"order_manual_evidence\".\"content_type\" IS NOT NULL AND \"order_manual_evidence\".\"size_bytes\" IS NOT NULL)"
+          "value": "(\n        (\"order_manual_evidence\".\"type\"::text IN ('track', 'handover_code') AND \"order_manual_evidence\".\"storage_key\" IS NULL)\n        OR (\n          \"order_manual_evidence\".\"type\"::text IN ('receipt', 'photo')\n          AND \"order_manual_evidence\".\"storage_key\" IS NOT NULL\n          AND \"order_manual_evidence\".\"content_type\" IS NOT NULL\n          AND \"order_manual_evidence\".\"size_bytes\" IS NOT NULL\n          AND \"order_manual_evidence\".\"storage_key\" ~ ('^manual-evidence/' || \"order_manual_evidence\".\"order_id\"::text || '/[A-Za-z0-9._-]+$')\n          AND position('://' in \"order_manual_evidence\".\"storage_key\") = 0\n          AND position('..' in \"order_manual_evidence\".\"storage_key\") = 0\n        )\n      )"
         }
       },
       "isRLSEnabled": false

@@ -8,6 +8,7 @@ import {
   ManualEvidenceUploadResponseSchema,
   ORDER_COMMENT_MAX_LENGTH,
   ORDER_ID_MAX,
+  ORDER_LIFECYCLE_ERROR_CODES,
   ORDER_MAX_ITEMS,
   ORDER_STATUSES,
   ORDER_TOTAL_MAX_KOPECKS,
@@ -22,6 +23,7 @@ import {
   PAID_ORDER_STATUSES,
   REQUIRED_MANUAL_DELIVERY_ACK_SCOPES,
   TermsAcknowledgmentSchema,
+  createManualEvidenceUploadResponseSchema,
   isPaidOrderStatus,
 } from "./order.js";
 
@@ -241,6 +243,20 @@ describe("order status events contract", () => {
       false,
     );
     expect(
+      OrderStatusEventSchema.safeParse({
+        ...statusEvent,
+        fromStatus: "paid",
+        toStatus: "delivered",
+      }).success,
+    ).toBe(false);
+    expect(
+      OrderStatusEventSchema.safeParse({
+        ...statusEvent,
+        fromStatus: "new",
+        toStatus: "shipped",
+      }).success,
+    ).toBe(false);
+    expect(
       OrderStatusEventsResponseSchema.safeParse({
         events: Array.from({ length: 51 }, () => statusEvent),
       }).success,
@@ -252,9 +268,9 @@ describe("manual evidence contract", () => {
   it("accepts a private file reference and rejects malformed hashes", () => {
     const evidence = {
       type: "receipt",
-      ref: "manual-evidence/7/8",
+      ref: "manual-evidence/7/receipt.png",
       sha256,
-      storageKey: "manual-evidence/7/8",
+      storageKey: "manual-evidence/7/receipt.png",
     };
     expect(ManualEvidenceSchema.parse(evidence)).toEqual(evidence);
     expect(ManualEvidenceSchema.safeParse({ ...evidence, sha256: "A".repeat(64) }).success).toBe(
@@ -264,7 +280,43 @@ describe("manual evidence contract", () => {
     expect(ManualEvidenceSchema.safeParse({ ...evidence, ref: "a\u0000b" }).success).toBe(false);
   });
 
-  it("requires a supported upload type, size and https URL", () => {
+  it("allows storageKey only for receipt/photo and forbids URLs and traversal", () => {
+    const track = { type: "track", ref: "TRACK-1", sha256 } as const;
+    expect(ManualEvidenceSchema.parse(track)).toEqual({ ...track, storageKey: null });
+    for (const type of ["track", "handover_code"] as const) {
+      expect(
+        ManualEvidenceSchema.safeParse({
+          type,
+          ref: "x",
+          sha256,
+          storageKey: "manual-evidence/7/x",
+        }).success,
+      ).toBe(false);
+    }
+    for (const type of ["receipt", "photo"] as const) {
+      expect(ManualEvidenceSchema.safeParse({ type, ref: "x", sha256 }).success).toBe(false);
+      for (const storageKey of [
+        "https://s3.example/manual-evidence/7/x",
+        "manual-evidence/7/../x",
+        "manual-evidence/7/a:b",
+        "manual-evidence/7//x",
+      ]) {
+        expect(ManualEvidenceSchema.safeParse({ type, ref: "x", sha256, storageKey }).success).toBe(
+          false,
+        );
+      }
+      expect(
+        ManualEvidenceSchema.safeParse({
+          type,
+          ref: "x",
+          sha256,
+          storageKey: "manual-evidence/7/good.png",
+        }).success,
+      ).toBe(true);
+    }
+  });
+
+  it("requires a supported upload type, size and a private storage URL", () => {
     const request = { type: "photo", contentType: "image/png", sizeBytes: 1024 };
     expect(ManualEvidenceUploadRequestSchema.parse(request)).toEqual(request);
     expect(
@@ -279,9 +331,25 @@ describe("manual evidence contract", () => {
       expiresAt: "2026-11-30T10:10:00.000Z",
     };
     expect(ManualEvidenceUploadResponseSchema.parse(response)).toEqual(response);
+    for (const uploadUrl of [
+      "http://s3.example/presigned",
+      "http://localhost:9000/presigned",
+      "javascript:x",
+      "ftp://s3.example/presigned",
+    ]) {
+      expect(ManualEvidenceUploadResponseSchema.safeParse({ ...response, uploadUrl }).success).toBe(
+        false,
+      );
+    }
+    const devSchema = createManualEvidenceUploadResponseSchema("development");
     expect(
-      ManualEvidenceUploadResponseSchema.safeParse({ ...response, uploadUrl: "javascript:x" })
-        .success,
+      devSchema.safeParse({ ...response, uploadUrl: "http://localhost:9000/presigned" }).success,
+    ).toBe(true);
+    expect(
+      devSchema.safeParse({ ...response, uploadUrl: "http://127.0.0.1:9000/presigned" }).success,
+    ).toBe(true);
+    expect(
+      devSchema.safeParse({ ...response, uploadUrl: "http://s3.example/presigned" }).success,
     ).toBe(false);
   });
 });
@@ -323,14 +391,9 @@ describe("terms acknowledgment contract", () => {
 });
 
 describe("order lifecycle errors contract", () => {
-  it("names the lifecycle-specific errors", () => {
-    for (const code of [
-      "manual_evidence_required",
-      "manual_evidence_invalid",
-      "acknowledgment_required",
-      "evidence_not_found",
-      "invalid_order_transition",
-    ]) {
+  it("exposes every lifecycle error code and rejects payment-only codes", () => {
+    expect(OrderLifecycleErrorCodeSchema.options).toEqual(ORDER_LIFECYCLE_ERROR_CODES);
+    for (const code of ORDER_LIFECYCLE_ERROR_CODES) {
       expect(OrderLifecycleErrorCodeSchema.parse(code)).toBe(code);
     }
     expect(OrderLifecycleErrorCodeSchema.safeParse("payment_requires_review").success).toBe(false);

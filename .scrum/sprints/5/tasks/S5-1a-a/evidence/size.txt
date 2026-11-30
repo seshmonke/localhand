@@ -1,0 +1,72 @@
+commit 1: 7e0741e
+79	0	apps/api/drizzle/0007_greedy_toad.sql
+2070	0	apps/api/drizzle/meta/0007_snapshot.json
+7	0	apps/api/drizzle/meta/_journal.json
+144	1	apps/api/src/db/schema.ts
+1	0	apps/api/src/delivery/delivery.reconcile.ts
+2	1	apps/api/src/delivery/shipment.service.ts
+206	0	apps/api/src/orders/order-lifecycle.migration.db.test.ts
+8	0	apps/api/src/orders/orders.service.ts
+1	0	apps/web/src/components/orders/DeliverySummaryCard.test.tsx
+1	0	apps/web/src/components/orders/DeliverySummaryCard.tsx
+10	2	apps/web/src/components/orders/order-status.test.ts
+9	1	apps/web/src/components/orders/order-status.ts
+2	0	apps/web/src/pages/AdminOrdersPage.test.tsx
+2	0	apps/web/src/pages/CheckoutPage.test.tsx
+2	0	apps/web/src/pages/OrderPage.test.tsx
+2	0	apps/web/src/pages/OrdersPage.test.tsx
+3	0	packages/i18n/src/resources/ru.ts
+4	2	packages/shared/src/contracts/delivery.test.ts
+1	0	packages/shared/src/contracts/delivery.ts
+175	4	packages/shared/src/contracts/order.test.ts
+159	5	packages/shared/src/contracts/order.ts
+
+commit 2: 88a15d2
+3	0	.env.example
+9	0	apps/api/src/env.test.ts
+4	0	apps/api/src/env.ts
+38	0	apps/api/src/orders/manual-evidence.files.test.ts
+45	0	apps/api/src/orders/manual-evidence.files.ts
+202	0	apps/api/src/orders/order-lifecycle.audit.db.test.ts
+45	0	apps/api/src/orders/order-lifecycle.audit.ts
+94	0	apps/api/src/orders/order-lifecycle.state.property.test.ts
+147	0	apps/api/src/orders/order-lifecycle.state.test.ts
+186	0	apps/api/src/orders/order-lifecycle.state.ts
+51	4	apps/api/src/payments/payments.flow.db.test.ts
+6	4	apps/api/src/payments/payments.service.ts
+
+total raw
+ .env.example                                       |    3 +
+ apps/api/drizzle/0007_greedy_toad.sql              |   79 +
+ apps/api/drizzle/meta/0007_snapshot.json           | 2070 ++++++++++++++++++++
+ apps/api/drizzle/meta/_journal.json                |    7 +
+ apps/api/src/db/schema.ts                          |  145 +-
+ apps/api/src/delivery/delivery.reconcile.ts        |    1 +
+ apps/api/src/delivery/shipment.service.ts          |    3 +-
+ apps/api/src/env.test.ts                           |    9 +
+ apps/api/src/env.ts                                |    4 +
+ apps/api/src/orders/manual-evidence.files.test.ts  |   38 +
+ apps/api/src/orders/manual-evidence.files.ts       |   45 +
+ .../src/orders/order-lifecycle.audit.db.test.ts    |  202 ++
+ apps/api/src/orders/order-lifecycle.audit.ts       |   45 +
+ .../orders/order-lifecycle.migration.db.test.ts    |  206 ++
+ .../orders/order-lifecycle.state.property.test.ts  |   94 +
+ apps/api/src/orders/order-lifecycle.state.test.ts  |  147 ++
+ apps/api/src/orders/order-lifecycle.state.ts       |  186 ++
+ apps/api/src/orders/orders.service.ts              |    8 +
+ apps/api/src/payments/payments.flow.db.test.ts     |   55 +-
+ apps/api/src/payments/payments.service.ts          |   10 +-
+ .../components/orders/DeliverySummaryCard.test.tsx |    1 +
+ .../src/components/orders/DeliverySummaryCard.tsx  |    1 +
+ .../web/src/components/orders/order-status.test.ts |   12 +-
+ apps/web/src/components/orders/order-status.ts     |   10 +-
+ apps/web/src/pages/AdminOrdersPage.test.tsx        |    2 +
+ apps/web/src/pages/CheckoutPage.test.tsx           |    2 +
+ apps/web/src/pages/OrderPage.test.tsx              |    2 +
+ apps/web/src/pages/OrdersPage.test.tsx             |    2 +
+ packages/i18n/src/resources/ru.ts                  |    3 +
+ packages/shared/src/contracts/delivery.test.ts     |    6 +-
+ packages/shared/src/contracts/delivery.ts          |    1 +
+ packages/shared/src/contracts/order.test.ts        |  179 +-
+ packages/shared/src/contracts/order.ts             |  164 +-
+ 33 files changed, 3718 insertions(+), 24 deletions(-)

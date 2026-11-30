@@ -126,6 +126,16 @@ describeWithDb("order lifecycle migration 0007 on PG18", () => {
         [user.rows[0]?.id, shop.rows[0]?.id, randomUUID()],
       );
       const orderId = order.rows[0]?.id as number;
+      const delivery = await pool.query<{ id: number }>(
+        `INSERT INTO order_deliveries
+           (order_id, provider, status, city_code, city_name, point_code, point_address,
+            recipient_name, recipient_phone, price_kopecks, carrier, track_number)
+         VALUES ($1, 'manual', 'manual', 0, 'legacy-city', 'manual', 'legacy-address',
+                 'Иван Тестов', 'legacy-test-phone', 0, 'СДЭК', 'TRACK-1')
+         RETURNING id`,
+        [orderId],
+      );
+      const deliveryId = delivery.rows[0]?.id as number;
 
       await applyPendingLifecycleMigration(pool);
 
@@ -199,6 +209,71 @@ describeWithDb("order lifecycle migration 0007 on PG18", () => {
       await expect(
         pool.query("UPDATE orders SET status = 'delivered' WHERE id = $1", [orderId]),
       ).rejects.toMatchObject({ code: "23514" });
+
+      const evidenceSha = (value: number) => value.toString(16).padStart(64, "0");
+      const insertEvidence = (
+        type: string,
+        storageKey: string | null,
+        sha256: string,
+        withFile = true,
+      ) =>
+        pool.query(
+          `INSERT INTO order_manual_evidence
+             (order_id, delivery_id, type, storage_key, content_type, size_bytes, sha256, actor_user_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [
+            orderId,
+            deliveryId,
+            type,
+            storageKey,
+            withFile ? "image/png" : null,
+            withFile ? 1024 : null,
+            sha256,
+            user.rows[0]?.id,
+          ],
+        );
+
+      await expect(
+        insertEvidence("receipt", `manual-evidence/${orderId}/receipt.png`, evidenceSha(1)),
+      ).resolves.toBeDefined();
+      await expect(insertEvidence("track", null, evidenceSha(2), false)).resolves.toBeDefined();
+      await expect(
+        insertEvidence(
+          "receipt",
+          `https://s3.example/manual-evidence/${orderId}/receipt.png`,
+          evidenceSha(3),
+        ),
+      ).rejects.toMatchObject({ code: "23514" });
+      await expect(
+        insertEvidence("receipt", `manual-evidence/${orderId}/../receipt.png`, evidenceSha(4)),
+      ).rejects.toMatchObject({ code: "23514" });
+      await expect(
+        insertEvidence("receipt", `manual-evidence/${orderId + 1}/receipt.png`, evidenceSha(5)),
+      ).rejects.toMatchObject({ code: "23514" });
+      await expect(
+        insertEvidence("track", `manual-evidence/${orderId}/track.txt`, evidenceSha(6), false),
+      ).rejects.toMatchObject({ code: "23514" });
+
+      const insertAck = (party: string, scope: string, termsHash: string, version = "v1") =>
+        pool.query(
+          `INSERT INTO order_terms_acknowledgments
+             (order_id, party, user_id, scope, terms_version, terms_hash)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [orderId, party, user.rows[0]?.id, scope, version, termsHash],
+        );
+      await expect(insertAck("buyer", "platform_role", evidenceSha(7))).resolves.toBeDefined();
+      await expect(insertAck("buyer", "platform_role", evidenceSha(8))).rejects.toMatchObject({
+        code: "23505",
+      });
+      await expect(insertAck("admin", "platform_role", evidenceSha(9))).rejects.toMatchObject({
+        code: "23514",
+      });
+      await expect(insertAck("buyer", "unknown_scope", evidenceSha(10))).rejects.toMatchObject({
+        code: "23514",
+      });
+      await expect(insertAck("buyer", "seller_terms", "short")).rejects.toMatchObject({
+        code: "23514",
+      });
     } finally {
       await pool.end();
     }

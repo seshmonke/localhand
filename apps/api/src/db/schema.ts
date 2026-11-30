@@ -433,8 +433,18 @@ export const orderManualEvidence = pgTable(
     ),
     check(
       "order_manual_evidence_storage_key_check",
-      sql`${table.type}::text NOT IN ('receipt', 'photo')
-        OR (${table.storageKey} IS NOT NULL AND ${table.contentType} IS NOT NULL AND ${table.sizeBytes} IS NOT NULL)`,
+      sql`(
+        (${table.type}::text IN ('track', 'handover_code') AND ${table.storageKey} IS NULL)
+        OR (
+          ${table.type}::text IN ('receipt', 'photo')
+          AND ${table.storageKey} IS NOT NULL
+          AND ${table.contentType} IS NOT NULL
+          AND ${table.sizeBytes} IS NOT NULL
+          AND ${table.storageKey} ~ ('^manual-evidence/' || ${table.orderId}::text || '/[A-Za-z0-9._-]+$')
+          AND position('://' in ${table.storageKey}) = 0
+          AND position('..' in ${table.storageKey}) = 0
+        )
+      )`,
     ),
   ],
 );

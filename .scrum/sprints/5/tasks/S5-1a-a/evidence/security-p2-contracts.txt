@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 ./packages/shared
+
+
+ Test Files  2 passed (2)
+      Tests  60 passed (60)
+   Start at  16:34:59
+   Duration  347ms (import 57%, transform 24%, tests 16%, worker 2%)
+
+CONTRACT_EXIT=0

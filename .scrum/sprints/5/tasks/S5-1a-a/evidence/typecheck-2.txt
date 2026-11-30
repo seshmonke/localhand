@@ -1,0 +1,13 @@
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r typecheck
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+packages/ui typecheck$ tsc --noEmit
+packages/i18n typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
+packages/ui typecheck: Done
+packages/shared typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/web typecheck$ tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit
+apps/api typecheck: Done
+apps/web typecheck: Done

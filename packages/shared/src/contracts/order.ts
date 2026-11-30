@@ -66,12 +66,25 @@ export type OrderActorRole = z.infer<typeof OrderActorRoleSchema>;
 export const ORDER_STATUS_EVENTS_MAX = 50;
 
 /** Public history row: actorUserId, PII and track never leave the database. */
-export const OrderStatusEventSchema = z.object({
-  fromStatus: OrderStatusSchema,
-  toStatus: OrderStatusSchema,
-  actorRole: OrderActorRoleSchema,
-  occurredAt: z.iso.datetime({ offset: true }),
-});
+export const OrderStatusEventSchema = z
+  .object({
+    fromStatus: OrderStatusSchema,
+    toStatus: OrderStatusSchema,
+    actorRole: OrderActorRoleSchema,
+    occurredAt: z.iso.datetime({ offset: true }),
+  })
+  .superRefine((event, ctx) => {
+    const valid =
+      (event.fromStatus === "paid" && event.toStatus === "shipped") ||
+      (event.fromStatus === "shipped" && event.toStatus === "delivered");
+    if (!valid) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["toStatus"],
+        message: "invalid_order_transition",
+      });
+    }
+  });
 export type OrderStatusEvent = z.infer<typeof OrderStatusEventSchema>;
 
 export const OrderStatusEventsResponseSchema = z.object({
@@ -92,12 +105,41 @@ export const MANUAL_EVIDENCE_TYPES = ["track", "receipt", "photo", "handover_cod
 export const ManualEvidenceTypeSchema = z.enum(MANUAL_EVIDENCE_TYPES);
 export type ManualEvidenceType = z.infer<typeof ManualEvidenceTypeSchema>;
 
-export const ManualEvidenceSchema = z.object({
-  type: ManualEvidenceTypeSchema,
-  ref: BoundedText(MANUAL_EVIDENCE_REF_MAX_LENGTH),
-  sha256: Sha256HexSchema,
-  storageKey: BoundedText(MANUAL_EVIDENCE_STORAGE_KEY_MAX_LENGTH).optional(),
-});
+/** Private S3 key: `manual-evidence/{orderId}/{randomName}`. No URLs, no traversal. */
+export const MANUAL_EVIDENCE_STORAGE_KEY_PATTERN = /^manual-evidence\/[0-9]+\/[A-Za-z0-9._-]+$/;
+
+export const ManualEvidenceStorageKeySchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MANUAL_EVIDENCE_STORAGE_KEY_MAX_LENGTH)
+  .regex(MANUAL_EVIDENCE_STORAGE_KEY_PATTERN, { message: "storage_key_pattern" })
+  .refine((value) => !value.includes("://") && !value.includes(".."), {
+    message: "storage_key_path",
+  });
+
+export const ManualEvidenceSchema = z
+  .object({
+    type: ManualEvidenceTypeSchema,
+    ref: BoundedText(MANUAL_EVIDENCE_REF_MAX_LENGTH),
+    sha256: Sha256HexSchema,
+    storageKey: ManualEvidenceStorageKeySchema.nullable().optional().default(null),
+  })
+  .superRefine((value, ctx) => {
+    if (value.type === "track" || value.type === "handover_code") {
+      if (value.storageKey !== null) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["storageKey"],
+          message: "storage_key_forbidden",
+        });
+      }
+      return;
+    }
+    if (value.storageKey === null) {
+      ctx.addIssue({ code: "custom", path: ["storageKey"], message: "storage_key_required" });
+    }
+  });
 export type ManualEvidence = z.infer<typeof ManualEvidenceSchema>;
 
 export const ORDER_ACK_SCOPES = [
@@ -163,15 +205,36 @@ export const ManualEvidenceUploadRequestSchema = z
   .strict();
 export type ManualEvidenceUploadRequest = z.infer<typeof ManualEvidenceUploadRequestSchema>;
 
-const HttpUrlSchema = z.url().refine((value) => /^https?:\/\//i.test(value), {
-  message: "http_url",
-});
+export type PresignedUploadEnv = "development" | "test" | "production";
 
-export const ManualEvidenceUploadResponseSchema = z.object({
-  storageKey: BoundedText(MANUAL_EVIDENCE_STORAGE_KEY_MAX_LENGTH),
-  uploadUrl: HttpUrlSchema,
-  expiresAt: z.iso.datetime({ offset: true }),
-});
+/**
+ * Presigned uploads are private storage URLs: production requires `https:`.
+ * A localhost `http:` endpoint is accepted only outside production for the
+ * local S3 emulator; a public `http://s3.example` is never accepted.
+ */
+export function isAllowedPresignedUploadUrl(value: string, nodeEnv: PresignedUploadEnv): boolean {
+  if (/^https:\/\//i.test(value)) {
+    return true;
+  }
+  if (!/^http:\/\//i.test(value) || nodeEnv === "production") {
+    return false;
+  }
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(value);
+}
+
+export function createManualEvidenceUploadResponseSchema(nodeEnv: PresignedUploadEnv) {
+  return z.object({
+    storageKey: ManualEvidenceStorageKeySchema,
+    uploadUrl: z.url().refine((value) => isAllowedPresignedUploadUrl(value, nodeEnv), {
+      message: "presigned_upload_url",
+    }),
+    expiresAt: z.iso.datetime({ offset: true }),
+  });
+}
+
+/** Production-safe default: only `https:` upload URLs. */
+export const ManualEvidenceUploadResponseSchema =
+  createManualEvidenceUploadResponseSchema("production");
 export type ManualEvidenceUploadResponse = z.infer<typeof ManualEvidenceUploadResponseSchema>;
 
 export const ORDER_LIFECYCLE_ERROR_CODES = [

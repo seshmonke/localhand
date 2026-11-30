@@ -107,6 +107,8 @@ type OrderBody = {
   buyerPhone: string;
   comment: string | null;
   createdAt: string;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
   items: Array<{
     productId: number | null;
     name: string;
@@ -701,6 +703,53 @@ describeWithDb("checkout and orders routes with a real database", () => {
     const missing = await request(secondBuyer, "GET", "/orders/2147483647");
     expect(missing.statusCode).toBe(404);
     expect(missing.json()).toEqual({ error: "not_found" });
+  });
+
+  it("returns lifecycle timestamps from the order read path", async () => {
+    const seller = await createUser(1);
+    const buyer = await createUser(2);
+    await createShop(seller, "lifecycle-read");
+    const product = await createPublishedProduct(seller, {
+      name: "Куртка",
+      priceKopecks: 100_000,
+    });
+
+    const created = await checkout(buyer, [product.id]);
+    expect(created.statusCode).toBe(201);
+    const order = (created.json().orders as OrderBody[])[0];
+    if (!order) {
+      throw new Error("order was not created");
+    }
+
+    const shippedAt = new Date("2026-11-30T10:00:00.000Z");
+    await dbClient
+      .requirePool()
+      .query("UPDATE orders SET status = 'shipped', shipped_at = $2 WHERE id = $1", [
+        order.id,
+        shippedAt,
+      ]);
+    const shipped = await request(buyer, "GET", `/orders/${order.id}`);
+    expect(shipped.statusCode).toBe(200);
+    expect(shipped.json().order).toMatchObject({
+      status: "shipped",
+      shippedAt: shippedAt.toISOString(),
+      deliveredAt: null,
+    });
+
+    const deliveredAt = new Date("2026-11-30T12:00:00.000Z");
+    await dbClient
+      .requirePool()
+      .query("UPDATE orders SET status = 'delivered', delivered_at = $2 WHERE id = $1", [
+        order.id,
+        deliveredAt,
+      ]);
+    const delivered = await request(buyer, "GET", `/orders/${order.id}`);
+    expect(delivered.statusCode).toBe(200);
+    expect(delivered.json().order).toMatchObject({
+      status: "delivered",
+      shippedAt: shippedAt.toISOString(),
+      deliveredAt: deliveredAt.toISOString(),
+    });
   });
 
   it("scopes seller orders to the seller's shop and returns an empty list without a shop", async () => {

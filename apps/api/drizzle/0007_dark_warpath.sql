@@ -20,8 +20,18 @@ CREATE TABLE "order_manual_evidence" (
 	CONSTRAINT "order_manual_evidence_sha256_check" CHECK ("order_manual_evidence"."sha256" ~ '^[0-9a-f]{64}$'),
 	CONSTRAINT "order_manual_evidence_size_bytes_check" CHECK ("order_manual_evidence"."size_bytes" IS NULL OR "order_manual_evidence"."size_bytes" > 0),
 	CONSTRAINT "order_manual_evidence_content_type_check" CHECK ("order_manual_evidence"."content_type" IS NULL OR "order_manual_evidence"."content_type" IN ('image/jpeg', 'image/png', 'application/pdf')),
-	CONSTRAINT "order_manual_evidence_storage_key_check" CHECK ("order_manual_evidence"."type"::text NOT IN ('receipt', 'photo')
-        OR ("order_manual_evidence"."storage_key" IS NOT NULL AND "order_manual_evidence"."content_type" IS NOT NULL AND "order_manual_evidence"."size_bytes" IS NOT NULL))
+	CONSTRAINT "order_manual_evidence_storage_key_check" CHECK ((
+        ("order_manual_evidence"."type"::text IN ('track', 'handover_code') AND "order_manual_evidence"."storage_key" IS NULL)
+        OR (
+          "order_manual_evidence"."type"::text IN ('receipt', 'photo')
+          AND "order_manual_evidence"."storage_key" IS NOT NULL
+          AND "order_manual_evidence"."content_type" IS NOT NULL
+          AND "order_manual_evidence"."size_bytes" IS NOT NULL
+          AND "order_manual_evidence"."storage_key" ~ ('^manual-evidence/' || "order_manual_evidence"."order_id"::text || '/[A-Za-z0-9._-]+$')
+          AND position('://' in "order_manual_evidence"."storage_key") = 0
+          AND position('..' in "order_manual_evidence"."storage_key") = 0
+        )
+      ))
 );
 --> statement-breakpoint
 CREATE TABLE "order_status_events" (
