@@ -9,6 +9,6 @@
   intermediate stack where schema, contracts and migration tests drift or
   CI cannot verify the slice end to end.
 - **Deadline:** Sprint 5 close.
-- **Artifact:** this file + PR #116.
-- **Dependency:** A2v2 PR #117 (`task/S5-1a-a2-runtime-v2`) depends on A1;
+- **Artifact:** this file + PR #116 (head `95298284`).
+- **Dependency:** A2 clean PR #119 (`task/S5-1a-a2-clean`) depends on A1;
   both must land together in the 08 lifecycle train.

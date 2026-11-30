@@ -4,6 +4,20 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 const testDatabaseUrl = process.env.DATABASE_URL_TEST;
+
+function assertTestDatabase(connectionString: string): void {
+  const databaseName = decodeURIComponent(new URL(connectionString).pathname);
+  if (!databaseName.includes("_test")) {
+    throw new Error(
+      'DATABASE_URL_TEST must point to a database whose name contains "_test"; refusing to truncate it',
+    );
+  }
+}
+
+if (testDatabaseUrl) {
+  assertTestDatabase(testDatabaseUrl);
+}
+
 const describeWithDb = testDatabaseUrl ? describe : describe.skip;
 const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
 

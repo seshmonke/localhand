@@ -90,6 +90,9 @@ function decideShip(command: ShipCommand): LifecycleDecision {
   if (!delivery) {
     return fail("shipment_required");
   }
+  if (delivery.status === "canceled" || delivery.status === "failed") {
+    return fail("shipment_required");
+  }
 
   if (delivery.provider === "manual") {
     if (!delivery.trackNumber) {
@@ -146,8 +149,14 @@ function decideSellerDeliver(command: DeliverCommand): LifecycleDecision {
   if (!delivery) {
     return fail("shipment_required");
   }
+  if (delivery.status === "canceled" || delivery.status === "failed") {
+    return fail("shipment_required");
+  }
 
   if (delivery.provider === "manual") {
+    if (delivery.status !== "seller_reported") {
+      return fail("shipment_required");
+    }
     if (!delivery.trackNumber) {
       return fail("shipment_required");
     }
@@ -166,15 +175,22 @@ function decideSellerDeliver(command: DeliverCommand): LifecycleDecision {
   return transition("delivered");
 }
 
+function assertNever(value: never): never {
+  throw new Error(`unknown order lifecycle action: ${String(value)}`);
+}
+
 /** Pure server-side decision; the client never supplies the target status. */
 export function canTransition(command: LifecycleCommand): LifecycleDecision {
-  if (command.action === "ship") {
-    return decideShip(command);
+  switch (command.action) {
+    case "ship":
+      return decideShip(command);
+    case "buyer_deliver":
+      return decideBuyerDeliver(command);
+    case "seller_deliver":
+      return decideSellerDeliver(command);
+    default:
+      return assertNever(command);
   }
-  if (command.action === "buyer_deliver") {
-    return decideBuyerDeliver(command);
-  }
-  return decideSellerDeliver(command);
 }
 
 export function assertTransition(command: LifecycleCommand): LifecycleTransition | LifecycleReplay {

@@ -490,7 +490,6 @@ export function resolveDeliverySettings(parsed: ParsedEnv): DeliverySettings | n
 export const env = parseEnv(process.env);
 export const paymentsSettings = resolvePaymentsSettings(env);
 export const deliverySettings = resolveDeliverySettings(env);
-export const manualEvidenceFilesEnabled = env.MANUAL_EVIDENCE_FILES_ENABLED;
 
 function parseProxyEntry(entry: string): string {
   const [address, prefix, extra] = entry.split("/");

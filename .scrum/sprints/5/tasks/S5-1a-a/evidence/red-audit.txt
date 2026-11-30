@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 ./apps/api
+
+ ❯ src/orders/order-lifecycle.audit.db.test.ts (3 tests | 1 failed) 522ms
+   ❯ order status audit helper (3)
+     × aborts the whole transition when the event conflicts, leaving the status unchanged 70ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.audit.db.test.ts > order status audit helper > aborts the whole transition when the event conflicts, leaving the status unchanged
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/orders/order-lifecycle.audit.db.test.ts:157:6
+    155|         });
+    156|       }),
+    157|     ).rejects.toMatchObject({ cause: { code: "23505" } });
+       |      ^
+    158|
+    159|     const [order] = await db
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  17:52:12
+   Duration  873ms (tests 71%, import 27%, transform 1%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in ./apps/api
+
+RED_AUDIT_EXIT=1

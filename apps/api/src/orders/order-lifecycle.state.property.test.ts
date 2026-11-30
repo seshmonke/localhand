@@ -63,18 +63,17 @@ describe("order lifecycle state machine (property-based)", () => {
     fc.assert(
       fc.property(actionArb, orderStatusArb, deliveryArb, (action, orderStatus, delivery) => {
         const decision = canTransition(commandFor(action, orderStatus, delivery));
-        if (!decision.ok) {
-          return;
-        }
-        if (decision.outcome === "replay") {
+        if (decision.ok && decision.outcome === "replay") {
           expect(RANK[decision.status]).toBe(RANK[orderStatus]);
-          return;
+        } else if (decision.ok) {
+          expect(RANK[decision.toStatus]).toBe(RANK[orderStatus] + 1);
+          expect(
+            (orderStatus === "paid" && decision.toStatus === "shipped") ||
+              (orderStatus === "shipped" && decision.toStatus === "delivered"),
+          ).toBe(true);
+        } else {
+          expect(decision.code).toEqual(expect.any(String));
         }
-        expect(RANK[decision.toStatus]).toBe(RANK[orderStatus] + 1);
-        expect(
-          (orderStatus === "paid" && decision.toStatus === "shipped") ||
-            (orderStatus === "shipped" && decision.toStatus === "delivered"),
-        ).toBe(true);
       }),
       { numRuns: 200 },
     );

@@ -51,7 +51,7 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | --------- | ----------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `paid`    | `shipped`   | seller of the order's shop | CDEK delivery `in_transit`/`delivered` или manual `trackNumber`; `created` не evidence; не `quoted/canceled/failed` | `shipped_at`, событие `paid→shipped`        |
 | `shipped` | `delivered` | buyer of the order         | delivery provider с трекингом (CDEK/fake) и delivery `delivered`; manual — запрещён                                 | `delivered_at`, событие `shipped→delivered` |
-| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или manual `trackNumber`+evidence; сразу, без 24h hold                                         | `delivered_at`, событие `shipped→delivered` |
+| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или manual delivery `status=seller_reported` + `trackNumber`+evidence; сразу, без 24h hold | `delivered_at`, событие `shipped→delivered` |
 | `paid`    | `paid`      | payment webhook            | платёж `payment_pending`                                                                                            | платёжные поля; lifecycle не меняет         |
 
 Инварианты:
@@ -81,9 +81,10 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
   сторона/организатор; условия прочитаны; согласие на передачу имени/
   телефона/адреса продавцу), версия/hash/timestamp. Seller
   acknowledgment: данные, срок, памятка, ПДн, ЗоЗПП.
-- Manual delivered — только после `shipped` + evidence (track +
-  квитанция/фото/handover-код); без evidence статус «Продавец сообщил
-  об отправке», не «В пути/Доставлено»; buyer confirm manual недоступен.
+- Manual delivered — только после `shipped`, delivery `status=seller_reported`
+  и evidence (track + квитанция/фото/handover-код); без evidence статус
+  «Продавец сообщил об отправке», не «В пути/Доставлено»; buyer confirm
+  manual недоступен.
   Self-attestation без evidence не считается митигацией.
 - Dispute/return после delivered — отдельный cancel/refund change:
   not_received/not_as_described/damaged/defect, seller reply 3 дня,

@@ -19,8 +19,11 @@ function cdek(status: DeliveryStatus, trackNumber: string | null = null): Lifecy
   return { provider: "cdek", status, trackNumber };
 }
 
-function manual(trackNumber: string | null = "TRACK-1"): LifecycleDelivery {
-  return { provider: "manual", status: "manual", trackNumber };
+function manual(
+  trackNumber: string | null = "TRACK-1",
+  status: DeliveryStatus = "manual",
+): LifecycleDelivery {
+  return { provider: "manual", status, trackNumber };
 }
 
 function ship(
@@ -48,6 +51,9 @@ describe("ship transition", () => {
     expect(ship(cdek("created"))).toEqual({ ok: false, code: "delivery_not_in_transit" });
     for (const status of ["quoted", "canceled", "failed"] as const) {
       expect(ship(cdek(status))).toEqual({ ok: false, code: "shipment_required" });
+    }
+    for (const status of ["canceled", "failed"] as const) {
+      expect(ship(manual("TRACK-1", status))).toEqual({ ok: false, code: "shipment_required" });
     }
   });
 
@@ -93,7 +99,7 @@ describe("deliver transition", () => {
       canTransition({
         action: "seller_deliver",
         orderStatus: "shipped",
-        delivery: manual(),
+        delivery: manual("TRACK-1", "seller_reported"),
         evidence,
         buyerAcknowledged: true,
         sellerAcknowledged: true,
@@ -101,6 +107,16 @@ describe("deliver transition", () => {
       });
     expect(decide()).toMatchObject({ ok: true, outcome: "transition", toStatus: "delivered" });
     expect(decide({ delivery: manual(null) })).toEqual({ ok: false, code: "shipment_required" });
+    expect(decide({ delivery: manual("TRACK-1", "manual") })).toEqual({
+      ok: false,
+      code: "shipment_required",
+    });
+    for (const status of ["canceled", "failed"] as const) {
+      expect(decide({ delivery: manual("TRACK-1", status) })).toEqual({
+        ok: false,
+        code: "shipment_required",
+      });
+    }
     expect(decide({ evidence: null })).toEqual({ ok: false, code: "manual_evidence_required" });
     expect(decide({ buyerAcknowledged: false })).toEqual({
       ok: false,
@@ -127,6 +143,14 @@ describe("deliver transition", () => {
     });
     expect(decide(cdek("in_transit"))).toEqual({ ok: false, code: "delivery_not_delivered" });
     expect(decide(null)).toEqual({ ok: false, code: "shipment_required" });
+  });
+});
+
+describe("unknown action", () => {
+  it("throws instead of falling through to seller deliver", () => {
+    expect(() => canTransition({ action: "refund" } as never)).toThrow(
+      /unknown order lifecycle action/,
+    );
   });
 });
 
