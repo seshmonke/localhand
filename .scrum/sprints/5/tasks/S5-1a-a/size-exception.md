@@ -1,14 +1,16 @@
-# Size exception: A1 lifecycle foundation
+# Size exception: A1/A2 lifecycle foundation
 
-- **Owner decision:** 30.11.2026.
-- **Size:** 1121 code+tests (1100 added / 21 deleted), excluding
-  `.scrum/`, `docs/` and generated `apps/api/drizzle/meta/` (snapshot +
-  journal). Method/output: [evidence/size-a1.txt](evidence/size-a1.txt).
-- **Reason:** A1 is one cohesive foundation — migration `0007` +
-  shared contracts + PG18/constraint tests. Splitting it would create an
-  intermediate stack where schema, contracts and migration tests drift or
-  CI cannot verify the slice end to end.
+- **Owner decision:** 30.11.2026, tolerance ±200 (800–1200 code+tests).
+- **A1:** 1121 code+tests (method: [evidence/size-a1.txt](evidence/size-a1.txt)).
+- **A2 clean:** 1031 code+tests added (8 deleted; method:
+  [evidence/size-a2.txt](evidence/size-a2.txt)); within 1000±200.
+- **Reason:** A1 is one cohesive schema `0007` + contracts + PG18/constraint
+  tests; A2 is the runtime state/audit/files/payments slice. Splitting either
+  creates an intermediate stack where schema, contracts and migration tests
+  drift or CI cannot verify the slice end to end.
+- **No split:** both slices stay in the 08 lifecycle train.
 - **Deadline:** Sprint 5 close.
-- **Artifact:** this file + PR #116.
-- **Dependency:** A2v2 PR #117 (`task/S5-1a-a2-runtime-v2`) depends on A1;
-  both must land together in the 08 lifecycle train.
+- **Artifact:** this file + A1 PR #116 (head `95298284`) + A2 PR #119
+  (`task/S5-1a-a2-clean`, initial `e8af803`).
+- **Dependency:** A2 clean PR #119 depends on A1; both land together in the
+  08 lifecycle train.

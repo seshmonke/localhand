@@ -1,0 +1,118 @@
+
+ RUN  v5.1.2 ./apps/api
+
+ ❯ src/orders/order-lifecycle.state.test.ts (9 tests | 3 failed) 21ms
+   ❯ ship transition (4)
+     × rejects missing delivery/track and CDEK created without handoff 8ms
+   ❯ deliver transition (3)
+     × lets the seller finish a manual delivery only with track, evidence and acks 2ms
+   ❯ unknown action (1)
+     × throws instead of falling through to seller deliver 3ms
+ ❯ src/orders/manual-evidence.files.test.ts (5 tests | 1 failed) 12ms
+   ❯ manual evidence files gate (5)
+     × covers every known type exhaustively and denies unknown runtime types 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/manual-evidence.files.test.ts > manual evidence files gate > covers every known type exhaustively and denies unknown runtime types
+AssertionError: expected { allowed: true } to deeply equal { allowed: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "allowed": false,
+-   "code": "manual_evidence_invalid",
++   "allowed": true,
+  }
+
+ ❯ src/orders/manual-evidence.files.test.ts:55:68
+     53|       }
+     54|     }
+     55|     expect(canRequestManualEvidenceUpload("video" as never, true)).toE…
+       |                                                                    ^
+     56|       allowed: false,
+     57|       code: "manual_evidence_invalid",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/orders/order-lifecycle.state.test.ts > ship transition > rejects missing delivery/track and CDEK created without handoff
+AssertionError: expected { ok: true, …(3) } to deeply equal { Object (ok, code) }
+
+- Expected
++ Received
+
+  {
+-   "code": "shipment_required",
+-   "ok": false,
++   "ok": true,
++   "outcome": "transition",
++   "timestampField": "shippedAt",
++   "toStatus": "shipped",
+  }
+
+ ❯ src/orders/order-lifecycle.state.test.ts:56:47
+     54|     }
+     55|     for (const status of ["canceled", "failed"] as const) {
+     56|       expect(ship(manual("TRACK-1", status))).toEqual({ ok: false, cod…
+       |                                               ^
+     57|     }
+     58|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/orders/order-lifecycle.state.test.ts > deliver transition > lets the seller finish a manual delivery only with track, evidence and acks
+AssertionError: expected { ok: true, …(3) } to deeply equal { Object (ok, code) }
+
+- Expected
++ Received
+
+  {
+-   "code": "shipment_required",
+-   "ok": false,
++   "ok": true,
++   "outcome": "transition",
++   "timestampField": "deliveredAt",
++   "toStatus": "delivered",
+  }
+
+ ❯ src/orders/order-lifecycle.state.test.ts:110:63
+    108|     expect(decide()).toMatchObject({ ok: true, outcome: "transition", …
+    109|     expect(decide({ delivery: manual(null) })).toEqual({ ok: false, co…
+    110|     expect(decide({ delivery: manual("TRACK-1", "manual") })).toEqual({
+       |                                                               ^
+    111|       ok: false,
+    112|       code: "shipment_required",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/orders/order-lifecycle.state.test.ts > unknown action > throws instead of falling through to seller deliver
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/orders/order-lifecycle.state.test.ts:151:64
+    149| describe("unknown action", () => {
+    150|   it("throws instead of falling through to seller deliver", () => {
+    151|     expect(() => canTransition({ action: "refund" } as never)).toThrow(
+       |                                                                ^
+    152|       /unknown order lifecycle action/,
+    153|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 10 passed (14)
+   Start at  18:07:32
+   Duration  472ms (import 53%, transform 28%, tests 15%, worker 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in ./apps/api
+
+RED_GUARDS_EXIT=1

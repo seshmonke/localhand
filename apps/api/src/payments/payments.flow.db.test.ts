@@ -107,12 +107,14 @@ async function createOrder(
   buyerId: number,
   shopId: number,
   totalKopecks = 420_000,
-  status: "new" | "payment_pending" | "paid" = "new",
+  status: "new" | "payment_pending" | "paid" | "shipped" | "delivered" = "new",
 ): Promise<number> {
+  const shippedAt = status === "shipped" || status === "delivered" ? new Date() : null;
+  const deliveredAt = status === "delivered" ? new Date() : null;
   const result = await pool().query<{ id: number }>(
-    `INSERT INTO orders (buyer_user_id, shop_id, status, total_kopecks, buyer_phone, client_checkout_id)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-    [buyerId, shopId, status, totalKopecks, phone(), randomUUID()],
+    `INSERT INTO orders (buyer_user_id, shop_id, status, total_kopecks, buyer_phone, client_checkout_id, shipped_at, delivered_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+    [buyerId, shopId, status, totalKopecks, phone(), randomUUID(), shippedAt, deliveredAt],
   );
   const id = result.rows[0]?.id;
   if (!id) {
@@ -1216,6 +1218,159 @@ describeWithDb("payments flow API", () => {
       await target.close();
     }
   });
+
+  it("blocks a new payment after shipped/delivered and ignores a late webhook", async () => {
+    const seller = await createSeller();
+    const buyer = await createUser();
+    const orderId = await createOrder(buyer.id, seller.shopId);
+    await connectAccount(app, seller);
+
+    const created = await createPayment(app, buyer, orderId);
+    expect(created.statusCode).toBe(201);
+    const payment = created.json<{ payment: PaymentBody }>().payment;
+    const row = await paymentRow(payment.id);
+    if (!row.provider_payment_id) {
+      throw new Error("provider payment id missing");
+    }
+    await completeFakePayment(app, row.provider_payment_id);
+    expect((await sendWebhook(app, row.provider_payment_id)).statusCode).toBe(200);
+    expect(await orderStatus(orderId)).toBe("paid");
+
+    await pool().query("UPDATE orders SET status = 'shipped', shipped_at = now() WHERE id = $1", [
+      orderId,
+    ]);
+    const paymentsBefore = await countPayments(orderId);
+    const afterShip = await createPayment(app, buyer, orderId);
+    expect(afterShip.statusCode).toBe(409);
+    expect(afterShip.json()).toEqual({ error: "order_already_paid" });
+    expect(await countPayments(orderId)).toBe(paymentsBefore);
+
+    expect((await sendWebhook(app, row.provider_payment_id)).statusCode).toBe(200);
+    expect(await orderStatus(orderId)).toBe("shipped");
+    const events = await pool().query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM order_status_events WHERE order_id = $1",
+      [orderId],
+    );
+    expect(events.rows[0]?.count).toBe(0);
+
+    await pool().query(
+      "UPDATE orders SET status = 'delivered', delivered_at = now() WHERE id = $1",
+      [orderId],
+    );
+    const afterDeliver = await createPayment(app, buyer, orderId);
+    expect(afterDeliver.statusCode).toBe(409);
+    expect(afterDeliver.json()).toEqual({ error: "order_already_paid" });
+    expect((await sendWebhook(app, row.provider_payment_id)).statusCode).toBe(200);
+    expect(await orderStatus(orderId)).toBe("delivered");
+  });
+
+  it("keeps a failed-key retry gated after shipped/delivered", async () => {
+    const provider = new ControllableFakeProvider({
+      enabled: true,
+      webOrigin: "http://localhost:5173",
+    });
+    const target = await buildTestApp(provider);
+    const seller = await createSeller();
+    const buyer = await createUser();
+    const orderId = await createOrder(buyer.id, seller.shopId);
+    await connectAccount(target, seller);
+
+    try {
+      const failedKey = newIdempotencyKey();
+      provider.createFailure = "invalid_request";
+      expect((await createPayment(target, buyer, orderId, failedKey)).statusCode).toBe(502);
+      provider.createFailure = "none";
+      const callsAfterFailure = provider.createCalls;
+      const paymentsAfterFailure = await countPayments(orderId);
+
+      for (const status of ["shipped", "delivered"] as const) {
+        await pool().query(
+          `UPDATE orders
+              SET status = $2, shipped_at = now(),
+                  delivered_at = CASE WHEN $3::boolean THEN now() ELSE NULL END
+            WHERE id = $1`,
+          [orderId, status, status === "delivered"],
+        );
+        const retry = await createPayment(target, buyer, orderId, failedKey);
+        expect(retry.statusCode).toBe(409);
+        expect(retry.json()).toEqual({ error: "order_already_paid" });
+        expect(provider.createCalls).toBe(callsAfterFailure);
+        expect(await countPayments(orderId)).toBe(paymentsAfterFailure);
+        expect(await orderStatus(orderId)).toBe(status);
+      }
+      const failedRows = await pool().query<{
+        status: string;
+        provider_payment_id: string | null;
+      }>("SELECT status, provider_payment_id FROM payments WHERE order_id = $1", [orderId]);
+      expect(failedRows.rows).toHaveLength(1);
+      expect(failedRows.rows[0]).toMatchObject({ status: "failed", provider_payment_id: null });
+      const events = await pool().query<{ count: number }>(
+        "SELECT count(*)::int AS count FROM order_status_events WHERE order_id = $1",
+        [orderId],
+      );
+      expect(events.rows[0]?.count).toBe(0);
+    } finally {
+      await target.close();
+    }
+  });
+
+  it.each(["shipped", "delivered"] as const)(
+    "cancels the provider payment when the order becomes %s during create",
+    async (targetStatus) => {
+      const provider = new ControllableFakeProvider({
+        enabled: true,
+        webOrigin: "http://localhost:5173",
+      });
+      const target = await buildTestApp(provider);
+      const seller = await createSeller();
+      const buyer = await createUser();
+      const orderId = await createOrder(buyer.id, seller.shopId);
+      await connectAccount(target, seller);
+
+      try {
+        provider.onCreatePayment = async () => {
+          provider.onCreatePayment = undefined;
+          await pool().query(
+            `UPDATE orders
+                SET status = $2, shipped_at = now(),
+                    delivered_at = CASE WHEN $3::boolean THEN now() ELSE NULL END
+              WHERE id = $1`,
+            [orderId, targetStatus, targetStatus === "delivered"],
+          );
+        };
+
+        const response = await createPayment(target, buyer, orderId);
+        expect(response.statusCode).toBe(409);
+        expect(response.json()).toEqual({ error: "order_already_paid" });
+
+        const rows = await pool().query<{
+          status: string;
+          confirmation_url: string | null;
+          provider_payment_id: string | null;
+        }>(
+          "SELECT status, confirmation_url, provider_payment_id FROM payments WHERE order_id = $1",
+          [orderId],
+        );
+        expect(rows.rows).toHaveLength(1);
+        expect(rows.rows[0]).toMatchObject({
+          status: "failed",
+          confirmation_url: null,
+          provider_payment_id: null,
+        });
+        expect(provider.createdPayments).toBe(1);
+        expect(provider.cancelledPayments).toBe(1);
+        expect(await countActivePayments(orderId)).toBe(0);
+        expect(await orderStatus(orderId)).toBe(targetStatus);
+        const events = await pool().query<{ count: number }>(
+          "SELECT count(*)::int AS count FROM order_status_events WHERE order_id = $1",
+          [orderId],
+        );
+        expect(events.rows[0]?.count).toBe(0);
+      } finally {
+        await target.close();
+      }
+    },
+  );
 
   it("cancels the provider payment when the order becomes paid during create", async () => {
     const provider = new ControllableFakeProvider({

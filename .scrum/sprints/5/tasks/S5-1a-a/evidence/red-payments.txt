@@ -1,0 +1,65 @@
+
+ RUN  v5.1.2 ./apps/api
+
+ ❯ src/payments/payments.flow.db.test.ts (34 tests | 3 failed | 29 skipped) 1474ms
+   ❯ payments flow API (34)
+     × keeps a failed-key retry gated after shipped/delivered 156ms
+     × cancels the provider payment when the order becomes shipped during create 85ms
+     × cancels the provider payment when the order becomes delivered during create 89ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > keeps a failed-key retry gated after shipped/delivered
+AssertionError: expected { error: 'invalid_order_transition' } to deeply equal { error: 'order_already_paid' }
+
+- Expected
++ Received
+
+  {
+-   "error": "order_already_paid",
++   "error": "invalid_order_transition",
+  }
+
+ ❯ src/payments/payments.flow.db.test.ts:1296:30
+    1294|         const retry = await createPayment(target, buyer, orderId, fail…
+    1295|         expect(retry.statusCode).toBe(409);
+    1296|         expect(retry.json()).toEqual({ error: "order_already_paid" });
+       |                              ^
+    1297|         expect(provider.createCalls).toBe(callsAfterFailure);
+    1298|         expect(await countPayments(orderId)).toBe(paymentsAfterFailure…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > cancels the provider payment when the order becomes shipped during create
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > cancels the provider payment when the order becomes delivered during create
+AssertionError: expected { error: 'invalid_order_transition' } to deeply equal { error: 'order_already_paid' }
+
+- Expected
++ Received
+
+  {
+-   "error": "order_already_paid",
++   "error": "invalid_order_transition",
+  }
+
+ ❯ src/payments/payments.flow.db.test.ts:1338:33
+    1336|         const response = await createPayment(target, buyer, orderId);
+    1337|         expect(response.statusCode).toBe(409);
+    1338|         expect(response.json()).toEqual({ error: "order_already_paid" …
+       |                                 ^
+    1339|
+    1340|         const rows = await pool().query<{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed | 29 skipped (34)
+   Start at  17:52:16
+   Duration  1.64s (tests 97%, import 2%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in ./apps/api
+
+RED_PAYMENTS_EXIT=1

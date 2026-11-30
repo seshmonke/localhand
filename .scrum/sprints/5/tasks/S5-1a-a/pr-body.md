@@ -18,7 +18,7 @@ read-path timestamps, compile-only web mapping, security P2 #116.
 - Task docs/evidence are in this PR (`.scrum/sprints/5/tasks/S5-1a-a/`).
 - **Size: 1121 code+tests; owner-approved exception 30.11.2026** —
   [size-exception.md](.scrum/sprints/5/tasks/S5-1a-a/size-exception.md).
-  A2v2 PR #117 depends on A1.
+  A2 clean PR #119 depends on A1.
 
 ## Security P2 #116
 
@@ -29,7 +29,7 @@ read-path timestamps, compile-only web mapping, security P2 #116.
 - Presigned upload URL: production `https:` only; `http://localhost`/
   `127.0.0.1` only non-production; `http://s3.example` rejected.
 - Probes: public URL, `../`, foreign order prefix, track with storageKey.
-- A2 rebranched from fixed A1 as `task/S5-1a-a2-runtime-v2` (PR #117); old
+- A2 rebranched from fixed A1 as `task/S5-1a-a2-clean` (PR #119); old
   A2 not used.
 
 ## Text
