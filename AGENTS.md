@@ -93,9 +93,10 @@ Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3 + Token F
 - Ветка `task/<номер>-<краткое>`, живёт часы, максимум 1–2 дня.
 - Прямой push в `main` запрещён. Только PR.
 - Squash-merge, линейная история, force push запрещён.
-- PR ≤ 1000 строк кода и тестов; evidence, docs и сырые логи не считаются.
-  Больше — разбить или owner-approved исключение с причиной, сроком и
-  артефактом (`docs/quality/methodologies.md` §2).
+- PR 1000 ± 200 строк кода и тестов: до 1200 additions — в допуске,
+  меньше — всегда допустимо; evidence, docs и сырые логи не считаются.
+  Больше 1200 — разбить или owner-approved исключение с причиной, сроком
+  и артефактом (`docs/quality/methodologies.md` §2).
 - Один мерж за раз; после мержа — повторный `verify`.
 
 ## Документация
