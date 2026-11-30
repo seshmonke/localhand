@@ -42,17 +42,18 @@
 - P2-2: `S3_EVIDENCE_BUCKET`; private/public-access-block + CORS в
   runbook; AV external owner D5/close 08; flag default false.
 - P3: storageKey schema; read content-type/size; preview https/localhost
-  dev; S3_ENDPOINT https-only; TTL 300; upload only paid/shipped
-  (new/payment_pending/delivered/canceled/failed 409); oversized → 400
-  + delete; checksum `WHEN_REQUIRED`; vitest sequence non-concurrent.
+  dev; S3_ENDPOINT https-only; upload TTL 600/read TTL 300; upload only
+  paid/shipped (blocked statuses 409); oversized → 400 + delete; checksum
+  `WHEN_REQUIRED`; vitest sequence non-concurrent; read 200 assertion.
 - P3-1: `MANUAL_EVIDENCE_FILES_ENABLED=true` требует полный
   `S3_EVIDENCE_BUCKET`/S3 и bucket ≠ `S3_BUCKET`; fallback убран,
   env-тест.
 - P3-3: runbook IAM `s3:DeleteObject`; delete error → объект остаётся,
-  лог/alert/orphan cleanup, не accepted. HeadObject = `s3:GetObject`.
+  лог `{code:"evidence_delete_failed", order_id}` через app logger,
+  orphan cleanup; HeadObject = `s3:GetObject`.
 - Buyer deliver `[]`/`0`/`false` → 400; `isEmptyBody` + array guard.
 - RED-harness: no-store wrapper снят на B1 base; authz guard — P1-2.
-- Size 1195; PR #122.
+- Size 1198; PR #122.
 
 ## Осталось
 
@@ -100,7 +101,7 @@
 | `openspec validate 08 --strict` | 0 | valid |
 | `pnpm check:i18n` | 0 | baseline 0 |
 | `git diff --check main...HEAD` | 0 | clean |
-| size additions | — | 1195 (all files in size.txt) |
+| size additions | — | 1198 (all files in size.txt) |
 
 ## Открытые треды
 

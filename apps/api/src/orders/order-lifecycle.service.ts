@@ -47,6 +47,7 @@ type FailureContext = {
   fromStatus?: OrderStatus;
   toStatus?: OrderStatus;
   actorRole?: OrderActorRole;
+  deleteFailed?: boolean;
 };
 export type LifecycleFailure = { ok: false; code: OrderLifecycleErrorCode } & FailureContext;
 export type OrderLifecycleResult = { ok: true; order: OrderSummary } | LifecycleFailure;
@@ -199,8 +200,11 @@ async function resolveEvidence(
     object.sizeBytes <= 0 ||
     object.sizeBytes > MANUAL_EVIDENCE_FILE_MAX_BYTES
   ) {
-    await storage.delete(input.evidenceRef).catch(() => undefined);
-    return fail("manual_evidence_invalid");
+    let failed = false;
+    await storage.delete(input.evidenceRef).catch(() => {
+      failed = true;
+    });
+    return fail("manual_evidence_invalid", failed ? { deleteFailed: true } : {});
   }
   if (!canReadManualEvidence(type, filesEnabled, object.scanStatus)) {
     return fail("manual_evidence_files_disabled");

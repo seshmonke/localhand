@@ -12,7 +12,7 @@
   `markManualDelivered`, deferred binary cookie/max-50.
 - Commit: см. handoff (SHA возвращён); PR **#122**, push — оркестратор.
 - Evidence: [evidence/](evidence/).
-- Size additions: **1195** code+tests (лимит; все файлы в `evidence/size.txt`).
+- Size additions: **1198** code+tests (лимит; все файлы в `evidence/size.txt`).
 - Tests: targeted 20/20, API 442/442, verify 0.
 - B6: payments late/replay/new-key подтверждены `payments-b6.txt`.
 - Residual: AV scanner пишет `scan-status` metadata; legal source OPEN;
@@ -32,7 +32,7 @@
   configurable; S3 boundary в threat model; `.env.example` policy note.
 - Security P2-1: oversized object удаляется и 400 `manual_evidence_invalid`,
   не orphan; presigned URL подписывает ContentLength; storage unit-test
-  (TTL 600/300, forcePathStyle path).
+  (upload TTL 600, read TTL 300, forcePathStyle path).
 - Security P2-2: `S3_EVIDENCE_BUCKET` + private/public-access-block и
   CORS в runbook; AV external owner D5/close 08; flag default false;
   live smoke — owner residual, не выдан за доказанный.
@@ -44,11 +44,13 @@
   S3_EVIDENCE_BUCKET/S3 и bucket ≠ S3_BUCKET; fallback на media bucket
   убран, env-тест.
 - Security P3-3: runbook IAM `s3:DeleteObject`; delete error → объект
-  остаётся, лог/alert/orphan cleanup, не accepted. HeadObject
-  авторизуется `s3:GetObject`.
+  остаётся, лог `{code:"evidence_delete_failed", order_id}` через
+  app logger (route/service line), orphan cleanup; HeadObject =
+  `s3:GetObject`.
 - Buyer deliver body regression: `[]`/`0`/`false` → 400 `invalid_request`;
-  `isEmptyBody` + array guard.
-- size 1195; report PR #122.
+  `isEmptyBody` + array guard. Read 200 assertion восстановлен.
+- Max 50 evidence DTO assertion уже в A1/shared contract; отдельно не дублируется.
+- size 1198; report PR #122.
 
 ## AC и evidence
 
@@ -74,7 +76,7 @@
   `red-b2-storage.txt`.
 - B6 нельзя RED на B1 base: A2-код уже в main; это verification, не
   test-after — `evidence/payments-b6.txt`.
-- GREEN: targeted 20/20, API 442/442 — `evidence/green-b2.txt`.
+- GREEN: `vitest run src/env.test.ts src/orders/manual-evidence.storage.test.ts src/orders/order-lifecycle.route.db.test.ts` — 67/67 (lifecycle 20/20); API 442/442 — `evidence/green-b2.txt`.
 - B1 tests: не удалены/не ослаблены; добавлены B2/authz/negative и
   deferred.
 
@@ -106,7 +108,7 @@
 - `docs/quality/threat-model.md`: API↔S3 boundary, private prefix,
   ContentLength, clean-only GET; `.env.example`: private bucket policy,
   `S3_FORCE_PATH_STYLE` (default virtual-hosted).
-- Stale claims: исправлены — PR #122, size 1195, tests 20/442.
+- Stale claims: исправлены — PR #122, size 1198, tests 20/442.
 - Legal source/review terms/ack — OPEN (owner/legal), не блокирует код.
 - AV scanner contract: API читает `scan-status` metadata; сам scanner —
   внешний контур, не заявлен сделанным.

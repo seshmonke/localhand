@@ -1,16 +1,16 @@
 code+tests additions vs main:
-1195
+1198
 all files:
 2	0	apps/api/package.json
 18	2	apps/api/src/app.ts
 41	0	apps/api/src/delivery/shipment.service.ts
-15	5	apps/api/src/env.test.ts
+13	5	apps/api/src/env.test.ts
 64	0	apps/api/src/env.ts
-19	0	apps/api/src/orders/manual-evidence.storage.test.ts
+20	0	apps/api/src/orders/manual-evidence.storage.test.ts
 95	0	apps/api/src/orders/manual-evidence.storage.ts
-340	57	apps/api/src/orders/order-lifecycle.route.db.test.ts
-140	28	apps/api/src/orders/order-lifecycle.route.ts
-379	39	apps/api/src/orders/order-lifecycle.service.ts
+337	57	apps/api/src/orders/order-lifecycle.route.db.test.ts
+143	28	apps/api/src/orders/order-lifecycle.route.ts
+383	39	apps/api/src/orders/order-lifecycle.service.ts
 1	0	apps/api/vitest.config.ts
 39	0	packages/shared/src/contracts/order.test.ts
 42	1	packages/shared/src/contracts/order.ts

@@ -118,6 +118,9 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
     });
   const sellerLifecycleLimit = rateLimit("seller-lifecycle", 30);
   const reject = (request: FastifyRequest, reply: FastifyReply, failure: LifecycleFailure) => {
+    if (failure.deleteFailed) {
+      request.log.warn({ code: "evidence_delete_failed", order_id: failure.orderId }, "delete");
+    }
     request.log.warn(
       {
         order_id: failure.orderId,

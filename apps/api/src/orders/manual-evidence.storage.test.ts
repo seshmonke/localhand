@@ -15,5 +15,6 @@ it("signs upload ContentLength and short TTLs", async () => {
     decodeURIComponent(new URL(upload.url).searchParams.get("X-Amz-SignedHeaders") ?? ""),
   ).toContain("content-length");
   const read = await storage!.createReadUrl("manual-evidence/1/file");
+  expect(new URL(upload.url).searchParams.get("X-Amz-Expires")).toBe("600");
   expect(new URL(read).searchParams.get("X-Amz-Expires")).toBe("300");
 });
