@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T18:55:00Z",
+  "updated_at": "2026-11-30T20:00:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -303,8 +303,8 @@
       "status": "in_progress",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": 123,
-      "note": "A1 #116/A2 #119/B1 #121/B2 #122/C-A #123 merged; C-B1 in progress"
+      "pr": 122,
+      "note": "A1 #116/A2 #119/B1 #121/B2 #122 merged; C UI in progress"
     },
     {
       "id": "S5-2",
@@ -406,13 +406,22 @@
       "note": "read path merged"
     },
     {
+      "id": "S5-RESEARCH-entities",
+      "title": "Entity lifecycles research/council",
+      "status": "review",
+      "owner": "SM",
+      "change": "no spec change",
+      "pr": 125,
+      "note": "research ready; council post-Sprint 5"
+    },
+    {
       "id": "S5-c-b1",
       "title": "Buyer lifecycle actions",
       "status": "review",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": null,
-      "note": "confirm/ack/evidence; copy review"
+      "pr": 124,
+      "note": "flags off; P1 fixed; re-review"
     }
   ]
 }
