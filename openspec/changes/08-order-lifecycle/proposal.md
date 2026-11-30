@@ -13,15 +13,19 @@ Tier: **T2** — критические переходы заказов, authz, 
 ## What Changes
 
 - Статусы заказа: `paid → shipped → delivered`; `shipped` ставит только
-  продавец магазина при подтверждённом handoff: CDEK
-  `in_transit`/`delivered` или manual `trackNumber`+evidence. Покупатель
+  продавец магазина: CDEK `in_transit`/`delivered` или manual
+  `{trackNumber}`, совпадающий с `order_deliveries.track_number`.
+  Evidence/ack — только на deliver; deliver без них 409. Покупатель
   подтверждает `delivered` только после CDEK `DELIVERED`; manual —
-  seller-managed, завершает продавец после shipped+evidence. `delivered`
+  seller-managed, завершает продавец после evidence/ack. `delivered`
   терминален для lifecycle 08; cancel/refund — отдельный change (не в
   #112); обратные и пропущенные переходы запрещены.
 - Manual delivery: продавец — сторона/организатор, платформа не
   перевозчик/не сторона, деньги напрямую; seller terms не ниже закона,
   buyer/seller acknowledgments, dispute; без blanket disclaimer.
+- Files gate `MANUAL_EVIDENCE_FILES_ENABLED=false`: receipt/photo не
+  обещаются в UI/оферте; track/handover работают; при включении
+  AV/quarantine.
 - API: `POST /seller/orders/:id/ship` `{trackNumber}`,
   `POST /orders/:id/deliver`, `POST /seller/orders/:id/deliver`
   (evidence/ack), `POST /orders/:id/acknowledge`,
@@ -43,8 +47,8 @@ Tier: **T2** — критические переходы заказов, authz, 
   но не завершает заказ автоматически.
 
 Отмена, возврат и refund в этот change не входят: владелец 30.11.2026
-решил вынести full cancel/refund в отдельный change
-отдельный change (не в #112); 08 остаётся lifecycle до `delivered`.
+решил вынести full cancel/refund в отдельный change (не в #112); 08
+остаётся lifecycle до `delivered`.
 
 ## Capabilities
 

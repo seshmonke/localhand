@@ -36,7 +36,7 @@
 | Файл | Изменение |
 |---|---|
 | `openspec/changes/08-order-lifecycle/proposal.md` | buyer confirm CDEK-only, manual seller, cancel/refund — отдельная ветка |
-| `openspec/changes/08-order-lifecycle/design.md` | guards, `buyer_confirm_unavailable`, PG18 `::text`, event abort, rollback events, a11y, self-attestation risk, payments delta |
+| `openspec/changes/08-order-lifecycle/design.md` | guards, `buyer_confirm_unavailable`, PG18 `::text`, event abort, rollback events, a11y, manual evidence/ack/storage, payments delta |
 | `.../specs/order-lifecycle/spec.md` | buyer confirm после `DELIVERED`; manual evidence/ack; seller_reported; paid auto-deliver 409; CDEK DELIVERED не завершает заказ |
 | `.../specs/payments/spec.md` | **MODIFIED** «Создание платежа» + «Переходы статуса заказа при оплате»: `paid|shipped|delivered` 409, payment-terminal `paid`, late webhook |
 | `.../specs/delivery/spec.md` | manual `seller_reported`/evidence/delivered |
@@ -62,6 +62,7 @@
 | P3 | paid auto-deliver edge | deliver только из `shipped`; `paid` auto-deliver → 409 `order_not_shipped`; D3/B4b |
 | P3 | rollback/evidence orphan | A7: export/delete evidence/ack/S3; orphan test; retention/legal OPEN |
 | P3 | seller ack timing | только deliver body, version/hash; stale → 409; A3/B3a |
+| P3 | files gate/UI | `MANUAL_EVIDENCE_FILES_ENABLED=false`; receipt/photo не обещаются; track/handover; AV при true |
 | P3 | UI 429/rate endpoints | 429 не меняет state; rate limit ship/deliver/upload 30, buyer ack 10, evidence/history 60; 401 vs 429 test |
 | split | one capability one active change | 11 удалён из #112; отдельная ветка; PR 11 после merge 08 |
 | ADR | 0007 занят AI | 08 — ADR 0008 (tasks D6) |

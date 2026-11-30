@@ -23,6 +23,25 @@
   заполняет `shippedAt` и сохраняет событие `paid → shipped` с ролью
   `seller`
 
+#### Scenario: Manual body совпадает
+
+- **WHEN** seller отправляет `{trackNumber}`, совпадающий с
+  `order_deliveries.track_number` manual delivery
+- **THEN** 200, delivery `seller_reported`, delivery/track не меняются,
+  order `shipped`; UI «Продавец сообщил об отправке»
+
+#### Scenario: Manual track mismatch
+
+- **WHEN** body `trackNumber` не совпадает с manual
+  `order_deliveries.track_number`
+- **THEN** 400 `track_mismatch`, order/delivery не меняются
+
+#### Scenario: CDEK ship body
+
+- **WHEN** CDEK ship вызывается с body `{trackNumber}`
+- **THEN** 400 `invalid_request`; CDEK ship только без body при
+  `in_transit`/`delivered`
+
 #### Scenario: CDEK created — не handoff
 
 - **WHEN** продавец отправляет `paid` заказ, а CDEK delivery только
@@ -171,13 +190,14 @@ disclaimer запрещён.
 #### Scenario: Buyer acknowledgment
 
 - **WHEN** покупатель выбирает manual-доставку
-- **THEN** отдельные непредзаполненные чекбоксы: продавец — сторона и
-  организатор; условия продавца прочитаны; согласие на передачу имени/
-  телефона/адреса продавцу; версия/hash/timestamp сохранены
+- **THEN** 3 обязательных непредзаполненных чекбокса: продавец — сторона/
+  организатор (`platform_role`), условия (`seller_terms`), согласие на
+  передачу имени/телефона/адреса (`pii_transfer`); `return_policy` —
+  optional, не гейт; версия/hash/timestamp сохранены
 
 #### Scenario: Seller acknowledgment
 
-- **WHEN** продавец включает manual-доставку
+- **WHEN** продавец отправляет deliver body manual-заказа
 - **THEN** подтверждает достоверность данных, срок отправки, памятку о
   возврате, использование ПДн только для заказа и соблюдение ЗоЗПП
 
@@ -245,10 +265,10 @@ acknowledgments для manual delivered; без evidence статус
 #### Scenario: Buyer acknowledgment
 
 - **WHEN** buyer вызывает `POST /orders/:id/acknowledge` со scope
-  (`platform_role|seller_terms|pii_transfer|return_policy`),
-  version/hash
+  (`platform_role|seller_terms|pii_transfer` обязательны,
+  `return_policy` optional), version/hash
 - **THEN** сохраняется `order_terms_acknowledgments` без PII; повтор
-  идемпотентен
+  идемпотентен; deliver требует 3 обязательных
 
 #### Scenario: Upload/read evidence
 
@@ -288,9 +308,10 @@ acknowledgments для manual delivered; без evidence статус
 
 #### Scenario: Seller ack timing
 
-- **WHEN** seller включает manual delivery или отправляет deliver
+- **WHEN** seller отправляет deliver body manual-заказа
 - **THEN** ack/terms version/hash обязательны; смена версии требует
-  re-ack; stale/чужой ack → 409 `acknowledgment_required`
+  re-ack; stale/чужой ack → 409 `acknowledgment_required`; отдельного
+  enable-ack нет
 
 #### Scenario: Legal source
 

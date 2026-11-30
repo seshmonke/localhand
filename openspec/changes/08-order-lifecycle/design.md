@@ -61,6 +61,10 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
   `delivered→refund_pending` для возврата, не откатывая fact доставки.
 - Пропуск шага запрещён: `paid → delivered`,
   `new/payment_pending → shipped` отклоняются.
+- Auto-deliver отсутствует: `paid`/старый заказ не может стать
+  `delivered` по таймеру/webhook; только seller после `shipped`+evidence
+  (или CDEK buyer/seller confirm). `paid` deliver → 409
+  `order_not_shipped`.
 - Клиент не передаёт статус: переход задаётся действием и проверяется
   сервером под order-lock.
 - Статус доставки — доказательство, а не команда заказу. CDEK
@@ -106,6 +110,14 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | `GET`  | `/seller/orders/:id/events`                     | seller своего магазина | —                                                                                   | `200 {events}`                         | 401/404             |
 
 - Ship/buyer deliver — пустое тело; seller deliver/ack/upload — strict
+- Ship body `{trackNumber}` — только manual и только если есть
+  `order_deliveries.provider=manual` + `track_number`; body обязан
+  совпадать, иначе 400 `track_mismatch`; body не authoritative, delivery/
+  track не меняются. Нет delivery/track → 409 `shipment_required`.
+  CDEK: body не принимается (400 `invalid_request`); ship только при
+  `in_transit`/`delivered`, `created` → 409 `delivery_not_in_transit`.
+  Legacy paid без delivery: manual PATCH создаёт delivery/track, затем
+  ship.
   DTO. Неизвестные поля, включая `status`, отклоняются
   `400 invalid_request`. Это исключает client-controlled статус.
 - Ответ действия — полный `OrderSummary` с `shippedAt`/`deliveredAt` и
@@ -120,6 +132,9 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 - Receipt/photo: `storageKey` только из upload-url с prefix
   `manual-evidence/{orderId}/`; сервер проверяет object exists/size/
   content-type; GET — signed URL TTL 5 мин; public URL нет.
+- UI/оферта при false: показывать только track/handover_code; receipt/
+  photo не обещать и не показывать upload; при true — upload с AV-
+  quarantine статусом.
 - Files gate: `MANUAL_EVIDENCE_FILES_ENABLED=false` default; при false
   receipt/photo upload-url → 409 `manual_evidence_files_disabled`;
   track/handover_code работают. При true — AV/карантин: объект в
@@ -170,7 +185,8 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | `invalid_order_transition`       | 409  | обратный/недопустимый переход, гонка после lock                       |
 | `not_found`                      | 404  | чужой/неизвестный заказ или история                                   |
 | `unauthorized`                   | 401  | нет/истекла сессия                                                    |
-| `invalid_request`                | 400  | невалидный id, непустое/неизвестное тело                              |
+| `invalid_request`                | 400  | невалидный id, непустое/неизвестное тело, body на CDEK ship           |
+| `track_mismatch`                 | 400  | ship body track не совпадает с `order_deliveries.track_number`        |
 | `rate_limited`                   | 429  | превышен лимит                                                        |
 
 Повтор целевого действия — не ошибка: `ship` при `shipped` и `deliver`
@@ -385,9 +401,12 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 - Manual UI: «Доставка продавцом», не «manual»; продавец — сторона/
   организатор, Local Hand — не перевозчик/не сторона; деньги напрямую
   продавцу. Safe wording, без blanket disclaimer и «под контролем».
-- Buyer acknowledgment (manual): отдельные непредзаполненные чекбоксы
-  (seller — сторона; условия; ПДн продавцу), версия/hash/timestamp.
-  Seller acknowledgment: данные, срок, памятка, ПДн, ЗоЗПП.
+- Buyer acknowledgment (manual): 3 обязательных непредзаполненных
+  чекбокса (`platform_role`, `seller_terms`, `pii_transfer`), версия/
+  hash/timestamp. `return_policy` — optional, не гейт manual delivered;
+  UI показывает 3 обязательных, API принимает 4-й scope отдельно.
+  Seller acknowledgment: данные, срок, памятка, ПДн, ЗоЗПП — только в
+  deliver body.
 - Seller terms: не ниже 7 дней/3 месяца/10 дней; брак — seller; можно
   лучше, нельзя хуже; «возврат по решению продавца» запрещён.
 - Seller ack timing: **только в deliver body** (`sellerAcknowledged`,

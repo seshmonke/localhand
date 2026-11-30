@@ -50,7 +50,8 @@
 - Event insert `RETURNING`; rollback export+delete events; reset→
   re-ship test.
 - A11y: `aria-disabled`+`aria-describedby`, `<ol>/<time>`, 320/1440;
-  429 hint/refetch; paid auto-deliver 409.
+  429 hint/refetch; paid auto-deliver 409; files gate false — UI/оферта
+  не обещают receipt/photo; L10 rate limits all actions.
 
 ## Проверки
 

@@ -88,16 +88,16 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [ ] B1 RED: API/DB-тесты падают на ship/deliver/events, authz,
       replay, 409/429/no-store.
 - [ ] B2 `POST /seller/orders/:id/ship` body `{trackNumber}`: scoped
-      authz → advisory lock `order:{id}` (тот же, что payments) →
-      `FOR UPDATE` → guard `paid`+handoff (CDEK `in_transit`/`delivered`
-      или manual track; `created` → 409 `delivery_not_in_transit`;
-      evidence/ack в body → 400) → conditional update → событие;
-      replay 200.
-- [ ] B2a Manual ship: order-lock → `FOR UPDATE` order/delivery →
-      `{trackNumber}` 200 (`seller_reported`); delivery
-      `manual→seller_reported` + `delivery_events` + order ship/event в
-      одной транзакции; delivery service owner, CDEK не вызывается;
-      evidence на ship не принимается.
+      authz → advisory lock `order:{id}` → `FOR UPDATE` → manual:
+      existing `provider=manual`+`track_number`, body match/409 no
+      delivery/400 `track_mismatch`; CDEK: body → 400, `in_transit`/
+      `delivered` only, `created` → 409; legacy manual PATCH first;
+      conditional update/event; replay 200.
+- [ ] B2a Manual ship transaction: order-lock → `FOR UPDATE` order/
+      delivery → matching `{trackNumber}` 200 (`seller_reported`);
+      delivery `manual→seller_reported` + `delivery_events` + order
+      ship/event в одной транзакции; delivery service owner; CDEK не
+      вызывается; body не authoritative, track не меняется.
 - [ ] B3 `POST /orders/:id/deliver` (buyer) и
       `POST /seller/orders/:id/deliver` (seller): buyer — только
       delivery с трекингом `delivered`, иначе `delivery_not_delivered`/
@@ -111,8 +111,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [ ] B4 `GET /orders/:id/events` и `GET /seller/orders/:id/events`:
       scoped authz, ascending, max 50, только
       `fromStatus/toStatus/actorRole/occurredAt`.
-- [ ] B4a `POST /orders/:id/acknowledge` buyer;
-      `POST /seller/orders/:id/manual-evidence/upload-url`;
+- [ ] B4a `POST /orders/:id/acknowledge` buyer: 3 required scopes
+      (`platform_role|seller_terms|pii_transfer`), `return_policy`
+      optional; `POST /seller/orders/:id/manual-evidence/upload-url`;
       `GET .../manual-evidence` buyer/own seller; private S3 signed URL
       TTL, 404 foreign, no storage_key/hash/actor in DTO; retention/PII
       tests.
@@ -156,7 +157,8 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [ ] C5 `/orders`, `/admin/orders` и payment/delivery cards: статусы
       shipped/delivered, fallback «Оплачен» для paid-or-later, кнопка
       оплаты только `new`; delivery card видна для
-      paid/shipped/delivered; `seller_reported`/429 hint+refetch.
+      paid/shipped/delivered; `seller_reported`/429 hint+refetch;
+      files gate false — UI/оферта не обещают receipt/photo.
 - [ ] C6 A11y/typography: keyboard, focus, labels, contrast,
       `aria-disabled`/`aria-describedby` у недоступных действий, `<ol>`/
       `<time>` в истории, axe 320/1440 light/dark; display-
@@ -180,9 +182,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
       evidence/ack; seller_reported без evidence; seller deliver после
       CDEK delivered; legacy paid + manual track; paid auto-deliver 409;
       replay/409; authz 404; evidence storage/access;
-      `manual→seller_reported→delivered`/delivery_events; no CDEK;
-      payment webhook no
-      delivery; abuse manual-трека.
+      `manual→seller_reported→delivered`/delivery_events; manual
+      match/no delivery 409/mismatch 400; CDEK body 400; legacy PATCH;
+      no CDEK; payment webhook no delivery; abuse manual-трека.
 - [ ] D4 Browser e2e: seller ship, buyer confirm только после CDEK
       delivered, manual seller confirm с evidence/ack, seller_reported,
       history semantics, 409/429 refetch, 404/401, disabled actions a11y,
