@@ -692,9 +692,10 @@ describe("AdminOrderPage", () => {
     renderApp(["/admin/orders/42"]);
 
     const section = await screen.findByRole("region", { name: "Подтверждение доставки" });
-    await browser.type(within(section).getByLabelText("Номер трека"), "RA123456789RU");
-    await browser.click(within(section).getByLabelText(/Подтверждаю достоверность/));
+    await browser.click(within(section).getByLabelText(/Данные о доставке верны/));
     await browser.click(within(section).getByRole("button", { name: "Подтвердить доставку" }));
+
+    expect(await screen.findByText("Доставка подтверждена.")).toBeInTheDocument();
 
     const header = screen.getByRole("heading", { level: 1, name: "Заказ №42" }).closest("header");
     expect(header).not.toBeNull();

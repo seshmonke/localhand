@@ -13,9 +13,9 @@
 `seller_reported` + evidence + seller ack; CDEK — только delivery
 `delivered`. Ship C-B2a не менялся. C-B2b/D4 browser e2e — отдельно.
 
-- Web **349/349**; `pnpm verify` 0; i18n baseline 0 (746 keys);
-  size **772** additions (≤1200); axe off/on pass.
-- Copy keys — `copy_pending`, legal OPEN; terms draft.
+- Web **349/349**; `pnpm verify` 0; i18n baseline 0 (747 keys);
+  size **811** additions / 2 deletions (≤1200); axe off/on pass.
+- Copy keys — `copy_pending`, legal OPEN; `SELLER_ACK_VERSION/HASH` draft, handover PBI.
 - API/spec/11 не тронуты.
 
 ## Flags
@@ -29,15 +29,15 @@
 
 ## Что сделано
 
-- Manual deliver: evidence fieldset (`track`/`handover_code`; receipt/
-  photo при files flag), ref/file, seller ack; submit disabled без
-  evidence/ack; Web Crypto sha256; file upload-url → PUT → storageKey;
+- Manual deliver: evidence fieldset (`track`; receipt/photo при files
+  flag), track prefilled/read-only, file, seller ack; submit disabled
+  без evidence/ack; Web Crypto sha256; file upload-url → PUT → storageKey;
   `POST /seller/orders/:id/deliver`; 409/429 refetch; read-only после
   delivered.
 - CDEK deliver: кнопка только при delivery `delivered`, иначе
   disabled + hint.
-- `SELLER_TERMS_VERSION/HASH` из draft `lib/terms.ts`; ack
-  `sellerAcknowledged:true`, legal OPEN.
+- `SELLER_ACK_VERSION/HASH` из текста ack (`lib/terms.ts`), не buyer
+  hash; `sellerAcknowledged:true`, legal OPEN.
 - a11y: fieldset/legend, labels/hints, focus, disabled, aria-live;
   axe admin shipped 320/1440 light/dark off/on (+ files).
 
@@ -45,14 +45,14 @@
 
 1. Flag off: на `/admin/orders/:id` shipped нет deliver/evidence/ack UI;
    ship C-B2a на месте.
-2. Flag on manual: без evidence/ack submit disabled; track/handover
-   sha256 64 hex; file — upload-url → PUT → storageKey; files off —
-   receipt/photo отсутствуют.
+2. Flag on manual: track prefilled/read-only, без evidence/ack submit
+   disabled; sha256 64 hex; file — upload-url → PUT → storageKey; files
+   off — receipt/photo отсутствуют; handover скрыт.
 3. CDEK: deliver доступен только при delivery `delivered`; иначе hint;
    409/429 показывают сообщение и перезапрашивают order/events/delivery.
 4. После delivered: actions исчезают, badge «Доставлен».
-5. Copy: `evidence/copy-draft.txt` — `copy_pending`, legal OPEN; terms
-   draft не выдан за оферту.
+5. Copy: `evidence/copy-draft.txt` — `copy_pending`, legal OPEN;
+   `SELLER_ACK_VERSION/HASH` draft не выдан за оферту; handover PBI.
 6. Size 772 ≤1200.
 
 ## Команды
@@ -78,11 +78,11 @@ DATABASE_URL_TEST=... pnpm verify
 |---|---|---|
 | web tests | 0 | 349/349 |
 | RED против pre-fix src | 1 | suite не загружается + page deliver fail |
-| i18n | 0 | baseline 0, 746 keys |
+| i18n | 0 | baseline 0, 747 keys |
 | axe lifecycle, flags off | 0 | 1 passed |
 | axe lifecycle, flags on | 0 | 1 passed |
 | `pnpm verify` | 0 | web 349, api 442, shared 171, openspec 11; 1257 tracked |
-| size additions | — | 772 / 0 deletions |
+| size additions | — | 811 / 2 deletions |
 
 ## Следующее
 

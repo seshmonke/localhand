@@ -6,6 +6,9 @@
 export const BUYER_TERMS_VERSION = "2026-11-30-draft";
 export const BUYER_TERMS_HASH = "020817b9e5c196fdcb36965af0577b9a5c8e9fb0d3e8e6182179240e485c7bd8";
 
-/** Seller acknowledgment uses the same draft version/hash; legal OPEN. */
-export const SELLER_TERMS_VERSION = BUYER_TERMS_VERSION;
-export const SELLER_TERMS_HASH = BUYER_TERMS_HASH;
+/**
+ * SELLER acknowledgment draft: version/hash derived from the ack text, not
+ * from buyer terms. Legal OPEN; lawyer must replace before launch.
+ */
+export const SELLER_ACK_VERSION = "2026-12-01-draft";
+export const SELLER_ACK_HASH = "9c194d2af831eb6152926005b67e3d4241ee925048b15dd1ce12593fdd3fd042";

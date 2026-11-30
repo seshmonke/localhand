@@ -1,3 +1,4 @@
-REPEAT: "доставки" — 6 раз в одном тексте
+REPEAT: "заказ" — 5 раз в одном тексте
+REPEAT: "доставке" — 5 раз в одном тексте
 
-false positive: "доставки" — domain word in separate deliver strings, not one paragraph
+false positive: "заказ/доставке/доставки" — domain words in separate deliver strings, not one paragraph

@@ -13,20 +13,40 @@ C-B2b seller deliver реализован: manual deliver после `seller_rep
 с evidence и seller ack; CDEK deliver только после delivery `delivered`;
 всё за `VITE_SELLER_DELIVER_ACTIONS_ENABLED=false`. Ship C-B2a не менялся.
 Files-gate `VITE_MANUAL_EVIDENCE_FILES_ENABLED=false` скрывает receipt/
-photo; track/handover работают всегда.
+photo; track работает всегда; handover скрыт до генератора (PBI).
 
-- Size additions: **772** code+tests (≤1200), deletions 0.
+- Size additions: **811** code+tests (≤1200), deletions 2.
 - Tests: web **349/349**; api 442; shared 171; i18n 4; openspec 11.
-- `pnpm verify` — 0; i18n baseline 0 (746 keys); axe off/on — pass.
+- `pnpm verify` — 0; i18n baseline 0 (747 keys); axe off/on — pass.
 - Copy keys — `copy_pending`, legal OPEN; terms draft.
+
+## Review fixes (Copywriter 7 P1 + 10 P2)
+
+- P1: `termsNote` → «Подтверждение продавца» (legal-статус только в
+  комментарии/draft); ack переписан без «памятки/срока/соблюдения»;
+  отдельные `title.cdek`/`description.cdek`/`description.manual`;
+  `ackRequired` seller + `buyerAckRequired` при своём чекбоксе и 409;
+  handover скрыт из UI (PBI); отдельные `SELLER_ACK_VERSION/HASH`.
+- P2: СДЭК в error/hint; `cdekWaiting`, `refHint`, fileHint (фото посылки/
+  квитанции), fileSize/invalid с действием; трек prefilled/read-only;
+  hint — первое незаполненное; `aria-required` на ack; success notice
+  вынесен в `AdminOrderPage`; pending «Сохраняем…».
+- P3: NBSP в «10 МБ» и «о защите»; `.env.example` — 4 флага и
+  зависимость seller deliver → buyer ack; filesDisabled «Используйте
+  трек.».
+- Зависимость: `VITE_SELLER_DELIVER_ACTIONS_ENABLED` требует
+  `VITE_MANUAL_DELIVERY_ACK_ENABLED` (buyer ack); оба default `false`,
+  не включались.
+- PBI: `handover_code` в UI скрыт — нет генератора/поля; отдельный PBI
+  на генератор и evidence UI.
 
 ## AC
 
 | AC | Результат | Evidence |
 |---|---|---|
 | C1 RED: seller-тесты падают на deliver action, evidence, ack, flags off/on, 409/429 | pass: pre-fix `src` не содержит `AdminDeliverCard`, suite не загружается; page deliver test падает | `evidence/red-web.txt` |
-| Manual deliver: только `seller_reported` + evidence (track/handover; receipt/photo при files flag); sellerAcknowledged + termsVersion/hash; POST deliver; replay/409/429; read-only после delivered | pass | `evidence/green-web.txt` |
-| Evidence upload: track/handover ref+sha256 (Web Crypto); file upload-url → PUT → storageKey+sha256; files off — receipt/photo скрыты; 409/400 | pass | `evidence/green-web.txt` |
+| Manual deliver: только `seller_reported` + evidence (track; receipt/photo при files flag); sellerAcknowledged + SELLER_ACK_VERSION/HASH; POST deliver; replay/409/429; read-only после delivered | pass | `evidence/green-web.txt` |
+| Evidence upload: track ref (prefilled/read-only) + sha256 (Web Crypto); file upload-url → PUT → storageKey+sha256; files off — receipt/photo скрыты; 409/400 | pass | `evidence/green-web.txt` |
 | CDEK deliver: только delivery `delivered`; иначе disabled/hint; 409/429 | pass | `evidence/green-web.txt` |
 | Flag `VITE_SELLER_DELIVER_ACTIONS_ENABLED=false` скрывает все deliver/evidence/ack actions; ship не тронут; tests off/on | pass | `evidence/green-web.txt`, `apps/web/.env.example` |
 | C6 a11y: labels/fieldset/focus/disabled/aria-live; axe 320/1440 light/dark off/on | pass | `evidence/axe-lifecycle-off.txt`, `evidence/axe-lifecycle-on.txt` |
@@ -46,10 +66,11 @@ photo; track/handover работают всегда.
 
 - `AdminDeliverCard.tsx` — deliver-блок только для `shipped` и только
   при `VITE_SELLER_DELIVER_ACTIONS_ENABLED=true`:
-  - manual: evidence fieldset (`track`/`handover_code`; receipt/photo при
-    files flag), ref/file, seller ack; submit disabled без evidence/ack;
-  - track/handover sha256 — Web Crypto; file: upload-url → PUT →
-    storageKey + sha256; ошибки файла без потери формы;
+  - manual: evidence fieldset (`track`; receipt/photo при files flag),
+    track prefilled/read-only, file, seller ack; submit disabled без
+    evidence/ack;
+  - track sha256 — Web Crypto; file: upload-url → PUT → storageKey +
+    sha256; ошибки файла без потери формы;
   - CDEK: кнопка только при delivery `delivered`, иначе hint;
   - 409/429 invalidate order/events/delivery; 401/404; success.
 - `AdminOrderPage.tsx` — `AdminDeliverCard` для shipped; ship C-B2a
@@ -58,8 +79,9 @@ photo; track/handover работают всегда.
   `uploadManualEvidenceFile`, `SellerDeliverBody`.
 - `lib/features.ts` — `isSellerDeliverActionsEnabled`,
   `isManualEvidenceFilesEnabled`.
-- `lib/terms.ts` — `SELLER_TERMS_VERSION/HASH` из draft; legal OPEN.
-- `packages/i18n` — 30 ключей `admin.deliver.*` в `copy_pending`.
+- `lib/terms.ts` — `SELLER_ACK_VERSION/HASH` из текста ack; legal OPEN.
+- `packages/i18n` — ключи `admin.deliver.*`; handover-ключи убраны;
+  `copy_pending`.
 - `apps/web/e2e/a11y.spec.ts` — admin shipped scan проверяет deliver UI
   off/on и files UI.
 
@@ -70,15 +92,16 @@ photo; track/handover работают всегда.
 | `VITE_SELLER_DELIVER_ACTIONS_ENABLED` | `false` | весь deliver/evidence/ack блок |
 | `VITE_MANUAL_EVIDENCE_FILES_ENABLED` | `false` | receipt/photo: типы, file input, upload |
 
-- `apps/web/.env.example` обновлён.
+- `apps/web/.env.example` обновлён: 4 флага + зависимость seller deliver
+  → buyer ack; handover не обещается.
 - Ship C-B2a (`VITE_*` ship) не менялся.
 
 ## Copy и legal
 
 - Draft: `evidence/copy-draft.txt`, `copy_pending`; Copywriter review
   later, legal OPEN.
-- `termsVersion/termsHash` — draft, не опубликованная оферта; seller ack
-  не выдаётся за финальные условия.
+- `SELLER_ACK_VERSION/HASH` — draft от текста ack, не buyer hash и не
+  опубликованная оферта; seller ack не выдаётся за финальные условия.
 - `slop-check`: OK; `motif-check`: «доставки» — false positive
   (доменное слово в отдельных строках), `evidence/motif.txt`.
 - `Text: .scrum/sprints/5/tasks/S5-c-b2b/evidence/copy-draft.txt`.
@@ -99,7 +122,7 @@ photo; track/handover работают всегда.
 | Команда | Exit | Результат |
 |---|---|---|
 | `pnpm --filter @localhand/web test` | 0 | 349/349, 39 files |
-| `pnpm check:i18n` | 0 | baseline 0, 746 keys |
+| `pnpm check:i18n` | 0 | baseline 0, 747 keys |
 | `playwright test -g "lifecycle"` (flags off) | 0 | 1 passed |
 | `playwright test -g "lifecycle"` (flags on) | 0 | 1 passed |
 | `pnpm verify` (`DATABASE_URL_TEST`) | 0 | web 349, api 442, shared 171, openspec 11 |
@@ -108,9 +131,11 @@ photo; track/handover работают всегда.
 
 ## Риски и границы
 
-- Deliver actions hidden by default до research/council и lawyer.
+- Deliver actions hidden by default до research/council и lawyer; зависимость от buyer ack flag зафиксирована, флаги не включались.
 - Receipt/photo upload только при files flag; server-side files gate и
   AV — API B2, UI не ослабляет.
+- `handover_code` (PBI): UI скрыт, API поддерживает; нужен генератор/
+  поле и отдельный Copywriter review.
 - Browser e2e deliver — D4, не в этом PR; evidence jsdom + axe.
 - `delivery card hidden new/payment_pending` — PO/brief решение.
 - API/spec/11 не менялись; trace board/state/sprint — внешний SM-коммит

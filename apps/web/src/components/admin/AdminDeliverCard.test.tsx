@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installFetchMock, type MockRoutes } from "../../test/mock-api.js";
-import { SELLER_TERMS_HASH, SELLER_TERMS_VERSION } from "../../lib/terms.js";
+import { SELLER_ACK_HASH, SELLER_ACK_VERSION } from "../../lib/terms.js";
 import { AdminDeliverCard } from "./AdminDeliverCard.js";
 
 const createdAt = "2026-11-27T10:00:00.000Z";
@@ -109,7 +109,9 @@ describe("AdminDeliverCard", () => {
     );
     const section = screen.getByRole("region", { name: "Подтверждение доставки" });
     expect(
-      within(section).getByText("Сначала отметьте заказ отправленным с сохранённым треком."),
+      within(section).getByText(
+        "Заказ ещё не отправлен. Сначала завершите отправку в блоке «Доставка».",
+      ),
     ).toBeInTheDocument();
     expect(
       within(section).queryByRole("button", { name: "Подтвердить доставку" }),
@@ -127,10 +129,14 @@ describe("AdminDeliverCard", () => {
     const browser = userEvent.setup();
     const section = screen.getByRole("region", { name: "Подтверждение доставки" });
     expect(within(section).queryByRole("radio", { name: "Квитанция" })).not.toBeInTheDocument();
-    await browser.type(within(section).getByLabelText("Номер трека"), "RA123456789RU");
+    const trackInput = within(section).getByLabelText("Номер трека");
+    expect(trackInput).toHaveValue("RA123456789RU");
+    expect(trackInput).toHaveAttribute("readonly");
     const submit = within(section).getByRole("button", { name: "Подтвердить доставку" });
     expect(submit).toBeDisabled();
-    await browser.click(within(section).getByLabelText(/Подтверждаю достоверность/));
+    const ack = within(section).getByLabelText(/Данные о доставке верны/);
+    expect(ack).toBeRequired();
+    await browser.click(ack);
     expect(submit).toBeEnabled();
     await browser.click(submit);
 
@@ -139,8 +145,8 @@ describe("AdminDeliverCard", () => {
       evidenceType: "track",
       evidenceRef: "RA123456789RU",
       sellerAcknowledged: true,
-      termsVersion: SELLER_TERMS_VERSION,
-      termsHash: SELLER_TERMS_HASH,
+      termsVersion: SELLER_ACK_VERSION,
+      termsHash: SELLER_ACK_HASH,
     });
     expect((body as { evidenceSha256: string }).evidenceSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(await within(section).findByText("Доставка подтверждена.")).toBeInTheDocument();
@@ -171,7 +177,7 @@ describe("AdminDeliverCard", () => {
     await browser.click(within(section).getByRole("radio", { name: "Квитанция" }));
     const file = new File(["receipt"], "receipt.png", { type: "image/png" });
     await browser.upload(within(section).getByLabelText("Файл"), file);
-    await browser.click(within(section).getByLabelText(/Подтверждаю достоверность/));
+    await browser.click(within(section).getByLabelText(/Данные о доставке верны/));
     await browser.click(within(section).getByRole("button", { name: "Подтвердить доставку" }));
 
     await waitFor(() => expect(deliverBody).toBeDefined());
@@ -202,7 +208,7 @@ describe("AdminDeliverCard", () => {
       </QueryClientProvider>,
     );
     const browser = userEvent.setup();
-    const section = screen.getByRole("region", { name: "Подтверждение доставки" });
+    const section = screen.getByRole("region", { name: "Доставка по данным СДЭК" });
     await browser.click(within(section).getByRole("button", { name: "Подтвердить доставку" }));
     await waitFor(() => expect(body).toBeUndefined());
   });
@@ -219,15 +225,21 @@ describe("AdminDeliverCard", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    const section = screen.getByRole("region", { name: "Подтверждение доставки" });
+    const section = screen.getByRole("region", { name: "Доставка по данным СДЭК" });
     const button = within(section).getByRole("button", { name: "Подтвердить доставку" });
     expect(button).toHaveAttribute("aria-disabled", "true");
-    expect(within(section).getByText("CDEK ещё не подтвердил доставку.")).toBeInTheDocument();
+    expect(
+      within(section).getByText("Подтвердить доставку можно, когда СДЭК сообщит о доставке."),
+    ).toBeInTheDocument();
   });
 
   it.each([
     ["manual_evidence_required", 409, "Приложите доказательство доставки."],
-    ["acknowledgment_required", 409, "Подтвердите условия продавца."],
+    [
+      "acknowledgment_required",
+      409,
+      "Покупатель ещё не подтвердил условия доставки. Без этого подтверждения заказ не станет «Доставлен».",
+    ],
     ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите."],
   ] as const)("maps a %s deliver error", async (code, status, message) => {
     setup({
@@ -235,8 +247,7 @@ describe("AdminDeliverCard", () => {
     });
     const browser = userEvent.setup();
     const section = screen.getByRole("region", { name: "Подтверждение доставки" });
-    await browser.type(within(section).getByLabelText("Номер трека"), "RA123456789RU");
-    await browser.click(within(section).getByLabelText(/Подтверждаю достоверность/));
+    await browser.click(within(section).getByLabelText(/Данные о доставке верны/));
     await browser.click(within(section).getByRole("button", { name: "Подтвердить доставку" }));
     expect(await within(section).findByText(message)).toBeInTheDocument();
   });

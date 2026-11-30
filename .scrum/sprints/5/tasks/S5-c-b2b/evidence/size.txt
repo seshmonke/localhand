@@ -1,12 +1,12 @@
-code+tests additions vs 5755672 (HEAD):
-3	0	apps/web/.env.example
+code+tests additions vs 5755672 (working tree):
+6	2	apps/web/.env.example
 9	0	apps/web/e2e/a11y.spec.ts
-243	0	apps/web/src/components/admin/AdminDeliverCard.test.tsx
-354	0	apps/web/src/components/admin/AdminDeliverCard.tsx
+254	0	apps/web/src/components/admin/AdminDeliverCard.test.tsx
+359	0	apps/web/src/components/admin/AdminDeliverCard.tsx
 53	0	apps/web/src/lib/api.ts
 8	0	apps/web/src/lib/features.ts
-4	0	apps/web/src/lib/terms.ts
-5	0	apps/web/src/pages/AdminOrderPage.tsx
-59	0	apps/web/src/pages/AdminOrdersPage.test.tsx
-34	0	packages/i18n/src/resources/ru.ts
-additions 772 deletions 0
+7	0	apps/web/src/lib/terms.ts
+17	0	apps/web/src/pages/AdminOrderPage.tsx
+60	0	apps/web/src/pages/AdminOrdersPage.test.tsx
+38	0	packages/i18n/src/resources/ru.ts
+additions 811 deletions 2
