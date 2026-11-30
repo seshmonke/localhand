@@ -30,7 +30,7 @@ C-B2a seller ship реализован: продавец отмечает опл
 | Ship: `POST /seller/orders/:id/ship`; manual `{trackNumber}`, CDEK без body; `seller_reported`; replay 200; 400/409/429 | pass (API B1 + UI) | `evidence/green-web.txt` |
 | UI `/admin/orders/:id`: «Отметить отправленным», поле трека, `aria-disabled` + `aria-describedby` без трека; после shipped — read-only, статус/история | pass | `evidence/green-web.txt` |
 | C6 a11y: labels, focus, disabled, live-region, axe 320/1440 light/dark | pass: admin paid + shipped | `evidence/axe-lifecycle.txt` |
-| C2 copy keys — `copy_reviewed`; `Text:` в PR; без legal claims | pass | `evidence/copy-draft.txt` |
+| C2 copy keys — `copy_reviewed`; `Text:` в PR; без legal claims | pass | `evidence/copy-review.md` |
 | Не делать manual deliver/evidence/ack (C-B2b), не менять API/spec/11/state/board; `pnpm verify` 0; i18n 0; size ≤1200 | pass | `evidence/verify.txt`, `evidence/i18n.txt`, `evidence/size.txt` |
 
 ## RED → GREEN
@@ -74,8 +74,8 @@ C-B2a seller ship реализован: продавец отмечает опл
 - Тексты P1/P2/P3 применены: CDEK handoff/409, track mismatch,
   shipment_required, без трека, not paid, error; success notice вынесен
   за `showShip`, live-region виден после shipped.
-- `Text: .scrum/sprints/5/tasks/S5-c-b2a/evidence/copy-draft.txt`.
-- `slop-check`: OK; `motif-check`: OK.
+- `Text: .scrum/sprints/5/tasks/S5-c-b2a/evidence/copy-review.md`.
+- `slop-check`: OK; `motif-check`: MOTIF нет, REPEAT доменных слов в плоском draft — false positive в `evidence/motif.txt`.
 - Юридических claim нет; ship UI не обещает доставку/возврат.
 
 ## a11y (C6)
