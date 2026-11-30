@@ -15,8 +15,8 @@
   OpenSpec) и legal kickoff без прод-риска.
 - Next gate: 08 lifecycle spec review + 11 cancel/refund design; AI plan
   #110 review; then 08 code, 09, Q1.1/Q1.2.
-- WIP: 3 (08/11 spec, AI plan, plan #113).
-- Active tasks: S5-1a (08 spec), S5-1b (11 design), S5-5 (AI plan #110).
+- WIP: 4 (08/11 spec, AI plan, plan #113, research #113).
+- Active tasks: S5-1a (08 spec), S5-1b (11 design), S5-5 (AI plan #110), S5-PLAN (#113).
 - Blocked: DPA Selectel/live AI; live-ключи/юрпакет/деплой — owner-гейты.
 
 ## Начни здесь (5–6 ссылок)

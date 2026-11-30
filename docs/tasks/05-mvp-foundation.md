@@ -1,6 +1,6 @@
 # Спринт 5: MVP foundation
 
-> **Context:** `status: planned` · `updated: 2026-11-30` · `owner: SM` ·
+> **Context:** `status: active` · `updated: 2026-11-30` · `owner: SM` ·
 > `sprint: 5` · `task: —` · `change: 08-order-lifecycle, 09-orders-pagination` ·
 > links: [INDEX](INDEX.md) · [backlog](backlog.md) ·
 > [quality wave](quality-wave-1.md) · [legal context](../legal/context.md)
@@ -82,6 +82,14 @@ Tier: T0 docs/legal.
   платформы, РКН, согласия, возвраты, цифровые лицензии, claims.
 - Выход: `docs/legal/package.md`, вопросы юристу; публикация — owner/lawyer.
 
+### S5-8. Hardening debt
+
+Tier: T1.
+
+- Deflake `CheckoutPage` replay-навигации (Sprint 4 retro), i18n scanner
+  known limitations (`<Trans>`, dynamic `t`, type-only) — PBI Sprint 4.
+- Gate: 20 full web-suite + CI, scanner tests; no test weakening.
+
 ### S5-7. Text review W3
 
 Tier: T0 docs.
@@ -91,20 +99,22 @@ Tier: T0 docs.
 
 ## Циклы
 
-1. Planning + 08 spec/старт.
-2. 08 code + AI research.
-3. 11 spec/design + 09 + Q1.1.
-4. Q1.2 + AI proposal/legal.
-5. 08/11 review + legal/W3.
+1. Planning + 08 spec (done) + AI research/council (done).
+2. 08 code + 11 split/spec review.
+3. 09 + Q1.1 + 11 owner decisions.
+4. Q1.2 + AI proposal review + legal.
+5. 08/11 merge + W3 + S5-8.
 6. Close.
 
 ## Gates
 
 - `pnpm verify`; `openspec validate --all --strict`; baseline 0.
-- T2: threat model, contract/property, e2e; review не-автора.
+- T2: threat model, contract/property, e2e, SLO/логи/runbook/rollback;
+  mutation/SAST/alert/RUM — owner exception до Q1.0–Q1.6; review не-автора.
 - AI: no prod code, no PII, provider adapter design, audit/confirmations.
 - Legal: не публиковать без юриста/владельца.
-- E2E 13, axe 0 serious/critical 320/1440, preview LCP — где применимо.
+- E2E 13 baseline + новые сценарии, axe 0 serious/critical 320/1440,
+  preview LCP — где применимо.
 
 ## Non-goals
 

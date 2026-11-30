@@ -1,7 +1,7 @@
 # Sprint 5: MVP foundation
 
 > **Context:** `status: active` · `updated: 2026-11-30` · `owner: SM` ·
-> `sprint: 5` · `task: S5-1a` · `change: 08-order-lifecycle, 09-orders-pagination` ·
+> `sprint: 5` · `task: S5-1a` · `change: 08-order-lifecycle, 09-orders-pagination, 10-ai-agent, 11-order-cancel-refund` ·
 > links: [plan](../../../docs/tasks/05-mvp-foundation.md) ·
 > [quality wave](../../../docs/tasks/quality-wave-1.md) ·
 > [legal](../../../docs/legal/context.md) · [review](review.md) · [retro](retro.md)
@@ -17,14 +17,14 @@ prod risk.
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
 | S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #112 | review |
-| S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | in_progress |
+| S5-1b Cancel/refund | 11-order-cancel-refund | Architect | #112 | review |
 | S5-2 Orders pagination | 09-orders-pagination | scrum-worker | — | pending |
-| S5-3 Q1.1 TDD/ATDD | No spec change | QA + SM | — | pending |
-| S5-4 Q1.2 Contract tests | No spec change | Backend + Frontend | — | pending |
-| S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect + all roles | #110 | review |
-| S5-6 Legal kickoff | No spec change | SM + Legal | — | pending |
+| S5-3 Q1.1 TDD/ATDD | No spec change | QA (SM consultant) | — | pending |
+| S5-4 Q1.2 Contract tests | No spec change | Backend (Frontend consultant) | — | pending |
+| S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect (roles consultants) | #110 | review |
+| S5-6 Legal kickoff | No spec change | SM (Legal consultant) | — | pending |
 | S5-7 Text review W3 | No spec change | Copywriter | — | pending |
-| S5-8 Hardening debt | No spec change | QA + Architect | — | pending |
+| S5-8 Hardening debt | No spec change | QA (Architect consultant) | — | pending |
 
 Tier: S5-1a T2, S5-1b T2, S5-2 T1, S5-3 T0, S5-4 T1, S5-5 T0, S5-6 T0, S5-7 T0, S5-8 T1.
 
