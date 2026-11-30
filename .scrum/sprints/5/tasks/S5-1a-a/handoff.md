@@ -12,9 +12,8 @@
 - A1 commits: `7e0741e` (foundation), `84122bb` (security P2), `1d596a8`
   (report/handoff), `91fd3b3` (evidence), `2fc61b1` (trace/text/P3).
 - A2 v2 branch `task/S5-1a-a2-runtime-v2`, PR #117:
-  `https://github.com/seshmonke/localhand/pull/117`; base A1 `8e09842`,
-  head `8d77073` (runtime commit `9cc4604` + docs). Old
-  `task/S5-1a-a2-runtime` не использовать.
+  `https://github.com/seshmonke/localhand/pull/117`; base — A1 PR #116,
+  head — см. PR #117. Old `task/S5-1a-a2-runtime` не использовать.
 - Evidence: [evidence/](evidence/), A1 verify (`a1-verify-final.txt`),
   A2v2 verify (`a2v2-verify.txt`), migration/read-path/security logs.
 
@@ -22,8 +21,8 @@
 
 - Следующий шаг: review A1 PR #116; review A2v2 PR #117 (stacked на A1).
   Не force-push.
-- Push: обе ветки запушены fast-forward через GitHub API; remote head A1
-  `8e09842`, A2v2 — см. PR #117.
+- Push: обе ветки запушены fast-forward через GitHub API; remote heads —
+  см. PR #116/#117.
 - Что не делать: не мержить A2v2 на старую A1; не возвращать production
   строки `shipped/delivered/seller_reported` — они в C2.
 - Зависимости/блокеры: review не-автора; C2 copy review; D5 threat links;
