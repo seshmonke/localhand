@@ -1,10 +1,10 @@
 # Report: S5-c-b2b — seller deliver, evidence and ack
 
-> **Context:** `status: done` · `updated: 2026-12-01` · `owner: scrum-worker` ·
+> **Context:** `status: review` · `updated: 2026-12-01` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-c-b2b` · `change: 08-order-lifecycle` ·
-> `tier: T1` · `branch: task/S5-c-b2b-seller-deliver` · `base: 5755672` ·
-> links: [brief](brief.md) · [spec](../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md) ·
-> [design](../../../../openspec/changes/08-order-lifecycle/design.md) ·
+> `tier: T2` · `branch: task/S5-c-b2b-seller-deliver` · `base: 5c577ee` ·
+> links: [brief](brief.md) · [spec](../../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md) ·
+> [design](../../../../../openspec/changes/08-order-lifecycle/design.md) ·
 > [handoff](handoff.md)
 
 ## Итог
@@ -60,7 +60,7 @@ photo; track работает всегда; handover скрыт до генер�
 | Flag `VITE_SELLER_DELIVER_ACTIONS_ENABLED=false` скрывает все deliver/evidence/ack actions; ship не тронут; tests off/on | pass | `evidence/green-web.txt`, `apps/web/.env.example` |
 | C6 a11y: labels/fieldset/focus/disabled/aria-live; axe 320/1440 light/dark off/on | pass | `evidence/axe-lifecycle-off.txt`, `evidence/axe-lifecycle-on.txt` |
 | C2 copy — `copy_pending` (legal OPEN), Copywriter APPROVE copy-only; `Text:` | pass | `evidence/copy-review.md` |
-| API/spec 08 изменены owner-approved ship-blocker fix (buyer/seller ack versions); 11/state/board не тронуты; verify 0; i18n 0; size ≤1200 | pass | `evidence/verify.txt`, `evidence/i18n.txt`, `evidence/size.txt` |
+| API и дельта change 08 изменены для разделения buyer/seller ack; change 11 не тронут; verify 0; i18n 0; size ≤1200 | к независимому T2-ревью | `evidence/verify.txt`, `evidence/i18n.txt`, `evidence/size.txt` |
 
 ## RED → GREEN
 
@@ -111,8 +111,8 @@ photo; track работает всегда; handover скрыт до генер�
 
 ## Copy и legal
 
-- Draft: `evidence/copy-draft.txt`, `copy_pending`; Copywriter review
-  later, legal OPEN.
+- Draft: `evidence/copy-draft.txt`, `copy_pending`; Copywriter одобрил
+  текст в рамках выключенных по умолчанию флагов; legal OPEN.
 - `SELLER_ACK_VERSION/HASH` — draft от текста ack, не buyer hash и не
   опубликованная оферта; seller ack не выдаётся за финальные условия.
 - Legal OPEN: seller ack не покрывает памятку и срок (scenario 08);

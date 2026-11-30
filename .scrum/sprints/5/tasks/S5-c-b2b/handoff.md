@@ -1,10 +1,10 @@
 # Handoff: S5-c-b2b — seller deliver, evidence and ack
 
-> **Context:** `status: done` · `updated: 2026-12-01` · `owner: scrum-worker` ·
+> **Context:** `status: review` · `updated: 2026-12-01` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-c-b2b` · `change: 08-order-lifecycle` ·
-> `branch: task/S5-c-b2b-seller-deliver` · `base: 5755672` ·
+> `branch: task/S5-c-b2b-seller-deliver` · `base: 5c577ee` ·
 > links: [brief](brief.md) · [report](report.md) ·
-> [spec](../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md)
+> [spec](../../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md)
 
 ## Состояние
 
@@ -16,7 +16,8 @@
 - Web **354/354**; `pnpm verify` 0; i18n baseline 0 (748 keys);
   size **911** additions / 25 deletions (≤1200); axe off/on pass.
 - Copy keys — `copy_pending`, legal OPEN; `SELLER_ACK_VERSION/HASH` draft, handover PBI.
-- API/spec 08 изменены owner-approved ship-blocker fix (buyer/seller ack versions); change 11 не тронут.
+- API и дельта change 08 изменены для разделения buyer/seller ack:
+  нужен независимый T2-review. Change 11 не тронут.
 
 ## Flags
 
@@ -57,7 +58,7 @@
 6. Legal OPEN: seller ack не покрывает памятку/срок; owner lawyer/PO;
    path — памятка/clause + SLA/{{deadline}}/опоздавшая отправка; snapshot/
    version в UI — до launch lawyer.
-6. Size 911 ≤1200.
+7. Size 911 ≤1200.
 
 ## Команды
 

@@ -23,8 +23,8 @@ Ship-blocker (buyer/seller ack versions) исправлен API/shared/spec 08 �
 
 ## P2 docs (закрыть до merge)
 
-Report/handoff должны сказать: **API/spec 08 изменены** owner-approved
-ship-blocker fix, change 11 не тронут. Не писать «API/spec не тронуты».
+Report/handoff должны сказать: **API и дельта change 08 изменены**,
+change 11 не тронут. Нужен независимый T2-review.
 
 ## P3
 

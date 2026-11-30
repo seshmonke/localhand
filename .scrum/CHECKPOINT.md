@@ -1,16 +1,14 @@
 # CHECKPOINT — Sprint 5 / 01.12.2026
 
-> **Причина:** смена модели/сессии (ChatGPT). Точка безопасная: открытых PR нет,
-> `main` зелёный, незавершённая работа лежит в запушенной ветке.
+> **Причина:** смена модели/сессии (ChatGPT). Это снимок на момент
+> передачи; текущее состояние — в [карте](README.md) и [доске](board.json).
 > **Owner:** SM/оркестратор.
 
 ## Состояние
 
 - **Sprint 5, cycle 3**, `BUILDING`, stop false.
-- **main:** `5755672` (#126 C-B2a seller ship). `pnpm verify` с тестовой БД — 0:
-  web 339, API 442, shared 171, OpenSpec 11/11, baseline 0.
-- **Open PR:** #127 `task/S5-checkpoint` (T0 docs checkpoint; review pending).
-- **C-B2b:** отдельного PR пока нет; ветка `b2c8fce` запушена.
+- **main при передаче:** `5c577ee` (checkpoint #127 поверх C-B2a #126).
+- **Кодовых PR при передаче:** нет.
 - **08 tasks:** 23/42.
 
 ## Влито в main
@@ -22,20 +20,22 @@
 ## В работе (ветка, не PR)
 
 - **C-B2b seller deliver/evidence/ack:** `task/S5-c-b2b-seller-deliver` @
-  **`b2c8fce`** (запушена). Worktree: `<worktree>`.
+  **`fce5343`** (запушена на момент передачи).
 - Сделано: manual deliver seller_reported+evidence+seller ack, CDEK deliver,
   evidence upload (files flag), отдельные buyer/seller ack version/hash
-  (API split), handover скрыт до PBI, copy P1/P2/P3, axe.
+  (API split), handover скрыт до PBI, copy применён (P3 follow-ups), axe.
 - Флаги default false: `VITE_SELLER_DELIVER_ACTIONS_ENABLED`,
   `VITE_MANUAL_EVIDENCE_FILES_ENABLED`; ship C-B2a активен.
-- **Незавершено:** финальный Copywriter check после `d054214` (copy `pending`,
-  legal OPEN); PR не открыт; scrum/security ревью не запускались.
-- Размер 911 additions (≤1200); web 354; API 442; API/shared/spec 08 изменены ship-blocker fix (buyer/seller ack versions), change 11 не тронут.
+- **Copy:** APPROVE (copy only) на `b2c8fce`; `copy-review.md` в ветке;
+  legal OPEN (памятка/срок, lawyer).
+- **Незавершено:** PR C-B2b не открыт; scrum/security ревью не запускались.
+- Размер среза: 911 добавленных строк кода и тестов. Результаты
+  проверок — в [отчёте задачи](sprints/5/tasks/S5-c-b2b/report.md).
 
 ## Следующие шаги
 
-1. Copy C-B2b уже APPROVE (copy only) на `d054214`; `copy-review.md` в `b2c8fce`.
-2. Открыть PR C-B2b из `b2c8fce`; в PR `Text:` на copy-review.md.
+1. Copy C-B2b уже APPROVE (copy only); `copy-review.md` в ветке.
+2. Открыть PR C-B2b из актуальной ветки задачи; в PR `Text:` на copy-review.md.
 3. Scrum + security/a11y ревью (T2 из-за API buyer/seller ack split).
 4. Merge за флагами; track updates.
 5. **D:** D1 property/invariant, D2 DB concurrency/authz, D3 API/DB e2e,
@@ -62,9 +62,8 @@
 
 - Web `http://localhost:5173`, API `http://localhost:3000` — запущены detached
   (`nohup setsid pnpm dev`), логи `<tmp>/dev.log`.
-- Локально `apps/web/.env.local` включает buyer/seller flags для демо; в
-  production default false. **Перед `pnpm verify`** временно убрать
-  `.env.local` (иначе тесты flags-off падают), затем вернуть.
+- В демо были включены только buyer-флаги. Для `pnpm verify` использовать
+  worktree без демо-`apps/web/.env.local` и отдельную тестовую БД.
 - Демо: заказ **#663** (shipped + CDEK delivered); демо-телефон — в локальной
   БД/`orders`, dev-код показывается на экране (в репозиторий не коммитить).
 
@@ -79,9 +78,13 @@
 cd <repo>
 git fetch origin
 gh pr list --state open
-git checkout -b task/S5-c-b2b-seller-deliver origin/task/S5-c-b2b-seller-deliver
-# или worktree:
-git worktree add <worktree> origin/task/S5-c-b2b-seller-deliver
+git worktree list   # найти существующий worktree ветки
+# если worktree есть:
+cd <existing-worktree>
+# если нет, но локальная ветка существует:
+git worktree add <worktree> task/S5-c-b2b-seller-deliver
+# если локальной ветки нет:
+git worktree add --track -b task/S5-c-b2b-seller-deliver <worktree> origin/task/S5-c-b2b-seller-deliver
 cd <worktree>
 pnpm verify   # с DATABASE_URL_TEST; без apps/web/.env.local
 ```
