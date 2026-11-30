@@ -84,9 +84,8 @@ export function DeliverySummaryCard({
   const period = delivery === null ? null : periodLabel(delivery.periodMin, delivery.periodMax, t);
   const sellerManaged =
     delivery !== null &&
-    (delivery.provider === "manual" ||
-      delivery.status === "manual" ||
-      delivery.status === "seller_reported");
+    delivery.provider === "manual" &&
+    (delivery.status === "manual" || delivery.status === "seller_reported");
   const legacySnapshot =
     delivery !== null &&
     (isMissing(delivery.cityName) ||

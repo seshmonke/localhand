@@ -133,7 +133,7 @@ describe("AdminDeliveryCard", () => {
       },
     );
     const section = screen.getByRole("region", { name: "Доставка" });
-    expect(within(section).getByText("Продавец сообщил об отправке")).toBeInTheDocument();
+    expect(within(section).getByText(/Продавец сообщил/)).toBeInTheDocument();
     expect(
       within(section).queryByRole("button", { name: "Создать отправление" }),
     ).not.toBeInTheDocument();

@@ -3,12 +3,12 @@ order.status.delivered: Доставлен
 order.lifecycle.title: История заказа
 order.lifecycle.loading: Загружаем историю заказа…
 order.lifecycle.error: История заказа не загрузилась. Попробуйте ещё раз.
-order.lifecycle.rateLimited: Слишком много запросов. Подождите минуту и обновите историю.
-order.lifecycle.empty: Переходов пока нет.
+order.lifecycle.rateLimited: История временно недоступна. Подождите минуту и повторите.
+order.lifecycle.empty: История появится после отправки заказа.
 order.lifecycle.event: {{from}} → {{to}}
 order.lifecycle.actor.buyer: Покупатель
 order.lifecycle.actor.seller: Продавец
-delivery.status.sellerReported: Продавец сообщил об отправке
+delivery.status.sellerReported: Продавец сообщил об\u00A0отправке
 delivery.status.manual: Доставка продавцом
-delivery.sellerManaged.hint: Доставку организует продавец. Заказ подтверждает продавец после передачи товара.
-payment.read.rateLimited: Слишком много запросов. Подождите минуту и повторите.
+delivery.sellerManaged.hint: Доставку организует продавец. После передачи товара доставку может подтвердить только продавец.
+payment.read.rateLimited: Статус оплаты временно недоступен. Подождите минуту и повторите.

@@ -107,3 +107,13 @@ legal/trust принят владельцем. В T1 строка не меня�
 - Reviewer не автор; автор применяет правку. Нет текста — `No text change: <причина>`.
 - Текст не обещает канал, digital, статистику или трафик до решения owner; юридические claims — только owner/юрист.
 - `ru.ts`: diff только значений, ключи не меняются; если меняются — отдельный PBI/миграция и cross-key проверка; тесты и e2e обновляются 1:1; `pnpm verify` — в PR.
+
+## C-A lifecycle read — 2026-11-30
+
+| Решение | Причина / источник | Owner | Статус |
+| --- | --- | --- | --- |
+| `delivery.sellerManaged.hint` → «Доставку организует продавец. После передачи товара доставку может подтвердить только продавец.» | C-A review: роль продавца и граница подтверждения; hint только `manual`/`seller_reported`, не canceled/failed | Copywriter | `applied` |
+| `order.lifecycle.empty` → «История появится после отправки заказа.» | C-A review: пустая история не обещает переходов до отправки | Copywriter | `applied` |
+| `order.lifecycle.rateLimited` → «История временно недоступна. Подождите минуту и повторите.» | C-A review: состояние + действие без технического кода | Copywriter | `applied` |
+| `payment.read.rateLimited` → «Статус оплаты временно недоступен. Подождите минуту и повторите.» | C-A review: 429 в списках/карточках, retry остаётся | Copywriter | `applied` |
+| `delivery.status.sellerReported` → «Продавец сообщил об отправке» с NBSP между «об» и «отправке» | C-A review: не рвать короткую группу; тест 1:1 | Copywriter | `applied` |

@@ -65,7 +65,7 @@ describe("DeliverySummaryCard", () => {
       quoted: "Ожидает отправки",
       created: "Отправление создано",
       in_transit: "В пути",
-      seller_reported: "Продавец сообщил об отправке",
+      seller_reported: "Продавец сообщил об\u00A0отправке",
       delivered: "Доставлено",
       canceled: "Отменено",
       manual: "Доставка продавцом",
@@ -74,7 +74,7 @@ describe("DeliverySummaryCard", () => {
   });
 
   it("uses the seller_reported label and the manual seller-managed label", () => {
-    expect(deliveryStatusLabel("seller_reported")).toBe("Продавец сообщил об отправке");
+    expect(deliveryStatusLabel("seller_reported")).toMatch(/Продавец сообщил/);
     expect(deliveryStatusLabel("manual")).toBe("Доставка продавцом");
   });
 

@@ -291,6 +291,8 @@ function OrderHistory({ orderId, enabled }: { orderId: number; enabled: boolean 
   const { t } = useTranslation();
   const headingId = `order-history-${orderId}`;
   const eventsQuery = useOrderEventsQuery(orderId, enabled);
+  const unauthorized = eventsQuery.error instanceof ApiError && eventsQuery.error.status === 401;
+  const notFound = eventsQuery.error instanceof ApiError && eventsQuery.error.status === 404;
   const rateLimited = eventsQuery.error instanceof ApiError && eventsQuery.error.status === 429;
 
   return (
@@ -298,12 +300,14 @@ function OrderHistory({ orderId, enabled }: { orderId: number; enabled: boolean 
       <h2 id={headingId} className="font-mono text-[10px] uppercase tracking-[0.2em]">
         {t("order.lifecycle.title")}
       </h2>
+      {unauthorized ? <SessionExpiredState next={`/orders/${orderId}`} /> : null}
+      {notFound ? <OrderNotFound /> : null}
       {eventsQuery.isPending ? (
         <output aria-live="polite" className="mt-4 block text-sm">
           {t("order.lifecycle.loading")}
         </output>
       ) : null}
-      {eventsQuery.isError ? (
+      {eventsQuery.isError && !unauthorized && !notFound ? (
         <div className="mt-4 text-sm leading-relaxed" aria-live="polite">
           <p>{rateLimited ? t("order.lifecycle.rateLimited") : t("order.lifecycle.error")}</p>
           <button

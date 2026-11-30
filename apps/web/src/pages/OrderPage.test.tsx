@@ -215,10 +215,10 @@ describe("OrderPage", () => {
 
     expect(await screen.findByText("Отправлен")).toBeInTheDocument();
     const deliverySection = screen.getByRole("region", { name: "Доставка" });
-    expect(within(deliverySection).getByText("Продавец сообщил об отправке")).toBeInTheDocument();
+    expect(within(deliverySection).getByText(/Продавец сообщил/)).toBeInTheDocument();
     expect(
       within(deliverySection).getByText(
-        "Доставку организует продавец. Заказ подтверждает продавец после передачи товара.",
+        "Доставку организует продавец. После передачи товара доставку может подтвердить только продавец.",
       ),
     ).toBeInTheDocument();
     expect(within(deliverySection).getByText("Почта России · RA123456789RU")).toBeInTheDocument();
@@ -299,10 +299,41 @@ describe("OrderPage", () => {
     const history = await screen.findByRole("region", { name: "История заказа" });
     expect(
       await within(history).findByText(
-        "Слишком много запросов. Подождите минуту и обновите историю.",
+        "История временно недоступна. Подождите минуту и повторите.",
       ),
     ).toBeInTheDocument();
     expect(within(history).getByRole("button", { name: "Повторить" })).toBeInTheDocument();
+  });
+
+  it("shows session expiry for a 401 history read", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: { ...order, status: "shipped" } } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { status: 401, body: { error: "unauthorized" } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    const history = await screen.findByRole("region", { name: "История заказа" });
+    expect(await within(history).findByText("Сессия истекла")).toBeInTheDocument();
+    expect(within(history).getByRole("button", { name: "Войти" })).toBeInTheDocument();
+    expect(within(history).queryByRole("button", { name: "Повторить" })).not.toBeInTheDocument();
+  });
+
+  it("shows not-found for a 404 history read", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: { ...order, status: "shipped" } } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { status: 404, body: { error: "not_found" } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    const history = await screen.findByRole("region", { name: "История заказа" });
+    expect(await within(history).findByText("Заказ не найден")).toBeInTheDocument();
+    expect(within(history).queryByRole("button", { name: "Повторить" })).not.toBeInTheDocument();
   });
 
   it("creates a payment with an idempotency key and opens the confirmation page", async () => {

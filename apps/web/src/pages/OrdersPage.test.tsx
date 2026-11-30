@@ -270,7 +270,9 @@ describe("OrdersPage", () => {
 
     const card = await screen.findByRole("article", { name: "Заказ №42" });
     expect(
-      await within(card).findByText("Слишком много запросов. Подождите минуту и повторите."),
+      await within(card).findByText(
+        "Статус оплаты временно недоступен. Подождите минуту и повторите.",
+      ),
     ).toBeInTheDocument();
     fail = false;
     await browser.click(within(card).getByRole("button", { name: "Повторить" }));
