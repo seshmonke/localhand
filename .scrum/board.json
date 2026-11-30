@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T15:35:00Z",
+  "updated_at": "2026-11-30T16:35:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -303,8 +303,8 @@
       "status": "in_progress",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": 119,
-      "note": "A1 #116/A2 #119 merged; B API in progress"
+      "pr": 122,
+      "note": "A1 #116/A2 #119/B1 #121 merged; B2 #122 review"
     },
     {
       "id": "S5-2",
@@ -390,11 +390,11 @@
     {
       "id": "S5-DOCS-size",
       "title": "PR size policy 1000±200",
-      "status": "review",
+      "status": "done",
       "owner": "SM",
       "change": "no spec change",
       "pr": 120,
-      "note": "owner tolerance 30.11.2026; approved, merging"
+      "note": "size tolerance 1000±200; merged"
     }
   ]
 }
