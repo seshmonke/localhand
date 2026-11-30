@@ -6,6 +6,7 @@ import {
   fetchMe,
   fetchMyOrders,
   fetchOrder,
+  fetchOrderEvents,
   fetchOrderPayment,
   fetchProduct,
   fetchSellerDelivery,
@@ -40,6 +41,7 @@ export const orderKeys = {
   mine: ["orders", "mine"] as const,
   detail: (id: number) => ["orders", "detail", id] as const,
   payment: (id: number) => ["orders", "detail", id, "payment"] as const,
+  events: (id: number) => ["orders", "detail", id, "events"] as const,
 };
 
 export async function clearSellerQueries(queryClient: QueryClient): Promise<void> {
@@ -88,6 +90,15 @@ export function useOrderQuery(id: number) {
     queryKey: orderKeys.detail(id),
     queryFn: () => fetchOrder(id),
     enabled: Number.isInteger(id) && id > 0,
+    retry: false,
+  });
+}
+
+export function useOrderEventsQuery(id: number, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.events(id),
+    queryFn: () => fetchOrderEvents(id),
+    enabled: enabled && Number.isInteger(id) && id > 0,
     retry: false,
   });
 }

@@ -1,4 +1,11 @@
-import { formatRubles, kopecks, type OrderPayment, type OrderSummary } from "@localhand/shared";
+import {
+  formatRubles,
+  isPaidOrderStatus,
+  kopecks,
+  type OrderPayment,
+  type OrderStatusEvent,
+  type OrderSummary,
+} from "@localhand/shared";
 import { Button, buttonVariants } from "@localhand/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
@@ -23,7 +30,13 @@ import {
 } from "../components/layout/index.js";
 import { ApiError, createOrderPayment } from "../lib/api.js";
 import { goToExternal } from "../lib/navigation.js";
-import { orderKeys, useOrderPaymentQuery, useOrderQuery } from "../lib/queries.js";
+import {
+  orderKeys,
+  useOrderEventsQuery,
+  useOrderPaymentQuery,
+  useOrderQuery,
+} from "../lib/queries.js";
+import { orderStatusLabel } from "../components/orders/order-status.js";
 import {
   formatOrderDate,
   formatOrderPhone,
@@ -120,7 +133,7 @@ function isRefetchableConflict(error: unknown): boolean {
 }
 
 function OrderBadge({ order, payment }: { order: OrderSummary; payment: OrderPayment | null }) {
-  if (payment) {
+  if (payment && order.status !== "shipped" && order.status !== "delivered") {
     return <PaymentStatusBadge status={payment.status} />;
   }
   return <OrderStatusBadge status={order.status} />;
@@ -143,7 +156,7 @@ function PaymentDetails({
 }) {
   const { t } = useTranslation();
   if (payment === null) {
-    if (order.status === "paid") {
+    if (isPaidOrderStatus(order.status)) {
       return <p className="mt-4 text-sm leading-relaxed">{t("order.payment.paid")}</p>;
     }
     if (order.status === "payment_pending") {
@@ -265,6 +278,73 @@ function PaymentDetails({
       </p>
       <p className="mt-2 text-sm leading-relaxed">{t("order.payment.retryHint")}</p>
     </>
+  );
+}
+
+function actorLabel(actorRole: OrderStatusEvent["actorRole"], t: Translate): string {
+  return actorRole === "seller"
+    ? t("order.lifecycle.actor.seller")
+    : t("order.lifecycle.actor.buyer");
+}
+
+function OrderHistory({ orderId, enabled }: { orderId: number; enabled: boolean }) {
+  const { t } = useTranslation();
+  const headingId = `order-history-${orderId}`;
+  const eventsQuery = useOrderEventsQuery(orderId, enabled);
+  const unauthorized = eventsQuery.error instanceof ApiError && eventsQuery.error.status === 401;
+  const rateLimited = eventsQuery.error instanceof ApiError && eventsQuery.error.status === 429;
+
+  return (
+    <Card as="section" aria-labelledby={headingId}>
+      <h2 id={headingId} className="font-mono text-[10px] uppercase tracking-[0.2em]">
+        {t("order.lifecycle.title")}
+      </h2>
+      {unauthorized ? <SessionExpiredState next={`/orders/${orderId}`} /> : null}
+      {eventsQuery.isPending ? (
+        <output aria-live="polite" className="mt-4 block text-sm">
+          {t("order.lifecycle.loading")}
+        </output>
+      ) : null}
+      {eventsQuery.isError && !unauthorized ? (
+        <div className="mt-4 text-sm leading-relaxed" aria-live="polite">
+          <p>{rateLimited ? t("order.lifecycle.rateLimited") : t("order.lifecycle.error")}</p>
+          <button
+            type="button"
+            className="mt-2 underline decoration-[3px] underline-offset-4"
+            onClick={() => void eventsQuery.refetch()}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
+      ) : null}
+      {eventsQuery.isSuccess ? (
+        eventsQuery.data.events.length === 0 ? (
+          <p className="mt-4 text-sm leading-relaxed" aria-live="polite">
+            {t("order.lifecycle.empty")}
+          </p>
+        ) : (
+          <ol className="mt-4 flex flex-col gap-3 text-sm" aria-live="polite">
+            {eventsQuery.data.events.map((event, index) => (
+              <li
+                key={`${event.toStatus}-${index}`}
+                className="border-t-[3px] border-ink/15 pt-3 first:border-t-0 first:pt-0"
+              >
+                <p className="font-semibold">
+                  {t("order.lifecycle.event", {
+                    from: orderStatusLabel(event.fromStatus),
+                    to: orderStatusLabel(event.toStatus),
+                  })}
+                </p>
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-wide text-ink/60">
+                  {actorLabel(event.actorRole, t)} ·{" "}
+                  <time dateTime={event.occurredAt}>{formatOrderDate(event.occurredAt)}</time>
+                </p>
+              </li>
+            ))}
+          </ol>
+        )
+      ) : null}
+    </Card>
   );
 }
 
@@ -557,7 +637,13 @@ export function OrderPage() {
                 ) : null}
               </Card>
 
-              <DeliverySummaryCard delivery={order.delivery} role={"buyer" as const} />
+              {isPaidOrderStatus(order.status) ? (
+                <DeliverySummaryCard delivery={order.delivery} role={"buyer" as const} />
+              ) : null}
+
+              {isPaidOrderStatus(order.status) ? (
+                <OrderHistory orderId={order.id} enabled={isValidId} />
+              ) : null}
 
               <Card as="section" aria-labelledby="order-contact-title">
                 <h2

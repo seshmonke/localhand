@@ -65,15 +65,46 @@ describe("DeliverySummaryCard", () => {
       quoted: "Ожидает отправки",
       created: "Отправление создано",
       in_transit: "В пути",
+      seller_reported: "Продавец сообщил об\u00A0отправке",
       delivered: "Доставлено",
       canceled: "Отменено",
-      manual: "Ручной трек",
+      manual: "Доставка продавцом",
       failed: "Ошибка доставки",
     });
   });
 
-  it("uses the manual label for seller_reported until C2 adds its copy", () => {
-    expect(deliveryStatusLabel("seller_reported")).toBe("Ручной трек");
+  it("uses the seller_reported label and the manual seller-managed label", () => {
+    expect(deliveryStatusLabel("seller_reported")).toMatch(/Продавец сообщил/);
+    expect(deliveryStatusLabel("manual")).toBe("Доставка продавцом");
+  });
+
+  it("shows the seller-managed hint only for manual and seller_reported", () => {
+    render(
+      <>
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "manual", trackNumber: "X" })}
+          role={buyerRole}
+        />
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "seller_reported", trackNumber: "X" })}
+          role={buyerRole}
+        />
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "canceled", trackNumber: "X" })}
+          role={buyerRole}
+        />
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "failed", trackNumber: "X" })}
+          role={buyerRole}
+        />
+        <DeliverySummaryCard
+          delivery={delivery({ provider: "manual", status: "delivered", trackNumber: "X" })}
+          role={buyerRole}
+        />
+      </>,
+    );
+
+    expect(screen.getAllByText(/Доставку организует продавец/)).toHaveLength(2);
   });
 
   it("shows the delivered snapshot with a wrapping address, track and formatted status date", () => {
@@ -171,7 +202,7 @@ describe("DeliverySummaryCard", () => {
     );
 
     const region = screen.getByRole("region", { name: "Доставка" });
-    expect(within(region).getByText("Ручной трек")).toBeInTheDocument();
+    expect(within(region).getByText("Доставка продавцом")).toBeInTheDocument();
     expect(within(region).getByText(/Город, ПВЗ и получатель не сохранены/)).toBeInTheDocument();
     expect(within(region).queryByText("Не указан")).toBeNull();
     expect(within(region).getByText("Почта России · RA123456789RU")).toBeInTheDocument();

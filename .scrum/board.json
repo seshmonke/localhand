@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T16:35:00Z",
+  "updated_at": "2026-11-30T17:50:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -304,7 +304,7 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 122,
-      "note": "A1 #116/A2 #119/B1 #121 merged; B2 #122 review"
+      "note": "A1 #116/A2 #119/B1 #121/B2 #122 merged; C UI in progress"
     },
     {
       "id": "S5-2",
@@ -395,6 +395,15 @@
       "change": "no spec change",
       "pr": 120,
       "note": "size tolerance 1000±200; merged"
+    },
+    {
+      "id": "S5-c-a",
+      "title": "Lifecycle UI read path",
+      "status": "review",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 123,
+      "note": "C-A PR #123; copy review applied; e2e manual labels fixed"
     }
   ]
 }

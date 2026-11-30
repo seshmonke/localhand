@@ -1,4 +1,10 @@
-import { formatRubles, kopecks, type OrderPayment, type OrderSummary } from "@localhand/shared";
+import {
+  formatRubles,
+  isPaidOrderStatus,
+  kopecks,
+  type OrderPayment,
+  type OrderSummary,
+} from "@localhand/shared";
 import { Button, buttonVariants } from "@localhand/ui";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -185,11 +191,13 @@ export function AdminOrderPage() {
                 onRetry={() => void paymentQuery.refetch()}
               />
 
-              <AdminDeliveryCard
-                orderId={order.id}
-                orderStatus={order.status}
-                delivery={order.delivery}
-              />
+              {isPaidOrderStatus(order.status) ? (
+                <AdminDeliveryCard
+                  orderId={order.id}
+                  orderStatus={order.status}
+                  delivery={order.delivery}
+                />
+              ) : null}
 
               <Card as="section" tone="inverse" aria-labelledby="admin-order-help-title">
                 <h2
@@ -260,7 +268,7 @@ function AdminOrderPaymentCard({
       ) : null}
 
       {!loading && !error && payment === null ? (
-        orderStatus === "paid" ? (
+        isPaidOrderStatus(orderStatus) ? (
           <>
             <p className="mt-4 text-sm font-semibold leading-relaxed">{t("order.status.paid")}</p>
             <p className="mt-2 text-xs leading-relaxed text-ink/60">

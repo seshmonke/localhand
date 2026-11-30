@@ -127,7 +127,7 @@ describe("OrdersPage", () => {
       "GET /orders/mine": {
         body: {
           orders: [
-            { ...order, totalKopecks: 465_000, delivery: inTransitDelivery },
+            { ...order, status: "paid", totalKopecks: 465_000, delivery: inTransitDelivery },
             { ...order, id: 43, delivery: null },
           ],
         },
@@ -143,6 +143,59 @@ describe("OrdersPage", () => {
       `Доставка: ${price(45_000)} · В пути`,
     );
     expect(screen.getAllByText(/Доставка:/)).toHaveLength(1);
+  });
+
+  it("shows shipped and delivered labels with the paid-or-later fallback", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": {
+        body: {
+          orders: [
+            {
+              ...order,
+              status: "shipped",
+              shippedAt: createdAt,
+              delivery: inTransitDelivery,
+            },
+            {
+              ...order,
+              id: 43,
+              status: "delivered",
+              shippedAt: createdAt,
+              deliveredAt: createdAt,
+            },
+          ],
+        },
+      },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/43/payment": { body: { payment: null } },
+    });
+
+    renderApp(["/orders"]);
+
+    const shipped = await screen.findByRole("article", { name: "Заказ №42" });
+    expect(within(shipped).getByText("Отправлен")).toBeInTheDocument();
+    expect((await within(shipped).findAllByText("Оплачен")).length).toBeGreaterThan(0);
+    expect(within(shipped).getByText(/Доставка:/)).toBeInTheDocument();
+
+    const delivered = screen.getByRole("article", { name: "Заказ №43" });
+    expect(within(delivered).getByText("Доставлен")).toBeInTheDocument();
+    expect((await within(delivered).findAllByText("Оплачен")).length).toBeGreaterThan(0);
+  });
+
+  it("hides the delivery line before payment", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": {
+        body: { orders: [{ ...order, status: "payment_pending", delivery: inTransitDelivery }] },
+      },
+      "GET /orders/42/payment": { body: { payment: null } },
+    });
+
+    renderApp(["/orders"]);
+
+    const card = await screen.findByRole("article", { name: "Заказ №42" });
+    expect(within(card).queryByText(/Доставка:/)).not.toBeInTheDocument();
   });
 
   it("shows the active payment status on the order card", async () => {
@@ -200,6 +253,29 @@ describe("OrdersPage", () => {
     fail = false;
     await browser.click(within(card).getByRole("button", { name: "Повторить" }));
 
+    expect(await within(card).findByText("Оплата не начата")).toBeInTheDocument();
+  });
+
+  it("shows a 429 hint and retry for a payment read", async () => {
+    let fail = true;
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": { body: { orders: [order] } },
+      "GET /orders/42/payment": () =>
+        fail ? { status: 429, body: { error: "rate_limited" } } : { body: { payment: null } },
+    });
+
+    const browser = userEvent.setup();
+    renderApp(["/orders"]);
+
+    const card = await screen.findByRole("article", { name: "Заказ №42" });
+    expect(
+      await within(card).findByText(
+        "Статус оплаты временно недоступен. Подождите минуту и повторите.",
+      ),
+    ).toBeInTheDocument();
+    fail = false;
+    await browser.click(within(card).getByRole("button", { name: "Повторить" }));
     expect(await within(card).findByText("Оплата не начата")).toBeInTheDocument();
   });
 
