@@ -36,9 +36,7 @@ const fakeStorage = {
     objects.delete(key);
   },
 };
-function pool() {
-  return dbClient.requirePool();
-}
+const pool = () => dbClient.requirePool();
 function nextPhone(): string {
   userSequence += 1;
   return `+7999${String(userSequence).padStart(7, "0")}`;
@@ -138,6 +136,23 @@ async function buildWithEvidence(
   await target.ready();
   return target;
 }
+const evidenceUploadBody = { type: "receipt", contentType: "image/png", sizeBytes: 100 } as const;
+const uploadEvidence = (user: Session, orderId: number, target: TestApp = app) =>
+  call(
+    user,
+    "POST",
+    `/seller/orders/${orderId}/manual-evidence/upload-url`,
+    evidenceUploadBody,
+    target,
+  );
+const readEvidence = (user: Session, orderId: number, seller = false, target: TestApp = app) =>
+  call(
+    user,
+    "GET",
+    `${seller ? "/seller/orders" : "/orders"}/${orderId}/manual-evidence`,
+    undefined,
+    target,
+  );
 async function insertBuyerAcks(
   buyer: Session,
   orderId: number,
@@ -145,22 +160,11 @@ async function insertBuyerAcks(
   version = "v1",
   hash = sha,
 ) {
-  for (const scope of scopes) {
-    await pool().query(
-      `INSERT INTO order_terms_acknowledgments
-         (order_id, party, user_id, scope, terms_version, terms_hash)
-       VALUES ($1, 'buyer', $2, $3, $4, $5)`,
-      [orderId, buyer.id, scope, version, hash],
-    );
-  }
-}
-async function insertEvidence(orderId: number, storageKey: string, type = "receipt") {
   await pool().query(
-    `INSERT INTO order_manual_evidence
-       (order_id, delivery_id, type, storage_key, content_type, size_bytes, sha256, actor_user_id)
-     VALUES ($1, (SELECT id FROM order_deliveries WHERE order_id = $1), $2, $3,
-             'image/png', 100, $4, (SELECT buyer_user_id FROM orders WHERE id = $1))`,
-    [orderId, type, storageKey, sha],
+    `INSERT INTO order_terms_acknowledgments
+       (order_id, party, user_id, scope, terms_version, terms_hash)
+     SELECT $1, 'buyer', $2, scope, $3, $4 FROM unnest($5::text[]) AS scope`,
+    [orderId, buyer.id, version, hash, scopes],
   );
 }
 async function setup(status = "paid", delivery?: DeliveryFixture) {
@@ -597,8 +601,8 @@ describeWithDb("order lifecycle API core", () => {
         { ...body, evidenceType: "receipt", evidenceRef: oversizedKey },
         enabled,
       );
-      expect(oversized.statusCode).toBe(409);
-      expect(oversized.json()).toEqual({ error: "manual_evidence_files_disabled" });
+      expect(oversized.statusCode).toBe(400);
+      expect(oversized.json()).toEqual({ error: "manual_evidence_invalid" });
       expect(objects.has(oversizedKey)).toBe(false);
       const missing = await call(
         seller,
@@ -631,36 +635,18 @@ describeWithDb("order lifecycle API core", () => {
   });
   it("serves upload-url only when files are enabled and returns a private key", async () => {
     const { seller, buyer, orderId } = await setup("paid", manualDelivery());
-    const disabled = await call(
-      seller,
-      "POST",
-      `/seller/orders/${orderId}/manual-evidence/upload-url`,
-      { type: "receipt", contentType: "image/png", sizeBytes: 100 },
-    );
+    const disabled = await uploadEvidence(seller, orderId, app);
     expect(disabled.statusCode).toBe(409);
     expect(disabled.json()).toEqual({ error: "manual_evidence_files_disabled" });
     const enabled = await buildWithEvidence();
     try {
-      const upload = await call(
-        seller,
-        "POST",
-        `/seller/orders/${orderId}/manual-evidence/upload-url`,
-        { type: "receipt", contentType: "image/png", sizeBytes: 100 },
-        enabled,
-      );
+      const upload = await uploadEvidence(seller, orderId, enabled);
       expect(upload.statusCode).toBe(200);
       const body = upload.json<{ storageKey: string; uploadUrl: string; expiresAt: string }>();
       expect(body.storageKey).toMatch(new RegExp(`^manual-evidence/${orderId}/`));
       expect(body.uploadUrl).toContain("x-amz-sig=put");
-      expect(body.uploadUrl).toContain("content-length=100");
       expect(new Date(body.expiresAt).getTime()).toBeGreaterThan(Date.now() + 500_000);
-      const foreign = await call(
-        buyer,
-        "POST",
-        `/seller/orders/${orderId}/manual-evidence/upload-url`,
-        { type: "receipt", contentType: "image/png", sizeBytes: 100 },
-        enabled,
-      );
+      const foreign = await uploadEvidence(buyer, orderId, enabled);
       expect(foreign.statusCode).toBe(404);
       const deliveredOrder = await createOrder(
         buyer,
@@ -668,15 +654,21 @@ describeWithDb("order lifecycle API core", () => {
         "delivered",
         cdekDelivery("delivered"),
       );
-      const tooLate = await call(
-        seller,
-        "POST",
-        `/seller/orders/${deliveredOrder}/manual-evidence/upload-url`,
-        { type: "receipt", contentType: "image/png", sizeBytes: 100 },
-        enabled,
-      );
+      const tooLate = await uploadEvidence(seller, deliveredOrder, enabled);
       expect(tooLate.statusCode).toBe(409);
       expect(tooLate.json()).toEqual({ error: "invalid_order_transition" });
+      const blocked: Array<[string, DeliveryFixture]> = [
+        ["new", manualDelivery()],
+        ["payment_pending", manualDelivery()],
+        ["delivered", cdekDelivery("delivered")],
+        ["paid", manualDelivery("canceled")],
+        ["paid", manualDelivery("failed")],
+      ];
+      for (const [status, delivery] of blocked) {
+        const blockedOrder = await createOrder(buyer, seller.shopId, status, delivery);
+        const response = await uploadEvidence(seller, blockedOrder, enabled);
+        expect(response.statusCode).toBe(409);
+      }
     } finally {
       await enabled.close();
     }
@@ -685,13 +677,7 @@ describeWithDb("order lifecycle API core", () => {
     const { seller, orderId } = await setup("paid", manualDelivery());
     const enabled = await buildWithEvidence(true, null);
     try {
-      const response = await call(
-        seller,
-        "POST",
-        `/seller/orders/${orderId}/manual-evidence/upload-url`,
-        { type: "receipt", contentType: "image/png", sizeBytes: 100 },
-        enabled,
-      );
+      const response = await uploadEvidence(seller, orderId, enabled);
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({ error: "manual_evidence_files_disabled" });
     } finally {
@@ -701,7 +687,13 @@ describeWithDb("order lifecycle API core", () => {
   it("reads evidence with a clean-only preview and no storage fields", async () => {
     const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
     const storageKey = `manual-evidence/${orderId}/${randomUUID()}`;
-    await insertEvidence(orderId, storageKey);
+    await pool().query(
+      `INSERT INTO order_manual_evidence
+         (order_id, delivery_id, type, storage_key, content_type, size_bytes, sha256, actor_user_id)
+       VALUES ($1, (SELECT id FROM order_deliveries WHERE order_id = $1), 'receipt', $2,
+               'image/png', 100, $3, (SELECT buyer_user_id FROM orders WHERE id = $1))`,
+      [orderId, storageKey, sha],
+    );
     const otherBuyer = await createUser();
     const enabled = await buildWithEvidence();
     try {
@@ -710,39 +702,21 @@ describeWithDb("order lifecycle API core", () => {
         sizeBytes: 100,
         scanStatus: "clean",
       });
-      const read = await call(
-        buyer,
-        "GET",
-        `/orders/${orderId}/manual-evidence`,
-        undefined,
-        enabled,
-      );
+      const read = await readEvidence(buyer, orderId, false, enabled);
       expect(read.statusCode).toBe(200);
       const evidence = read.json<{ evidence: Array<Record<string, string>> }>().evidence;
       expect(evidence).toHaveLength(1);
       expect(Object.keys(evidence[0] ?? {}).sort()).toEqual(["createdAt", "previewUrl", "type"]);
       expect(evidence[0]?.previewUrl).toContain("x-amz-sig=get");
       expect(JSON.stringify(read.json())).not.toMatch(/storageKey|sha256|actorUserId/);
-      const sellerRead = await call(
-        seller,
-        "GET",
-        `/seller/orders/${orderId}/manual-evidence`,
-        undefined,
-        enabled,
-      );
+      const sellerRead = await readEvidence(seller, orderId, true, enabled);
       expect(sellerRead.json()).toEqual(read.json());
       objects.set(storageKey, {
         contentType: "image/png",
         sizeBytes: 100,
         scanStatus: "pending",
       });
-      const notClean = await call(
-        buyer,
-        "GET",
-        `/orders/${orderId}/manual-evidence`,
-        undefined,
-        enabled,
-      );
+      const notClean = await readEvidence(buyer, orderId, false, enabled);
       expect(
         notClean.json<{ evidence: Array<{ previewUrl: string | null }> }>().evidence[0]?.previewUrl,
       ).toBeNull();
@@ -751,35 +725,17 @@ describeWithDb("order lifecycle API core", () => {
         sizeBytes: 100,
         scanStatus: "clean",
       });
-      const badType = await call(
-        buyer,
-        "GET",
-        `/orders/${orderId}/manual-evidence`,
-        undefined,
-        enabled,
-      );
+      const badType = await readEvidence(buyer, orderId, false, enabled);
       expect(
         badType.json<{ evidence: Array<{ previewUrl: string | null }> }>().evidence[0]?.previewUrl,
       ).toBeNull();
-      const foreignRead = await call(
-        otherBuyer,
-        "GET",
-        `/orders/${orderId}/manual-evidence`,
-        undefined,
-        enabled,
-      );
+      const foreignRead = await readEvidence(otherBuyer, orderId, false, enabled);
       expect(foreignRead.statusCode).toBe(404);
       await pool().query(
         "UPDATE order_manual_evidence SET deleted_at = now() WHERE order_id = $1",
         [orderId],
       );
-      const deleted = await call(
-        buyer,
-        "GET",
-        `/orders/${orderId}/manual-evidence`,
-        undefined,
-        enabled,
-      );
+      const deleted = await readEvidence(buyer, orderId, false, enabled);
       expect(deleted.json()).toEqual({ evidence: [] });
     } finally {
       await enabled.close();

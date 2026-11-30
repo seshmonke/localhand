@@ -148,24 +148,30 @@ export const MANUAL_EVIDENCE_READ_MAX = 50;
  * Read DTO for the order's manual evidence. `storageKey`, `sha256` and the
  * actor stay server-side; files are exposed only as a short-lived signed URL.
  */
-export const ManualEvidenceReadSchema = z
-  .object({
-    type: ManualEvidenceTypeSchema,
-    createdAt: z.iso.datetime({ offset: true }),
-    previewUrl: z
-      .url()
-      .refine((value) => isAllowedPresignedUploadUrl(value, "production"), {
-        message: "presigned_preview_url",
-      })
-      .nullable(),
-  })
-  .strict();
+export function createManualEvidenceReadSchema(nodeEnv: PresignedUploadEnv) {
+  const previewUrl = z
+    .url()
+    .refine((value) => isAllowedPresignedUploadUrl(value, nodeEnv), {
+      message: "presigned_preview_url",
+    })
+    .nullable();
+  return z
+    .object({
+      type: ManualEvidenceTypeSchema,
+      createdAt: z.iso.datetime({ offset: true }),
+      previewUrl,
+    })
+    .strict();
+}
+export const ManualEvidenceReadSchema = createManualEvidenceReadSchema("production");
 export type ManualEvidenceRead = z.infer<typeof ManualEvidenceReadSchema>;
-
-export const OrderManualEvidenceResponseSchema = z.object({
-  evidence: z.array(ManualEvidenceReadSchema).max(MANUAL_EVIDENCE_READ_MAX),
-});
-export type OrderManualEvidenceResponse = z.infer<typeof OrderManualEvidenceResponseSchema>;
+export function createOrderManualEvidenceResponseSchema(nodeEnv: PresignedUploadEnv) {
+  return z.object({
+    evidence: z.array(createManualEvidenceReadSchema(nodeEnv)).max(MANUAL_EVIDENCE_READ_MAX),
+  });
+}
+export const OrderManualEvidenceResponseSchema =
+  createOrderManualEvidenceResponseSchema("production");
 
 export const ORDER_ACK_SCOPES = [
   "platform_role",

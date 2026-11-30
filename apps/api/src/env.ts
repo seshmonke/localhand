@@ -145,17 +145,29 @@ const EnvSchema = z
 
     if (value.S3_ENDPOINT) {
       const endpoint = new URL(value.S3_ENDPOINT);
-      if (
-        endpoint.protocol !== "https:" &&
-        !(value.NODE_ENV !== "production" && isLocalhost(endpoint.hostname))
-      ) {
+      const local = value.NODE_ENV !== "production" && isLocalhost(endpoint.hostname);
+      if (endpoint.protocol !== "https:" && !local) {
         ctx.addIssue({
           code: "custom",
           path: ["S3_ENDPOINT"],
-          message:
-            "S3_ENDPOINT must use https (http is allowed only for localhost outside production)",
+          message: "S3_ENDPOINT must use https (localhost http allowed outside production)",
         });
       }
+    }
+
+    const s3Complete =
+      value.S3_ENDPOINT &&
+      value.S3_REGION &&
+      value.S3_EVIDENCE_BUCKET &&
+      value.S3_ACCESS_KEY_ID &&
+      value.S3_SECRET_ACCESS_KEY;
+    if (value.MANUAL_EVIDENCE_FILES_ENABLED && !s3Complete) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["MANUAL_EVIDENCE_FILES_ENABLED"],
+        message:
+          "MANUAL_EVIDENCE_FILES_ENABLED requires S3_EVIDENCE_BUCKET and complete S3 settings",
+      });
     }
 
     if (value.PAYMENTS_STATE_SECRET && isForbiddenSecret(value.PAYMENTS_STATE_SECRET)) {
@@ -523,8 +535,8 @@ export type EvidenceStorageSettings = {
  * receipt/photo contour stays closed (track/handover_code do not need it).
  */
 export function resolveEvidenceStorageSettings(parsed: ParsedEnv): EvidenceStorageSettings | null {
-  const { S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = parsed;
-  const bucket = parsed.S3_EVIDENCE_BUCKET ?? S3_BUCKET;
+  const { S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = parsed;
+  const bucket = parsed.S3_EVIDENCE_BUCKET;
   if (!S3_ENDPOINT || !S3_REGION || !bucket || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
     return null;
   }

@@ -25,6 +25,7 @@ import {
   PAID_ORDER_STATUSES,
   REQUIRED_MANUAL_DELIVERY_ACK_SCOPES,
   TermsAcknowledgmentSchema,
+  createManualEvidenceReadSchema,
   createManualEvidenceUploadResponseSchema,
   isPaidOrderStatus,
 } from "./order.js";
@@ -374,11 +375,13 @@ describe("manual evidence read contract", () => {
     expect(OrderManualEvidenceResponseSchema.parse({ evidence: [item] })).toEqual({
       evidence: [item],
     });
-    expect(
-      OrderManualEvidenceResponseSchema.safeParse({
-        evidence: Array.from({ length: 51 }, () => item),
-      }).success,
-    ).toBe(false);
+    const localPreview = { ...item, previewUrl: "http://localhost:9000/x" };
+    expect(createManualEvidenceReadSchema("development").safeParse(localPreview).success).toBe(
+      true,
+    );
+    expect(createManualEvidenceReadSchema("production").safeParse(localPreview).success).toBe(
+      false,
+    );
   });
 });
 

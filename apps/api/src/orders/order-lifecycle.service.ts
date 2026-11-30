@@ -6,8 +6,10 @@ import {
   ManualEvidenceStorageKeySchema,
   ORDER_STATUS_EVENTS_MAX,
   REQUIRED_MANUAL_DELIVERY_ACK_SCOPES,
+  type AcknowledgeOrderBody,
   type DeliveryProvider,
   type DeliveryStatus,
+  type ManualEvidenceUploadRequest,
   type BuyerAckScope,
   type ManualEvidence,
   type ManualEvidenceRead,
@@ -62,17 +64,6 @@ export type SellerDeliverInput = {
   termsVersion?: string;
   termsHash?: string;
   returnPolicyVersion?: string;
-};
-export type AcknowledgeInput = {
-  scope: BuyerAckScope;
-  termsVersion: string;
-  termsHash: string;
-  returnPolicyVersion?: string;
-};
-export type UploadInput = {
-  type: "receipt" | "photo";
-  contentType: string;
-  sizeBytes: number;
 };
 function fail(code: OrderLifecycleErrorCode, context: FailureContext = {}): LifecycleFailure {
   return { ok: false, code, ...context };
@@ -211,8 +202,12 @@ async function resolveEvidence(
     return fail("manual_evidence_invalid");
   }
   if (object.sizeBytes > MANUAL_EVIDENCE_FILE_MAX_BYTES) {
-    await storage.delete(input.evidenceRef);
-    return fail("manual_evidence_files_disabled");
+    try {
+      await storage.delete(input.evidenceRef);
+    } catch {
+      // Object remains; runbook schedules orphan cleanup/manual review.
+    }
+    return fail("manual_evidence_invalid");
   }
   if (!canReadManualEvidence(type, filesEnabled, object.scanStatus)) {
     return fail("manual_evidence_files_disabled");
@@ -526,7 +521,7 @@ export async function listOrderEvents(
 export async function acknowledge(
   userId: number,
   orderId: number,
-  input: AcknowledgeInput,
+  input: AcknowledgeOrderBody,
 ): Promise<AcknowledgeResult> {
   if (!(await findScopedOrder(requireDb(), orderId, { buyerUserId: userId }))) {
     return fail("not_found", { orderId });
@@ -584,7 +579,7 @@ export async function acknowledge(
 export async function createManualEvidenceUpload(
   userId: number,
   orderId: number,
-  input: UploadInput,
+  input: ManualEvidenceUploadRequest,
   storage: EvidenceStorage | null,
   filesEnabled: boolean,
 ): Promise<UploadResult> {
@@ -593,11 +588,9 @@ export async function createManualEvidenceUpload(
     return fail("not_found", { orderId });
   }
   const delivery = await loadDelivery(requireDb(), orderId);
-  if (
-    order.status === "delivered" ||
-    delivery?.status === "canceled" ||
-    delivery?.status === "failed"
-  ) {
+  const allowedOrder = order.status === "paid" || order.status === "shipped";
+  const allowedDelivery = delivery?.status !== "canceled" && delivery?.status !== "failed";
+  if (!allowedOrder || !allowedDelivery) {
     return fail("invalid_order_transition", { orderId, fromStatus: order.status });
   }
   const gate = canRequestManualEvidenceUpload(input.type, filesEnabled);

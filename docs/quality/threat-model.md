@@ -349,6 +349,9 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
   B1: owner D5/DevSecOps, срок — close 08; SLO-дизайн остаётся в силе.
 - Self-purchase authz (продавец покупает у себя) — pre-existing риск
   D1; роль фиксируется endpoint, отдельный тест остаётся в D1.
+- S3 `head`/`delete` вызываются внутри DB-транзакции и последовательно
+  по evidence rows: latency S3 может держать order-lock/read; p95/лок
+  residual, owner DevSecOps, до live.
 - Аудит доступен DBA/ops; второго approver в v1 нет.
 - События lifecycle не заменяют платёжную/доставочную историю; три
   журнала остаются раздельными.

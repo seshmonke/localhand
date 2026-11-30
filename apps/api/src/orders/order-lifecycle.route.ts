@@ -1,13 +1,15 @@
 import {
   AcknowledgeOrderBodySchema,
+  type AcknowledgeOrderBody,
   AcknowledgeOrderResponseSchema,
   ApiErrorSchema,
   DeliveryManualTrackSchema,
   MANUAL_EVIDENCE_REF_MAX_LENGTH,
   ManualEvidenceTypeSchema,
   ManualEvidenceUploadRequestSchema,
+  type ManualEvidenceUploadRequest,
   OrderIdSchema,
-  OrderManualEvidenceResponseSchema,
+  createOrderManualEvidenceResponseSchema,
   OrderResponseSchema,
   OrderStatusEventsResponseSchema,
   Sha256HexSchema,
@@ -27,10 +29,8 @@ import {
   listManualEvidence,
   listOrderEvents,
   ship,
-  type AcknowledgeInput,
   type LifecycleFailure,
   type SellerDeliverInput,
-  type UploadInput,
 } from "./order-lifecycle.service.js";
 const OrderParamsSchema = z.object({ id: OrderIdSchema });
 const ShipBodySchema = z
@@ -71,13 +71,6 @@ function errorStatus(code: LifecycleFailure["code"]): 400 | 401 | 404 | 409 | 42
 function parseBody<T>(schema: z.ZodType<T>, body: unknown): T | null {
   const parsed = schema.safeParse(body ?? {});
   return parsed.success ? parsed.data : null;
-}
-function isEmptyBody(body: unknown): boolean {
-  return (
-    body === undefined ||
-    body === null ||
-    (typeof body === "object" && !Array.isArray(body) && Object.keys(body).length === 0)
-  );
 }
 export type OrderLifecycleRouteOptions = {
   evidenceStorage: EvidenceStorage | null;
@@ -171,7 +164,7 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       },
     },
     async (request, reply) => {
-      if (!isEmptyBody(request.body)) {
+      if (request.body && Object.keys(request.body as object).length > 0) {
         return reply.code(400).send({ error: "invalid_request" });
       }
       const result = await deliver(getSessionUser(request).id, request.params.id, "buyer");
@@ -223,7 +216,10 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       },
     },
     async (request, reply) => {
-      const input = parseBody(AcknowledgeOrderBodySchema, request.body) as AcknowledgeInput | null;
+      const input = parseBody(
+        AcknowledgeOrderBodySchema,
+        request.body,
+      ) as AcknowledgeOrderBody | null;
       if (!input) {
         return reply.code(400).send({ error: "invalid_request" });
       }
@@ -252,7 +248,7 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       const input = parseBody(
         ManualEvidenceUploadRequestSchema,
         request.body,
-      ) as UploadInput | null;
+      ) as ManualEvidenceUploadRequest | null;
       if (!input) {
         return reply.code(400).send({ error: "invalid_request" });
       }
@@ -284,7 +280,10 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
         preHandler: rateLimit(`${bucket}-evidence`, 60),
         schema: {
           params: OrderParamsSchema,
-          response: { 200: OrderManualEvidenceResponseSchema, ...lifecycleResponses },
+          response: {
+            200: createOrderManualEvidenceResponseSchema(env.NODE_ENV),
+            ...lifecycleResponses,
+          },
         },
       },
       async (request, reply) => {

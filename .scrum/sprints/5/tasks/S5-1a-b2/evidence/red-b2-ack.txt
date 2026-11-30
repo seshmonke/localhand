@@ -1,9 +1,9 @@
 
  RUN  v5.1.2 <worktree>-red/apps/api
 
- ❯ src/orders/order-lifecycle.route.db.test.ts (19 tests | 1 failed | 18 skipped) 764ms
+ ❯ src/orders/order-lifecycle.route.db.test.ts (19 tests | 1 failed | 18 skipped) 905ms
    ❯ order lifecycle API core (19)
-     × requires three buyer ack scopes and is idempotent 78ms
+     × requires three buyer ack scopes and is idempotent 90ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -16,21 +16,21 @@ AssertionError: expected 404 to be 200 // Object.is equality
 - 200
 + 404
 
- ❯ src/orders/order-lifecycle.route.db.test.ts:527:35
-    525|       const body = { scope, termsVersion: "v1", termsHash: sha, acknow…
-    526|       const response = await call(buyer, "POST", `/orders/${orderId}/a…
-    527|       expect(response.statusCode).toBe(200);
+ ❯ src/orders/order-lifecycle.route.db.test.ts:531:35
+    529|       const body = { scope, termsVersion: "v1", termsHash: sha, acknow…
+    530|       const response = await call(buyer, "POST", `/orders/${orderId}/a…
+    531|       expect(response.statusCode).toBe(200);
        |                                   ^
-    528|       const replay = await call(buyer, "POST", `/orders/${orderId}/ack…
-    529|       expect(replay.json()).toEqual(response.json());
+    532|       const replay = await call(buyer, "POST", `/orders/${orderId}/ack…
+    533|       expect(replay.json()).toEqual(response.json());
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed (1)
       Tests  1 failed | 18 skipped (19)
-   Start at  19:54:27
-   Duration  1.00s (tests 86%, import 11%, transform 3%)
+   Start at  20:14:06
+   Duration  1.17s (tests 87%, import 10%, transform 3%)
 
 Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
 

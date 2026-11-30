@@ -2,13 +2,20 @@
 
 ## Bucket
 
-- Dedicated private bucket via `S3_EVIDENCE_BUCKET` (fallback `S3_BUCKET`).
+- Dedicated private bucket via required `S3_EVIDENCE_BUCKET`; no fallback to
+  the public `S3_BUCKET`.
 - Public access block ON; bucket policy denies `s3:GetObject`/`s3:ListBucket`
   to anonymous principals. Only presigned URLs are readable.
-- CORS: allow `PUT`/`GET` from `WEB_ORIGIN` only; allowed headers
-  `content-type`, `x-amz-content-sha256`, `x-amz-checksum-*`.
+- CORS: allow `PUT`/`GET` from `WEB_ORIGIN` only; allowed/signed headers
+  include `content-type`, `content-length`, `x-amz-content-sha256`,
+  `x-amz-checksum-*`.
+- IAM: API key needs `s3:PutObject`, `s3:GetObject`, `s3:HeadObject`,
+  `s3:DeleteObject` on `arn:aws:s3:::${S3_EVIDENCE_BUCKET}/manual-evidence/*`.
 - Keys: `manual-evidence/{orderId}/{uuid}`; no PII. `storage_key`/sha256
   never leave the API.
+- Oversized object: API attempts `DeleteObject` and returns 400
+  `manual_evidence_invalid`; if delete fails, object remains — log/alert
+  and orphan cleanup by runbook, never mark evidence accepted.
 
 ## Upload/read
 

@@ -41,10 +41,16 @@
   удаляется + 409; storage unit-test.
 - P2-2: `S3_EVIDENCE_BUCKET`; private/public-access-block + CORS в
   runbook; AV external owner D5/close 08; flag default false.
-- P3: storageKey schema; read content-type/size; preview/S3_ENDPOINT
-  https-only; TTL 300; upload delivered 409; checksum `WHEN_REQUIRED`;
-  vitest sequence non-concurrent.
-- Size 1186; PR #122.
+- P3: storageKey schema; read content-type/size; preview https/localhost
+  dev; S3_ENDPOINT https-only; TTL 300; upload only paid/shipped
+  (new/payment_pending/delivered/canceled/failed 409); oversized → 400
+  + delete; checksum `WHEN_REQUIRED`; vitest sequence non-concurrent.
+- P3-1: `MANUAL_EVIDENCE_FILES_ENABLED=true` требует полный
+  `S3_EVIDENCE_BUCKET`/S3; fallback на media bucket убран, env-тест.
+- P3-3: runbook IAM `s3:DeleteObject`; delete error → объект остаётся,
+  лог/alert/orphan cleanup, не accepted.
+- RED-harness: no-store wrapper снят на B1 base; authz guard — P1-2.
+- Size 1200; PR #122.
 
 ## Осталось
 
@@ -57,6 +63,10 @@
   storage; live smoke — preview/деплой (owner DevSecOps, до live).
 - previewUrl содержит key в path (presigned by design); `evidenceRef`
   не хранится отдельно (только storage_key/sha256) — accepted residual.
+- S3 head/delete внутри DB-tx и последовательные head: p95/lock residual,
+  owner DevSecOps, до live smoke; AV TOCTOU — accepted residual.
+- forcePathStyle/virtual-host — configurable, live Selectel smoke owner;
+  checksum client-claim — accepted residual (ContentLength signed).
 
 ## Что не делать
 
@@ -88,7 +98,7 @@
 | `openspec validate 08 --strict` | 0 | valid |
 | `pnpm check:i18n` | 0 | baseline 0 |
 | `git diff --check main...HEAD` | 0 | clean |
-| size additions | — | 1186 (1042 до security-тестов) |
+| size additions | — | 1200 (all files in size.txt) |
 
 ## Открытые треды
 

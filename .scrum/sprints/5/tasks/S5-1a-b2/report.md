@@ -12,7 +12,7 @@
   `markManualDelivered`, deferred binary cookie/max-50.
 - Commit: см. handoff (SHA возвращён); PR **#122**, push — оркестратор.
 - Evidence: [evidence/](evidence/).
-- Size additions: **1186** code+tests (≤1200; 1042 было до security-тестов).
+- Size additions: **1200** code+tests (лимит; все файлы в `evidence/size.txt`).
 - Tests: targeted 20/20, API 442/442, verify 0.
 - B6: payments late/replay/new-key подтверждены `payments-b6.txt`.
 - Residual: AV scanner пишет `scan-status` metadata; legal source OPEN;
@@ -30,15 +30,21 @@
 - `hasBuyerAcknowledged` сверяет version+hash.
 - invalid UTF-8 cookie; sizeBytes подписан `ContentLength`; forcePathStyle
   configurable; S3 boundary в threat model; `.env.example` policy note.
-- Security P2-1: oversized object удаляется и 409, не orphan; presigned
-  URL подписывает ContentLength; storage unit-test.
+- Security P2-1: oversized object удаляется и 400 `manual_evidence_invalid`,
+  не orphan; presigned URL подписывает ContentLength; storage unit-test
+  (TTL 600/300, forcePathStyle path).
 - Security P2-2: `S3_EVIDENCE_BUCKET` + private/public-access-block и
   CORS в runbook; AV external owner D5/close 08; flag default false;
   live smoke — owner residual, не выдан за доказанный.
 - Security P3: storageKey schema 400; read content-type/size; preview
-  https-only; S3_ENDPOINT https-only; TTL 300; upload delivered 409;
-  checksum mode `WHEN_REQUIRED`; vitest sequence non-concurrent.
-- size 1186; report PR #122.
+  https/localhost-dev; S3_ENDPOINT https-only; TTL 300; upload только
+  paid/shipped (new/payment_pending/delivered/canceled/failed 409);
+  oversized → 400 + delete; checksum mode; vitest sequence non-concurrent.
+- Security P3-1: `MANUAL_EVIDENCE_FILES_ENABLED=true` требует полный
+  S3_EVIDENCE_BUCKET/S3; fallback на media bucket убран, env-тест.
+- Security P3-3: runbook IAM `s3:DeleteObject`; delete error → объект
+  остаётся, лог/alert/orphan cleanup, не accepted.
+- size 1200; report PR #122.
 
 ## AC и evidence
 
@@ -55,7 +61,9 @@
 
 ## TDD / ATDD
 
-- RED per-AC на B1 base `0da8b62`: ack 404 вместо 200; manual deliver
+- RED-harness: на B1 base временно снят no-store assertion wrapper,
+  чтобы падение было по статусу; authz regression guard — часть P1-2,
+  не RED. RED per-AC: ack 404 вместо 200; manual deliver
   400 вместо 409; upload-url 404 вместо 409; storage=null 404 вместо
   409; read 404 вместо 200 — `evidence/red-b2.txt`, ack отдельно
   `evidence/red-b2-ack.txt`; storage unit — module missing
@@ -94,7 +102,7 @@
 - `docs/quality/threat-model.md`: API↔S3 boundary, private prefix,
   ContentLength, clean-only GET; `.env.example`: private bucket policy,
   `S3_FORCE_PATH_STYLE` (default virtual-hosted).
-- Stale claims: исправлены — PR #122, size 1186, tests 20/442.
+- Stale claims: исправлены — PR #122, size 1200, tests 20/442.
 - Legal source/review terms/ack — OPEN (owner/legal), не блокирует код.
 - AV scanner contract: API читает `scan-status` metadata; сам scanner —
   внешний контур, не заявлен сделанным.
