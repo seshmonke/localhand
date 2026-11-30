@@ -183,3 +183,6 @@
 {"ts":"2026-11-30T17:45:00Z","type":"task_started","sprint":5,"task":"S5-c-a","scope":"08_lifecycle_ui_read"}
 {"ts":"2026-11-30T18:48:11Z","type":"merge","sprint":5,"task":"S5-c-a","pr":123,"merge_commit":"661335a","scope":"08_lifecycle_ui_read","status":"done"}
 {"ts":"2026-11-30T18:50:00Z","type":"task_started","sprint":5,"task":"S5-c-b1","scope":"08_lifecycle_buyer_actions"}
+{"ts":"2026-11-30T19:59:46Z","type":"merge","sprint":5,"task":"S5-RESEARCH-entities","pr":125,"merge_commit":"b18f47c","scope":"completion_seller_terms_research","status":"done"}
+{"ts":"2026-11-30T20:12:52Z","type":"merge","sprint":5,"task":"S5-c-b1","pr":124,"merge_commit":"e5c0816","scope":"08_lifecycle_buyer_actions_flags","status":"done"}
+{"ts":"2026-11-30T20:15:00Z","type":"task_started","sprint":5,"task":"S5-c-b2a","scope":"08_lifecycle_seller_ship"}

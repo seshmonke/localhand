@@ -441,6 +441,22 @@ export const ru = {
   "admin.delivery.history.refresh": "Обновить",
   "admin.delivery.history.loading": "Загружаем историю…",
   "admin.delivery.history.empty": "Событий пока нет.",
+  // copy_reviewed: C-B2a seller ship text approved by Copywriter; legal parts none.
+  "admin.ship.title": "Отправка",
+  "admin.ship.action": "Отметить отправленным",
+  "admin.ship.pending": "Отмечаем…",
+  "admin.ship.track": "Трек",
+  "admin.ship.trackHint": "Укажите сохранённый трек: другой номер не подойдёт.",
+  "admin.ship.withoutTrack": "Введите трек: без него отметить заказ отправленным нельзя.",
+  "admin.ship.cdekNotInTransit":
+    "Заказ ещё не передан в СДЭК. Отметить отправленным можно после того, как СДЭК примет заказ.",
+  "admin.ship.success": "Заказ отмечен отправленным.",
+  "admin.ship.error": "Не удалось отметить заказ отправленным. Попробуйте ещё раз.",
+  "admin.ship.error.trackMismatch": "Трек не совпадает с сохранённым. Укажите номер из доставки.",
+  "admin.ship.error.shipmentRequired": "Сохраните трек или дождитесь, пока СДЭК примет заказ.",
+  "admin.ship.error.notPaid": "Заказ ещё не оплачен. Отметить его отправленным можно после оплаты.",
+  "admin.ship.error.notInTransit": "СДЭК ещё не принял заказ. Передайте его и повторите позже.",
+  "admin.ship.error.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
   "marketplace.hero.eyebrow": "Витрина локальных магазинов",
   "marketplace.hero.title": "Секонд-хенд, винтаж и\u00A0локальные бренды в\u00A0одном\u00A0месте",
   "marketplace.hero.lead":

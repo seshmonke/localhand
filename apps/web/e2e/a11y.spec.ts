@@ -199,6 +199,46 @@ async function scanOrderState(
   }
 }
 
+async function scanAdminOrderState(
+  browser: Browser,
+  seller: ApiSession,
+  catalog: CatalogFixture,
+  orderId: number,
+  key: string,
+  state: "paid" | "shipped",
+  scans: Record<string, ScanResult>,
+): Promise<void> {
+  for (const viewport of viewports) {
+    for (const theme of themes) {
+      const context = await browser.newContext({
+        baseURL: BASE_URL,
+        viewport: { width: viewport.width, height: viewport.height },
+        locale: "ru-RU",
+        colorScheme: theme,
+      });
+      try {
+        await seedBrowserSession(context, seller, cartStateFor(catalog));
+        const page = await context.newPage();
+        await page.goto(`/admin/orders/${orderId}`);
+        await expect(page.getByRole("heading", { level: 1, name: /Заказ №/ })).toBeVisible();
+        const delivery = page.getByRole("region", { name: "Доставка" });
+        await expect(delivery).toBeVisible();
+        if (state === "paid") {
+          await expect(page.getByRole("region", { name: "Отправка" })).toBeVisible();
+        } else {
+          await expect(delivery.getByText(/Продавец сообщил/)).toBeVisible();
+          await expect(page.getByRole("region", { name: "История заказа" })).toBeVisible();
+          await expect(page.getByRole("region", { name: "Отправка" })).toHaveCount(0);
+        }
+        await setTheme(page, theme);
+        await scan(page, `${key}-${viewport.key}-${theme}`, scans);
+      } finally {
+        await context.close();
+      }
+    }
+  }
+}
+
 test("axe has no serious or critical findings on the lifecycle order page", async ({
   browser,
   request,
@@ -227,13 +267,32 @@ test("axe has no serious or critical findings on the lifecycle order page", asyn
     data: { carrier: "Почта России", trackNumber: track },
   });
   expect(manual.status(), await manual.text()).toBe(200);
+  const scans: Record<string, ScanResult> = {};
+  await scanAdminOrderState(
+    browser,
+    catalog.seller,
+    catalog,
+    orderId,
+    "admin-order-paid",
+    "paid",
+    scans,
+  );
+
   const ship = await request.post(`/api/seller/orders/${orderId}/ship`, {
     headers: sellerHeaders,
     data: { trackNumber: track },
   });
   expect(ship.status(), await ship.text()).toBe(200);
+  await scanAdminOrderState(
+    browser,
+    catalog.seller,
+    catalog,
+    orderId,
+    "admin-order-shipped",
+    "shipped",
+    scans,
+  );
 
-  const scans: Record<string, ScanResult> = {};
   await scanOrderState(
     browser,
     buyer,

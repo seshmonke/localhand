@@ -6,21 +6,29 @@ import {
   kopecks,
   type DeliverySnapshot,
   type OrderStatus,
+  type OrderStatusEvent,
   type SellerDeliveryResponse,
 } from "@localhand/shared";
 import { Button } from "@localhand/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ApiError, createSellerShipment, saveSellerManualTrack } from "../../lib/api.js";
+import {
+  ApiError,
+  createSellerShipment,
+  saveSellerManualTrack,
+  shipSellerOrder,
+} from "../../lib/api.js";
 import {
   sellerKeys,
   useSellerDeliveryTariffsQuery,
   useSellerOrderDeliveryQuery,
+  useSellerOrderEventsQuery,
 } from "../../lib/queries.js";
 import { fieldControlClass, fieldDescribedBy, FormError, FormField } from "../FormField.js";
 import { Card } from "../layout/index.js";
 import { deliveryStatusLabel } from "../orders/DeliverySummaryCard.js";
+import { orderStatusLabel } from "../orders/order-status.js";
 import { SessionExpiredState } from "./SessionExpiredState.js";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
@@ -65,6 +73,94 @@ function errorMessage(error: unknown, fallback: string, t: Translate): string {
   if (error.status === 404) return t("admin.delivery.error.notFound");
   if (error.status === 502) return t("admin.delivery.error.providerUnavailable");
   return conflictMessage(error.code, t) ?? fallback;
+}
+
+function shipErrorMessage(error: unknown, t: Translate): string {
+  if (!(error instanceof ApiError)) return t("admin.ship.error");
+  if (error.status === 401) return t("common.sessionExpired.inline");
+  if (error.status === 404) return t("admin.delivery.error.notFound");
+  if (error.status === 429) return t("admin.ship.error.rateLimited");
+  switch (error.code) {
+    case "track_mismatch":
+      return t("admin.ship.error.trackMismatch");
+    case "shipment_required":
+      return t("admin.ship.error.shipmentRequired");
+    case "order_not_paid":
+      return t("admin.ship.error.notPaid");
+    case "delivery_not_in_transit":
+      return t("admin.ship.error.notInTransit");
+    case "invalid_order_transition":
+      return t("order.lifecycle.conflict");
+    default:
+      return t("admin.ship.error");
+  }
+}
+
+function actorLabel(actorRole: OrderStatusEvent["actorRole"], t: Translate): string {
+  return actorRole === "seller"
+    ? t("order.lifecycle.actor.seller")
+    : t("order.lifecycle.actor.buyer");
+}
+
+function SellerOrderHistory({ orderId }: { orderId: number }) {
+  const { t } = useTranslation();
+  const headingId = `seller-order-history-${orderId}`;
+  const eventsQuery = useSellerOrderEventsQuery(orderId);
+  const unauthorized = eventsQuery.error instanceof ApiError && eventsQuery.error.status === 401;
+  const rateLimited = eventsQuery.error instanceof ApiError && eventsQuery.error.status === 429;
+
+  return (
+    <section className="mt-6 border-t-[3px] border-ink pt-4" aria-labelledby={headingId}>
+      <h3 id={headingId} className="font-mono text-[10px] uppercase tracking-[0.18em]">
+        {t("order.lifecycle.title")}
+      </h3>
+      {unauthorized ? <SessionExpiredState next={`/admin/orders/${orderId}`} /> : null}
+      {eventsQuery.isPending ? (
+        <output aria-live="polite" className="mt-3 block text-sm">
+          {t("order.lifecycle.loading")}
+        </output>
+      ) : null}
+      {eventsQuery.isError && !unauthorized ? (
+        <div className="mt-3 text-sm leading-relaxed" aria-live="polite">
+          <p>{rateLimited ? t("order.lifecycle.rateLimited") : t("order.lifecycle.error")}</p>
+          <button
+            type="button"
+            className="mt-2 underline decoration-[3px] underline-offset-4"
+            onClick={() => void eventsQuery.refetch()}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
+      ) : null}
+      {eventsQuery.isSuccess ? (
+        eventsQuery.data.events.length === 0 ? (
+          <p className="mt-3 text-sm leading-relaxed" aria-live="polite">
+            {t("order.lifecycle.empty")}
+          </p>
+        ) : (
+          <ol className="mt-3 flex flex-col gap-2 text-sm" aria-live="polite">
+            {eventsQuery.data.events.map((event, index) => (
+              <li
+                key={`${event.toStatus}-${index}`}
+                className="border-t-[3px] border-ink/15 pt-2 first:border-t-0 first:pt-0"
+              >
+                <p className="font-semibold">
+                  {t("order.lifecycle.event", {
+                    from: orderStatusLabel(event.fromStatus),
+                    to: orderStatusLabel(event.toStatus),
+                  })}
+                </p>
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-wide text-ink/60">
+                  {actorLabel(event.actorRole, t)} ·{" "}
+                  <time dateTime={event.occurredAt}>{formatDate(event.occurredAt)}</time>
+                </p>
+              </li>
+            ))}
+          </ol>
+        )
+      ) : null}
+    </section>
+  );
 }
 
 type ManualFieldErrors = {
@@ -126,6 +222,9 @@ export function AdminDeliveryCard({
   const manualHeadingId = useId();
   const carrierFieldId = useId();
   const trackFieldId = useId();
+  const shipHeadingId = useId();
+  const shipTrackFieldId = useId();
+  const shipHintId = useId();
   const carrierInputRef = useRef<HTMLInputElement>(null);
   const trackInputRef = useRef<HTMLInputElement>(null);
   const paid = orderStatus === "paid";
@@ -138,8 +237,11 @@ export function AdminDeliveryCard({
   const [trackNumber, setTrackNumber] = useState("");
   const [manualFieldErrors, setManualFieldErrors] = useState<ManualFieldErrors>({});
   const [manualBlocked, setManualBlocked] = useState(false);
+  const [shipTrackDraft, setShipTrackDraft] = useState<string | null>(null);
+  const [shipError, setShipError] = useState<string | null>(null);
+  const [shipNotice, setShipNotice] = useState<string | null>(null);
 
-  const current = deliveryQuery.data?.delivery ?? delivery;
+  const current = orderStatus === "paid" ? (deliveryQuery.data?.delivery ?? delivery) : delivery;
   const events = [...(deliveryQuery.data?.events ?? [])].sort(
     (left, right) => Date.parse(right.occurredAt) - Date.parse(left.occurredAt),
   );
@@ -147,12 +249,34 @@ export function AdminDeliveryCard({
   const sessionExpired =
     (queryError instanceof ApiError && queryError.status === 401) ||
     actionError === t("common.sessionExpired.inline") ||
+    shipError === t("common.sessionExpired.inline") ||
     (tariffsQuery.error instanceof ApiError && tariffsQuery.error.status === 401);
   const notFound = queryError instanceof ApiError && queryError.status === 404;
   const quota = tariffsQuery.data;
   const paidName = quota?.tariffs.find(
     (tariff) => tariff.tariffCode === quota.paid.tariffCode,
   )?.tariffName;
+  const manualCurrent = current?.provider === "manual";
+  const manualVisible =
+    manualCurrent && current.status !== "canceled" && current.status !== "failed";
+  const manualReady = manualVisible && current.trackNumber !== null;
+  const cdekVisible =
+    current?.provider === "cdek" &&
+    (current.status === "created" ||
+      current.status === "in_transit" ||
+      current.status === "delivered");
+  const cdekReady =
+    current?.provider === "cdek" &&
+    (current.status === "in_transit" || current.status === "delivered");
+  const shipTrackValue = shipTrackDraft ?? current?.trackNumber ?? "";
+  const canShip =
+    paid &&
+    current !== null &&
+    !sessionExpired &&
+    (manualReady ? shipTrackValue.trim().length > 0 : cdekReady);
+  const showShip =
+    paid && current !== null && !sessionExpired && !notFound && (manualVisible || cdekVisible);
+  const shipHint = manualCurrent ? t("admin.ship.withoutTrack") : t("admin.ship.cdekNotInTransit");
 
   const createMutation = useMutation({
     mutationFn: (tariffCode: string) => createSellerShipment(orderId, tariffCode),
@@ -220,6 +344,38 @@ export function AdminDeliveryCard({
     },
   });
 
+  const shipMutation = useMutation({
+    mutationFn: (trackNumberForShip: string | undefined) =>
+      shipSellerOrder(orderId, trackNumberForShip),
+    onSuccess: (data) => {
+      setShipError(null);
+      setShipNotice(t("admin.ship.success"));
+      queryClient.setQueryData(sellerKeys.order(orderId), data);
+      const shippedDelivery = data.order.delivery;
+      if (shippedDelivery !== null) {
+        queryClient.setQueryData<SellerDeliveryResponse>(
+          sellerKeys.delivery(orderId),
+          (previous) => ({
+            delivery: shippedDelivery,
+            events: previous?.events ?? [],
+          }),
+        );
+      }
+      void queryClient.invalidateQueries({ queryKey: sellerKeys.orders });
+      void queryClient.invalidateQueries({ queryKey: sellerKeys.events(orderId) });
+      void queryClient.invalidateQueries({ queryKey: sellerKeys.delivery(orderId) });
+    },
+    onError: (error) => {
+      setShipNotice(null);
+      setShipError(shipErrorMessage(error, t));
+      if (error instanceof ApiError && (error.status === 409 || error.status === 429)) {
+        void queryClient.invalidateQueries({ queryKey: sellerKeys.order(orderId) });
+        void queryClient.invalidateQueries({ queryKey: sellerKeys.events(orderId) });
+        void queryClient.invalidateQueries({ queryKey: sellerKeys.delivery(orderId) });
+      }
+    },
+  });
+
   const track =
     current !== null && current.trackNumber !== null
       ? `${current.carrier ?? t("delivery.carrierFallback")} · ${current.trackNumber}`
@@ -282,7 +438,73 @@ export function AdminDeliveryCard({
         </>
       )}
 
-      {paid ? null : <p className="mt-4 text-sm leading-relaxed">{t("admin.delivery.notPaid")}</p>}
+      {showShip ? (
+        <section className="mt-6 border-t-[3px] border-ink pt-4" aria-labelledby={shipHeadingId}>
+          <h3 id={shipHeadingId} className="font-mono text-[10px] uppercase tracking-[0.18em]">
+            {t("admin.ship.title")}
+          </h3>
+          {manualCurrent ? (
+            <FormField
+              id={shipTrackFieldId}
+              label={t("admin.ship.track")}
+              hint={t("admin.ship.trackHint")}
+            >
+              <input
+                id={shipTrackFieldId}
+                name="shipTrackNumber"
+                type="text"
+                autoCapitalize="none"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={DELIVERY_TRACK_NUMBER_MAX_LENGTH}
+                key={`ship-${orderId}-${current?.trackNumber ?? ""}`}
+                defaultValue={current?.trackNumber ?? ""}
+                onChange={(event) => {
+                  setShipTrackDraft(event.target.value);
+                  setShipError(null);
+                }}
+                aria-describedby={fieldDescribedBy(shipTrackFieldId, t("admin.ship.trackHint"))}
+                className={fieldControlClass}
+              />
+            </FormField>
+          ) : null}
+          {canShip ? null : (
+            <p id={shipHintId} className="text-sm leading-relaxed text-ink/70">
+              {shipHint}
+            </p>
+          )}
+          <Button
+            type="button"
+            className="mt-3 w-full"
+            onClick={() => {
+              if (!canShip || shipMutation.isPending) return;
+              setShipError(null);
+              setShipNotice(null);
+              shipMutation.mutate(manualCurrent ? shipTrackValue.trim() : undefined);
+            }}
+            disabled={shipMutation.isPending}
+            aria-disabled={!canShip || shipMutation.isPending}
+            aria-describedby={!canShip ? shipHintId : undefined}
+          >
+            {shipMutation.isPending ? t("admin.ship.pending") : t("admin.ship.action")}
+          </Button>
+          {shipError === null || sessionExpired ? null : <FormError message={shipError} />}
+        </section>
+      ) : null}
+
+      {shipNotice === null ? null : (
+        <output aria-live="polite" className="mt-4 block text-sm font-semibold">
+          {shipNotice}
+        </output>
+      )}
+
+      {orderStatus === "shipped" && !sessionExpired ? (
+        <SellerOrderHistory orderId={orderId} />
+      ) : null}
+
+      {orderStatus === "new" || orderStatus === "payment_pending" ? (
+        <p className="mt-4 text-sm leading-relaxed">{t("admin.delivery.notPaid")}</p>
+      ) : null}
 
       {sessionExpired ? <SessionExpiredState next={`/admin/orders/${orderId}`} /> : null}
       {queryError !== null && !sessionExpired ? (

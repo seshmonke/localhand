@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T20:00:00Z",
+  "updated_at": "2026-11-30T20:40:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -303,8 +303,8 @@
       "status": "in_progress",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": 122,
-      "note": "A1 #116/A2 #119/B1 #121/B2 #122 merged; C UI in progress"
+      "pr": 124,
+      "note": "B1/B2/C-A/C-B1 merged; C-B2a review"
     },
     {
       "id": "S5-2",
@@ -408,20 +408,29 @@
     {
       "id": "S5-RESEARCH-entities",
       "title": "Entity lifecycles research/council",
-      "status": "review",
+      "status": "done",
       "owner": "SM",
       "change": "no spec change",
       "pr": 125,
-      "note": "research ready; council post-Sprint 5"
+      "note": "research merged; council post-Sprint 5"
     },
     {
       "id": "S5-c-b1",
       "title": "Buyer lifecycle actions",
-      "status": "review",
+      "status": "done",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 124,
-      "note": "flags off; P1 fixed; re-review"
+      "note": "buyer actions merged behind flags"
+    },
+    {
+      "id": "S5-c-b2a",
+      "title": "Seller ship action",
+      "status": "review",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 126,
+      "note": "ship manual/CDEK; review fixes"
     }
   ]
 }

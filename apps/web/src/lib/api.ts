@@ -316,6 +316,22 @@ export function fetchSellerOrder(id: number) {
   return requestJson(`/seller/orders/${encodeURIComponent(String(id))}`, {}, OrderResponseSchema);
 }
 
+export function fetchSellerOrderEvents(id: number) {
+  return requestJson(
+    `/seller/orders/${encodeURIComponent(String(id))}/events`,
+    {},
+    OrderStatusEventsResponseSchema,
+  );
+}
+
+export function shipSellerOrder(orderId: number, trackNumber?: string) {
+  return requestJson(
+    `/seller/orders/${encodeURIComponent(String(orderId))}/ship`,
+    { method: "POST", body: trackNumber === undefined ? undefined : { trackNumber } },
+    OrderResponseSchema,
+  );
+}
+
 export function fetchSellerPaymentAccount() {
   return requestJson("/seller/payments/account", {}, SellerPaymentAccountResponseSchema);
 }

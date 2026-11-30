@@ -13,6 +13,7 @@ import {
   fetchSellerDelivery,
   fetchSellerDeliveryTariffs,
   fetchSellerOrder,
+  fetchSellerOrderEvents,
   fetchSellerOrderPayment,
   fetchSellerOrders,
   fetchSellerPaymentAccount,
@@ -32,6 +33,7 @@ export const sellerKeys = {
   orders: ["seller", "orders"] as const,
   order: (id: number) => ["seller", "orders", id] as const,
   orderPayment: (id: number) => ["seller", "orders", id, "payment"] as const,
+  events: (id: number) => ["seller", "orders", id, "events"] as const,
   delivery: (id: number) => ["seller", "orders", id, "delivery"] as const,
   deliveryTariffs: (id: number) => ["seller", "orders", id, "delivery", "tariffs"] as const,
   paymentsAccount: ["seller", "payments", "account"] as const,
@@ -128,6 +130,15 @@ export function useSellerOrderQuery(id: number) {
     queryKey: sellerKeys.order(id),
     queryFn: () => fetchSellerOrder(id),
     enabled: Number.isInteger(id) && id > 0,
+    retry: false,
+  });
+}
+
+export function useSellerOrderEventsQuery(id: number, enabled = true) {
+  return useQuery({
+    queryKey: sellerKeys.events(id),
+    queryFn: () => fetchSellerOrderEvents(id),
+    enabled: enabled && Number.isInteger(id) && id > 0,
     retry: false,
   });
 }

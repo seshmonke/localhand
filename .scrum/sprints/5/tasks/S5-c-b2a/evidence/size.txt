@@ -1,0 +1,9 @@
+code+tests additions vs e5c0816 (working tree):
+60	1	apps/web/e2e/a11y.spec.ts
+237	3	apps/web/src/components/admin/AdminDeliveryCard.test.tsx
+225	3	apps/web/src/components/admin/AdminDeliveryCard.tsx
+16	0	apps/web/src/lib/api.ts
+11	0	apps/web/src/lib/queries.ts
+76	0	apps/web/src/pages/AdminOrdersPage.test.tsx
+16	0	packages/i18n/src/resources/ru.ts
+additions 641 deletions 7
