@@ -118,7 +118,7 @@ Ignored nodes: comments, script, style
       [36m<td[39m
         [33mclass[39m=[32m"break-words px-3 py-4 font-mono text-xs"[39m
       [36m>[39m
-        [0m+7 999 111-22-33[0m
+        [0m<phone>[0m
       [36m</td>[39m
       [36m<td[39m
         [33mclass[39m=[32m"px-3 py-4 text-sm leading-relaxed"[39m
@@ -190,7 +190,7 @@ Ignored nodes: comments, script, style
       [36m<td[39m
         [33mclass[39m=[32m"break-words px-3 py-4 font-mono text-xs"[39m
       [36m>[39m
-        [0m+7 999 444-55-66[0m
+        [0m<phone>[0m
       [36m</td>[39m
       [36m<td[39m
         [33mclass[39m=[32m"px-3 py-4 text-sm leading-relaxed"[39m
