@@ -1,1 +1,6 @@
-OK: motif not found
+REPEAT: "заказ" — 8 раз в одном тексте
+REPEAT: "отправленным" — 6 раз в одном тексте
+REPEAT: "трек" — 5 раз в одном тексте
+REPEAT: "отметить" — 5 раз в одном тексте
+
+false positive: domain words "заказ/отправленным/трек/отметить" in separate ship strings, not one paragraph

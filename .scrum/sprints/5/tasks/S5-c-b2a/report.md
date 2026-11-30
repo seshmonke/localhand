@@ -14,40 +14,43 @@ C-B2a seller ship реализован: продавец отмечает опл
 После `shipped` доставка read-only, показывается `seller_reported` и
 история заказа. Manual deliver/evidence upload/ack — C-B2b, не в PR.
 
-- Size additions: **543** code+tests (≤1200), deletions 27.
-- Tests: web **322/322**; api 442; shared 171; i18n 4; openspec 11.
+- Size additions: **599** code+tests (≤1200), deletions 27.
+- Tests: web **329/329**; api 442; shared 171; i18n 4; openspec 11.
 - `pnpm verify` — 0; i18n baseline 0; axe lifecycle — pass.
-- Copy keys — `copy_pending`, Copywriter review later.
-- API/spec/11/state/board не менялись.
+- Copy keys — `copy_reviewed`: Copywriter REQUEST_CHANGES закрыт, legal parts нет.
+- API/spec/11 не менялись; trace board/state/sprint — внешний SM-коммит
+  `bcb9385`, не код C-B2a.
 
 ## AC
 
 | AC | Результат | Evidence |
 |---|---|---|
-| C1 RED: seller-тесты падают на ship action, track, disabled hint, read-only, 409/429 | pass: 11 failed / 311 passed против pre-fix `src` | `evidence/red-web.txt` |
+| C1 RED: seller-тесты падают на ship action, track, disabled hint, read-only, 409/429 | pass: 12 failed / 317 passed против pre-fix `src` | `evidence/red-web.txt` |
+| Ship-блок только manual с треком вне canceled/failed и CDEK created/in_transit/delivered; quoted/canceled/failed скрыты; 409 `delivery_not_in_transit` в UI | pass | `evidence/green-web.txt` |
 | Ship: `POST /seller/orders/:id/ship`; manual `{trackNumber}`, CDEK без body; `seller_reported`; replay 200; 400/409/429 | pass (API B1 + UI) | `evidence/green-web.txt` |
 | UI `/admin/orders/:id`: «Отметить отправленным», поле трека, `aria-disabled` + `aria-describedby` без трека; после shipped — read-only, статус/история | pass | `evidence/green-web.txt` |
 | C6 a11y: labels, focus, disabled, live-region, axe 320/1440 light/dark | pass: admin paid + shipped | `evidence/axe-lifecycle.txt` |
-| C2 copy keys — draft `copy_pending`; `Text:` в PR; без legal claims | pass (draft) | `evidence/copy-draft.txt` |
+| C2 copy keys — `copy_reviewed`; `Text:` в PR; без legal claims | pass | `evidence/copy-draft.txt` |
 | Не делать manual deliver/evidence/ack (C-B2b), не менять API/spec/11/state/board; `pnpm verify` 0; i18n 0; size ≤1200 | pass | `evidence/verify.txt`, `evidence/i18n.txt`, `evidence/size.txt` |
 
 ## RED → GREEN
 
 - RED: финальные web-тесты против pre-fix `apps/web/src` (только
   `AdminDeliveryCard.tsx`, `lib/api.ts`, `lib/queries.ts` откатаны к
-  `e5c0816`; тесты оставлены) — **11 failed, 311 passed**: ship manual,
+  `e5c0816`; тесты оставлены) — **12 failed, 317 passed**: ship manual,
   disabled без трека, CDEK created/in_transit, read-only+history,
   page integration, 401/404/400/409/429 — `evidence/red-web.txt`.
-- GREEN после восстановления `src` — **322/322** web,
+- GREEN после восстановления `src` — **329/329** web,
   `evidence/green-web.txt`.
 
 ## Что сделано
 
 - `AdminDeliveryCard.tsx`:
-  - секция «Отправка» для `paid`: поле трека для manual, кнопка
-    «Отметить отправленным»; button `aria-disabled` + `aria-describedby`
-    с hint без трека/CDEK handoff; manual body `{trackNumber}`, CDEK —
-    без body.
+  - секция «Отправка» для `paid`: manual с треком и статусом не
+    canceled/failed; CDEK `created`/`in_transit`/`delivered`; `quoted`,
+    canceled, failed скрыты. Поле трека для manual, кнопка «Отметить
+    отправленным»; button `aria-disabled` + `aria-describedby` с hint без
+    трека/CDEK handoff; manual body `{trackNumber}`, CDEK — без body.
   - `POST /seller/orders/:id/ship`; success обновляет order cache и
     delivery cache, инвалидирует orders/events/delivery; replay не
     создаёт второй UI-переход.
@@ -60,14 +63,17 @@ C-B2a seller ship реализован: продавец отмечает опл
 - `apps/web/src/lib/queries.ts` — `useSellerOrderEventsQuery`,
   `sellerKeys.events`.
 - `packages/i18n/src/resources/ru.ts` — 14 ключей `admin.ship.*` в блоке
-  `copy_pending`.
+  `copy_reviewed`.
 - `apps/web/e2e/a11y.spec.ts` — admin paid/shipped scans 320/1440
   light/dark.
 
 ## Copy и legal
 
-- Draft: `evidence/copy-draft.txt`, статус `copy_pending`; ключи не
-  финализированы, Copywriter review не-автора — later.
+- Copywriter REQUEST_CHANGES C-B2a закрыт: `evidence/copy-draft.txt`,
+  статус `copy_reviewed`; legal parts нет.
+- Тексты P1/P2/P3 применены: CDEK handoff/409, track mismatch,
+  shipment_required, без трека, not paid, error; success notice вынесен
+  за `showShip`, live-region виден после shipped.
 - `Text: .scrum/sprints/5/tasks/S5-c-b2a/evidence/copy-draft.txt`.
 - `slop-check`: OK; `motif-check`: OK.
 - Юридических claim нет; ship UI не обещает доставку/возврат.
@@ -85,10 +91,10 @@ C-B2a seller ship реализован: продавец отмечает опл
 
 | Команда | Exit | Результат |
 |---|---|---|
-| `pnpm --filter @localhand/web test` | 0 | 322/322, 38 files |
+| `pnpm --filter @localhand/web test` | 0 | 329/329, 38 files |
 | `pnpm check:i18n` | 0 | baseline 0, 0 Cyrillic finds |
 | `playwright test -g "lifecycle"` (`LIFECYCLE_A11Y=1`) | 0 | 1 passed |
-| `pnpm verify` (`DATABASE_URL_TEST`) | 0 | web 322, api 442, shared 171, openspec 11 |
+| `pnpm verify` (`DATABASE_URL_TEST`) | 0 | web 329, api 442, shared 171, openspec 11 |
 | `git diff --check main...HEAD` | 0 | clean |
 | tracked files (`check:public`) | 0 | 1241 (final tree) |
 
@@ -99,7 +105,8 @@ C-B2a seller ship реализован: продавец отмечает опл
 - CDEK ship недоступен до `in_transit`/`delivered`; `created` — 409.
 - Browser e2e ship — C-B2b/D4, не в этом PR; evidence jsdom + axe.
 - Seller deliver/evidence upload/ack — C-B2b, вне PR.
-- API/spec/11/state/board не менялись.
+- API/spec/11 не менялись; trace board/state/sprint — внешний SM-коммит
+  `bcb9385`, не код C-B2a.
 
 ## Files
 

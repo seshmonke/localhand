@@ -631,6 +631,7 @@ describe("AdminOrderPage", () => {
     const ship = await screen.findByRole("region", { name: "Отправка" });
     await browser.click(within(ship).getByRole("button", { name: "Отметить отправленным" }));
 
+    expect(await screen.findByText("Заказ отмечен отправленным.")).toBeInTheDocument();
     const header = screen.getByRole("heading", { level: 1, name: "Заказ №42" }).closest("header");
     expect(header).not.toBeNull();
     expect(await within(header as HTMLElement).findByText("Отправлен")).toBeInTheDocument();

@@ -25,7 +25,7 @@ ack — C-B2b, не в этом PR. T1 UI.
   shipped — read-only delivery и статус; история/статус seller_reported.
 - [ ] C6 a11y: labels, focus, disabled, live-region, axe 320/1440
   light/dark.
-- [ ] C2 copy keys — draft `copy_pending` для Copywriter review; `Text:`
+- [ ] C2 copy keys — `copy_reviewed` после Copywriter review; `Text:`
   в PR; без юридических claim.
 - [ ] Не делать manual deliver/evidence upload/ack (C-B2b), не менять
   API/spec/11/state/board; `pnpm verify` 0; i18n baseline 0; size ≤1200;

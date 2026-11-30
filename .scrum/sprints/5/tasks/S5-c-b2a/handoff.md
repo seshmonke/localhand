@@ -13,10 +13,11 @@ CDEK — без body после `in_transit`/`delivered`; после `shipped` �
 read-only, `seller_reported`, история заказа. API B1 уже в main и не
 менялся. C-B2b (deliver/evidence/ack) — отдельный PR.
 
-- Web **322/322**; `pnpm verify` 0; i18n baseline 0; size **543**
+- Web **329/329**; `pnpm verify` 0; i18n baseline 0; size **599**
   additions / 27 deletions (≤1200); axe lifecycle pass.
-- Copy keys — `copy_pending`, Copywriter review later.
-- API/spec/11/state/board не тронуты.
+- Copy keys — `copy_reviewed`; Copywriter REQUEST_CHANGES закрыт, legal parts нет.
+- API/spec/11 не тронуты; trace board/state/sprint — внешний SM-коммит
+  `bcb9385`, не код C-B2a.
 
 ## Что сделано
 
@@ -43,8 +44,8 @@ read-only, `seller_reported`, история заказа. API B1 уже в main
 3. После успеха order badge «Отправлен», delivery `seller_reported`,
    ship UI исчезает; история показывает `Оплачен → Отправлен`.
 4. 400/409/429: сообщения; 409/429 перезапрашивают order/events/delivery.
-5. Copy: `evidence/copy-draft.txt` — `copy_pending`; ключи не финальные.
-6. Size 543/27 ≤1200; C-B2b не затронут.
+5. Copy: `evidence/copy-draft.txt` — `copy_reviewed`; legal parts нет.
+6. Size 599/27 ≤1200; C-B2b не затронут.
 
 ## Команды
 
@@ -59,16 +60,16 @@ DATABASE_URL_TEST=... pnpm verify
 
 | Проверка | Exit | Результат |
 |---|---|---|
-| web tests | 0 | 322/322 |
-| RED против pre-fix src | 1 | 11 failed / 311 passed |
+| web tests | 0 | 329/329 |
+| RED против pre-fix src | 1 | 12 failed / 317 passed |
 | i18n | 0 | baseline 0 |
 | axe lifecycle (admin paid/shipped) | 0 | 1 passed |
-| `pnpm verify` | 0 | web 322, api 442, shared 171, openspec 11; 1241 tracked |
-| size additions | — | 543 / 27 deletions |
+| `pnpm verify` | 0 | web 329, api 442, shared 171, openspec 11; 1241 tracked |
+| size additions | — | 599 / 27 deletions |
 
 ## Следующее
 
-- Review PR не-автором; Copywriter review `copy_pending`.
+- Review PR не-автором; Copywriter review закрыт (`copy_reviewed`).
 - C-B2b: manual deliver, evidence upload/ref, ack; C-B2b/D4 browser e2e
   ship/deliver.
 - Detail-payment 429 hint — P3, owner Frontend, срок C-B2/D4.

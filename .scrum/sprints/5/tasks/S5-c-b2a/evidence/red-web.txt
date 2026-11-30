@@ -2,23 +2,24 @@ $ vitest run
 
  RUN  v5.1.2 <worktree>/apps/web
 
- ❯ src/pages/AdminOrdersPage.test.tsx (20 tests | 1 failed) 2986ms
+ ❯ src/pages/AdminOrdersPage.test.tsx (20 tests | 1 failed) 2994ms
    ❯ AdminOrderPage (9)
-     × ships a paid manual order and shows the read-only shipped state 1035ms
- ❯ src/components/admin/AdminDeliveryCard.test.tsx (48 tests | 10 failed) 12849ms
-   ❯ AdminDeliveryCard (48)
-     × shows seller_reported read-only after shipment with the order history 220ms
-     × ships a paid manual order with the saved track 1012ms
-     × disables manual ship without a track and describes why 1007ms
-     × disables CDEK ship before the carrier handoff 1018ms
-     × ships CDEK without a body after in_transit 1013ms
-     × shows a 401 ship error 1010ms
-     × shows a 404 ship error 1008ms
-     × maps a track_mismatch ship error 1012ms
-     × maps a shipment_required ship error 1014ms
-     × maps a rate_limited ship error 1021ms
+     × ships a paid manual order and shows the read-only shipped state 1028ms
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx (55 tests | 11 failed) 14011ms
+   ❯ AdminDeliveryCard (55)
+     × shows seller_reported read-only after shipment with the order history 226ms
+     × ships a paid manual order with the saved track 1013ms
+     × disables ship after clearing the manual track and describes why 1009ms
+     × disables CDEK ship before the carrier handoff 1013ms
+     × ships CDEK without a body after in_transit 1012ms
+     × shows a 401 ship error 1012ms
+     × shows a 404 ship error 1016ms
+     × maps a track_mismatch ship error 1017ms
+     × maps a shipment_required ship error 1016ms
+     × maps a delivery_not_in_transit ship error 1015ms
+     × maps a rate_limited ship error 1008ms
 
-⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  src/pages/AdminOrdersPage.test.tsx > AdminOrderPage > ships a paid manual order and shows the read-only shipped state
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
@@ -286,7 +287,7 @@ Ignored nodes: comments, script, style
     632|     await browser.click(within(ship).getByRole("button", { name: "Отме…
     633|
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
 
  FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > shows seller_reported read-only after shipment with the order history
 TestingLibraryElementError: Unable to find an accessible element with the role "region" and name "История заказа"
@@ -489,7 +490,7 @@ Ignored nodes: comments, script, style
     182|     expect(await within(history).findByText("Оплачен → Отправлен")).to…
     183|     expect(within(history).getByText(/Продавец/)).toBeInTheDocument();
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
 
  FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > ships a paid manual order with the saved track
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
@@ -733,21 +734,21 @@ Ignored nodes: comments, script, style
     873|     expect(within(section).getByLabelText("Трек")).toHaveValue("RA1234…
     874|     await browser.click(within(section).getByRole("button", { name: "О…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
 
- FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > disables manual ship without a track and describes why
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > disables ship after clearing the manual track and describes why
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
 
 Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_50_"[39m
+      [33maria-labelledby[39m=[32m"_r_54_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_50_"[39m
+        [33mid[39m=[32m"_r_54_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -816,6 +817,18 @@ Ignored nodes: comments, script, style
             [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
           [36m>[39m
             [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
           [36m</dd>[39m
         [36m</div>[39m
       [36m</dl>[39m
@@ -845,12 +858,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_50_"[39m
+      [33maria-labelledby[39m=[32m"_r_54_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_50_"[39m
+        [33mid[39m=[32m"_r_54_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -919,6 +932,18 @@ Ignored nodes: comments, script, style
             [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
           [36m>[39m
             [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
           [36m</dd>[39m
         [36m</div>[39m
       [36m</dl>[39m
@@ -945,15 +970,15 @@ Ignored nodes: comments, script, style
 [36m</body>[39m
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/components/admin/AdminDeliveryCard.test.tsx:885:34
-    883|       { delivery: noTrack },
-    884|     );
-    885|     const section = await screen.findByRole("region", { name: "Отправк…
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:895:34
+    893|     );
+    894|     const browser = userEvent.setup();
+    895|     const section = await screen.findByRole("region", { name: "Отправк…
        |                                  ^
-    886|     const button = within(section).getByRole("button", { name: "Отмети…
-    887|     expect(button).toBeDisabled();
+    896|     const input = within(section).getByLabelText("Трек");
+    897|     await browser.clear(input);
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
 
  FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > disables CDEK ship before the carrier handoff
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
@@ -962,12 +987,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_54_"[39m
+      [33maria-labelledby[39m=[32m"_r_58_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_54_"[39m
+        [33mid[39m=[32m"_r_58_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -1108,12 +1133,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_54_"[39m
+      [33maria-labelledby[39m=[32m"_r_58_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_54_"[39m
+        [33mid[39m=[32m"_r_58_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -1251,15 +1276,15 @@ Ignored nodes: comments, script, style
 [36m</body>[39m
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/components/admin/AdminDeliveryCard.test.tsx:898:34
-    896|       { delivery: created },
-    897|     );
-    898|     const section = await screen.findByRole("region", { name: "Отправк…
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:911:34
+    909|       { delivery: created },
+    910|     );
+    911|     const section = await screen.findByRole("region", { name: "Отправк…
        |                                  ^
-    899|     const button = within(section).getByRole("button", { name: "Отмети…
-    900|     expect(button).toBeDisabled();
+    912|     const button = within(section).getByRole("button", { name: "Отмети…
+    913|     expect(button).toBeDisabled();
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
 
  FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > ships CDEK without a body after in_transit
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
@@ -1268,12 +1293,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_58_"[39m
+      [33maria-labelledby[39m=[32m"_r_60_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_58_"[39m
+        [33mid[39m=[32m"_r_60_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -1414,12 +1439,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_58_"[39m
+      [33maria-labelledby[39m=[32m"_r_60_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_58_"[39m
+        [33mid[39m=[32m"_r_60_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -1557,15 +1582,15 @@ Ignored nodes: comments, script, style
 [36m</body>[39m
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/components/admin/AdminDeliveryCard.test.tsx:920:34
-    918|     );
-    919|     const browser = userEvent.setup();
-    920|     const section = await screen.findByRole("region", { name: "Отправк…
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:961:34
+    959|     );
+    960|     const browser = userEvent.setup();
+    961|     const section = await screen.findByRole("region", { name: "Отправк…
        |                                  ^
-    921|     await browser.click(within(section).getByRole("button", { name: "О…
-    922|     await waitFor(() => expect(postBody).toBeUndefined());
+    962|     await browser.click(within(section).getByRole("button", { name: "О…
+    963|     await waitFor(() => expect(postBody).toBeUndefined());
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
 
  FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > shows a 401 ship error
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
@@ -1574,12 +1599,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5c_"[39m
+      [33maria-labelledby[39m=[32m"_r_64_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5c_"[39m
+        [33mid[39m=[32m"_r_64_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -1689,12 +1714,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5c_"[39m
+      [33maria-labelledby[39m=[32m"_r_64_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5c_"[39m
+        [33mid[39m=[32m"_r_64_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -1801,15 +1826,15 @@ Ignored nodes: comments, script, style
 [36m</body>[39m
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/components/admin/AdminDeliveryCard.test.tsx:937:34
-    935|     );
-    936|     const browser = userEvent.setup();
-    937|     const section = await screen.findByRole("region", { name: "Отправк…
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:978:34
+    976|     );
+    977|     const browser = userEvent.setup();
+    978|     const section = await screen.findByRole("region", { name: "Отправк…
        |                                  ^
-    938|     await browser.click(within(section).getByRole("button", { name: "О…
-    939|     if (status === 401) {
+    979|     await browser.click(within(section).getByRole("button", { name: "О…
+    980|     if (status === 401) {
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
 
  FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > shows a 404 ship error
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
@@ -1818,12 +1843,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5g_"[39m
+      [33maria-labelledby[39m=[32m"_r_68_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5g_"[39m
+        [33mid[39m=[32m"_r_68_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -1933,12 +1958,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5g_"[39m
+      [33maria-labelledby[39m=[32m"_r_68_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5g_"[39m
+        [33mid[39m=[32m"_r_68_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -2045,15 +2070,15 @@ Ignored nodes: comments, script, style
 [36m</body>[39m
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/components/admin/AdminDeliveryCard.test.tsx:937:34
-    935|     );
-    936|     const browser = userEvent.setup();
-    937|     const section = await screen.findByRole("region", { name: "Отправк…
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:978:34
+    976|     );
+    977|     const browser = userEvent.setup();
+    978|     const section = await screen.findByRole("region", { name: "Отправк…
        |                                  ^
-    938|     await browser.click(within(section).getByRole("button", { name: "О…
-    939|     if (status === 401) {
+    979|     await browser.click(within(section).getByRole("button", { name: "О…
+    980|     if (status === 401) {
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
 
  FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > maps a track_mismatch ship error
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
@@ -2062,12 +2087,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5k_"[39m
+      [33maria-labelledby[39m=[32m"_r_6c_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5k_"[39m
+        [33mid[39m=[32m"_r_6c_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -2177,12 +2202,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5k_"[39m
+      [33maria-labelledby[39m=[32m"_r_6c_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5k_"[39m
+        [33mid[39m=[32m"_r_6c_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -2289,15 +2314,15 @@ Ignored nodes: comments, script, style
 [36m</body>[39m
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/components/admin/AdminDeliveryCard.test.tsx:960:34
-    958|     });
-    959|     const browser = userEvent.setup();
-    960|     const section = await screen.findByRole("region", { name: "Отправк…
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:1002:34
+    1000|     });
+    1001|     const browser = userEvent.setup();
+    1002|     const section = await screen.findByRole("region", { name: "Отправк…
        |                                  ^
-    961|     await browser.click(within(section).getByRole("button", { name: "О…
-    962|     expect(await within(section).findByText(message)).toBeInTheDocumen…
+    1003|     await browser.click(within(section).getByRole("button", { name: "О…
+    1004|     expect(await within(section).findByText(message)).toBeInTheDocumen…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
 
  FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > maps a shipment_required ship error
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
@@ -2306,12 +2331,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5o_"[39m
+      [33maria-labelledby[39m=[32m"_r_6g_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5o_"[39m
+        [33mid[39m=[32m"_r_6g_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -2421,12 +2446,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5o_"[39m
+      [33maria-labelledby[39m=[32m"_r_6g_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5o_"[39m
+        [33mid[39m=[32m"_r_6g_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -2533,15 +2558,259 @@ Ignored nodes: comments, script, style
 [36m</body>[39m
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/components/admin/AdminDeliveryCard.test.tsx:960:34
-    958|     });
-    959|     const browser = userEvent.setup();
-    960|     const section = await screen.findByRole("region", { name: "Отправк…
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:1002:34
+    1000|     });
+    1001|     const browser = userEvent.setup();
+    1002|     const section = await screen.findByRole("region", { name: "Отправк…
        |                                  ^
-    961|     await browser.click(within(section).getByRole("button", { name: "О…
-    962|     expect(await within(section).findByText(message)).toBeInTheDocumen…
+    1003|     await browser.click(within(section).getByRole("button", { name: "О…
+    1004|     expect(await within(section).findByText(message)).toBeInTheDocumen…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > maps a delivery_not_in_transit ship error
+TestingLibraryElementError: Unable to find role="region" and name "Отправка"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_6k_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_6k_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"_r_6k_"[39m
+      [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+        [33mid[39m=[32m"_r_6k_"[39m
+      [36m>[39m
+        [0mДоставка[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"mt-4"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"size-2.5 bg-ink/40"[39m
+          [36m/>[39m
+          [0mДоставка продавцом[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"mt-4 flex flex-col gap-3 text-sm"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mГород[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПВЗ получателя[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mПолучатель[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mНе указан[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mСтоимость[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono text-sm font-semibold tabular-nums"[39m
+          [36m>[39m
+            [0m0 ₽[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+          [36m>[39m
+            [0mТрек[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"mt-1 break-words leading-relaxed"[39m
+          [36m>[39m
+            [0mПочта России · RA123456789RU[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mt-6 border-t-[3px] border-ink pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.18em]"[39m
+          [36m>[39m
+            [0mИстория[0m
+          [36m</h3>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-3 text-sm leading-relaxed"[39m
+        [36m>[39m
+          [0mСобытий пока нет.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:1002:34
+    1000|     });
+    1001|     const browser = userEvent.setup();
+    1002|     const section = await screen.findByRole("region", { name: "Отправк…
+       |                                  ^
+    1003|     await browser.click(within(section).getByRole("button", { name: "О…
+    1004|     expect(await within(section).findByText(message)).toBeInTheDocumen…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
 
  FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard > maps a rate_limited ship error
 TestingLibraryElementError: Unable to find role="region" and name "Отправка"
@@ -2550,12 +2819,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5s_"[39m
+      [33maria-labelledby[39m=[32m"_r_6o_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5s_"[39m
+        [33mid[39m=[32m"_r_6o_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -2665,12 +2934,12 @@ Ignored nodes: comments, script, style
 [36m<body>[39m
   [36m<div>[39m
     [36m<section[39m
-      [33maria-labelledby[39m=[32m"_r_5s_"[39m
+      [33maria-labelledby[39m=[32m"_r_6o_"[39m
       [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
     [36m>[39m
       [36m<h2[39m
         [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
-        [33mid[39m=[32m"_r_5s_"[39m
+        [33mid[39m=[32m"_r_6o_"[39m
       [36m>[39m
         [0mДоставка[0m
       [36m</h2>[39m
@@ -2777,23 +3046,23 @@ Ignored nodes: comments, script, style
 [36m</body>[39m
  ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
  ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
- ❯ src/components/admin/AdminDeliveryCard.test.tsx:960:34
-    958|     });
-    959|     const browser = userEvent.setup();
-    960|     const section = await screen.findByRole("region", { name: "Отправк…
+ ❯ src/components/admin/AdminDeliveryCard.test.tsx:1002:34
+    1000|     });
+    1001|     const browser = userEvent.setup();
+    1002|     const section = await screen.findByRole("region", { name: "Отправк…
        |                                  ^
-    961|     await browser.click(within(section).getByRole("button", { name: "О…
-    962|     expect(await within(section).findByText(message)).toBeInTheDocumen…
+    1003|     await browser.click(within(section).getByRole("button", { name: "О…
+    1004|     expect(await within(section).findByText(message)).toBeInTheDocumen…
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
 
 
  Test Files  2 failed | 36 passed (38)
-      Tests  11 failed | 311 passed (322)
-   Start at  23:23:48
-   Duration  15.89s (tests 43%, environment 31%, import 16%, setup 8%, transform 2%)
+      Tests  12 failed | 317 passed (329)
+   Start at  23:38:56
+   Duration  15.91s (tests 45%, environment 30%, import 15%, setup 7%, transform 2%)
 
-Environment  jsdom was created 38 times · 31.17s total, 31% of tracked time
+Environment  jsdom was created 38 times · 30.44s total, 30% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 

@@ -873,21 +873,34 @@ describe("AdminDeliveryCard", () => {
     expect(within(section).getByLabelText("Трек")).toHaveValue("RA123456789RU");
     await browser.click(within(section).getByRole("button", { name: "Отметить отправленным" }));
     await waitFor(() => expect(postBody).toEqual({ trackNumber: "RA123456789RU" }));
-    expect(await within(section).findByText("Заказ отмечен отправленным.")).toBeInTheDocument();
+    expect(await screen.findByText("Заказ отмечен отправленным.")).toBeInTheDocument();
   });
 
-  it("disables manual ship without a track and describes why", async () => {
+  it("hides manual ship without a saved track", async () => {
     const noTrack = { ...manual, trackNumber: null };
     renderCard(
       { "GET /seller/orders/42/delivery": { body: { delivery: noTrack, events: [] } } },
       { delivery: noTrack },
     );
+    await screen.findByRole("region", { name: "Доставка" });
+    expect(screen.queryByRole("region", { name: "Отправка" })).not.toBeInTheDocument();
+  });
+
+  it("disables ship after clearing the manual track and describes why", async () => {
+    renderCard(
+      { "GET /seller/orders/42/delivery": { body: { delivery: manual, events: [] } } },
+      { delivery: manual },
+    );
+    const browser = userEvent.setup();
     const section = await screen.findByRole("region", { name: "Отправка" });
+    const input = within(section).getByLabelText("Трек");
+    await browser.clear(input);
     const button = within(section).getByRole("button", { name: "Отметить отправленным" });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute("aria-disabled", "true");
-    expect(within(section).getByText("Без трека отметить отправку нельзя.")).toBeInTheDocument();
-    expect(button).toHaveAccessibleDescription("Без трека отметить отправку нельзя.");
+    const hint = "Введите трек: без него отметить заказ отправленным нельзя.";
+    expect(within(section).getByText(hint)).toBeInTheDocument();
+    expect(button).toHaveAccessibleDescription(hint);
   });
 
   it("disables CDEK ship before the carrier handoff", async () => {
@@ -899,8 +912,36 @@ describe("AdminDeliveryCard", () => {
     const button = within(section).getByRole("button", { name: "Отметить отправленным" });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute("aria-describedby");
-    expect(within(section).getByText("CDEK ещё не передал заказ в доставку.")).toBeInTheDocument();
+    expect(
+      within(section).getByText(
+        "Заказ ещё не передан в СДЭК. Отметить отправленным можно после того, как СДЭК примет заказ.",
+      ),
+    ).toBeInTheDocument();
     expect(within(section).queryByLabelText("Трек")).not.toBeInTheDocument();
+  });
+
+  it.each(["canceled", "failed"] as const)("hides manual ship for %s", async (status) => {
+    const delivery = { ...manual, status };
+    renderCard(
+      {
+        "GET /seller/orders/42/delivery": { body: { delivery, events: [] } },
+      },
+      { delivery },
+    );
+    await screen.findByRole("region", { name: "Доставка" });
+    expect(screen.queryByRole("region", { name: "Отправка" })).not.toBeInTheDocument();
+  });
+
+  it.each(["quoted", "canceled", "failed"] as const)("hides CDEK ship for %s", async (status) => {
+    const delivery = { ...created, status };
+    renderCard(
+      {
+        "GET /seller/orders/42/delivery": { body: { delivery, events: [] } },
+      },
+      { delivery },
+    );
+    await screen.findByRole("region", { name: "Доставка" });
+    expect(screen.queryByRole("region", { name: "Отправка" })).not.toBeInTheDocument();
   });
 
   it("ships CDEK without a body after in_transit", async () => {
@@ -944,8 +985,9 @@ describe("AdminDeliveryCard", () => {
   });
 
   it.each([
-    ["track_mismatch", 400, "Трек не совпадает с сохранённым. Проверьте номер."],
-    ["shipment_required", 409, "Сначала сохраните трек или дождитесь передачи CDEK."],
+    ["track_mismatch", 400, "Трек не совпадает с сохранённым. Укажите номер из доставки."],
+    ["shipment_required", 409, "Сохраните трек или дождитесь, пока СДЭК примет заказ."],
+    ["delivery_not_in_transit", 409, "СДЭК ещё не принял заказ. Передайте его и повторите позже."],
     ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите."],
   ] as const)("maps a %s ship error", async (code, status, message) => {
     let deliveryReads = 0;

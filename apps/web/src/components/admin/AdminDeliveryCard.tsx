@@ -257,6 +257,16 @@ export function AdminDeliveryCard({
     (tariff) => tariff.tariffCode === quota.paid.tariffCode,
   )?.tariffName;
   const manualCurrent = current?.provider === "manual";
+  const manualShip =
+    manualCurrent &&
+    current.trackNumber !== null &&
+    current.status !== "canceled" &&
+    current.status !== "failed";
+  const cdekVisible =
+    current?.provider === "cdek" &&
+    (current.status === "created" ||
+      current.status === "in_transit" ||
+      current.status === "delivered");
   const cdekReady =
     current?.provider === "cdek" &&
     (current.status === "in_transit" || current.status === "delivered");
@@ -265,8 +275,9 @@ export function AdminDeliveryCard({
     paid &&
     current !== null &&
     !sessionExpired &&
-    (manualCurrent ? shipTrackValue.trim().length > 0 : cdekReady);
-  const showShip = paid && current !== null && !sessionExpired && !notFound;
+    (manualShip ? shipTrackValue.trim().length > 0 : cdekReady);
+  const showShip =
+    paid && current !== null && !sessionExpired && !notFound && (manualShip || cdekVisible);
   const shipHint = manualCurrent ? t("admin.ship.withoutTrack") : t("admin.ship.cdekNotInTransit");
 
   const createMutation = useMutation({
@@ -479,14 +490,15 @@ export function AdminDeliveryCard({
           >
             {shipMutation.isPending ? t("admin.ship.pending") : t("admin.ship.action")}
           </Button>
-          {shipNotice === null ? null : (
-            <output aria-live="polite" className="mt-3 block text-sm font-semibold">
-              {shipNotice}
-            </output>
-          )}
           {shipError === null || sessionExpired ? null : <FormError message={shipError} />}
         </section>
       ) : null}
+
+      {shipNotice === null ? null : (
+        <output aria-live="polite" className="mt-4 block text-sm font-semibold">
+          {shipNotice}
+        </output>
+      )}
 
       {orderStatus === "shipped" && !sessionExpired ? (
         <SellerOrderHistory orderId={orderId} />

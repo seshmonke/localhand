@@ -3,8 +3,8 @@ $ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build &
 $ tsc -p tsconfig.build.json
 $ tsc -p tsconfig.build.json
 packages/i18n typecheck$ tsc --noEmit
-packages/shared typecheck$ tsc --noEmit
 packages/ui typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
 packages/ui typecheck: Done
 packages/shared typecheck: Done
 packages/i18n typecheck: Done
@@ -29,37 +29,37 @@ Scope: 5 of 6 workspace projects
 packages/ui test$ vitest run --passWithNoTests
 packages/i18n test$ vitest run
 packages/shared test$ vitest run --passWithNoTests
+packages/i18n test:
 packages/ui test:
 packages/ui test:  RUN  v5.1.2 <worktree>/packages/ui
 packages/ui test:
-packages/i18n test:
 packages/i18n test:  RUN  v5.1.2 <worktree>/packages/i18n
 packages/i18n test:
-packages/ui test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
-packages/ui test: exclude:  **/node_modules/**, **/.git/**
-packages/ui test:
-packages/ui test: No test files found, exiting with code 0
-packages/ui test:
 packages/shared test:
 packages/shared test:  RUN  v5.1.2 <worktree>/packages/shared
 packages/shared test:
+packages/ui test: No test files found, exiting with code 0
+packages/ui test:
+packages/ui test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+packages/ui test: exclude:  **/node_modules/**, **/.git/**
+packages/ui test:
 packages/ui test: Done
 packages/i18n test:
 packages/i18n test:  Test Files  1 passed (1)
 packages/i18n test:       Tests  4 passed (4)
-packages/i18n test:    Start at  23:28:47
-packages/i18n test:    Duration  269ms (import 56%, tests 17%, transform 17%, worker 9%)
+packages/i18n test:    Start at  23:41:23
+packages/i18n test:    Duration  543ms (transform 67%, import 24%, tests 6%, worker 3%)
 packages/i18n test:
 packages/i18n test: Done
 packages/shared test:
 packages/shared test:  Test Files  12 passed (12)
 packages/shared test:       Tests  171 passed (171)
-packages/shared test:    Start at  23:28:47
-packages/shared test:    Duration  761ms (import 67%, tests 21%, transform 8%, worker 4%)
+packages/shared test:    Start at  23:41:23
+packages/shared test:    Duration  1.04s (import 70%, tests 17%, transform 10%, worker 3%)
 packages/shared test:
 packages/shared test: Done
-apps/api test$ vitest run
 apps/web test$ vitest run
+apps/api test$ vitest run
 apps/api test:
 apps/api test:  RUN  v5.1.2 <worktree>/apps/api
 apps/api test:
@@ -68,11 +68,11 @@ apps/web test:  RUN  v5.1.2 <worktree>/apps/web
 apps/web test:
 apps/web test:
 apps/web test:  Test Files  38 passed (38)
-apps/web test:       Tests  322 passed (322)
-apps/web test:    Start at  23:28:48
-apps/web test:    Duration  17.57s (tests 38%, environment 34%, import 18%, setup 8%, transform 2%)
+apps/web test:       Tests  329 passed (329)
+apps/web test:    Start at  23:41:25
+apps/web test:    Duration  18.45s (tests 36%, environment 35%, import 18%, setup 9%, transform 2%)
 apps/web test:
-apps/web test: Environment  jsdom was created 38 times · 37.48s total, 34% of tracked time
+apps/web test: Environment  jsdom was created 38 times · 40.06s total, 35% of tracked time
 apps/web test:              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
 apps/web test:              learn more: https://vitest.dev/guide/improving-performance#test-environments
 apps/web test:
@@ -80,21 +80,21 @@ apps/web test: Done
 apps/api test:
 apps/api test:  Test Files  50 passed (50)
 apps/api test:       Tests  442 passed (442)
-apps/api test:    Start at  23:28:48
-apps/api test:    Duration  54.91s (tests 84%, import 16%)
+apps/api test:    Start at  23:41:25
+apps/api test:    Duration  55.97s (tests 84%, import 15%)
 apps/api test:
-apps/api test:     Isolate  50 workers spawned · ~100ms startup each (spawn + environment, per file)
-apps/api test:              at least ~4.88s faster with isolate: false — reuses workers across files instead of one per file
+apps/api test:     Isolate  50 workers spawned · ~96ms startup each (spawn + environment, per file)
+apps/api test:              at least ~4.68s faster with isolate: false — reuses workers across files instead of one per file
 apps/api test:
 apps/api test: Done
-✔ scanner catches fixture kinds and ignores comments/clean source (112.841799ms)
-✔ fails closed when a project config is missing (2.721697ms)
-✔ scans packages/ui and packages/i18n outside the catalog (58.477137ms)
-✔ allowlist matches file+kind+text and index strips only html-text (112.297734ms)
-✔ new violation and count growth fail the gate (114.283111ms)
-✔ baseline init/update is idempotent, prunes, and refuses to mask (320.978289ms)
-✔ missing and dead keys fail the gate (113.550467ms)
-✔ allowlist requires texts+kinds (0.32684ms)
+✔ scanner catches fixture kinds and ignores comments/clean source (112.375501ms)
+✔ fails closed when a project config is missing (2.712312ms)
+✔ scans packages/ui and packages/i18n outside the catalog (57.769982ms)
+✔ allowlist matches file+kind+text and index strips only html-text (112.896433ms)
+✔ new violation and count growth fail the gate (109.253843ms)
+✔ baseline init/update is idempotent, prunes, and refuses to mask (335.50269ms)
+✔ missing and dead keys fail the gate (120.825832ms)
+✔ allowlist requires texts+kinds (0.264061ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -102,7 +102,7 @@ apps/api test: Done
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 962.660772
+ℹ duration_ms 971.483509
 ℹ start of coverage report
 ℹ --------------------------------------------------------------------------------------------------------------------------
 ℹ file            | line % | branch % | funcs % | uncovered lines
@@ -115,23 +115,18 @@ apps/api test: Done
 ℹ end of coverage report
 $ pnpm -r build
 packages/i18n build$ tsc -p tsconfig.build.json
-packages/ui build$ tsc --noEmit
 packages/shared build$ tsc -p tsconfig.build.json
+packages/ui build$ tsc --noEmit
 packages/shared build: Done
 packages/ui build: Done
 packages/i18n build: Done
-apps/api build$ tsc -p tsconfig.build.json
 apps/web build$ vite build
+apps/api build$ tsc -p tsconfig.build.json
 apps/web build: vite v8.4.0 building client environment for production...
 apps/web build: transforming...
 apps/web build: ✓ 2503 modules transformed.
 apps/web build: rendering chunks...
 apps/web build: computing gzip size...
-apps/web build: [plugin builtin:vite-reporter]
-apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
-apps/web build: - Using dynamic import() to code-split the application
-apps/web build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 apps/web build: dist/index.html                                                   1.19 kB │ gzip:   0.53 kB
 apps/web build: dist/assets/martian-mono-cyrillic-wght-normal-B84CD5C_.woff2     10.56 kB
 apps/web build: dist/assets/martian-mono-latin-ext-wght-normal-DlL6xMw5.woff2    15.90 kB
@@ -141,9 +136,14 @@ apps/web build: dist/assets/golos-text-cyrillic-wght-normal-mKek_fSS.woff2      
 apps/web build: dist/assets/martian-mono-latin-wght-normal-5W32yIyr.woff2        23.55 kB
 apps/web build: dist/assets/golos-text-latin-wght-normal-BS5oQT7X.woff2          37.91 kB
 apps/web build: dist/assets/index-mDmS5nDI.css                                   42.78 kB │ gzip:  11.45 kB
-apps/web build: dist/assets/index-DS4ED3Ly.js                                   734.38 kB │ gzip: 200.96 kB
+apps/web build: dist/assets/index-2q6AbCwM.js                                   734.83 kB │ gzip: 201.06 kB
 apps/web build:
-apps/web build: ✓ built in 1.05s
+apps/web build: [plugin builtin:vite-reporter]
+apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
+apps/web build: - Using dynamic import() to code-split the application
+apps/web build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/web build: ✓ built in 900ms
 apps/web build: Done
 apps/api build: Done
 $ openspec validate --all --strict
