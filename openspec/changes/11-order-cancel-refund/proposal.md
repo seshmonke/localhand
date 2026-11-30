@@ -4,9 +4,11 @@
 
 В MVP нет отмены и возврата денег: покупатель может оплатить заказ,
 который продавец не отправит, а вернуть деньги можно только вручную в
-кабинете ЮKassa. Владелец 30.11.2026 решил закрыть full cancel/refund в
-MVP: автоматизировать максимум, но автоматически отменять только там,
-где это безопасно (например, товар ещё не передан в доставку).
+кабинете ЮKassa. Владелец 30.11.2026 решил закрыть cancel/refund в MVP:
+физические и цифровые товары, partial refunds, SLA 48/72 ч,
+after-delivered 7 дней (14 — seller option), правила обратной логистики.
+Research: `.scrum/reviews/113-cancel-refund-research.md`; это не
+юридическая консультация, до кода нужен lawyer review.
 
 Tier: **T2** — деньги, внешние провайдеры (ЮKassa refunds, CDEK
 return/refusal), критические переходы заказа, authz, PII. TDD, threat
@@ -20,30 +22,39 @@ Change `11` идёт **после** `08-order-lifecycle`: расширяет е�
 
 - Статусы заказа: `canceled` (деньги не списаны), `refund_pending`
   (деньги списаны, полный возврат не завершён), `refunded` (полный
-  возврат выполнен). `canceled` терминален; `refund_pending → refunded`
-  — единственный выход; `refunded` терминален.
+  возврат выполнен). Partial refund не меняет статус на `refunded`;
+  `refunded` — только когда сумма всех refunds = captured amount.
 - Дело отмены/возврата: `order_cases` + `order_case_events`; buyer/seller
   запросы, auto/manual решение, возврат товара, ручной разбор.
-- Автоматизация: safe auto для `new` без платежа, `paid` без передачи в
-  доставку, CDEK `created` без движения при успешном удалении; всё, где
-  товар уже в пути/передан/доставлен или платёж неопределён, — manual.
-- ЮKassa refunds (sandbox): полный возврат суммы платежа,
-  `Idempotency-Key`, один активный refund, `pending|succeeded|canceled`
-  - локальные `failed|manual_review`; вебхук/опрос, retry, ручной
-    разбор.
+- SLA: физический товар — обещание 48 ч, жёсткая авто-отмена 72 ч с
+  оплаты, напоминания 24/48/66 ч; 24 ч — opt-in продавца, 7 дней —
+  preorder/кастом с согласием. Digital — доступ сразу; авто-возврат
+  при невыдаче 1 ч (авто) / 24 ч (ручная выдача).
+- ЮKassa refunds (sandbox): full и partial/compensation, ledger/line
+  items, `Idempotency-Key`, один активный refund, retry/reconcile;
+  refund-инструкция T+0, провайдер 3–10 раб. дней, юр. потолок 10 дней;
+  выплату продавцу держать до `delivered + 7`.
+- Partial: line-item + quantity; сумма ≤ captured; компенсация без
+  возврата ≤30% и ≤1000 ₽; 54-ФЗ чек на фактическую сумму.
+- Digital: 7 дней на надлежащий цифровой продукт, подписка pro-rata,
+  дефекты 2 года, доступ/лицензия отзываются; «невозвратный» label
+  запрещён; ПП №55 заменён ПП №657 — lawyer review.
+- Reverse: вина продавца/брак — продавец; передумал — покупатель
+  (товар + первоначальная доставка минус фактическая обратная);
+  low-value ≤500 ₽ — «возврат без возврата».
+- After delivered: default 7 дней, 14 — seller option, 30 не даём;
+  условия товарного вида, памятка о возврате (иначе 3 месяца).
 - CDEK: удаление отправления до движения, отказ/возврат в пути,
   клиентский возврат после `DELIVERED`; статусы доставки `returning` и
   `returned`; manual-доставка — возврат подтверждает продавец.
 - API: buyer cancel/return request, seller cancel/decision/received,
   чтение дела/истории; публичной ручки «сделать refund» нет.
-- UI: отмена/возврат, причина, статус дела/денег, трек возврата,
-  401/404/409, a11y; без ложных обещаний срока возврата.
+- UI: отмена/возврат, причина, статус дела/денег, трек/стоимость
+  возврата, partial badge, 401/404/409, a11y; без ложных обещаний срока.
 - Аудит: кто/когда/что решил, статусы заказа/дела/refund; PII/трек не
   в логах и не в публичных событиях.
-- SLA/таймеры: auto-cancel `new`, reconcile платежа/refund, ожидание
-  возврата, manual review; числовые SLA — owner-решения.
 - Rollback/runbook: `order-cancel-refund-rollback.md`,
-  `order-refund-manual-review.md`, ADR 0008 — задачи реализации.
+  `order-refund-manual-review.md`, ADR 0009 — задачи реализации.
 
 ## Capabilities
 
@@ -55,11 +66,12 @@ Change `11` идёт **после** `08-order-lifecycle`: расширяет е�
 ### Modified Capabilities
 
 - `checkout-orders`: статусы `canceled|refund_pending|refunded`, время
-  отмены/возврата в чтении заказов.
-- `payments`: полный возврат платежа через ЮKassa, refund statuses,
-  вебхук/reconcile/retry, ручной разбор.
+  отмены/возврата, partial refund summary в чтении заказов.
+- `payments`: full/partial/compensation refunds через ЮKassa, ledger/
+  line items, refund statuses, вебхук/reconcile/retry, ручной разбор.
 - `delivery`: отмена отправления, отказ, клиентский возврат, статусы
-  `returning|returned`, manual-возврат.
+  `returning|returned`, manual-возврат, стоимость/плательщик обратной
+  логистики.
 
 `order-lifecycle` не меняет требований: `11` добавляет новые переходы и
 события отдельной capability; реализация расширяет таблицу/события `08`
@@ -68,10 +80,14 @@ Change `11` идёт **после** `08-order-lifecycle`: расширяет е�
 ## Impact
 
 - `packages/shared`: `OrderStatus`, `OrderSummary`, `OrderCase`,
-  `Refund`, case/refund events, причины, статусы, ошибки.
-- `apps/api`: миграции после `0007`, case/refund service, YooKassa
-  refund adapter, CDEK cancel/refusal/clientReturn, webhook/reconcile,
-  order-lock, authz, rate limit, тесты.
+  `Refund`, refund line items/compensation, return cost, digital kind/
+  access, case/refund events, причины, статусы, ошибки.
+- `apps/api`: миграции после `0007`, case/refund ledger, YooKassa
+  full/partial refund adapter, CDEK cancel/refusal/clientReturn,
+  webhook/reconcile, timers/reminders, order-lock, authz, rate limit,
+  tests.
+- `apps/api`/catalog: `order_items.kind` (`physical|digital|subscription`)
+  snapshot и digital access/revoke; product kind — dependency TBD.
 - `apps/web`: buyer/seller cancel/return UI, case/refund cards, status
   labels, 409/404/401, e2e/axe.
 - `docs/quality/threat-model.md`: раздел `11` (IDOR, replay, refund
@@ -82,33 +98,37 @@ Change `11` идёт **после** `08-order-lifecycle`: расширяет е�
 
 ## Non-goals
 
-- Partial refunds и возврат части позиций — full-only в MVP; owner-
-  решение о partial.
-- Цифровые товары — S6/owner; здесь физическая доставка.
-- Chargebacks/споры с банком, 54-ФЗ/ККТ, юридические претензии.
-- Деньги на счёте платформы, эскроу, выплаты продавцу.
+- Chargebacks/споры с банком, 54-ФЗ/ККТ автоматизация, налоговые
+  регистры, юридические претензии — lawyer review до кода.
+- Деньги на счёте платформы, эскроу, автоматические выплаты продавцу;
+  hold `delivered + 7` — требование к выплатам, не реализация выплат.
 - Новые перевозчики, Ozon, door delivery.
 - Платформенный admin-UI: manual review — ops-runbook/SQL, seller UI
   только для своего магазина.
 - Автоматический возврат при lost/damaged без claim/ops-решения.
-- Автоматическое решение, кто платит обратную логистику, и срок
-  возврата денег — owner-решения.
+- SMS/email-уведомления; в MVP — in-app статусы/напоминания.
 - Свободный текст причины от покупателя (PII); только enum-причины.
-- SMS/email-уведомления; в MVP — in-app статусы.
+- Перепродажа чужих ключей/подписок; digital — только собственные
+  товары продавца, лицензионный текст отдельно.
+- Юридическая гарантия, что матрица digital/after-delivered/partial
+  финальна: research — не юрконсультация, нужен lawyer review.
 
 ## Success metric
 
-Покупатель отменяет безопасный заказ и получает полный refund в
-sandbox; продавец видит дело и решает return; CDEK delete/refusal/
-clientReturn и manual return доводят заказ до `refunded`; небезопасные
-случаи уходят в manual, а не в auto; дубль/гонка не создают второй
-refund; PII/трек не в логах; `openspec validate --all --strict` зелёный;
-после реализации — `pnpm verify`, API/DB e2e с fake YooKassa/CDEK и
-browser e2e.
+Покупатель отменяет безопасный заказ и получает full/partial refund в
+sandbox; SLA 48/72 и напоминания работают; цифровой доступ отзывается,
+подписка считается pro-rata; продавец видит дело, стоимость возврата и
+решает return; after-delivered 7/14 по правилам; CDEK delete/refusal/
+clientReturn и manual return доводят заказ до `refunded`/partial ledger;
+небезопасные случаи — manual; дубль/гонка не создают второй refund;
+PII/трек не в логах; `openspec validate --all --strict` зелёный; после
+реализации — `pnpm verify`, API/DB e2e с fake YooKassa/CDEK, browser
+e2e; lawyer review закрыт до live.
 
 ## References
 
-- Owner decision 30.11.2026 (этот brief/PR).
+- Owner decision 30.11.2026 + `.scrum/reviews/113-cancel-refund-research.md`
+  (research, не юрконсультация; lawyer review до кода).
 - `openspec/changes/08-order-lifecycle/`,
   `openspec/specs/checkout-orders/spec.md`,
   `openspec/specs/payments/spec.md`, `openspec/specs/delivery/spec.md`.

@@ -39,11 +39,17 @@
   не передан
 - **THEN** отправление не создаётся, отмена идёт без carrier API
 
+#### Scenario: Digital/без доставки
+
+- **WHEN** заказ digital/subscription без `order_deliveries`
+- **THEN** cancel/refund идёт без delivery API; доступ/лицензия
+  отзываются, возврат считается по digital-правилам
+
 ### Requirement: Клиентский возврат
 
 Система SHALL оформлять клиентский возврат CDEK после `DELIVERED`,
-хранить return id/номер/трек/тариф и вести статусы
-`returning|returned`.
+хранить return id/номер/трек/тариф/стоимость/плательщика и вести
+статусы `returning|returned`.
 
 #### Scenario: Успешный clientReturn
 
@@ -57,6 +63,19 @@
 - **WHEN** приходит `RETURNED` или опрос подтверждает возврат
 - **THEN** delivery получает `returned`, событие сохраняется
   идемпотентно
+
+#### Scenario: Стоимость и плательщик
+
+- **WHEN** одобрен return/refusal
+- **THEN** `return_cost_payer` (`seller|buyer`) и
+  `return_cost_kopecks` сохраняются; брак/вина — seller, «передумал» —
+  buyer; refund учитывает стоимость
+
+#### Scenario: Low-value returnless
+
+- **WHEN** товар ≤500 ₽ и дефект/недостача подтверждены
+- **THEN** seller может выбрать `returnless=true`; возврат без
+  логистики, refund после подтверждения
 
 #### Scenario: Нет тарифа/реверса
 

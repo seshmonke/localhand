@@ -8,18 +8,24 @@
 > [design](../../../../../openspec/changes/11-order-cancel-refund/design.md) ·
 > [spec](../../../../../openspec/changes/11-order-cancel-refund/specs/order-cancel-refund/spec.md) ·
 > [tasks](../../../../../openspec/changes/11-order-cancel-refund/tasks.md) ·
-> [threat model](../../../../../docs/quality/threat-model.md)
+> [threat model](../../../../../docs/quality/threat-model.md) ·
+> [research](../../../../reviews/113-cancel-refund-research.md)
 
 ## Итог
 
 - 11 вынесен из #112 в отдельную ветку `task/11-order-cancel-refund`;
   PR не открывается, пока `08-order-lifecycle` не merged.
-- Full cancel/return/refund: order/case/refund state machines,
-  auto/manual matrix, ЮKassa refunds, CDEK delete/refusal/clientReturn,
-  manual return, audit, feature flag.
+- Cancel/return/refund full/partial/compensation + digital: order/case/
+  refund state machines, auto/manual matrix, ЮKassa refunds, CDEK delete/
+  refusal/clientReturn, manual return, audit, feature flag.
+- Owner decisions 30.11 research 113 внесены: physical 48/72 +
+  reminders; digital 7d/pro-rata/1h/24h; refund T+0/3–10/10 + hold
+  delivered+7; reverse payer/low-value; partial line-item/compensation
+  30%/1000; after-delivered 7/14; no 30.
 - Security re-review #112 закрыт: split, checkout MODIFIED 8 статусов,
   payments MODIFIED closed statuses, C5/C7 manual hold, C3 event,
-  refund reconcile 60 s, disconnect 409, owner decisions открыты.
+  refund reconcile 60 s, disconnect 409.
+- Lawyer review OPEN; research — не юрконсультация. Manual guard OPEN.
 - Код не менялся; `openspec/specs/`, state/board не трогались.
 - `openspec validate 11 --strict` valid; archive 08→11 **проверен** в
   temp-копии: оба change архивируются, `validate --all --strict` 11/11;
@@ -35,38 +41,46 @@
 | P1 C5/C7 refund abuse | buyer `paid` без delivery/manual track → **MANUAL/refund hold** до seller/return; auto только safe + CDEK delete success; seller cancel — auto; abuse-e2e E4 |
 | P2 C3 state/event | `payment_pending→canceled` напрямую, без `new`; `payment_pending→new` остаётся payments-only и не пишется в events |
 | P2 manual guard | self-attestation явно; owner delay/evidence/compensation; не fraud-митигация |
-| P2 owner 0.5 | 0.5 `[ ]`; SLA/reverse/term/partial/digital/after-delivered/manual — OPEN |
+| P2 owner 0.5 | SLA/reverse/term/partial/digital/after-delivered — owner decisions research 113; 0.5 `[x]`; manual guard/lawyer — OPEN 0.6/0.7 |
 | P2 links/status/evidence | brief links fixed; report/handoff 11 отдельные; PR #112 body — 08 only |
 | P2 refund reconcile | 60 s интервал и threshold; одно значение |
 | P2 disconnect pending refund | ADDED requirement: 409, token kept; late webhook/reconcile |
-| P3 partial/full-only | partial 400; DB/service `amount = payment.amount`; A3a/E1 |
+| P3 partial/full-only | partial/compensation allowed; line-item ledger/cap; A3a/E1 |
 | P3 YooKassa scopes/idempotence | scopes `refunds_create/get`; missing scope → manual; same key/one active; C2 |
 | P3 caseId/track/rate-limit | caseId в metadata; `ReturnShipment` track/cost; 429 state unchanged; user.id/IP раздельно |
 | ADR numbering | 08 — ADR 0008; 11 — ADR 0009 (если нужен) или без ADR |
 
 ## Auto/manual (кратко)
 
-**AUTO:** `new` без платежа; `payment_pending` с terminal payment
+**AUTO:** `new` без платежа; `payment_pending` terminal
 (`payment_pending→canceled`); **seller** cancel `paid` без передачи;
-CDEK `created` + успешный delete; refund после safe cancel/`returned`;
-duplicate webhook no-op.
+CDEK `created` + delete success; physical 72 ч auto timeout с
+напоминаниями 24/48/66; digital не выдан 1 ч/24 ч; refund после safe
+cancel/`returned`; duplicate webhook no-op.
 
-**MANUAL/hold:** buyer cancel `paid` без delivery/manual-трека (refund
-hold до seller «не отправлял»/return); payment pending/`manual_review`;
-manual track/seller shipped; in transit; delivered return/dispute;
-lost/damaged; refund failure/`manual_review`; reverse logistics; partial
-и digital — вне MVP.
+**MANUAL/hold:** buyer cancel `paid` без delivery/manual-трека (hold до
+seller/return); payment pending/`manual_review`; manual track/seller
+shipped; in transit; delivered return/dispute (7 default/14 option);
+lost/damaged; refund failure/`manual_review`; reverse cost/low-value;
+partial/compensation ledger; digital 7d/pro-rata; lawyer-gated.
 
-## Owner questions (OPEN)
+## Owner decisions / lawyer questions
 
-1. Auto-cancel SLA `paid` not shipped / `new` timeout.
-2. Кто платит обратную логистику.
-3. Срок возврата денег.
-4. Partial refunds.
-5. Digital goods — S6?
-6. Возврат после `delivered` — разрешён/условия.
-7. Manual seller deliver guard — delay/evidence; сейчас self-attestation
-   + 11 compensation.
+Owner decisions: physical 48/72 + reminders; digital 7d/pro-rata/1h/24h;
+refund T+0/3–10/10 + hold delivered+7; reverse payer/low-value; partial
+line-item/compensation 30%/1000; after-delivered 7/14; no 30.
+
+Lawyer review (OPEN, research не юрконсультация):
+1. Декрет №6 прямое действие, ничтожность «digital невозвратный».
+2. Квалификация digital/услуга/лицензия; ст. 26.1 п. 4.
+3. Начало 7 дней: оплата/доступ/скачивание; логи.
+4. Подписка pro-rata, 3-дневное уведомление, 376-ФЗ, chargeback.
+5. Partial + 54-ФЗ: чек, доставка/скидка, самозанятый.
+6. 290-ФЗ/роль платформы, обратная логистика, refund при сбое ЮKassa.
+7. After-delivered 7/14, бремя доказывания, удержание, 152/149-ФЗ.
+
+Manual seller deliver guard — owner OPEN (delay/evidence); self-
+attestation + compensation, не fraud-митигация.
 
 ## Проверки
 

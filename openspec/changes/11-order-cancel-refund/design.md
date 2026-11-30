@@ -2,9 +2,11 @@
 
 ## Context
 
-- Владелец 30.11.2026 решил закрыть full cancel/refund в MVP:
-  автоматизировать максимум, auto — только когда товар ещё не передан в
-  доставку; остальное — человек.
+- Владелец 30.11.2026 решил закрыть cancel/refund в MVP: физические и
+  цифровые товары, partial refunds, SLA 48/72, after-delivered 7/14,
+  правила обратной логистики. Research:
+  `.scrum/reviews/113-cancel-refund-research.md` — не юрконсультация;
+  до кода нужен lawyer review.
 - Change `11` зависит от `08-order-lifecycle`: использует
   `order_status_events`, `orders.shipped_at/delivered_at`, статусы
   `paid/shipped/delivered`. `08` архивируется первым; `11` расширяет
@@ -34,8 +36,9 @@
 - Threat model: `docs/quality/threat-model.md`, раздел
   `11-order-cancel-refund`: IDOR, replay, refund abuse, status
   confusion, manual self-attestation, PII, provider spoof.
-- Contract/property: order/case/refund status machines, full-only
-  amount, one active refund, idempotency, auto/manual matrix.
+- Contract/property: order/case/refund status machines, partial/
+  compensation ledger/cap, one active refund, idempotency, auto/manual
+  matrix.
 - SLO: API p95 < 500 ms без сети провайдера, error < 1 %, availability
   99,5 %; провайдерские вызовы timeout 10 s; refund reconcile 60 s.
 - TDD: AC → RED (unit/API/DB/UI/e2e) → GREEN → REFACTOR.
@@ -59,9 +62,13 @@ refund_pending ──refund succeeded──> refunded
 - `canceled` — деньги не списаны; терминален. Исключение: поздний
   capture после отмены (`canceled → refund_pending`) — recovery-
   переход, инициированный webhook, не пользователем.
-- `refund_pending` — деньги списаны, полный возврат не завершён.
-  Refund failure/manual review не меняет статус; заказ ждёт ops.
-- `refunded` — полный возврат succeeded; терминален.
+- `refund_pending` — деньги списаны, полный возврат/возврат товара не
+  завершён. Partial refund сам по себе не меняет order status; он
+  виден как refund badge. Refund failure/manual review не меняет
+  статус; заказ ждёт ops.
+- `refunded` — сумма всех succeeded refunds равна captured amount;
+  терминален. Если refunds partial/compensation, заказ остаётся
+  `delivered`/`shipped`/`paid` с `refundedKopecks > 0`.
 - `refund_pending` не возвращается в `paid`/`shipped`/`delivered`;
   `refunded` не откатывается. Partial refund в MVP нет: сумма всегда
   `payments.amount_kopecks`.
@@ -143,12 +150,18 @@ Delivery additions:
 | C12 | CDEK `RETURNED`/`NOT_DELIVERED` + approved case         | webhook/reconcile               | **AUTO**                | `refund_pending`                                                  | full refund при `returned` | `returning→returned`                               | reconcile 60 s                                        |
 | C13 | CDEK lost/damaged                                       | claim                           | **MANUAL**              | `refund_pending` после ops                                        | full refund после claim    | claim; auto нет                                    | owner/ops                                             |
 | C14 | manual delivery, возврат получен                        | seller `received`               | **MANUAL**              | `refund_pending→refunded` после refund                            | full refund                | seller подтверждает                                | без carrier SLA                                       |
-| C15 | refund `canceled/failed/5xx`                            | retry/reconcile                 | **AUTO retry / MANUAL** | остаётся `refund_pending`                                         | full retry; manual review  | нет                                                | retry policy; term — owner                            |
+| C15 | refund `canceled/failed/5xx`                            | retry/reconcile                 | **AUTO retry / MANUAL** | остаётся `refund_pending`/partial                                  | full/partial retry; manual review | нет                                                | retry policy; term 10 дней                            |
 | C16 | duplicate refund webhook                                | replay                          | **AUTO no-op**          | не меняется                                                       | нет                        | нет                                                | 200                                                   |
-| C17 | payment create vs cancel                                | concurrent                      | **AUTO lock**           | один исход                                                        | один refund максимум       | нет                                                | order-lock                                            |
-| C18 | partial refund                                          | request                         | **NOT SUPPORTED**       | 400; full-only DB/service invariant                               | partial                    | нет                                                | owner question                                        |
+| C17 | payment create vs cancel                                | concurrent                      | **AUTO lock**           | один исход                                                        | один active refund; sequential partials | нет                                                | order-lock                                            |
+| C18 | partial refund                                          | line item/amount                | **SUPPORTED/ledger**    | status не меняется; `refunded` только при sum = captured            | ≤ captured; compensation ≤30%/1000 ₽ | return/keep goods | 54-ФЗ/lawyer review |
 | C19 | digital goods                                           | cancel/return                   | **OUT OF SCOPE**        | —                                                                 | —                          | —                                                  | S6/owner                                              |
 | C20 | `refunded`/`canceled`                                   | repeat cancel/refund            | **REJECT**              | 409                                                               | нет                        | нет                                                | idempotent read                                       |
+| C5t | `paid`, нет delivery/`quoted`, 72 ч с оплаты | auto timeout | **AUTO timeout** | `paid→refund_pending` | full refund | нет | reminders 24/48/66; 24 ч opt-in |
+| C7t | `paid`, manual без track, 72 ч с оплаты | auto timeout | **AUTO timeout** | `paid→refund_pending` | full refund | seller не подтвердил handoff | reminders 24/48/66 |
+| C21 | digital, доступ не выдан | 1 ч auto / 24 ч manual | **AUTO/MANUAL** | refund | full refund | access revoke | digital SLA |
+| C22 | digital, доступ выдан, качество ок | 7 дней | **MANUAL/policy** | refund/partial | pro-rata/7d | access revoke/license end | legal review |
+| C23 | delivered, after-delivered 7/14 | return request | **MANUAL** | refund_pending после approve | full/partial | clientReturn/manual | 7 default, 14 seller option, 30 no |
+| C24 | partial/compensation | line item/amount | **MANUAL/ledger** | status unchanged | ≤ captured; compensation ≤30%/1000 ₽ | return/keep goods | 54-ФЗ/lawyer |
 
 Правила:
 
@@ -168,6 +181,104 @@ Delivery additions:
 - Owner-числа (SLA paid-not-shipped, refund term, reverse payer,
   partial, digital, return-after-delivered) не фиксируются в коде без
   решения; в матрице отмечены owner.
+
+### SLA и таймеры
+
+- Физический товар: обещание отправки **48 ч**; жёсткая авто-отмена
+  **72 ч с оплаты**; напоминания **24/48/66 ч**. 24 ч — opt-in
+  продавца «готов сегодня»; 7 дней — только preorder/кастом с явным
+  согласием покупателя, не default.
+- `new` без платежа: timeout **72 ч** с создания (configurable), без
+  refund; `payment_pending` — сначала reconcile, auto только при
+  terminal payment.
+- Auto-cancel 72 ч разрешён только если нет handoff: нет CDEK
+  `created+`/manual track/`shipped`; иначе MANUAL/refusal.
+- Digital: доступ сразу; не выдан — auto-refund **1 ч**, ручная выдача —
+  **24 ч**. Ship-SLA нет.
+- Таймеры/напоминания — env/config + in-app; numeric defaults выше,
+  owner может изменить без code change. Продавец получает отмену в
+  рейтинг; эквайринговая комиссия на возврат — расход продавца
+  (оферта).
+
+### Refund timing и hold выплат
+
+- Refund-инструкция ЮKassa — **T+0** после approve/safe cancel; статус
+  `refund_pending` до `succeeded`.
+- Провайдер — **3–10 рабочих дней**; юридический потолок — **10 дней**;
+  UI показывает оба срока, без ложного обещания даты.
+- Выплату продавцу держать до **`delivered + 7`** (или return window +
+  3); если ЮKassa выплачивает автоматически — оферта/согласие продавца
+  на debit/refund; платформа не платит из своих средств.
+- 54-ФЗ: каждый refund — чек «возврат прихода» на фактическую сумму,
+  `fiscal_receipt_id`; partial — объект `receipt`; самозанятый —
+  отмена в «Мой налог». Бухгалтер/юрист, не продукт.
+
+### Обратная логистика
+
+- Вина продавца/брак/не тот товар/повреждение — платит **продавец**,
+  покупатель получает полную сумму.
+- Покупатель передумал (надлежащее качество) — платит **покупатель**:
+  возврат цены товара + первоначальная доставка минус фактическая
+  обратная доставка (ст. 26.1 п. 4).
+- Дефект — продавец платит всё, включая экспертизу, если назначил он.
+- Low-value: товар ≤ **500 ₽** — продавец может выбрать «возврат без
+  возврата» по фото; это право, не обязанность.
+- DTO: `return_cost_payer` (`seller|buyer`), `return_cost_kopecks`,
+  `returnless`; CDEK clientReturn tariff/стоимость; manual — seller
+  вводит. Без PII/raw payload.
+
+### Partial refunds и compensation
+
+- `refunds.kind`: `full|partial|compensation`.
+- Partial — **line-item + quantity**, сумма = цена × количество +
+  пропорциональная доставка/скидка; произвольную сумму не давать.
+- Compensation — без возврата товара, только дефект/недостача, по
+  фото; ≤ **30%** и ≤ **1000 ₽**; товар остаётся у покупателя.
+- Сумма всех succeeded+pending refunds ≤ captured amount; один
+  **active** refund на payment; несколько последовательных partial
+  допустимы; UI MVP — один активный.
+- `refund_line_items` (refund_id, order_item_id, quantity, amount) +
+  ledger; checks ≥0, ≤ line total; idempotency; `refundedKopecks` в
+  order read; `refunded` только при sum = captured.
+- 54-ФЗ чек на фактическую сумму; `fiscal_receipt_id`; lawyer/
+  accountant review.
+
+### Digital matrix
+
+| Тип | Возврат | Условия |
+|---|---|---|
+| Файл/программа/аудиокнига/шаблон, качество ок | **7 дней** с покупки, если seller не объявил больше | Доступ отзывается, лицензия прекращается; «скачал — нельзя» и «невозвратный» label запрещены |
+| Подписка/непрерывный доступ | **в любое время** | Pro-rata остатка оплаченного периода; уведомление за 3 дня; после отказа не списывать |
+| Дефект digital | Замена/перерасчёт/устранение/отказ+возврат | 2 года, если гарантия не установлена; бремя доказывания — seller; доступ/ключ отзывается |
+| Услуга (живой курс/консультация) | В любое время | Оплата фактически понесённых расходов; акт/состав |
+| Лицензия/ключ | Если digital product потребителю | Лицензионный текст не отменяет 7 дней; v1 — только свои товары, без перепродажи чужих ключей |
+| Индивидуальный digital/кастом | Спорно | Lawyer review; нельзя заранее объявить невозвратным |
+
+- Нормативная база: Декрет ВГС № 6 (ст. 43–48), ПП № 657 с
+  01.09.2026 (14 категорий), перечень № 55 к дистанционной продаже не
+  применяется; «цифровой товар невозвратный» — неправомерная пометка
+  (проверить с юристом).
+- Data model: `order_items.kind` (`physical|digital|subscription|service`)
+  snapshot, `digital_access` (granted_at/revoked_at/license_id),
+  `subscription_period`; product kind — зависимость каталога/S6.
+- Auto refund: доступ не выдан 1 ч/24 ч; качество ок — 7 дней/manual;
+  подписка — pro-rata; дефект — 2 года/manual.
+- 54-ФЗ/лицензии/ПДн — lawyer review; не выдавать research за
+  юрконсультацию.
+
+### After delivered
+
+- Default **7 дней** с получения для надлежащего качества; **14 дней** —
+  seller-level опция; **30 не даём**.
+- Условия: товарный вид, потребительские свойства, бирки/пломбы; одежда
+  без следов носки/стирки/запаха.
+- Письменная памятка о возврате в посылке и заказе; без неё срок —
+  **3 месяца** (ст. 26.1 п. 4). Дешёвая защита от дорогого сценария.
+- Возврат любым способом (почта/курьер), seller обязан принять/проверить;
+  расходы/риск транспортировки — покупатель, кроме брака.
+- `return_window_days` 7/14 snapshot в заказе; после окна — manual/owner.
+- Owner decision: **да, по правилам**; lawyer review 7 vs 14 и бремя
+  доказывания.
 
 ### API
 
@@ -254,18 +365,30 @@ Delivery additions:
   `to_status`, `actor_role`, `actor_user_id null`, `reason`,
   `occurred_at`; index `(case_id,occurred_at,id)`.
 - `refunds`: `id`, `order_id`, `case_id`, `payment_id`, `provider`,
-  `provider_refund_id`, `status`, `amount_kopecks`, `currency`,
-  `idempotency_key`, `reason`, `requested_by_role`,
-  `requested_by_user_id`, `created_at`, `updated_at`, `refunded_at`,
-  `failure_code`, `reconcile_attempts`, `last_checked_at`;
+  `provider_refund_id`, `kind` (`full|partial|compensation`), `status`,
+  `amount_kopecks`, `currency`, `idempotency_key`, `reason`,
+  `requested_by_role`, `requested_by_user_id`, `created_at`,
+  `updated_at`, `refunded_at`, `failure_code`, `fiscal_receipt_id`,
+  `reconcile_attempts`, `last_checked_at`;
   unique `(payment_id,idempotency_key)`, unique `provider_refund_id`,
-  partial unique active per payment; `check amount_kopecks > 0`;
-  service/property invariant `amount_kopecks = payments.amount_kopecks`,
-  partial-строк нет (задача A3a).
+  partial unique **one active** per payment; checks `amount_kopecks > 0`,
+  `amount_kopecks <= payments.amount_kopecks` (service/lock + test),
+  cumulative `sum(succeeded+pending) <= captured`; `refunded` только при
+  sum = captured; partial/compensation не меняют order status.
+- `refund_line_items`: `refund_id`, `order_item_id`, `quantity`,
+  `amount_kopecks`; checks ≥0/≤ line total; unique
+  `(refund_id,order_item_id)`; compensation — без line items, с
+  `reason=defect|shortage`, ≤30%/1000 ₽.
 - `refund_events`: `id`, `refund_id`, `status`, `status_code`,
   `occurred_at`, `payload_hash`; unique `(refund_id,status_code,occurred_at)`.
 - `delivery_status += returning|returned`; return fields в
-  `order_deliveries`; check return timestamps.
+  `order_deliveries` + `return_cost_payer`/`return_cost_kopecks`/
+  `returnless`; check return timestamps.
+- Digital: `order_items.kind` (`physical|digital|subscription|service`),
+  `digital_access` (`granted_at`, `revoked_at`, `license_id`),
+  `subscription_period` (`starts_at`, `ends_at`, `price_kopecks`);
+  `return_window_days` snapshot (`7|14`) в заказе/shop; product kind —
+  dependency каталога/S6.
 - **PG18/Drizzle:** все pending-миграции одной транзакцией;
   `ALTER TYPE ADD VALUE` + check через enum-литерал даёт
   `unsafe use of new value`. Все checks — через
@@ -285,9 +408,10 @@ Delivery additions:
 - OAuth scopes: `checkout:refunds_create`, `checkout:refunds_get`;
   sandbox/test only; live — после юрпакета/решения владельца.
 - `POST /v3/refunds` body:
-  `{payment_id, amount:{value,currency}, description, metadata:{orderId,caseId,refundId}}`,
-  `Idempotence-Key` UUID. Amount = full `payments.amount_kopecks`;
-  partial запрещён.
+  `{payment_id, amount:{value,currency}, description, receipt?, metadata:{orderId,caseId,refundId,kind}}`,
+  `Idempotence-Key` UUID. Amount — full/partial/compensation,
+  `>0` и `<=` captured; cumulative `sum(succeeded+pending) <= captured`;
+  partial line items/compensation rules — выше.
 - Response `pending|succeeded|canceled`, `cancellation_details.party/reason`;
   `GET /v3/refunds/{id}` — source of truth.
 - Local refund status: `pending|succeeded|canceled|failed|manual_review`.
@@ -297,8 +421,10 @@ Delivery additions:
   `canceled|refund_pending|refunded` — 409 `order_closed_for_payment`;
   для `paid|shipped|delivered` — 409 `order_already_paid`.
 - Create rules:
-  - only `payments.status=succeeded`, `orders.status=refund_pending`,
-    case approved/returned; full amount, RUB; one active;
+  - only `payments.status=succeeded`; full — `orders.status=refund_pending`
+    + case approved/returned; partial/compensation — order
+    `paid`/`shipped`/`delivered` + approved case, status не меняется;
+  - amount ≤ captured, RUB; one active; line items/compensation checks;
   - payment's seller account version/token (even if superseded); account
     disabled/revoked → `manual_review`, no retry loop.
   - `Idempotency-Key` stored; same key returns same refund; new key while
@@ -319,7 +445,10 @@ Delivery additions:
   `order:{id}` lock. `refund.canceled` not a documented webhook — poll/
   reconcile; if it arrives, verify and apply.
 - Account disconnect with pending/manual refund → 409; token kept.
-- 54-ФЗ/чеки/refund receipt — out of scope; legal gate.
+- 54-ФЗ: каждый refund — чек «возврат прихода» на фактическую сумму,
+  `receipt` в ЮKassa/`fiscal_receipt_id`; partial — line items/скидка;
+  самозанятый — отмена в «Мой налог». Lawyer/accountant review, не
+  выдавать research за юрконсультацию.
 
 ### CDEK cancel/return
 
@@ -432,8 +561,8 @@ Delivery additions:
 - Only manual refunds — rejected: owner wants auto max/safe.
 - Auto-cancel all paid — rejected: goods may be handed/return costs.
 - Platform-held money/escrow — rejected: v1 money to seller.
-- Partial refunds — deferred owner decision; full-only avoids basket
-  allocation and 54-ФЗ receipt complexity.
+- Partial refunds — owner decision: line-item/qty + compensation; произ-
+  вольная сумма и full-only отклонены; 54-ФЗ/lawyer review обязателен.
 - New return carrier — rejected: CDEK/manual seam first; Ozon later.
 - Separate refund service/job — rejected v1: API process + PostgreSQL,
   timers/reconcile in-process; P3.
@@ -443,15 +572,16 @@ Delivery additions:
 ## Risks
 
 - Auto-cancel false positive (seller packing, shipment created but delete
-  fails) — manual fallback, audit, owner SLA.
+  fails) — manual fallback, audit, SLA 48/72.
 - Manual self-attestation delivered/returned — not fraud-proof;
-  compensation case/refund; owner guard.
-- Reverse logistics payer/cost, return after delivered, partial/digital
-  — owner decisions; no promise.
+  compensation case/refund; owner guard OPEN.
+- Reverse payer/cost, after-delivered 7/14, partial/compensation,
+  digital 7d/pro-rata — owner decisions; legal review OPEN; no promise.
 - Refund provider failure/token revoked/account disabled — manual review;
-  seller/ops capacity.
+  seller/ops capacity; hold delivered+7.
 - YooKassa refund limits (card 15 months, 3 years) — manual/offline.
-- Chargebacks/54-ФЗ/legal — outside; P0 owner before real money.
+- 54-ФЗ receipts, digital/PP657/PP55/Decree 6, 290-ФЗ — lawyer review;
+  P0 before real money.
 - Buyer abuse (return after use, lost/damaged claim) — manual evidence;
   no auto for unsafe.
 - Ops SQL error — backup/transaction/runbook/second person; v1 no second
@@ -460,13 +590,37 @@ Delivery additions:
 - Enum expansion/rollback with money states — feature flag + runbook;
   forward-fix preferred.
 
-## Owner decisions required
+## Owner decisions (30.11.2026, research 113)
 
-1. Auto-cancel SLA для `paid` not shipped (и `new` timeout).
-2. Кто платит обратную логистику (CDEK refusal/clientReturn/manual).
-3. Срок возврата денег покупателю (UI не обещает).
-4. Partial refunds — full-only MVP или разрешить partial.
-5. Digital goods — S6 или отдельный change; здесь физические.
-6. Возврат после `delivered` — разрешён/сроки/условия; policy flag.
-7. Manual seller deliver guard — минимальная задержка/доказательство;
-   сейчас self-attestation + 11 compensation.
+Решено владельцем; не выдавать за юрконсультацию:
+
+1. Физический SLA: обещание 48 ч, auto-cancel 72 ч с оплаты,
+   напоминания 24/48/66; 24 ч — opt-in, 7 дней — preorder/кастом.
+2. Digital: доступ сразу; невыдача — auto 1 ч / manual 24 ч; 7 дней на
+   надлежащий digital, подписка pro-rata, дефекты 2 года.
+3. Refund: инструкция T+0, провайдер 3–10 раб. дней, юр. потолок 10
+   дней; hold выплаты `delivered + 7`.
+4. Reverse: вина продавца/брак — продавец; передумал — покупатель
+   (товар + первоначальная доставка минус фактическая обратная);
+   low-value ≤500 ₽ — returnless.
+5. Partial: разрешён line-item + quantity; компенсация без возврата
+   ≤30%/1000 ₽; ledger/checks; 54-ФЗ receipts.
+6. After delivered: default 7 дней, 14 — seller option, 30 нет;
+   памятка (иначе 3 месяца), условия товарного вида.
+7. Manual seller deliver guard — owner OPEN (delay/evidence).
+
+## Вопросы юристу (до кода)
+
+1. Прямое действие гл. IV Декрета № 6 и ничтожность «digital
+   невозвратный»; практика после 06.12.2024.
+2. Квалификация: файл, ключ, записанный/живой курс, подписка, кастом —
+   digital product vs услуга vs лицензия; ст. 26.1 п. 4.
+3. Начало 7 дней: оплата/договор/доступ/скачивание; достаточные логи.
+4. Подписка: pro-rata формула, минимальный период, 3-дневное
+   уведомление, 376-ФЗ, chargeback.
+5. Partial + 54-ФЗ: чек, распределение доставки/скидки, кто платит,
+   самозанятый.
+6. 290-ФЗ/роль платформы: обратная логистика quality/defect, гарантия
+   refund при сбое ЮKassa, платформа не плательщик.
+7. After-delivered: 7 vs 14, бремя доказывания, удержание обратной
+   доставки, low-value, 152-ФЗ/149-ФЗ при digital return.

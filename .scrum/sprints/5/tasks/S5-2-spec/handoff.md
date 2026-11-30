@@ -8,7 +8,8 @@
 > [design](../../../../../openspec/changes/11-order-cancel-refund/design.md) ·
 > [spec](../../../../../openspec/changes/11-order-cancel-refund/specs/order-cancel-refund/spec.md) ·
 > [tasks](../../../../../openspec/changes/11-order-cancel-refund/tasks.md) ·
-> [threat model](../../../../../docs/quality/threat-model.md)
+> [threat model](../../../../../docs/quality/threat-model.md) ·
+> [research](../../../../reviews/113-cancel-refund-research.md)
 
 ## Состояние
 
@@ -23,10 +24,11 @@
 1. Сначала merge `task/08-order-lifecycle` (#112), archive 08.
 2. Ребейз/merge `task/11-order-cancel-refund` на main с 08; проверить
    archive 08→11 (checkout/payments MODIFIED).
-3. Закрыть owner questions 0.5 (SLA, reverse payer, refund term,
-   partial, digital, after-delivered, manual guard) — research отдельно.
+3. Owner decisions research 113 внесены (SLA 48/72, digital 7d/pro-rata,
+   refund T+0/3–10/10, reverse payer, partial, after-delivered 7/14).
+   Lawyer review 0.6 OPEN; manual guard 0.7 OPEN.
 4. Реализация 11 PR A–E. Feature flag `ORDER_CANCEL_REFUND_ENABLED=false`
-   по умолчанию; включать после preview smoke/owner.
+   по умолчанию; включать после preview smoke/owner/lawyer review.
 5. PR 11 открывать только после merge 08; не смешивать с #112.
 
 ## 11 — фокус
@@ -38,10 +40,16 @@
   delivered|canceled|refund_pending|refunded`; create/retry/webhook;
   `order_closed_for_payment`; no double charge.
 - C3: `payment_pending→canceled` напрямую, без `new`; events совпадают.
-- Refund reconcile 60 s; one active; full-only DB/service invariant;
-  YooKassa scopes/idempotence; disconnect 409/token kept.
+- Refund reconcile 60 s; one active; full/partial/compensation line-item
+  ledger/cap; YooKassa scopes/idempotence; disconnect 409/token kept;
+  T+0/3–10/10; hold delivered+7; 54-ФЗ receipt.
+- SLA physical 48/72 + reminders 24/48/66; digital 1h/24h; after-
+  delivered 7/14; reverse payer/low-value; digital 7d/pro-rata/2y.
 - CDEK delete/refusal/clientReturn; `returning|returned`;
-  `ReturnShipment` track/cost; manual self-attestation явно.
+  `ReturnShipment` track/cost/payer/returnless; manual self-attestation
+  явно.
+- Digital `items.kind`/access revoke/license end; `return_window_days`;
+  partial badge/refundedKopecks; lawyer review.
 - A11y/disabled/history; `429` не меняет state; rate limit user.id,
   webhook IP.
 - ADR 0009 (если нужен) или без ADR; 08 — ADR 0008.
@@ -59,7 +67,6 @@
 
 ## Блокеры
 
-- Owner decisions 0.5 OPEN.
+- Lawyer review 0.6 OPEN; research не юрконсультация.
+- Manual guard 0.7 OPEN; не выдавать self-attestation за митигацию.
 - 08 не merged; PR 11 не открыт.
-- Manual guard/compensation — owner; не выдавать self-attestation за
-  митигацию.

@@ -7,34 +7,43 @@ E tests/e2e/threat.
 
 ## 0. До кода
 
-- [x] 0.1 Owner decision 30.11.2026: full cancel/refund в MVP; auto
-      только когда безопасно; buyer confirm только после CDEK
-      `DELIVERED`; manual завершает продавец.
+- [x] 0.1 Owner decision 30.11.2026: cancel/refund в MVP; auto только
+      безопасно; buyer confirm только после CDEK `DELIVERED`; manual
+      завершает продавец.
 - [x] 0.2 Threat model `11-order-cancel-refund`: IDOR, replay, refund
-      abuse, status confusion, manual self-attestation, PII.
+      abuse, status confusion, manual self-attestation, PII, partial/
+      digital/reverse abuse.
 - [x] 0.3 Contract/property-план: order/case/refund state machines,
-      full-only, one active, idempotency, auto/manual matrix.
-- [x] 0.4 Security re-review #112 P1/P2/P3 учтён: split 08/11,
-      checkout MODIFIED 8 статусов, payments MODIFIED closed statuses,
-      PG18 migration, C5/C7 manual hold, C3 event, refund reconcile,
-      a11y, rate limit/FK/retention/self-purchase.
-- [ ] 0.5 Owner values OPEN (не выдавать за решённые): auto-cancel SLA,
-      reverse payer, refund term, partial, digital, return-after-
-      delivered, manual-deliver guard; research придёт отдельно.
-- [ ] 0.6 `08` archived; `order_status_events`/`shipped_at`/`delivered_at`
+      partial/compensation ledger, one active, idempotency, auto/manual
+      matrix.
+- [x] 0.4 Security re-review #112 P1/P2/P3: split 08/11, checkout
+      MODIFIED 8 статусов, payments MODIFIED closed, PG18, C5/C7 hold,
+      C3 event, reconcile, a11y, rate/FK/self-purchase.
+- [x] 0.5 Owner decisions 30.11 research 113: physical 48/72 +
+      reminders; digital 7d/pro-rata/1h/24h; refund T+0/3–10/10 +
+      hold delivered+7; reverse payer/low-value; partial line-item/
+      compensation 30%/1000; after-delivered 7/14; no 30.
+- [ ] 0.6 Lawyer review OPEN (research не юрконсультация): Декрет №6,
+      ПП №657/№55, 7 дней, подписка/376-ФЗ, partial/54-ФЗ, 290-ФЗ,
+      after-delivered 7/14.
+- [ ] 0.7 Manual seller deliver guard OPEN (delay/evidence) —
+      self-attestation + compensation, не fraud-митигация.
+- [ ] 0.8 `08` archived; `order_status_events`/`shipped_at`/`delivered_at`
       доступны для расширения.
 
 ## A. Schema/contracts/events (PR A)
 
 - [ ] A1 RED: contract/state-тесты падают на `canceled`/`refund_pending`/
-      `refunded`, case/refund DTO, timestamp checks, full-only.
+      `refunded`, case/refund DTO, timestamp checks, partial/compensation.
 - [ ] A2 Миграции после `0007`:
       `order_status += canceled|refund_pending|refunded`;
       `orders.canceled_at/refund_requested_at/refunded_at`;
       drop/recreate `orders_lifecycle_timestamps_check` из 08;
       `delivery_status += returning|returned`; return fields в
-      `order_deliveries`; `order_cases`, `order_case_events`, `refunds`,
-      `refund_events`; unique/partial unique/FK/indexes.
+      `order_deliveries` + return cost/payer/returnless; `order_cases`,
+      `order_case_events`, `refunds` (kind/line items), `refund_events`,
+      `digital_access`/`order_items.kind`/`return_window_days`;
+      unique/partial unique/FK/indexes.
 - [ ] A2a PG18/Drizzle migration test: существующие orders/deliveries +
       все pending в одной транзакции; enum checks через `::text`; нет
       `unsafe use of new value`; нет data/default новыми значениями.
@@ -43,9 +52,10 @@ E tests/e2e/threat.
       `OrderCase`, `OrderCaseEvent`, `Refund`, `RefundEvent`,
       `ReturnShipment` (track/cost/status), причины, статусы, ошибки,
       `isOrderClosedForPayment`; exhaustive `Record`/contract-тесты.
-- [ ] A3a Full-only DB/service invariant: `refunds.amount_kopecks =
-      payments.amount_kopecks`; check >0, no partial rows; DB/property
-      test.
+- [ ] A3a Partial/compensation ledger: `refund_line_items`,
+      `kind full|partial|compensation`, cumulative ≤ captured, one
+      active, compensation ≤30%/1000 ₽; DB/property test; 54-ФЗ receipt
+      id field.
 - [ ] A4 Pure state machines: order cancel/refund, case, refund, auto/
       manual decision; property-тесты без БД.
 - [ ] A5 Audit helper: event insert `RETURNING`; conflict → abort, не
@@ -73,11 +83,13 @@ E tests/e2e/threat.
       paid без передачи → auto refund; shipped/delivered → 409
       `delivery_in_transit`.
 - [ ] B4 `GET /orders/:id/case`, `GET /seller/orders/:id/case`:
-      `{case,events,refund}`, 404 foreign, `case:null` for old.
+      `{case,events,refund,return}`, 404 foreign, `case:null` for old;
+      `ReturnShipment` cost/payer/track.
 - [ ] B5 Seller `decision` approve/reject и `received` manual return:
       state guards, idempotency, 409 `invalid_case_transition`.
-- [ ] B6 Auto timers: `new` timeout, paid-not-shipped SLA config; no
-      timer for pending/manual_review; safe auto only; no duplicate.
+- [ ] B6 Auto timers: physical 48/72 + reminders 24/48/66, `new` 72,
+      digital 1/24; 24h opt-in, 7d preorder consent; no timer for
+      pending/manual_review; safe auto only; no duplicate.
 - [ ] B7 Payment/cancel race: same order-lock; late capture →
       `canceled→refund_pending`; `isOrderClosedForPayment` gates
       create/retry/webhook for `paid|shipped|delivered|canceled|
@@ -89,23 +101,24 @@ E tests/e2e/threat.
 
 ## C. YooKassa refunds / CDEK returns (PR C)
 
-- [ ] C1 RED: provider fixture/DB-тесты падают на full refund, replay,
-      partial 400, 5xx/4xx/canceled, webhook/reconcile, CDEK delete/
-      refusal/clientReturn.
+- [ ] C1 RED: provider fixture/DB-тесты падают на full/partial/
+      compensation, replay, 5xx/4xx/canceled, webhook/reconcile, CDEK
+      delete/refusal/clientReturn, 54-ФЗ receipt.
 - [ ] C2 YooKassa provider: `createRefund`, `getRefund`, scopes
-      `checkout:refunds_create/get`, sandbox/test; full amount,
-      Idempotence-Key, one active; provider id/status/cancellation;
-      missing scope → manual, no duplicate.
+      `checkout:refunds_create/get`, sandbox/test; full/partial/
+      compensation, Idempotence-Key, one active; provider id/status/
+      cancellation; missing scope → manual, no duplicate.
 - [ ] C3 Refund service: trigger after safe cancel/returned; payment
       account version/token; `order_closed_for_payment` gate;
-      pending/succeeded/canceled/failed/manual; failure retry rules;
-      account disconnect 409/token kept; caseId in metadata.
+      pending/succeeded/canceled/failed/manual; ledger cap; hold
+      delivered+7; failure retry; account disconnect 409/token kept;
+      caseId/kind metadata; fiscal receipt.
 - [ ] C4 Refund webhook/reconcile: `refund.succeeded`, verify GET,
       unknown 503, replay 200, provider error 502, 60 s/3 fail/15 min
       manual review.
 - [ ] C5 CDEK delete/refusal/clientReturn: only allowed states,
-      return fields, `returning|returned`, reverse availability/tariff,
-      provider errors 502/manual, no duplicate return.
+      return fields/cost/payer/returnless, `returning|returned`, reverse
+      availability/tariff, provider errors 502/manual, no duplicate.
 - [ ] C6 Delivery webhook mapping for `NOT_DELIVERED`/`RETURNED`/
       `is_return`; raw code; replay no-op.
 - [ ] C7 Manual delivery return: seller carrier/track/cost/received; no
@@ -118,14 +131,15 @@ E tests/e2e/threat.
 - [ ] D1 RED: web-тесты падают на cancel/return, case, refund, 409,
       disabled actions, history semantics.
 - [ ] D2 Buyer `/orders/:id`: cancel/return button по state/policy,
-      reason select, confirmation, case/refund card, no promise date,
-      401/404/409, `aria-live`.
+      reason select, confirmation, case/refund/partial/digital/after-
+      delivered card, return cost/payer, no promise date, 401/404/409,
+      `aria-live`.
 - [ ] D3 Seller `/admin/orders/:id`: cancel safe states, approve/reject
-      return, confirm manual received, return track/cost, refund read-
-      only.
+      return, confirm manual received, return track/cost/payer/
+      returnless, partial/compensation, refund read-only.
 - [ ] D4 Lists/payment/delivery cards: статусы
-      `canceled|refund_pending|refunded`, case badge, refund badge
-      separate from payment.
+      `canceled|refund_pending|refunded`, partial badge/refundedKopecks,
+      case badge, refund badge separate from payment.
 - [ ] D5 A11y/typography: `aria-disabled`+`aria-describedby` hints,
       `<ol>/<time>`, keyboard/focus/contrast, axe 320/1440 light/dark,
       display H2/CTA.
@@ -136,15 +150,17 @@ E tests/e2e/threat.
 
 ## E. Tests/e2e/threat (PR E)
 
-- [ ] E1 Property: order/case/refund monotonic; full-only DB/service;
-      one active refund; replay no-op; auto only safe states; C5/C7
-      manual hold; no double refund; 429 state unchanged.
+- [ ] E1 Property: order/case/refund monotonic; partial/compensation
+      ledger/cap/line items; one active; replay no-op; auto only safe;
+      C5/C7 manual hold; digital pro-rata/revoke; no double refund; 429
+      state unchanged.
 - [ ] E2 DB-concurrency: cancel vs payment create; two cancel; two
       refund; payment webhook vs cancel/refund; late capture; deadlock.
-- [ ] E3 API/DB e2e: new timeout; buyer paid no shipment hold → seller
-      confirm; seller paid auto refund; CDEK delete; refusal;
-      clientReturn; manual return; lost/damaged; refund failure/retry;
-      duplicate webhook; closed-order payment 409.
+- [ ] E3 API/DB e2e: 48/72/reminders; buyer hold → seller confirm;
+      seller auto; CDEK delete/refusal/clientReturn; manual return;
+      lost/damaged; partial/compensation/54-ФЗ; digital 7d/pro-rata/
+      revoke; after-delivered 7/14; refund failure/retry; duplicate
+      webhook; closed-order payment 409.
 - [ ] E4 Abuse: buyer refund abuse C5/C7 (paid without delivery/manual),
       false manual delivered/returned, arbitrary track, refund after
       delivered, self-purchase, IDOR, replay; evidence/e2e.
@@ -156,5 +172,6 @@ E tests/e2e/threat.
 - [ ] E7 ADR 0009 (если нужен; 0008 — lifecycle 08) или без ADR,
       runbooks, integration docs (YooKassa refunds, CDEK refusal/
       clientReturn), OpenSpec archive + `validate --all --strict`.
-- [ ] E8 Owner questions closed или явно приняты как внешний гейт;
-      preview smoke; после merge — повторный `pnpm verify`.
+- [ ] E8 Lawyer review закрыт (Декрет №6, ПП №657/№55, partial/54-ФЗ,
+      290-ФЗ, after-delivered, digital); owner manual guard; preview
+      smoke; после merge — повторный `pnpm verify`.

@@ -98,16 +98,16 @@ lifecycle/cancel/refund меняют статус по своим правила
 
 ## ADDED Requirements
 
-### Requirement: Полный возврат платежа
+### Requirement: Возврат платежа
 
-Система SHALL создавать полный возврат succeeded-платежа через ЮKassa с
-`Idempotency-Key`, одним активным возвратом и статусами
-`pending|succeeded|canceled|failed|manual_review`.
+Система SHALL создавать full/partial/compensation refund succeeded-
+платежа через ЮKassa с `Idempotency-Key`, одним активным возвратом и
+статусами `pending|succeeded|canceled|failed|manual_review`.
 
-#### Scenario: Успешный возврат
+#### Scenario: Успешный full refund
 
-- **WHEN** по `succeeded`-платежу создаётся refund на полную сумму и
-  провайдер принимает запрос
+- **WHEN** по `succeeded`-платежу создаётся full refund и провайдер
+  принимает запрос
 - **THEN** локальный refund `pending`/`succeeded`, provider refund id
   сохранён, order получает `refund_pending`, а после `succeeded` —
   `refunded`
@@ -126,15 +126,38 @@ lifecycle/cancel/refund меняют статус по своим правила
 
 #### Scenario: Partial refund
 
-- **WHEN** запрошена сумма меньше полной суммы платежа
-- **THEN** система возвращает 400 и не вызывает провайдера; MVP full-
-  only, БД/сервис не хранят partial-строки
+- **WHEN** запрошен partial по line-item/quantity или compensation
+- **THEN** refund создаётся, `amount <= captured`, ledger
+  `sum(succeeded+pending) <= captured`; order status не меняется, если
+  сумма не равна captured
+
+#### Scenario: Compensation без возврата
+
+- **WHEN** дефект/недостача подтверждены фото, товар остаётся
+- **THEN** compensation ≤30% и ≤1000 ₽, `kind=compensation`; 54-ФЗ чек
+
+#### Scenario: Сумма больше captured
+
+- **WHEN** сумма/серия refunds превышает captured amount
+- **THEN** система возвращает 409, не вызывает провайдера; ledger cap
 
 #### Scenario: Платёж не succeeded
 
 - **WHEN** refund запрашивается по `pending`/`canceled`/`failed`
   платежу
 - **THEN** система возвращает 409 и не вызывает провайдера
+
+#### Scenario: Refund timing/hold
+
+- **WHEN** refund создан после approve/safe cancel
+- **THEN** инструкция T+0, провайдер 3–10 раб. дней, юр. потолок 10
+  дней; выплата продавцу не раньше `delivered + 7`
+
+#### Scenario: 54-ФЗ чек
+
+- **WHEN** refund full/partial/compensation
+- **THEN** чек «возврат прихода» на фактическую сумму,
+  `fiscal_receipt_id`; receipt/line items; lawyer/accountant review
 
 #### Scenario: Провайдер 5xx/timeout
 
@@ -164,8 +187,9 @@ lifecycle/cancel/refund меняют статус по своим правила
 
 - **WHEN** приходит `refund.succeeded` по известному provider refund id
   и `GET /v3/refunds/{id}` подтверждает `succeeded`/сумму
-- **THEN** локальный refund `succeeded`, order `refunded`, событие
-  сохранено идемпотентно
+- **THEN** локальный refund `succeeded`; order `refunded` только если
+  сумма всех refunds = captured, иначе статус не меняется; событие
+  идемпотентно
 
 #### Scenario: Повтор вебхука
 

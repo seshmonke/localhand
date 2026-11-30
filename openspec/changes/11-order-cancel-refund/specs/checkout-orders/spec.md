@@ -6,8 +6,9 @@
 
 Система SHALL отдавать в чтении заказов статус из закрытого набора
 `new`, `payment_pending`, `paid`, `shipped`, `delivered`, `canceled`,
-`refund_pending`, `refunded` и время переходов `shippedAt`,
-`deliveredAt`, `canceledAt`, `refundRequestedAt`, `refundedAt`.
+`refund_pending`, `refunded`, время переходов `shippedAt`,
+`deliveredAt`, `canceledAt`, `refundRequestedAt`, `refundedAt`,
+`refundedKopecks`, `returnWindowDays`, `refund`-summary и `items.kind`.
 
 #### Scenario: Новый заказ
 
@@ -48,6 +49,18 @@
 - **WHEN** refund canceled/failed/manual_review
 - **THEN** статус остаётся `refund_pending`; UI показывает отдельный
   refund-статус, а не `refunded`
+
+#### Scenario: Partial refund
+
+- **WHEN** succeeded только часть refunds
+- **THEN** статус заказа не меняется, `refundedKopecks > 0`, UI
+  показывает partial badge; `refunded` не выставляется
+
+#### Scenario: Digital/return window
+
+- **WHEN** заказ содержит digital или delivered-товар
+- **THEN** `items.kind` (`physical|digital|subscription|service`) и
+  `returnWindowDays` (7/14) отдаются в snapshot; 30 не допускается
 
 #### Scenario: Старые заказы
 
