@@ -1,0 +1,8 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  19:11:26
+   Duration  2.88s (tests 97%, transform 2%, import 1%)
