@@ -265,13 +265,13 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
 | L1  | IDOR: чужой заказ                               | Перебор `id` в ship/deliver/events             | Buyer-scope `buyer_user_id`, seller-scope `shops.seller_id → sellers.user_id`; чужие/неизвестные → 404; нет 403 и утечки существования; scoped-чтение до lock; authz-тесты buyer/seller                            | Нет; ошибка scope — P1-дефект                                                  |
 | L2  | Replay/дубли перехода                           | Повтор, потерянный ответ, параллельные запросы | Общий order-lock `order:{id}` с payments; advisory lock до row-lock; conditional update `WHERE status=from`; unique `(order_id,to_status)`; event insert `RETURNING`, conflict → abort; повтор целевого статуса — 200 no-op без события/времени | Сбой БД/ручная правка; инвариант-тесты; rollback удаляет события |
 | L3  | Status confusion: назад/через шаг/client status | Прямой API, старый клиент, подмена тела        | Только явные action-ручки; статус не принимается из тела (400); серверный state machine; enum + DB check допустимых пар; 409 `invalid_order_transition`/`order_not_shipped`/`order_not_paid`/`buyer_confirm_unavailable`; exhaustive contracts | Ошибка в guard — тесты/property |
-| L4  | Manual delivery evidence/ack abuse             | Seller confirm без carrier evidence; подделка hash/storage | Owner decision accepted: seller-managed/не перевозчик; `order_manual_evidence` (private S3, sha256/size, retention), buyer/seller ack (version/hash), `seller_reported` до evidence, delivered сразу после evidence без 24h; без evidence/ack 409; серверный gate `MANUAL_DELIVERY_API_ENABLED` default false: buyer ack — после scoped-чтения до ack/lock, seller manual deliver — под lock после scope/state/track, до evidence/ack/storage (`MG-BUYER-409`, `MG-SELLER-409`); **не** fraud-митигация; abuse test; residual false evidence/11 dispute; legal review OPEN | Подделка evidence/terms; 11 dispute/legal |
+| L4  | Manual delivery evidence/ack abuse             | Seller confirm без carrier evidence; подделка hash/storage | Owner decision accepted: seller-managed/не перевозчик; `order_manual_evidence` (private S3, sha256/size, retention), buyer/seller ack (version/hash), `seller_reported` до evidence, delivered сразу после evidence без 24h; без evidence/ack 409; серверный gate `MANUAL_DELIVERY_API_ENABLED` default false: buyer ack — после scoped-чтения до ack/lock, seller manual deliver — под lock после scope/state/track, до evidence/ack/storage (`MG-BUYER-409`, `MG-SELLER-409`); серверные policy-пары: buyer ack — точное совпадение с `BUYER_TERMS_POLICY`, иначе 409 без записи, exact replay того же actor/scope/version/hash/`returnPolicyVersion` — 200 с исходным временем, legacy same version/different hash/returnPolicy/actor — 409 без мутации, новая версия — новая строка; seller deliver — `SELLER_ACK_POLICY` (synthetic draft, legal OPEN) после state/track/evidence, buyer lookup по серверной `BUYER_TERMS_POLICY`, уже delivered — 200 no-op; **не** fraud-митигация; abuse test; residual false evidence/11 dispute; legal review OPEN | Подделка evidence/terms; 11 dispute/legal |
 | L4b | Buyer confirm без carrier `DELIVERED`           | Buyer подтверждает `shipped` до вручения       | Buyer confirm только delivery с трекингом `delivered`; manual/`created`/`in_transit` → 409; seller confirm по evidence/manual; тесты | Ошибка guard/подделка CDEK webhook; provider verify |
-| L4c | Delivery status/event outside lifecycle transaction | manual ship/deliver race, payment webhook, no evidence | order-lock + одна транзакция: `manual→seller_reported`/`seller_reported→delivered`, `delivery_events`, order event; evidence/ack; CDEK не вызывается; payment webhook не меняет delivery; manual `canceled/failed` → 409; seller deliver требует `seller_reported`; manual gate seller manual deliver в той же транзакции до evidence/ack (`MG-BUYER-409`, `MG-SELLER-409`, `MG-REPLAY-*`); tests | Ошибка транзакции/подделка evidence; 11 dispute |
+| L4c | Delivery status/event outside lifecycle transaction | manual ship/deliver race, payment webhook, no evidence | order-lock + одна транзакция: `manual→seller_reported`/`seller_reported→delivered`, `delivery_events`, order event; evidence/ack; CDEK не вызывается; payment webhook не меняет delivery; manual `canceled/failed` → 409; seller deliver требует `seller_reported`; manual gate seller manual deliver в той же транзакции до evidence/ack (`MG-BUYER-409`, `MG-SELLER-409`, `MG-REPLAY-*`); policy mismatch/отказ/no-op не меняет снимок order/delivery/ack/evidence/обоих журналов, exact replay возвращает исходный `acknowledgedAt`, seller ack хранится канонической `SELLER_ACK_POLICY`, buyer ack lookup — серверная `BUYER_TERMS_POLICY`; tests | Ошибка транзакции/подделка evidence; 11 dispute |
 | L5  | Ship track binding/фиктивный трек              | Body `trackNumber` не совпадает/нет delivery   | Manual: existing `provider=manual`+`track_number`, body match; no delivery 409 `shipment_required`, mismatch 400 `track_mismatch`; body не authoritative; CDEK body 400, `created` 409; legacy manual PATCH; tests | Подделка track/ops; поддержка |
 | L6  | Гонка оплаты и отправки | Вебхук `paid`/`canceled` одновременно с ship | Один order-lock; ship требует `paid` под lock; payment gate `paid/shipped/delivered`; вебхук условно меняет только `payment_pending → paid`; поздний canceled не возвращает в `new` | Внешний провайдер может прислать событие позже; reconcile |
 | L7  | Delivery webhook завершает заказ                | CDEK `DELIVERED` как команда lifecycle         | Вебхук меняет только delivery status; buyer confirm — только после `DELIVERED`; seller confirm — по evidence/manual; UI не показывает auto-кнопку                                                                  | Заказ может остаться `paid`/`shipped`, если актор не подтвердил; UI напоминает |
-| L8  | PII/трек в событиях/логах                       | История, error log, ответ                      | Event DTO только `fromStatus/toStatus/actorRole/occurredAt`; `actorUserId` не отдаётся; логи без телефона/комментария/адреса/трека/тела; deny-лог `{order_id,from_status,to_status,actor_role,code}`, без PII/URL; `no-store`; redaction-тест                                                | DBA/ops видит БД; retention                                                    |
+| L8  | PII/трек в событиях/логах                       | История, error log, ответ                      | Event DTO только `fromStatus/toStatus/actorRole/occurredAt`; `actorUserId` не отдаётся; логи без телефона/комментария/адреса/трека/тела и без policy version/hash/`returnPolicyVersion`; deny-лог `{order_id,from_status,to_status,actor_role,code}`, без PII/URL; exact replay/409 не добавляют PII; `no-store`; redaction-тест                                                | DBA/ops видит БД; retention                                                    |
 | L9  | CSRF/подделка действия                          | Кросс-сайтовый POST                            | Cookie `SameSite=Lax`, CORS `WEB_ORIGIN`, JSON POST, session guard, нет GET-мутаций; чужой Origin не получает cookie                                                                                               | XSS на домене платформы — общий риск                                           |
 | L10 | DoS/перебор переходов/evidence                  | Массовые ship/deliver/ack/upload/404           | Rate limit seller 30/мин, buyer 10/мин, evidence/history 60/мин по `user.id`; custom hook после JWT, no IP fallback; 401 vs 429 test; 404 до lock; body limit/no-store | In-memory, один API; P3 |
 | L11 | Подмена/удаление аудита                         | API/ops-правка событий                         | Append-only таблица; нет API update/delete; actor из сессии; unique/check; backup/restore                                                                                                                          | Прямой доступ DBA; второго approver в v1 нет                                   |
@@ -313,7 +313,23 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
   no-op при обоих флагах off; strict body/413; лог только
   `{order_id,from_status,to_status,actor_role,code}` без PII/трека/тела.
 - B: `packages/shared/src/contracts/order.test.ts` — `MG-CODE-409`:
-  литерал `manual_delivery_disabled` в `OrderLifecycleErrorCodeSchema`.
+  литерал `manual_delivery_disabled` в `OrderLifecycleErrorCodeSchema`;
+  `SellerDeliverBodySchema` strict, `buyerTerms*`/`status` → отказ.
+- B: `packages/shared/src/terms-policy.test.ts` — точные draft-пары
+  `BUYER_TERMS_POLICY`/`SELLER_ACK_POLICY`, независимость ролей и
+  property `matchesTermsPolicy`/`normalizeReturnPolicyVersion`
+  (seed 5122026).
+- B: `apps/api/src/orders/order-lifecycle.route.db.test.ts` —
+  `ACK-POLICY`/`ACK-REPLAY`/`ACK-REPLAY-CONFLICT`/`ACK-LEGACY-CONFLICT`/
+  `ACK-ACTOR-CONFLICT`/`ACK-ROTATION`/`ACK-CONCURRENT*`:
+  policy mismatch без записи, exact replay с исходным временем, legacy
+  same version/different hash/returnPolicy/actor → 409, новая версия —
+  новая строка, конкурентный повтор/конфликт без дубля и перезаписи;
+  `SELLER-POLICY`/`SELLER-POLICY-STALE`/`SELLER-BUYER-ACK`/
+  `SELLER-POLICY-ORDER`/`SELLER-POLICY-REPLAY`/`SELLER-DTO`: отдельная
+  seller-пара после state/track/evidence, buyer lookup по серверной
+  паре, delivered no-op до policy, strict wire. Все отказы/no-op
+  сравнивают полный снимок order/delivery/ack/evidence/журналов.
 - C (plan): web pages/history/a11y, browser e2e.
 - D1/D5 (plan): reset→re-ship full e2e; API/UI ссылки.
 - D5 owner QA: обновить ссылки на API/UI-тесты после C, до close 08.
@@ -359,6 +375,11 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
   seller manual deliver закрыты до явного `true`; manual ship не
   гейтится, поэтому при off заказ может остаться `shipped`. Включение —
   owner/DevSecOps; legal review evidence/terms — OPEN.
+- Политики — draft placeholders: buyer hash перенесён из web-draft,
+  seller hash синтетический (все нули), финальные документы/источник
+  OPEN. Ротация версии требует явного re-ack; backfill и перезапись
+  старых строк запрещены. Реальный юридический текст и решение — owner/
+  legal до live; этот срез не делает пару офертой.
 - Выключение gate не откатывает записанные факты: ack, evidence,
   события, `shipped`/`delivered` и времена сохраняются; deny/replay не
   меняет снимок (`MG-BUYER-409`, `MG-SELLER-409`, `MG-REPLAY-*`).

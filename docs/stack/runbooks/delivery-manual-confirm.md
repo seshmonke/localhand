@@ -4,7 +4,8 @@
 управляет buyer acknowledgment и новым seller manual deliver. По
 умолчанию выключен: оба действия отвечают `409 manual_delivery_disabled`.
 Ручной трек и ship этим флагом не управляются. Включение не закрывает
-legal review evidence/terms (OPEN) и не заменяет files gate.
+legal review evidence/terms (OPEN), не заменяет files gate и не делает
+draft-политики офертой.
 
 Связанные документы: `docs/stack/runbooks/delivery-manual-track.md`,
 `docs/stack/runbooks/manual-evidence-storage.md`,
@@ -30,6 +31,39 @@ receipt/photo в manual deliver отклоняются
 зависит. `track`/`handover_code` не требуют S3 и не обходят manual
 gate. Детали bucket/AV — `manual-evidence-storage.md`.
 
+## Политики версий и повтор
+
+Сервер знает ровно одну текущую draft-пару на роль:
+`BUYER_TERMS_POLICY` для buyer ack и `SELLER_ACK_POLICY` для seller
+deliver. Обе пары — draft, не оферта; legal review и финальные байты
+документов OPEN. Seller-пара — синтетический placeholder (нулевой hash,
+не digest документа) и не должна выдаваться за условия.
+
+- Buyer ack: `termsVersion`/`termsHash` должны точно совпасть с
+  `BUYER_TERMS_POLICY`. Иначе `409 acknowledgment_required` без записи.
+- Точный повтор того же actor/scope/version/hash/`returnPolicyVersion`
+  (отсутствие поля = `null`) → `200` с исходным `acknowledgedAt`; новой
+  строки и изменения времени нет.
+- Та же версия, но другой сохранённый hash/`returnPolicyVersion` или
+  другой actor — `409 acknowledgment_required`; существующая строка не
+  меняется, ложного `200` нет.
+- Новая версия политики пишет новую строку; старые строки не
+  перезаписываются. Backfill и копирование старого согласия запрещены:
+  после ротации нужно явное re-ack; `return_policy` остаётся optional.
+- Seller deliver: после `shipped`/`seller_reported`/трека и evidence
+  `termsVersion`/`termsHash` должны точно совпасть с
+  `SELLER_ACK_POLICY`, а buyer ack должен существовать на текущую
+  `BUYER_TERMS_POLICY` для `platform_role|seller_terms|pii_transfer`.
+  Иначе `409 acknowledgment_required`; evidence/ack/storage не
+  записываются.
+- Уже `delivered` — `200` no-op до проверок policy/evidence.
+- При выключенном gate оба действия по-прежнему получают
+  `409 manual_delivery_disabled` до policy; запись не выполняется.
+- Лог отказа остаётся структурным (`code`, `actor_role`, `order_id`,
+  `from_status/to_status`); version/hash, PII, трек и подписанные URL
+  не логируются. Отдельного SLO-сигнала нет: используются прежние
+  p95/error/availability и этот warn.
+
 ## Значения и старт
 
 - unset, `""`, точная `"false"` → boolean `false`; точная `"true"` →
@@ -44,7 +78,9 @@ gate. Детали bucket/AV — `manual-evidence-storage.md`.
 ## Включение
 
 1. Решение owner/DevSecOps; legal review evidence/terms остаётся OPEN
-   и этим runbook не закрывается.
+   и этим runbook не закрывается. Убедиться, что `BUYER_TERMS_POLICY` и
+   `SELLER_ACK_POLICY` — согласованные draft-пары; при их смене нужна
+   новая версия и явное re-ack, старые строки не переписываются.
 2. Задать `MANUAL_DELIVERY_API_ENABLED=true` в окружении API, не в
    репозитории.
 3. Согласовать web-флаг `VITE_MANUAL_DELIVERY_ACK_ENABLED=true`
@@ -70,10 +106,11 @@ gate. Детали bucket/AV — `manual-evidence-storage.md`.
    и перезапустить все API-инстансы.
 2. Buyer ack и новый seller manual deliver снова отвечают `409`;
    manual ship, СДЭК, read/history и replay не меняются.
-3. Выключение **не откатывает факты**: уже записанные ack, evidence,
-   события, `shipped`/`delivered` и их времена остаются; существующие
-   подписанные URL не отзываются, S3-объекты не удаляются. Отдельного
-   «сброса» нет.
+3. Выключение **не откатывает факты**: уже записанные ack (включая
+   version/hash/`returnPolicyVersion`), evidence, события,
+   `shipped`/`delivered` и их времена остаются; существующие подписанные
+   URL не отзываются, S3-объекты не удаляются. Отдельного «сброса» нет;
+   ротация политики не переписывает старые строки.
 4. Если manual-заказ уже `shipped` и не подтверждён, при off он
    останется `shipped`; включение вернёт возможность завершить deliver.
 
