@@ -1,0 +1,6 @@
+Verifier: post-rebase
+Head: d78f51bd7db0509270d9f1c2358c8b199c99a07f
+Base: 4213b5ecb3db26aac32479a07251d529f4fa33c4
+Started UTC: 2026-12-01T14:29:40Z
+
+Command: DATABASE_URL_TEST=<isolated PostgreSQL 18 C.utf8> pnpm verify

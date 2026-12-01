@@ -128,3 +128,11 @@
 - Реальный юридический текст/источник политик — owner/legal OPEN; этот
   срез использует draft/synthetic placeholder и не является офертой.
 - Включение manual gate и files gate — отдельное owner/DevSecOps решение.
+
+## Rebase к merge (SM)
+
+- Ревью одобрили content `944722e`; ветка перебазирована на `main`
+  `4213b5e` (close #130, docs-only). Итоговый head `d78f51b`; дерево
+  code/tests идентично `944722e`, изменились только SHAs и добавлены
+  close-доки. Pre-rebase SHAs в evidence 16 — исторические.
+- Post-rebase `pnpm verify` — [18](evidence/18-postrebase-verify.txt).

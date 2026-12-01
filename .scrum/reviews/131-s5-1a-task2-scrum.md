@@ -1,0 +1,6 @@
+# 131 · S5-1a Task 2 · Scrum/T2 review — final
+- Read-back: base `9f8b300` → `0a26884` (review 1) → `944722e`; fix `4c44d65` RED / `5ce130f` GREEN / `520fa89` docs / `944722e` evidence 16; 17 pending; task S5-1a-task2; PR нет (ветка `task/S5-1a-task2`).
+- **APPROVE 944722e for merge, gate off.** P2 закрыт: seller stored-ack читается/сверяется под `lockOrder` (`order-lifecycle.service.ts:135-153,396-404`) до order update; 3 `SELLER-LEGACY-ACK-CONFLICT` случая → 409, full snapshot/storage spies; NUL → 400 через `BoundedText`; threat-model wording сужен; debt-таблица с owner/сроком.
+- Проверки: route DB 43/43 exit 0; shared 54/54 exit 0; `git diff --check` 0; openspec 08/all 0; evidence 16 full verify exit 0 на `520fa89` (shared 182/api 477/web 339); дельта `944722e` — docs/evidence-only; **17 добить до merge**.
+- P3 non-blocking при gate off: e2e не запускался; track-only fixture; property только matcher; placeholder hash без startup guard; mutation/SAST owner-исключение; `57P01` — targeted-rerun; P2 storage spies только track (receipt-path не покрыт); runbook без явной строки про stored-conflict.
+- Drift: 801 additions / 57 deletions code+tests (≤1200, 10 файлов); `tasks.md`/`openspec/specs` не тронуты; `terms.ts` — re-export; CI/тесты не ослаблены; ревьюер не менял код/state/PR/ветки.
