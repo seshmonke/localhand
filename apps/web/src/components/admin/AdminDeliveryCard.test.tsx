@@ -1947,4 +1947,65 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     await waitFor(() => expect(sentDeliver).toEqual(fileDeliverBody("receipt", receiptSha)));
     expect(await screen.findByText("Заказ отмечен доставленным.")).toBeInTheDocument();
   });
+
+  it("freezes evidence controls while pending and keeps the form consistent after an error", async () => {
+    let uploads = 0;
+    let resolveUpload!: (value: { body: typeof uploadBody }) => void;
+    let sentDeliver: unknown;
+    const { section } = await renderFiles({
+      [uploadRoute]: () => {
+        uploads += 1;
+        if (uploads === 1) {
+          return new Promise((resolve) => {
+            resolveUpload = resolve;
+          });
+        }
+        return { body: uploadBody };
+      },
+      [putRoute]: { status: 200 },
+      "POST /seller/orders/42/deliver": ({ body }) => {
+        sentDeliver = body;
+        return { status: 409, body: { error: "manual_evidence_files_disabled" } };
+      },
+    });
+    const browser = userEvent.setup();
+    await chooseType(browser, section, "Квитанция");
+    await browser.upload(within(section).getByLabelText("Файл"), receiptFile());
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    const pending = await within(section).findByRole("button", { name: "Загружаем файл…" });
+    expect(pending).toBeDisabled();
+    expect(pending).toHaveAttribute("aria-busy", "true");
+    expect(within(section).getByText("Загружаем файл…", { selector: "output" })).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
+    const receipt = within(section).getByRole("radio", { name: "Квитанция" });
+    const photo = within(section).getByRole("radio", { name: "Фото" });
+    const file = within(section).getByLabelText("Файл");
+    const ack = within(section).getByRole("checkbox", { name: ackLabel });
+    expect(photo).toBeDisabled();
+    expect(file).toBeDisabled();
+    expect(ack).toBeDisabled();
+
+    fireEvent.click(photo);
+    fireEvent.click(ack);
+    expect(receipt).toBeChecked();
+    expect(ack).toBeChecked();
+
+    resolveUpload({ body: uploadBody });
+    expect(
+      await within(section).findByText("Загрузка квитанции или фото недоступна. Выберите трек."),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(sentDeliver).toEqual(fileDeliverBody("receipt", receiptSha)));
+    expect(receipt).toBeChecked();
+    expect(ack).toBeChecked();
+    const fileAfter = within(section).getByLabelText("Файл");
+    expect(fileAfter).not.toBeDisabled();
+    expect((fileAfter as HTMLInputElement).files?.[0]?.name).toBe("receipt.png");
+    const retry = within(section).getByRole("button", { name: "Отметить доставленным" });
+    expect(retry).toBeEnabled();
+    expect(retry).not.toHaveAttribute("aria-busy", "true");
+  });
 });
