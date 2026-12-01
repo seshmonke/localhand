@@ -1,6 +1,6 @@
 # Handoff: S5-1a C1 — seller CDEK deliver UI
 
-> **Context:** `status: partial` · `updated: 2026-12-01` · `owner: scrum-worker` ·
+> **Context:** `status: review-approved` · `updated: 2026-12-01` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
 > `branch: task/S5-1a-c1-cdek-ui` · `base: 91a8424` · `head: fb25b75` ·
 > links: [brief](brief.md) · [report](report.md) · [evidence](evidence/)

@@ -457,7 +457,7 @@ export const ru = {
   "admin.ship.error.notPaid": "Заказ ещё не оплачен. Отметить его отправленным можно после оплаты.",
   "admin.ship.error.notInTransit": "СДЭК ещё не принял заказ. Передайте его и повторите позже.",
   "admin.ship.error.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
-  // copy_pending: C1 seller CDEK deliver — draft; Copywriter review pending; legal OPEN.
+  // copy: approved by Copywriter 2026-12-01 (P3 follow-ups in C2); legal OPEN; draft.
   "admin.deliver.title": "Завершение доставки",
   "admin.deliver.action": "Отметить доставленным",
   "admin.deliver.pending": "Отмечаем…",
