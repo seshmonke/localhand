@@ -1652,7 +1652,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     ).toBeInTheDocument();
     const group = within(section).getByRole("radiogroup", { name: "Тип доказательства" });
     expect(within(group).getAllByRole("radio")).toHaveLength(3);
-    const receipt = within(group).getByRole("radio", { name: "Чек" });
+    const receipt = within(group).getByRole("radio", { name: "Квитанция" });
     receipt.focus();
     expect(receipt).toHaveFocus();
     await browser.keyboard(" ");
@@ -1660,12 +1660,17 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
 
     const input = within(section).getByLabelText("Файл");
     expect(input).toHaveAttribute("accept", "image/jpeg,image/png,application/pdf");
-    expect(input).toHaveAccessibleDescription("JPEG, PNG или PDF, до 10 МБ.");
+    expect(input).toHaveAccessibleDescription(
+      "JPEG, PNG или PDF, до 10 МБ. Покупатель увидит доказательство в заказе.",
+    );
     const button = within(section).getByRole("button", { name: "Отметить доставленным" });
     expect(button).toBeDisabled();
-    await browser.upload(input, receiptFile());
-    expect(button).toBeDisabled();
     await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    expect(button).toBeDisabled();
+    expect(
+      within(section).getByText("Приложите файл: без него отметить заказ доставленным нельзя."),
+    ).toHaveAttribute("aria-live", "polite");
+    await browser.upload(input, receiptFile());
     expect(button).toBeEnabled();
     expect(within(section).getByText("Заказ можно отметить доставленным.")).toHaveAttribute(
       "aria-live",
@@ -1675,7 +1680,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
   });
 
   it.each([
-    ["text/html", "notes.html", undefined, "Нужен JPEG, PNG или PDF."],
+    ["text/html", "notes.html", undefined, "Нужен JPEG, PNG или PDF. Выберите другой файл."],
     ["image/png", "big.png", MANUAL_EVIDENCE_FILE_MAX_BYTES + 1, "Больше 10 МБ. Выберите другой."],
   ] as const)("rejects an invalid %s file before upload", async (type, name, size, message) => {
     const { fetchMock, section } = await renderFiles();
@@ -1732,7 +1737,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     });
     const browser = userEvent.setup();
     const receipt = receiptFile();
-    await chooseType(browser, section, "Чек");
+    await chooseType(browser, section, "Квитанция");
     await browser.upload(within(section).getByLabelText("Файл"), receipt);
     await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
     await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
@@ -1777,7 +1782,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
       },
     });
     const browser = userEvent.setup();
-    await chooseType(browser, section, "Чек");
+    await chooseType(browser, section, "Квитанция");
     await browser.upload(within(section).getByLabelText("Файл"), receiptFile());
     await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
     await chooseType(browser, section, "Фото");
@@ -1801,7 +1806,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     [
       "manual_evidence_files_disabled",
       409,
-      "Загрузка чека или фото сейчас недоступна. Выберите трек.",
+      "Загрузка квитанции или фото недоступна. Выберите трек.",
     ],
     ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите."],
   ] as const)(
@@ -1821,7 +1826,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
         },
       });
       const browser = userEvent.setup();
-      await chooseType(browser, section, "Чек");
+      await chooseType(browser, section, "Квитанция");
       await browser.upload(within(section).getByLabelText("Файл"), receiptFile());
       await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
       const button = within(section).getByRole("button", { name: "Отметить доставленным" });
@@ -1877,7 +1882,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     [
       "manual_evidence_files_disabled",
       409,
-      "Загрузка чека или фото сейчас недоступна. Выберите трек.",
+      "Загрузка квитанции или фото недоступна. Выберите трек.",
     ],
     ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите."],
   ] as const)(
@@ -1929,7 +1934,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
       },
     });
     const browser = userEvent.setup();
-    await chooseType(browser, section, "Чек");
+    await chooseType(browser, section, "Квитанция");
     await browser.upload(within(section).getByLabelText("Файл"), receiptFile());
     await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
     await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
