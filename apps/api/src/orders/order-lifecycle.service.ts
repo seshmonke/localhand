@@ -36,6 +36,7 @@ import { markManualDelivered, markManualSellerReported } from "../delivery/shipm
 import { canReadManualEvidence, canRequestManualEvidenceUpload } from "./manual-evidence.files.js";
 import { createManualEvidenceStorageKey, type EvidenceStorage } from "./manual-evidence.storage.js";
 import { recordOrderStatusEvent, type OrderDbTransaction } from "./order-lifecycle.audit.js";
+import { guardManualDelivery } from "./order-lifecycle.manual-gate.js";
 import { canTransition, type LifecycleDelivery } from "./order-lifecycle.state.js";
 import { getBuyerOrder, getSellerOrder } from "./orders.service.js";
 type Database = ReturnType<typeof requireDb>;
@@ -320,6 +321,7 @@ async function applyDeliver(
   input: SellerDeliverInput | null,
   storage: EvidenceStorage | null,
   filesEnabled: boolean,
+  manualDeliveryApiEnabled: boolean,
 ): Promise<TransactionOutcome> {
   const context = {
     orderId,
@@ -355,7 +357,9 @@ async function applyDeliver(
       if (delivery.status !== "seller_reported" || !delivery.trackNumber) {
         return fail("shipment_required", context);
       }
-      const resolved = await resolveEvidence(orderId, input ?? {}, storage, filesEnabled);
+      const resolved = await guardManualDelivery(manualDeliveryApiEnabled, () =>
+        resolveEvidence(orderId, input ?? {}, storage, filesEnabled),
+      );
       if ("ok" in resolved) {
         return { ...resolved, ...context };
       }
@@ -441,6 +445,7 @@ export async function deliver(
   input: SellerDeliverInput | null = null,
   storage: EvidenceStorage | null = null,
   filesEnabled = false,
+  manualDeliveryApiEnabled = false,
 ): Promise<OrderLifecycleResult> {
   const scope: Scope = actor === "buyer" ? { buyerUserId: userId } : { sellerUserId: userId };
   if (!(await findScopedOrder(requireDb(), orderId, scope))) {
@@ -465,6 +470,7 @@ export async function deliver(
         input,
         storage,
         filesEnabled,
+        manualDeliveryApiEnabled,
       );
     });
   } catch (error) {
@@ -516,45 +522,51 @@ export async function acknowledge(
   userId: number,
   orderId: number,
   input: AcknowledgeOrderBody,
+  manualDeliveryApiEnabled: boolean,
 ): Promise<AcknowledgeResult> {
   if (!(await findScopedOrder(requireDb(), orderId, { buyerUserId: userId }))) {
     return fail("not_found", { orderId });
   }
-  const row = await requireDb().transaction(async (tx) => {
-    await lockOrder(tx, orderId);
-    await tx
-      .insert(orderTermsAcknowledgments)
-      .values({
-        orderId,
-        party: "buyer",
-        userId,
-        scope: input.scope,
-        termsVersion: input.termsVersion,
-        termsHash: input.termsHash,
-        returnPolicyVersion: input.returnPolicyVersion ?? null,
-      })
-      .onConflictDoNothing();
-    const [acknowledgment] = await tx
-      .select({
-        party: orderTermsAcknowledgments.party,
-        scope: orderTermsAcknowledgments.scope,
-        termsVersion: orderTermsAcknowledgments.termsVersion,
-        termsHash: orderTermsAcknowledgments.termsHash,
-        returnPolicyVersion: orderTermsAcknowledgments.returnPolicyVersion,
-        acknowledgedAt: orderTermsAcknowledgments.acknowledgedAt,
-      })
-      .from(orderTermsAcknowledgments)
-      .where(
-        and(
-          eq(orderTermsAcknowledgments.orderId, orderId),
-          eq(orderTermsAcknowledgments.party, "buyer"),
-          eq(orderTermsAcknowledgments.scope, input.scope),
-          eq(orderTermsAcknowledgments.termsVersion, input.termsVersion),
-        ),
-      )
-      .limit(1);
-    return acknowledgment;
-  });
+  const writeAcknowledgment = () =>
+    requireDb().transaction(async (tx) => {
+      await lockOrder(tx, orderId);
+      await tx
+        .insert(orderTermsAcknowledgments)
+        .values({
+          orderId,
+          party: "buyer",
+          userId,
+          scope: input.scope,
+          termsVersion: input.termsVersion,
+          termsHash: input.termsHash,
+          returnPolicyVersion: input.returnPolicyVersion ?? null,
+        })
+        .onConflictDoNothing();
+      const [acknowledgment] = await tx
+        .select({
+          party: orderTermsAcknowledgments.party,
+          scope: orderTermsAcknowledgments.scope,
+          termsVersion: orderTermsAcknowledgments.termsVersion,
+          termsHash: orderTermsAcknowledgments.termsHash,
+          returnPolicyVersion: orderTermsAcknowledgments.returnPolicyVersion,
+          acknowledgedAt: orderTermsAcknowledgments.acknowledgedAt,
+        })
+        .from(orderTermsAcknowledgments)
+        .where(
+          and(
+            eq(orderTermsAcknowledgments.orderId, orderId),
+            eq(orderTermsAcknowledgments.party, "buyer"),
+            eq(orderTermsAcknowledgments.scope, input.scope),
+            eq(orderTermsAcknowledgments.termsVersion, input.termsVersion),
+          ),
+        )
+        .limit(1);
+      return acknowledgment;
+    });
+  const row = await guardManualDelivery(manualDeliveryApiEnabled, writeAcknowledgment);
+  if (row && "ok" in row) {
+    return { ...row, orderId, actorRole: "buyer" };
+  }
   if (!row) {
     throw new Error("acknowledgment insert returned no row");
   }

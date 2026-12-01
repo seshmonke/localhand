@@ -1,0 +1,101 @@
+S5-c-b2b-api · T2-документы серверного manual gate · 2026-12-01
+Исполнитель: subagent (T2 docs), после wiring GREEN 983b408.
+Ветка: task/S5-c-b2b-api-floor; worktree:
+<worktree>
+
+Read-back:
+- Цель: threat model + runbook описывают серверную блокировку manual
+  delivery как факт кода и проверяемый гейт: default-deny, deny до
+  evidence/ack/storage, СДЭК/ship/read/replay не затронуты, сборка без
+  gate — не fallback; SLO-след manual_delivery_disabled без PII.
+- Owns: docs/quality/threat-model.md (L4/L4c/L8, Проверки, остаточные
+  риски) и один runbook по «один факт — один файл».
+- Output: docs-only diff, git diff --check, openspec validate strict,
+  evidence, отдельный commit; без push/merge/state/board.
+
+Решение по runbook: создан отдельный
+docs/stack/runbooks/delivery-manual-confirm.md. manual-evidence-storage.md
+описывает S3/AV/files gate и не расширялся, чтобы не смешивать два
+независимых флага и не дублировать факт.
+
+Файлы commit a0b951d:
+- M docs/quality/threat-model.md — L4/L4c/L8, раздел «Проверки»,
+  остаточные риски; ссылка на новый runbook.
+- A docs/stack/runbooks/delivery-manual-confirm.md — включение/
+  выключение MANUAL_DELIVERY_API_ENABLED, files gate отдельно, off не
+  откатывает ack/evidence/события/статусы, сборка без gate — не
+  fallback.
+
+Зафиксированные факты (код 983b408):
+- default false; unset/""/"false" → false, только "true" → true,
+  иное — startup error (apps/api/src/env.test.ts).
+- guard после scoped/состояния: buyer ack — до ack/lock, seller manual
+  deliver — под order-lock после scope/state/track, до evidence/ack/
+  storage; тесты MG-BUYER-OFF/ON, MG-SELLER-OFF/ON, MG-PROP.
+- route: MG-BUYER-409, MG-SELLER-409 (files off/on), MG-REPLAY-BUYER/
+  SELLER; MG-CODE-409 в packages/shared/src/contracts/order.test.ts.
+- deny-лог: order_id/from_status/to_status/actor_role/code, без PII/
+  трека/тела; p95/error/availability — прежний SLO-дизайн, runtime не
+  измерялся.
+
+Команды и результаты (worktree):
+$ git show --stat --oneline HEAD
+a0b951d docs(quality): document manual delivery gate and runbook
+ 2 files changed, 127 insertions(+), 8 deletions(-)
+
+$ git show --check HEAD
+exit 0
+$ git diff --check HEAD^ HEAD
+exit 0
+$ git diff --name-status HEAD^ HEAD
+M docs/quality/threat-model.md
+A docs/stack/runbooks/delivery-manual-confirm.md
+
+$ pnpm exec openspec validate 08-order-lifecycle --strict
+Change '08-order-lifecycle' is valid
+exit 0
+
+$ git status --porcelain
+(пусто; worktree clean)
+
+Коммит: a0b951decb2e7dfffd19f4546639f9cce8d0799e
+Push/merge не выполнялись. state/board/events и .scrum не менялись.
+
+Не менялось: код, Web, env/флаги, версии документов, legal/retention,
+track-only, Task 2 (re-ack/ротация), tasks.md чекбоксы, openspec/specs.
+Runtime/прод/внешние сети не использовались.
+
+Примечание: evidence опубликован в ветке задачи (начиная с a0f7607);
+до этого коммита он жил только в основном checkout.
+
+--- P3 runbook fix · security review 129 · 2026-12-01T13:36:54Z ---
+Источник: .scrum/reviews/129-c-b2b-api-security.md, P3 «runbook:
+точность files gate и web-флаг».
+Commit: 5500022c33d51797a55b8a41358a43cb4f8a1791
+docs(runbook): align manual gate with web flag and files evidence
+Файл: M docs/stack/runbooks/delivery-manual-confirm.md (+17/−7).
+
+Исправлено:
+- files gate: MANUAL_EVIDENCE_FILES_ENABLED управляет receipt/photo
+  evidence, включая upload/preview и receipt/photo внутри manual
+  deliver; не отменяет manual gate; files off → 409
+  manual_evidence_files_disabled; buyer ack не зависит; track/handover
+  не требуют S3.
+- Включение: добавлена сверка web-флага
+  VITE_MANUAL_DELIVERY_ACK_ENABLED (apps/web/src/lib/features.ts):
+  server=true без web-флага оставляет buyer ack UI скрытым; seller
+  manual deliver UI на main нет (будущий #128), из продукта недоступен;
+  UI и сервер включаются согласованно, UI-флаги owner-gated.
+
+Команды (worktree):
+$ git show --check HEAD → exit 0
+$ git diff --check HEAD^ HEAD → exit 0
+$ git diff --name-status HEAD^ HEAD
+M docs/stack/runbooks/delivery-manual-confirm.md
+$ pnpm exec openspec validate 08-order-lifecycle --strict
+Change '08-order-lifecycle' is valid; exit 0
+$ git status --porcelain → пусто; worktree clean
+
+Код/Web/env/threat-model не менялись; seller UI на main не обещан.
+Push/merge/state/board не выполнялись. Runtime/прод/сети не
+использовались.

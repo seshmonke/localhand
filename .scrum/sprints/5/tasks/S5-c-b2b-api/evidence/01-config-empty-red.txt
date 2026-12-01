@@ -1,0 +1,32 @@
+S5-c-b2b-api · конфигурационный RED для пустой строки · 2026-12-01
+Источник: spec-r2-review.md, P2 «обещанная семантика пустой строки не имеет RED».
+Ветка: task/S5-c-b2b-api-floor
+Родительский test-only SHA: 06a83ad87f5723bea1cd3bb23909bd6cee08fe6e
+Новый test-only SHA: 91f032177264a0632131356ac97db31ae5a4e0b3
+Diff: один новый случай в apps/api/src/env.test.ts, +6/-0. Четыре прежних случая не изменены.
+
+Команда: pnpm --filter @localhand/api exec vitest run src/env.test.ts
+Первый прогон: родительский SHA + новый test-only diff, exit 1.
+Повторный прогон: чистый checkout на новом test-only SHA, exit 1.
+Оба прогона: 1 файл, 52 теста — 5 упали на assertions, 47 прошли.
+
+Новое падение (Vitest v5.1.2):
+FAIL src/env.test.ts > parseEnv > parses an empty MANUAL_DELIVERY_API_ENABLED as boolean false
+AssertionError: expected { NODE_ENV: 'test', …(9) } to have property "MANUAL_DELIVERY_API_ENABLED" with value false
+Expected: false
+Received: undefined
+src/env.test.ts:59:20
+
+Остальные четыре падения повторяют 01-config-red.txt: unset, "false" и
+"true" не возвращают поле; "yes" не вызывает ошибку. Причина нового RED —
+parseEnv не возвращает поле и для явной пустой строки. Ошибок импорта нет.
+
+Test Files  1 failed (1)
+     Tests  5 failed | 47 passed (52)
+
+Команда: pnpm --filter @localhand/api typecheck
+Вывод: $ tsc --noEmit
+Exit: 0 (родительский SHA + новый test-only diff до коммита).
+git diff --check: exit 0.
+
+Без GREEN, запуска API/маршрутов, БД, внешнего трафика или PoC.

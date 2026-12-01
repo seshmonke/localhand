@@ -44,14 +44,14 @@ new ──payment create──> payment_pending ──provider succeeded──> 
   └────provider canceled─────┘
 
 paid ──seller ship + track──> shipped ──buyer confirm (carrier delivered)──> delivered
-                                  └───seller confirm (carrier delivered/manual)──> delivered
+                                  └───seller confirm (carrier delivered / manual gate on + evidence/ack)──> delivered
 ```
 
 | From      | To          | Actor                      | Guard                                                                                                               | Side effects                                |
 | --------- | ----------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `paid`    | `shipped`   | seller of the order's shop | CDEK delivery `in_transit`/`delivered` или manual `trackNumber`; `created` не evidence; не `quoted/canceled/failed` | `shipped_at`, событие `paid→shipped`        |
 | `shipped` | `delivered` | buyer of the order         | delivery provider с трекингом (CDEK/fake) и delivery `delivered`; manual — запрещён                                 | `delivered_at`, событие `shipped→delivered` |
-| `shipped` | `delivered` | seller of the order's shop | delivery `delivered` или manual delivery `status=seller_reported` + `trackNumber`+evidence; сразу, без 24h hold | `delivered_at`, событие `shipped→delivered` |
+| `shipped` | `delivered` | seller of the order's shop | Carrier delivery `delivered` либо manual с эффективным `MANUAL_DELIVERY_API_ENABLED=true`, `seller_reported`, `trackNumber` и предусмотренными 08 evidence/ack; без 24h hold | `delivered_at`, событие `shipped→delivered` |
 | `paid`    | `paid`      | payment webhook            | платёж `payment_pending`                                                                                            | платёжные поля; lifecycle не меняет         |
 
 Инварианты:
@@ -81,8 +81,10 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
   сторона/организатор; условия прочитаны; согласие на передачу имени/
   телефона/адреса продавцу), версия/hash/timestamp. Seller
   acknowledgment: данные, срок, памятка, ПДн, ЗоЗПП.
-- Manual delivered — только после `shipped`, delivery `status=seller_reported`
-  и evidence (track + квитанция/фото/handover-код); без evidence статус
+- Новый manual delivered — только при эффективном
+  `MANUAL_DELIVERY_API_ENABLED=true`, после `shipped`, delivery
+  `status=seller_reported` и evidence (track + квитанция/фото/handover-код);
+  без evidence статус
   «Продавец сообщил об отправке», не «В пути/Доставлено»; buyer confirm
   manual недоступен.
   Self-attestation без evidence не считается митигацией.
@@ -102,8 +104,8 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | ------ | ----------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------- | -------------------------------------- | ------------------- |
 | `POST` | `/seller/orders/:id/ship`                       | seller своего магазина | `{trackNumber}`                                                                     | `200 {order}`                          | 400/401/404/409/429 |
 | `POST` | `/orders/:id/deliver`                           | buyer своего заказа    | пустой                                                                              | `200 {order}`                          | 400/401/404/409/429 |
-| `POST` | `/seller/orders/:id/deliver`                    | seller своего магазина | `evidenceType/evidenceRef/evidenceSha256/sellerAcknowledged/termsVersion/termsHash` | `200 {order}`                          | 400/401/404/409/429 |
-| `POST` | `/orders/:id/acknowledge`                       | buyer своего заказа    | `{scope,termsVersion,termsHash,returnPolicyVersion?,acknowledged:true}`             | `200 {ack}`                            | 400/401/404/409/429 |
+| `POST` | `/seller/orders/:id/deliver`                    | seller своего магазина | Для СДЭК тело не требуется; штатный клиент отправляет без тела. Существующий strict DTO совместим; допустимые необязательные поля carrier-ветка не использует. Для manual — `evidenceType/evidenceRef/evidenceSha256/sellerAcknowledged/termsVersion/termsHash` | `200 {order}` | 400/401/404/409/429 |
+| `POST` | `/orders/:id/acknowledge`                       | buyer своего заказа    | `{scope,termsVersion,termsHash,returnPolicyVersion?,acknowledged:true}`             | `200 {acknowledgment}`                 | 400/401/404/409/429 |
 | `POST` | `/seller/orders/:id/manual-evidence/upload-url` | seller своего магазина | `{type,contentType,sizeBytes}`                                                      | `200 {storageKey,uploadUrl,expiresAt}` | 400/401/404/409/429 |
 | `GET`  | `/orders/:id/manual-evidence`                   | buyer своего заказа    | —                                                                                   | `200 {evidence}`                       | 401/404             |
 | `GET`  | `/seller/orders/:id/manual-evidence`            | seller своего магазина | —                                                                                   | `200 {evidence}`                       | 401/404             |
@@ -123,7 +125,8 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
   `400 invalid_request`. Это исключает client-controlled статус.
 - Ответ действия — полный `OrderSummary` с `shippedAt`/`deliveredAt` и
   delivery snapshot; ответы `no-store`.
-- Seller manual deliver: `evidenceType` (`track|receipt|photo|handover_code`),
+- Seller manual deliver при эффективном manual gate on:
+  `evidenceType` (`track|receipt|photo|handover_code`),
   `evidenceRef` (track/handover value или private `storageKey`),
   `evidenceSha256` (64 hex), `sellerAcknowledged=true`,
   `termsVersion`/`termsHash`; buyer должен иметь ack
@@ -136,16 +139,51 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 - UI/оферта при false: показывать только track/handover_code; receipt/
   photo не обещать и не показывать upload; при true — upload с AV-
   quarantine статусом.
-- Files gate: `MANUAL_EVIDENCE_FILES_ENABLED=false` default; при false
-  receipt/photo upload-url → 409 `manual_evidence_files_disabled`;
-  track/handover_code работают. При true — AV/карантин: объект в
-  quarantine, доступен только после scan clean; infected → delete/
-  manual_review, GET 404.
+- `MANUAL_EVIDENCE_FILES_ENABLED` — отдельный серверный gate, default
+  `false`. Для иначе допустимого `receipt/photo` upload-url при off —
+  `409 manual_evidence_files_disabled`, без выдачи PUT URL. При scoped GET
+  возвращаются метаданные неудалённых строк; при off файл имеет
+  `previewUrl: null` без обращения к storage. При on новый preview URL
+  допустим только для доступного объекта допустимого типа/размера с
+  `scanStatus=clean`; pending, infected, отсутствующий или непригодный
+  объект не получает preview URL, но неудалённая строка остаётся в
+  scoped `200`. Без order scope — `404 not_found`; строки с `deletedAt`
+  исключены. `track`/`handover_code` не зависят от **files gate**; это
+  не устанавливает их достаточность для manual deliver и не обходит
+  manual gate. Quarantine, сканер, обработка infected через
+  delete/manual_review — открытый контур A2b, не результат Task 1.
+  Ни один флаг не отзывает существующий подписанный URL и не удаляет данные.
 - Buyer `POST /orders/:id/acknowledge`: scope
   `platform_role|seller_terms|pii_transfer|return_policy`;
   version/hash; idempotent unique; без PII.
+- Серверный gate `MANUAL_DELIVERY_API_ENABLED` читается при старте
+  API. Отсутствие ключа, пустая строка `""` и точная строка `"false"`
+  дают эффективный boolean `false`. Точная `"true"` даёт `true`;
+  другое непустое значение отклоняется при валидации конфигурации,
+  API не стартует. Только явное `true` допускает исполнение штатных
+  проверок действия. Ни тело запроса, ни состояние Web не задают флаг
+  или тип доставки.
+- При `false` валидный scoped buyer `POST /orders/:id/acknowledge`
+  возвращает `409 manual_delivery_disabled` для любого допустимого
+  scope, включая optional `return_policy`, даже если подтверждение уже
+  записано. Проверка после scoped-чтения, до транзакции, order-lock,
+  чтения ack и попытки записи. Новых ограничений по статусу заказа или
+  провайдеру нет.
+- При `false` seller `POST /seller/orders/:id/deliver` для заказа
+  в `shipped` с сохранённой `manual/seller_reported` и имеющимся
+  `trackNumber` возвращает `409 manual_delivery_disabled` под
+  существующим order-lock, после повторного scoped-чтения и до
+  evidence/ack/storage и любых записей. Gate не меняет решение о
+  том, какое evidence достаточно. Отказ не меняет заказ, доставку,
+  их времена, ack, evidence или события заказа и доставки.
+- Manual gate не применяется к штатным buyer/seller deliver для
+  СДЭК, ship и чтению заказов/истории. Штатный buyer confirm для
+  `shipped` manual по-прежнему недоступен. Авторизованный `deliver`
+  с допустимым DTO для уже `delivered` — прежний `200 {order}` no-op,
+  независимо от manual/files flags.
 - `GET .../manual-evidence` — buyer/own seller only, 404 foreign; DTO
-  type/createdAt/previewUrl (signed), без storage_key/sha256/actor.
+  type/createdAt/previewUrl, без storage_key/sha256/actor. `previewUrl`
+  nullable; новый signed URL только по files gate и проверкам выше.
 - 429 UI: показывать retry/hint, не менять статус; refetch после.
 - История — `events: [{fromStatus,toStatus,actorRole,occurredAt}]`,
   хронологический порядок (`occurredAt ASC, id ASC`), не более 50;
@@ -180,7 +218,8 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | `buyer_confirm_unavailable`      | 409  | buyer confirm для manual/без трекинга; завершает продавец             |
 | `manual_evidence_required`       | 409  | manual seller deliver без evidence/ack; статус `seller_reported`      |
 | `manual_evidence_invalid`        | 400  | неверный type/ref/hash/storageKey/content-type/size                   |
-| `manual_evidence_files_disabled` | 409  | receipt/photo при `MANUAL_EVIDENCE_FILES_ENABLED=false`/AV quarantine |
+| `manual_evidence_files_disabled` | 409  | Receipt/photo upload запрещён files gate либо файл не проходит применимый files gate/clean-проверку в новом manual deliver; при недоступной конфигурации storage или сбое подписания upload URL действует прежний код; не ошибка scoped GET метаданных |
+| `manual_delivery_disabled`       | 409  | Manual gate off: scoped buyer ack либо новый допустимый по состоянию seller manual deliver до evidence/ack |
 | `acknowledgment_required`        | 409  | нет buyer/seller ack с version/hash                                   |
 | `evidence_not_found`             | 404  | чужой/удалённый evidence или storageKey                               |
 | `invalid_order_transition`       | 409  | обратный/недопустимый переход, гонка после lock                       |
@@ -189,6 +228,31 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 | `invalid_request`                | 400  | невалидный id, непустое/неизвестное тело, body на CDEK ship           |
 | `track_mismatch`                 | 400  | ship body track не совпадает с `order_deliveries.track_number`        |
 | `rate_limited`                   | 429  | превышен лимит                                                        |
+
+Для buyer acknowledge и seller deliver порядок обработки:
+
+1. Cookie-сессия (`401 unauthorized`); далее транспортный парсинг
+   и route params (`400 invalid_request`, body limit — существующий
+   `413 invalid_request`).
+2. Существующий limiter по пользователю (`429 rate_limited`), затем
+   ручная strict-проверка DTO (`400 invalid_request`). При валидных
+   params и разобранном теле исчерпанный лимит предшествует
+   проверке формы DTO и lookup; `401` предшествует `429`.
+3. Scoped-чтение: чужой и неизвестный заказ одинаково `404 not_found`,
+   до lock и независимо от gate. При seller deliver повторить scope
+   под существующим order-lock. Если scope утрачен при повторном
+   чтении, вернуть тот же `404`, до чтения delivery и проверки gate.
+4. Buyer ack: manual off → `409 manual_delivery_disabled`; иначе
+   штатный ack-контракт. Seller deliver под lock: `delivered` →
+   200 no-op; не `shipped` → `409 order_not_shipped`; нет доставки
+   или manual без `seller_reported`/трека → `409 shipment_required`;
+   затем manual off → `409 manual_delivery_disabled` до проверки
+   evidence/ack и files gate в этом действии. Для СДЭК остаётся
+   существующая проверка статуса перевозчика.
+
+Для всех перечисленных исходов сохраняется `Cache-Control: no-store`;
+ошибка имеет прежнюю оболочку `{error: code}`. Допустимый seller DTO
+не даёт прав и не классифицирует доставку.
 
 Повтор целевого действия — не ошибка: `ship` при `shipped` и `deliver`
 при `delivered` возвращают `200` с текущим заказом. `ship` при
@@ -213,10 +277,14 @@ paid ──seller ship + track──> shipped ──buyer confirm (carrier deliv
 1. Scoped-чтение заказа для authz (без lock); нет строки — `404`.
 2. `pg_advisory_xact_lock(hashtextextended('order:{id}', 0))` — **тот же
    ключ**, что в payments. Lock берётся до любых row-lock.
-3. Повторное scoped-чтение заказа с `FOR UPDATE`.
+3. Повторное scoped-чтение заказа с `FOR UPDATE`. Для seller deliver
+   действует порядок чтения delivery из раздела «Delivery status ownership».
 4. Если статус уже целевой — `200` no-op: не менять `updatedAt`/
-   `shippedAt`/`deliveredAt`, не писать событие.
-5. Проверить допустимость перехода и guard (трек, delivery).
+   `shippedAt`/`deliveredAt`, не писать событие. Для deliver no-op
+   предшествует manual/files gate и не пишет ack/evidence, события
+   заказа/доставки, статусы и времена.
+5. Проверить допустимость перехода и guard (трек, delivery). Для
+   seller deliver — по порядку из раздела «Delivery status ownership».
 6. Условный `UPDATE ... WHERE id = ? AND status = <from>`; 0 строк —
    перечитать и вернуть replay `200` или `409 invalid_order_transition`.
 7. Вставить событие в той же транзакции с `RETURNING id`. Если событие
@@ -337,14 +405,23 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   `order_status_events`; **CDEK не вызывается**, delivery/provider не
   меняются. Legacy paid без delivery: сначала manual PATCH создаёт
   delivery, затем ship.
-- Manual deliver (одна транзакция): тот же order-lock → `FOR UPDATE`
-  order/delivery/evidence/ack → проверить `shipped`, `seller_reported`,
-  evidence и buyer/seller ack →
-  `order_deliveries.status seller_reported→delivered`, вставить
-  `delivery_events(delivered)`,
-  order `shipped→delivered` + `order_status_events`; **CDEK не
-  вызывается**. Без evidence/ack — 409, delivery остаётся
-  `seller_reported`.
+- **Seller deliver, порядок на границе lifecycle.** До транзакции —
+  scoped-чтение продавца; нет scope → `404` без lock. В транзакции —
+  существующий `order:{id}` advisory lock, затем повторное scoped-чтение
+  заказа `FOR UPDATE`. Если scope утрачен, завершить с `404`, не читая
+  delivery. Иначе прочитать сохранённую доставку с существующим row lock.
+  Уже `delivered` → `200 {order}` no-op раньше проверок
+  carrier/track/evidence/ack/storage и любых записей. Иначе заказ не
+  `shipped` → `409 order_not_shipped`; нет доставки или manual delivery
+  не `seller_reported` либо без трека → `409 shipment_required`. Затем
+  только для новой manual-ветки manual off → `409 manual_delivery_disabled`,
+  без чтения evidence/ack, обращения к storage и мутаций. Только manual on
+  передаёт управление имеющимся проверкам evidence/ack, включая применимый
+  files gate; прежние `manual_evidence_required`/`acknowledgment_required`
+  относятся к этой ветке. Успешный manual deliver сохраняет существующую
+  атомарность: order, delivery через delivery service, evidence, seller ack
+  и события заказа/доставки — в одной транзакции; СДЭК не вызывается.
+  Carrier-ветка не читает manual gate и проверяет сохранённый статус перевозчика.
 - CDEK ship/deliver: lifecycle только меняет order status/events;
   delivery status/trek остаются CDEK; `delivery=delivered` — evidence
   для seller confirm, но заказ не завершается вебхуком.
@@ -353,9 +430,10 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 - `seller_reported` — только manual; CDEK `created` не используется как
   manual evidence. Новых провайдеров/полей трека нет.
 - Manual ship — только `{trackNumber}` (body), без evidence: 200,
-  delivery `seller_reported`, order `shipped`; evidence/ack не
-  принимаются на ship. Только deliver требует evidence/ack; deliver без
-  них — 409, delivery остаётся `seller_reported`.
+  delivery `seller_reported`, order `shipped`. Ship не принимает
+  evidence/ack. Для нового seller manual deliver проверка evidence/ack
+  следует только после manual gate on; при закрытом gate либо при
+  отказе проверки delivery не становится `delivered`.
 
 ### Payments integration
 
@@ -446,6 +524,9 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 
 ### Rollback
 
+- Выключение данного gate — не rollback lifecycle-схемы: ack, evidence,
+  события, `shipped`/`delivered` и их времена сохраняются. Сборка API без
+  серверного gate не является допустимым fallback.
 - До первых переходов: revert API/UI; аддитивная схема остаётся,
   `shipped/delivered` никто не читает.
 - После первых переходов: остановить трафик, выгрузить

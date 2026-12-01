@@ -1,0 +1,44 @@
+S5-c-b2b-api · wiring GREEN · 2026-12-01
+Ветка: task/S5-c-b2b-api-floor
+Wire RED (shared enum): cc565794ed2b793353452c530dfbe4188b899c4b (03-wire-red.txt).
+Wiring GREEN SHA: 983b408fb39e399eae47ee9b09f3b6d725de4f33
+Diff к RED: apps/api/src/app.ts, apps/api/src/orders/order-lifecycle.route.ts,
+apps/api/src/orders/order-lifecycle.service.ts,
+apps/api/src/orders/order-lifecycle.route.db.test.ts,
+packages/shared/src/contracts/order.ts; +197/-51.
+Guard order-lifecycle.manual-gate.* и openspec/specs/ не менялись.
+Рабочее дерево на GREEN SHA: clean (0 changed paths).
+
+Одноразовый локальный PostgreSQL 18.6, UTF8, libc provider,
+datcollate/datctype=C.utf8, отдельная *_test БД; DATABASE_URL_TEST и
+DATABASE_URL указывают на неё. Порт вне 5432/55439/55440. Fixtures
+синтетические, storage/carrier — fake/stub.
+
+Команда: pnpm --filter @localhand/shared exec vitest run src/contracts/order.test.ts
+Vitest v5.1.2: 1 file, 44/44 passed. Exit 0.
+MG-CODE-409 принимает литерал manual_delivery_disabled.
+На RED SHA та же команда: 1 failed | 43 passed, exit 1 (03-wire-red.txt).
+
+Команда: pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.manual-gate.test.ts
+1 file, 5/5 passed. Exit 0. MG-BUYER/SELLER-OFF/ON и MG-PROP без изменений.
+
+Команда: pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.route.db.test.ts
+1 file, 24/24 passed. Exit 0.
+Новые проверки:
+- MG-BUYER-409: без прошлого ack и с существующим return_policy ack;
+  точный 409 {"error":"manual_delivery_disabled"} и no-store; снимок
+  order/delivery/ack/evidence/обоих журналов неизменен; структурный лог
+  {actor_role: "buyer", code, order_id, from_status/to_status: undefined}.
+- MG-SELLER-409: files off и on; тот же 409/no-store до storage —
+  fake head/delete не вызваны; снимок неизменен; лог с
+  shipped→delivered и actor_role "seller".
+- MG-REPLAY-BUYER и MG-REPLAY-SELLER: synthetic delivered при обоих
+  флагах off — 200 {order}, снимок и времена равны, без побочных эффектов.
+Существующие on-сценарии buyer ack и manual seller deliver переведены
+только в фикстурах на явный manualDeliveryApiEnabled=true; asserts
+не менялись и не ослаблены.
+
+Команда: pnpm --filter @localhand/api typecheck
+$ tsc --noEmit. Exit 0 (после замены it.each на it.for для TestContext).
+
+Без push/merge/PR; #128 не использовался и не менялся.

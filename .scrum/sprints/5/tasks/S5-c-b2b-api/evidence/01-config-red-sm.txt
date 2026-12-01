@@ -1,0 +1,105 @@
+Actual HEAD: 06a83ad87f5723bea1cd3bb23909bd6cee08fe6e
+Command: pnpm --filter @localhand/api exec vitest run src/env.test.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ src/env.test.ts (51 tests | 4 failed) 39ms
+   ❯ parseEnv (10)
+     × defaults MANUAL_DELIVERY_API_ENABLED to false when unset 7ms
+     × parses MANUAL_DELIVERY_API_ENABLED=false as boolean false 1ms
+     × parses MANUAL_DELIVERY_API_ENABLED=true as boolean true 1ms
+     × rejects an invalid MANUAL_DELIVERY_API_ENABLED value 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/env.test.ts > parseEnv > defaults MANUAL_DELIVERY_API_ENABLED to false when unset
+AssertionError: expected { NODE_ENV: 'test', …(9) } to have property "MANUAL_DELIVERY_API_ENABLED" with value false
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ src/env.test.ts:37:44
+     35|
+     36|   it("defaults MANUAL_DELIVERY_API_ENABLED to false when unset", () =>…
+     37|     expect(parseEnv({ NODE_ENV: "test" })).toHaveProperty("MANUAL_DELI…
+       |                                            ^
+     38|   });
+     39|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/env.test.ts > parseEnv > parses MANUAL_DELIVERY_API_ENABLED=false as boolean false
+AssertionError: expected { NODE_ENV: 'test', …(9) } to have property "MANUAL_DELIVERY_API_ENABLED" with value false
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ src/env.test.ts:44:78
+     42|     ["true", true],
+     43|   ])("parses MANUAL_DELIVERY_API_ENABLED=%s as boolean %s", (raw, expe…
+     44|     expect(parseEnv({ NODE_ENV: "test", MANUAL_DELIVERY_API_ENABLED: r…
+       |                                                                              ^
+     45|       "MANUAL_DELIVERY_API_ENABLED",
+     46|       expected,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/env.test.ts > parseEnv > parses MANUAL_DELIVERY_API_ENABLED=true as boolean true
+AssertionError: expected { NODE_ENV: 'test', …(9) } to have property "MANUAL_DELIVERY_API_ENABLED" with value true
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/env.test.ts:44:78
+     42|     ["true", true],
+     43|   ])("parses MANUAL_DELIVERY_API_ENABLED=%s as boolean %s", (raw, expe…
+     44|     expect(parseEnv({ NODE_ENV: "test", MANUAL_DELIVERY_API_ENABLED: r…
+       |                                                                              ^
+     45|       "MANUAL_DELIVERY_API_ENABLED",
+     46|       expected,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/env.test.ts > parseEnv > rejects an invalid MANUAL_DELIVERY_API_ENABLED value
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/env.test.ts:51:86
+     49|
+     50|   it("rejects an invalid MANUAL_DELIVERY_API_ENABLED value", () => {
+     51|     expect(() => parseEnv({ NODE_ENV: "test", MANUAL_DELIVERY_API_ENAB…
+       |                                                                                      ^
+     52|       /MANUAL_DELIVERY_API_ENABLED/,
+     53|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 47 passed (51)
+   Start at  15:49:10
+   Duration  259ms (import 60%, tests 28%, transform 8%, worker 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+Vitest exit: 1
+Command: pnpm --filter @localhand/api typecheck
+$ tsc --noEmit
+Typecheck exit: 0

@@ -134,9 +134,9 @@
 
 #### Scenario: Ручной трек/evidence
 
-- **WHEN** продавец подтверждает доставку заказа в `shipped`, у
-  которого delivery provider `manual`/seller-managed, заполнен
-  `trackNumber` и есть evidence (квитанция/фото/handover-код)
+- **WHEN** при `MANUAL_DELIVERY_API_ENABLED=true` продавец подтверждает
+  доставку своего `shipped` заказа с delivery provider `manual`/seller-managed,
+  сохранённым `seller_reported`, `trackNumber` и evidence (квитанция/фото/handover-код)
 - **THEN** система возвращает 200 и сразу ставит `delivered` (без 24h
   hold); buyer confirm недоступен
 
@@ -149,8 +149,9 @@
 
 #### Scenario: Manual без evidence
 
-- **WHEN** продавец подтверждает доставку manual-заказа с треком, но без
-  evidence (только слово продавца)
+- **WHEN** при `MANUAL_DELIVERY_API_ENABLED=true` продавец подтверждает
+  доставку своего `shipped` manual-заказа с `seller_reported` и треком,
+  но без evidence (только слово продавца)
 - **THEN** система возвращает 409 `manual_evidence_required`, оставляет
   `shipped`; статус не «В пути/Доставлено» без доказательства
 
@@ -193,20 +194,24 @@ disclaimer запрещён.
 - **THEN** 3 обязательных непредзаполненных чекбокса: продавец — сторона/
   организатор (`platform_role`), условия (`seller_terms`), согласие на
   передачу имени/телефона/адреса (`pii_transfer`); `return_policy` —
-  optional, не гейт; версия/hash/timestamp сохранены
+  optional, не гейт; успешный вызов API при эффективном manual gate on
+  сохраняет версию/hash/timestamp
 
 #### Scenario: Seller acknowledgment
 
 - **WHEN** продавец отправляет deliver body manual-заказа
 - **THEN** подтверждает достоверность данных, срок отправки, памятку о
-  возврате, использование ПДн только для заказа и соблюдение ЗоЗПП
+  возврате, использование ПДн только для заказа и соблюдение ЗоЗПП.
+  Сохранение при новом seller manual deliver — только на API-пути с
+  включённым manual gate
 
 #### Scenario: Evidence и статус
 
 - **WHEN** продавец отмечает отправку/доставку manual-заказа
 - **THEN** без трека/квитанции/фото/handover-кода статус —
   «Продавец сообщил об отправке», не «В пути»/«Доставлено»; buyer
-  confirm недоступен, delivered — seller после shipped+evidence
+  confirm недоступен, новый `delivered` — seller по API при manual gate
+  on после shipped+evidence и прежних проверок ack
 
 #### Scenario: Dispute
 
@@ -222,9 +227,13 @@ disclaimer запрещён.
 acknowledgments для manual delivered; без evidence статус
 `seller_reported`, не `delivered`.
 
+Сценарии нового действия при включённом manual gate применяются после
+штатных проверок сессии, DTO, scope и применимых предварительных условий.
+
 #### Scenario: Seller deliver с evidence
 
-- **WHEN** seller отправляет `POST /seller/orders/:id/deliver` с
+- **WHEN** при `MANUAL_DELIVERY_API_ENABLED=true` seller отправляет
+  `POST /seller/orders/:id/deliver` с
   `evidenceType` (`track|receipt|photo|handover_code`), `evidenceRef`,
   `evidenceSha256`, `sellerAcknowledged=true`, `termsVersion/hash`
 - **THEN** создаются `order_manual_evidence`/seller ack, order
@@ -238,7 +247,8 @@ acknowledgments для manual delivered; без evidence статус
 
 #### Scenario: Deliver без evidence/ack
 
-- **WHEN** seller подтверждает delivered без evidence/buyer ack
+- **WHEN** при `MANUAL_DELIVERY_API_ENABLED=true` seller подтверждает
+  delivered без evidence/buyer ack
 - **THEN** 409 `manual_evidence_required`/`acknowledgment_required`;
   delivery остаётся `seller_reported`, order `shipped`
 
@@ -251,7 +261,8 @@ acknowledgments для manual delivered; без evidence статус
 
 #### Scenario: Manual deliver transaction
 
-- **WHEN** seller отправляет manual-заказ `shipped` с evidence/ack
+- **WHEN** при `MANUAL_DELIVERY_API_ENABLED=true` seller подтверждает
+  доставку manual-заказа `shipped` с evidence/ack
 - **THEN** в одной транзакции seller_reported→delivered,
   `delivery_events`, order `shipped→delivered`/order event; CDEK не
   вызывается; без evidence delivery остаётся seller_reported
@@ -264,7 +275,8 @@ acknowledgments для manual delivered; без evidence статус
 
 #### Scenario: Buyer acknowledgment
 
-- **WHEN** buyer вызывает `POST /orders/:id/acknowledge` со scope
+- **WHEN** при `MANUAL_DELIVERY_API_ENABLED=true` buyer вызывает
+  `POST /orders/:id/acknowledge` со scope
   (`platform_role|seller_terms|pii_transfer` обязательны,
   `return_policy` optional), version/hash
 - **THEN** сохраняется `order_terms_acknowledgments` без PII; повтор
@@ -272,9 +284,12 @@ acknowledgments для manual delivered; без evidence статус
 
 #### Scenario: Upload/read evidence
 
-- **WHEN** seller запрашивает upload-url для photo/receipt
+- **WHEN** при `MANUAL_EVIDENCE_FILES_ENABLED=true` seller запрашивает
+  иначе допустимый upload-url для photo/receipt либо buyer/own seller
+  запрашивает scoped GET при допустимом clean объекте
 - **THEN** private S3 key `manual-evidence/{orderId}/{uuid}`, presigned
-  PUT TTL 10 мин; GET signed URL TTL 5 мин только buyer/own seller
+  PUT TTL 10 мин для upload; GET signed URL TTL 5 мин только buyer/own
+  seller. Manual gate не влияет на эти действия
 
 #### Scenario: Чужой evidence
 
@@ -289,10 +304,10 @@ acknowledgments для manual delivered; без evidence статус
 
 #### Scenario: Files gate/AV
 
-- **WHEN** receipt/photo upload requested при
+- **WHEN** иначе допустимый receipt/photo upload запрошен при
   `MANUAL_EVIDENCE_FILES_ENABLED=false`
-- **THEN** 409 `manual_evidence_files_disabled`; track/handover_code
-  работают. При включении — AV/quarantine, доступ только после clean
+- **THEN** 409 `manual_evidence_files_disabled`, PUT URL не выдаётся
+  независимо от manual gate
 
 #### Scenario: seller_reported
 
@@ -308,7 +323,8 @@ acknowledgments для manual delivered; без evidence статус
 
 #### Scenario: Seller ack timing
 
-- **WHEN** seller отправляет deliver body manual-заказа
+- **WHEN** при `MANUAL_DELIVERY_API_ENABLED=true` seller отправляет
+  deliver body для нового подтверждения manual-заказа
 - **THEN** ack/terms version/hash обязательны; смена версии требует
   re-ack; stale/чужой ack → 409 `acknowledgment_required`; отдельного
   enable-ack нет
@@ -318,6 +334,99 @@ acknowledgments для manual delivered; без evidence статус
 - **WHEN** terms/ack показываются в UI
 - **THEN** version/hash сохраняются; legal source/review — OPEN,
   research 114 не финальная оферта; blanket disclaimer запрещён
+
+### Requirement: Серверный запрет ручного подтверждения по умолчанию
+
+Система SHALL при выключенном `MANUAL_DELIVERY_API_ENABLED` отклонять
+запись buyer acknowledgment и новый переход seller manual deliver
+после штатных проверок запроса, доступа и применимых предварительных
+условий состояния. Только явное серверное `true` допускает исполнение
+штатных проверок действия. Gate SHALL NOT менять штатные пути ship,
+СДЭК, scoped read/history, независимый files gate или replay deliver.
+
+#### Scenario: Серверная конфигурация ручного подтверждения
+
+- **WHEN** API валидирует `MANUAL_DELIVERY_API_ENABLED` при старте
+- **THEN** unset, пустая строка `""` и точная строка `"false"` дают
+  эффективный boolean `false`; только точная `"true"` даёт `true`.
+  Иное непустое значение отклоняется при старте
+
+#### Scenario: Buyer acknowledgment запрещён по умолчанию
+
+- **WHEN** при эффективном `MANUAL_DELIVERY_API_ENABLED=false` покупатель
+  в пределах лимита отправляет валидный `POST /orders/:id/acknowledge`
+  для своего заказа
+- **THEN** API возвращает `409 {"error":"manual_delivery_disabled"}` для
+  любого допустимого scope, включая `return_policy`, даже если такой
+  scope ранее подтверждён. Ack не читается, order-lock не берётся;
+  нет новой записи или изменения существующей строки/времени ack
+
+#### Scenario: Новый seller manual deliver запрещён по умолчанию
+
+- **WHEN** при эффективном `MANUAL_DELIVERY_API_ENABLED=false` продавец
+  в пределах лимита отправляет допустимый по схеме deliver для своего
+  `shipped` заказа с сохранённой manual delivery `seller_reported` и треком
+- **THEN** API возвращает `409 {"error":"manual_delivery_disabled"}`
+  под существующим order-lock после повторного scope и проверок состояния
+  и трека, до проверки evidence/ack и обращения к storage, независимо
+  от files gate. Заказ и delivery сохраняют статусы и времена; ack,
+  evidence и оба журнала не меняются
+
+#### Scenario: Off не отменяет проверку сессии, запроса и владельца
+
+- **WHEN** manual gate выключен и обработан запрос buyer acknowledge
+  или seller deliver
+- **THEN** без действительной сессии — `401 unauthorized`; для запроса
+  с сессией ошибки парсинга или параметров сохраняют `400 invalid_request`
+  (`413` при превышении body limit); при валидных параметрах и разобранном
+  теле исчерпанный лимит даёт `429 rate_limited` до strict DTO и lookup;
+  в пределах лимита неверный strict DTO даёт `400 invalid_request`;
+  для валидного запроса чужой и отсутствующий заказы одинаково дают
+  `404 not_found` до lock, а не 409. Потеря seller scope при повторной
+  проверке под lock даёт тот же `404` до чтения delivery. Для всех
+  исходов сохраняются прежняя оболочка (на ошибке `{error: code}`) и
+  `Cache-Control: no-store`, включая 200
+
+#### Scenario: Повтор deliver после отключения
+
+- **WHEN** покупатель или продавец в пределах лимита повторяет deliver
+  с допустимым DTO для своего уже `delivered` заказа, manual и files off
+- **THEN** `200 {order}` no-op; `updatedAt`, `shippedAt`, `deliveredAt`,
+  delivery, ack, evidence и оба журнала неизменны; storage не вызывается
+
+#### Scenario: СДЭК, ship и scoped чтения сохраняют контракт
+
+- **WHEN** manual gate выключен и штатный клиент вызывает buyer или
+  seller deliver без тела для своего `shipped` заказа СДЭК, либо пользователь
+  выполняет допустимый ship или читает свой заказ либо историю.
+  Существующий допустимый seller DTO с опциональными полями остаётся
+  допустимым
+- **THEN** для `shipped` СДЭК с delivery `delivered` — 200 и ровно одно
+  order event нужной роли, без manual ack/evidence, мутации carrier
+  delivery или оплаты; при `created`/`in_transit` — 409
+  `delivery_not_delivered` без события. Ship СДЭК и manual, scoped заказ и
+  история сохраняют прежний контракт. Buyer deliver для `shipped` manual
+  сохраняет `409 buyer_confirm_unavailable`
+
+#### Scenario: Files gate применяется независимо
+
+- **WHEN** при files off продавец своего магазина отправляет иначе
+  допустимый запрос upload-url для receipt/photo либо покупатель своего
+  заказа или продавец своего магазина читает метаданные ранее записанного
+  file evidence
+- **THEN** upload возвращает `409 manual_evidence_files_disabled`
+  без PUT URL, а scoped GET возвращает метаданные без нового preview URL
+  (`previewUrl: null`), при любом значении manual gate
+
+#### Scenario: Метаданные файла и разрешение preview различаются
+
+- **WHEN** покупатель своего заказа или продавец своего магазина читает
+  evidence при files on
+- **THEN** новый preview URL выдаётся только для допустимого clean
+  объекта; pending/infected/отсутствующий или непригодный объект
+  даёт `previewUrl: null` при scoped 200, неудалённые метаданные
+  сохраняются; удалённые строки исключены. Без scope — `404 not_found`.
+  Результат не зависит от manual gate.
 
 ### Requirement: Запрет недопустимых переходов
 

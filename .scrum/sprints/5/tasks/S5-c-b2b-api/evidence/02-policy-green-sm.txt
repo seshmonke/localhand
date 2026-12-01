@@ -1,0 +1,17 @@
+Actual HEAD: 3ca51777654973cc8d47d5801022a2d7015b67e4
+A	apps/api/src/orders/order-lifecycle.manual-gate.test.ts
+A	apps/api/src/orders/order-lifecycle.manual-gate.ts
+git diff --check exit: 0
+Command: pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.manual-gate.test.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:14:45
+   Duration  166ms (import 41%, tests 33%, transform 19%, worker 7%)
+
+
+Vitest exit: 0
+2026-12-01T13:14:45Z

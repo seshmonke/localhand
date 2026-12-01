@@ -289,6 +289,7 @@ export const ORDER_LIFECYCLE_ERROR_CODES = [
   "order_not_shipped",
   "delivery_not_delivered",
   "buyer_confirm_unavailable",
+  "manual_delivery_disabled",
   "manual_evidence_required",
   "manual_evidence_invalid",
   "manual_evidence_files_disabled",

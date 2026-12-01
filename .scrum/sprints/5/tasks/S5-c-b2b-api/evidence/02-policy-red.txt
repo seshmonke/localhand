@@ -1,0 +1,31 @@
+S5-c-b2b-api · чистый policy RED · 2026-12-01
+Ветка: task/S5-c-b2b-api-floor
+Base (config GREEN): 6a0f5532fcf40456c0f57dab3d628781a57da80b
+Нейтральный parent: bb6a8af01b3b3b618f2fd40dc515da0d68548323
+Test-only RED: aee99550b8b269be9b6abc47102c9d208215a0a2
+
+Команда: pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.manual-gate.test.ts
+На чистом parent: 1 файл, 2/2 on controls прошли, exit 0.
+MG-BUYER-ON и MG-SELLER-ON: точная ссылка на свой sentinel, один вызов.
+
+На parent с test-only diff и повторно на чистом test-only SHA: exit 1,
+1 файл, 2 off-теста упали, 2 on-контроля прошли (4 теста).
+Изменён только файл order-lifecycle.manual-gate.test.ts, +16/-0.
+
+Фрагменты Vitest v5.1.2 на test-only SHA:
+MG-BUYER-OFF, :26:25 — expected { profile: 'buyer' } to strictly equal { ok: false, …(1) }
+MG-BUYER-OFF, :27:27 — expected "vi.fn()" to not be called at all, but actually been called 1 times
+MG-SELLER-OFF, :34:25 — expected { profile: 'seller' } to strictly equal { ok: false, …(1) }
+MG-SELLER-OFF, :35:27 — expected "vi.fn()" to not be called at all, but actually been called 1 times
+Точный ожидаемый результат обоих тестов: { ok: false, code: "manual_delivery_disabled" } и 0 вызовов.
+Фактически: свой sentinel и 1 вызов у каждого; все 4 assertions наблюдались
+отдельно через expect.soft. Причина — прямое делегирование в нейтральном
+шве, а не import/build error. Deny на этом SHA ещё не написан.
+
+Команда: pnpm --filter @localhand/api typecheck
+Вывод: $ tsc --noEmit. Exit 0 для parent и test-only diff до их коммитов.
+git diff --cached --check: exit 0 для parent и RED.
+git diff --check: exit 0 для RED diff до коммита.
+
+Продолжения — только fake callbacks. Нет подключения к app/service/API;
+маршруты, БД, сеть, PoC и probes не запускались.

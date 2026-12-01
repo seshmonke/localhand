@@ -33,6 +33,32 @@ describe("parseEnv", () => {
     expect(parsed.OTP_SECRET).toBeUndefined();
   });
 
+  it("defaults MANUAL_DELIVERY_API_ENABLED to false when unset", () => {
+    expect(parseEnv({ NODE_ENV: "test" })).toHaveProperty("MANUAL_DELIVERY_API_ENABLED", false);
+  });
+
+  it.each([
+    ["false", false],
+    ["true", true],
+  ])("parses MANUAL_DELIVERY_API_ENABLED=%s as boolean %s", (raw, expected) => {
+    expect(parseEnv({ NODE_ENV: "test", MANUAL_DELIVERY_API_ENABLED: raw })).toHaveProperty(
+      "MANUAL_DELIVERY_API_ENABLED",
+      expected,
+    );
+  });
+
+  it("rejects an invalid MANUAL_DELIVERY_API_ENABLED value", () => {
+    expect(() => parseEnv({ NODE_ENV: "test", MANUAL_DELIVERY_API_ENABLED: "yes" })).toThrow(
+      /MANUAL_DELIVERY_API_ENABLED/,
+    );
+  });
+
+  it("parses an empty MANUAL_DELIVERY_API_ENABLED as boolean false", () => {
+    const parsed = parseEnv({ NODE_ENV: "test", MANUAL_DELIVERY_API_ENABLED: "" });
+
+    expect(parsed).toHaveProperty("MANUAL_DELIVERY_API_ENABLED", false);
+  });
+
   it("keeps manual evidence files disabled by default and requires private S3 to enable", () => {
     const e = {
       NODE_ENV: "test",

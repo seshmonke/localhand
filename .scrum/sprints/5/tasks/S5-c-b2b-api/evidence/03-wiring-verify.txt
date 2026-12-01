@@ -1,0 +1,34 @@
+S5-c-b2b-api · полный verify защищённого кандидата · 2026-12-01
+SHA: 983b408fb39e399eae47ee9b09f3b6d725de4f33
+Merge base: 5c577ee2956d24bd71df307ab245040bdba46ec3
+Ветка: task/S5-c-b2b-api-floor; рабочее дерево clean.
+
+БД: одноразовый локальный PostgreSQL 18.6, UTF8, libc provider,
+datcollate/datctype=C.utf8, отдельная *_test БД; DATABASE_URL_TEST и
+DATABASE_URL экспортированы на неё. Порт вне 5432/55439/55440.
+Синтетические fixtures, fake/stub storage и carrier; внешних сетей нет.
+
+Команда: DATABASE_URL_TEST=… DATABASE_URL=… pnpm verify
+Exit 0: typecheck, lint, format:check, check:public, check:i18n,
+test, build, openspec validate --all --strict.
+Тесты: shared 172/172 (12 files), i18n 4/4 (1 file), web 339/339
+(38 files), api 457/457 (51 files), check-i18n 8/8.
+API DB-тесты выполнены, не skipped. Build shared/i18n/ui/api/web: Done.
+
+Команда: pnpm exec openspec validate 08-order-lifecycle --strict
+Change '08-order-lifecycle' is valid. Exit 0.
+
+Команда: pnpm exec openspec validate --all --strict
+Totals: 11 passed, 0 failed (11 items). Exit 0.
+
+Команда: git diff --check 5c577ee2956d24bd71df307ab245040bdba46ec3..HEAD
+Exit 0. git show --check HEAD: exit 0.
+
+Размер от merge base 5c577ee:
+- всего: 568 additions / 104 deletions / 15 files;
+- code+tests (apps/**, packages/**): 293 additions / 51 deletions /
+  10 files — в пределах 1200.
+
+Непройденные пункты остаются по брифу: независимое ревью/проверка
+оркестратора, merge train; Task 2 (replay-инварианты, T2, runbook/SLO)
+не выполнялся. Реальная конфигурация, Web/UI и флаги не менялись.

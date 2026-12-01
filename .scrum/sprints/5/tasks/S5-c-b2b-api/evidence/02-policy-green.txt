@@ -1,0 +1,34 @@
+S5-c-b2b-api · чистый policy GREEN · 2026-12-01
+Ветка: task/S5-c-b2b-api-floor
+Base (config GREEN): 6a0f5532fcf40456c0f57dab3d628781a57da80b
+Нейтральный parent: bb6a8af01b3b3b618f2fd40dc515da0d68548323
+Test-only RED: aee99550b8b269be9b6abc47102c9d208215a0a2 (02-policy-red.txt)
+Policy GREEN: 3ca51777654973cc8d47d5801022a2d7015b67e4
+
+На чистом GREEN SHA:
+Команда: pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.manual-gate.test.ts
+Vitest v5.1.2
+Test Files  1 passed (1)
+     Tests  5 passed (5)
+Exit: 0. Та же команда на RED: 2 failed | 2 passed (4), exit 1.
+
+Та же команда с --reporter=verbose — exit 0, пройдены все пять:
+MG-BUYER-ON и MG-SELLER-ON: один вызов и та же ссылка на sentinel.
+MG-BUYER-OFF и MG-SELLER-OFF: точный { ok: false, code: "manual_delivery_disabled" }, 0 вызовов.
+MG-PROP: fast-check, seed 5212026, numRuns 100. Генерируются boolean и
+целочисленный маркер sentinel; оба fake-профиля проверяются в каждом
+прогоне. On: один вызов и та же ссылка; off: ноль вызовов и точный отказ.
+Контрпримеров и shrinking path нет.
+
+Команда: pnpm --filter @localhand/api typecheck
+Вывод: $ tsc --noEmit. Exit: 0.
+git diff --check: exit 0 до коммита.
+git diff --check 6a0f5532fcf40456c0f57dab3d628781a57da80b HEAD: exit 0.
+git diff --numstat 6a0f5532fcf40456c0f57dab3d628781a57da80b HEAD: exit 0,
+58/0 apps/api/src/orders/order-lifecycle.manual-gate.test.ts
+ 7/0 apps/api/src/orders/order-lifecycle.manual-gate.ts
+git grep -l guardManualDelivery -- apps packages: exit 0; только эти два файла.
+
+Чистый guard не подключён к app/service/API. Продолжения — только fake
+sentinels. Полный verify, реальные env, маршруты, БД, сеть, PoC и probes
+вне этого среза. Без push и merge.

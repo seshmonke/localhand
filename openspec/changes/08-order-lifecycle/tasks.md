@@ -42,8 +42,10 @@ worker-PR после review этой спеки; в spec-PR ни один код
       checks не дают `unsafe use of new value`; новые значения не
       используются в `INSERT/UPDATE/DEFAULT` этой миграции.
 - [ ] A2b Evidence files gate: `MANUAL_EVIDENCE_FILES_ENABLED=false`
-      default, track/handover allowed; receipt/photo 409; when enabled —
-      AV/quarantine scan, infected delete/manual_review, GET only clean;
+      default, track/handover не зависят от files gate, требования
+      manual deliver не меняются; receipt/photo 409; when enabled —
+      AV/quarantine scan, infected delete/manual_review; новый file
+      preview URL только для clean, scoped метаданные отдельно;
       tests/config.
 - [x] A3 Shared contracts: `ORDER_STATUSES`, `PAID_ORDER_STATUSES`,
       `isPaidOrderStatus`, `OrderSummary.shippedAt/deliveredAt`,
@@ -128,6 +130,26 @@ worker-PR после review этой спеки; в spec-PR ни один код
       (`user.id`), **не** IP fallback; 401 до rate-limit; тест
       no-cookie→401 vs valid-user→429; логи без PII/трека/тела; strict
       empty body.
+- [x] B5a RED: parseEnv (unset/empty/false/true/invalid) и отдельные
+      чистые off-тесты buyer/seller продолжений без старого маршрута;
+      SHA, команды, assertion и exit — evidence S5-c-b2b-api.
+      CFG-EMPTY: [RED `91f0321`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/01-config-empty-red.txt#L8-L25);
+      config [GREEN `6a0f553`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/01-config-green-sm.txt);
+      policy [RED `aee9955`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/02-policy-red.txt) /
+      [GREEN `3ca5177`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/02-policy-green-sm.txt);
+      wire [RED `cc56579`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/03-wire-red.txt).
+- [x] B5b Серверный default deny в двух точках после scope, с исходными
+      lock/replay и отдельным files gate; shared код, 409 и no-store.
+      Кандидат `9edfa1a`: [verify `c92206f`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/06-final-verify.txt),
+      [P3](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/05-p3-hardening.txt).
+- [ ] B5c GREEN и controls: provider contract, property нового guard,
+      приоритеты, scope/lock, полные снимки, СДЭК/ship/read/history,
+      replay и матрица files; связать assertions с L4/L4c/L8 и
+      [evidence S5-c-b2b-api](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/spec-r3.md).
+      MG-SELLER-SCOPE-LOST открыт до D2: детерминированная фикстура
+      повторного scoped-чтения под lock требует concurrency-harness;
+      этот срез повторную проверку scope не менял. Owner QA, срок — D2 /
+      close 08; долг P3.
 - [ ] B6 Payment integration: поздний/повторный вебхук не меняет
       `shipped/delivered`; canceled не возвращает в `new`; новый ключ
       на shipped/delivered — 409; reconcile/manual_review не трогают

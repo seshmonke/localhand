@@ -24,8 +24,8 @@ Tier: **T2** — критические переходы заказов, authz, 
   перевозчик/не сторона, деньги напрямую; seller terms не ниже закона,
   buyer/seller acknowledgments, dispute; без blanket disclaimer.
 - Files gate `MANUAL_EVIDENCE_FILES_ENABLED=false`: receipt/photo не
-  обещаются в UI/оферте; track/handover работают; при включении
-  AV/quarantine.
+  обещаются в UI/оферте. Track/handover от files gate не зависят;
+  требования к новому manual deliver сохраняются. AV/quarantine — A2b.
 - API: `POST /seller/orders/:id/ship` `{trackNumber}`,
   `POST /orders/:id/deliver`, `POST /seller/orders/:id/deliver`
   (evidence/ack), `POST /orders/:id/acknowledge`,
