@@ -1838,6 +1838,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
 
   it.each([
     [400, "Загрузка не удалась. Попробуйте ещё раз."],
+    [409, "Загрузка не удалась. Попробуйте ещё раз."],
     [429, "Слишком много попыток. Подождите минуту и повторите."],
   ] as const)("maps a %i signed-url upload error and keeps the file", async (status, message) => {
     let puts = 0;
