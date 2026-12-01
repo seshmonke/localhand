@@ -53,6 +53,12 @@ describe("parseEnv", () => {
     );
   });
 
+  it("parses an empty MANUAL_DELIVERY_API_ENABLED as boolean false", () => {
+    const parsed = parseEnv({ NODE_ENV: "test", MANUAL_DELIVERY_API_ENABLED: "" });
+
+    expect(parsed).toHaveProperty("MANUAL_DELIVERY_API_ENABLED", false);
+  });
+
   it("keeps manual evidence files disabled by default and requires private S3 to enable", () => {
     const e = {
       NODE_ENV: "test",
