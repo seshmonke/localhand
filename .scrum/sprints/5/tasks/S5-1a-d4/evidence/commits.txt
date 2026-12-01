@@ -1,0 +1,13 @@
+Commits — S5-1a D4
+===================
+
+Base: fb0af19 (origin/main; C2b merge #138)
+Branch: task/S5-1a-d4-e2e
+Local only: no push, no PR, no merge.
+
+- cae1884 test(web): add manual delivery lifecycle browser e2e
+- e0e1d20 test(web): add permanent lifecycle axe coverage
+- e0a1b8c test(web): measure lifecycle order pages in preview perf
+- HEAD test(web): harden lifecycle e2e and refresh evidence
+
+No product/server/shared/OpenSpec behavior changes; flags default stay off.

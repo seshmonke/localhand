@@ -1,0 +1,22 @@
+Size — S5-1a D4
+================
+
+Base: fb0af19. Range: `git diff --numstat fb0af19 -- apps/web/e2e
+apps/web/package.json apps/web/tsconfig.e2e.json
+apps/web/playwright.lifecycle.config.ts` (new files marked intent-to-add).
+
+Code+tests (README/docs and task evidence excluded):
+- additions: 1062
+- deletions: 19
+
+Files:
+- lifecycle-flow.spec.ts +457
+- lifecycle-a11y.spec.ts +194
+- lifecycle-helpers.ts +198
+- lifecycle-stubs.ts +71
+- perf.spec.ts +61/-18
+- playwright.lifecycle.config.ts +79
+- package.json +1, tsconfig.e2e.json +1/-1
+- e2e/README.md +42/-5 (docs, not counted)
+
+Limit: 1000 ± 200; до 1200 additions — в допуске. Result: 1062, within.

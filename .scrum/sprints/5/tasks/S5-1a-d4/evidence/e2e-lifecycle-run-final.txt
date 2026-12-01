@@ -1,0 +1,29 @@
+$ playwright test -c playwright.lifecycle.config.ts
+
+Running 18 tests using 1 worker
+
+  -   1 [chromium] › e2e/lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — light 320
+  -   2 [chromium] › e2e/lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — dark 320
+  -   3 [chromium] › e2e/lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — light 1440
+  -   4 [chromium] › e2e/lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — dark 1440
+  ✓   5 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 320 (5.0s)
+  ✓   6 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 320 (8.1s)
+  ✓   7 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 1440 (7.8s)
+  ✓   8 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 1440 (5.8s)
+  ✓   9 [chromium] › e2e/lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — light 320 (2.6s)
+  ✓  10 [chromium] › e2e/lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — dark 320 (2.8s)
+  ✓  11 [chromium] › e2e/lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — light 1440 (2.8s)
+  ✓  12 [chromium] › e2e/lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — dark 1440 (2.9s)
+[WebServer] 12:58:12 AM [vite] (client) [console.error] Encountered two children with the same key, `6`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 12:58:12 AM [vite] (client) [console.error] Encountered two children with the same key, `6`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+  ✓  13 [chromium] › e2e/lifecycle-flow.spec.ts:44:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only (4.0s)
+  ✓  14 [chromium] › e2e/lifecycle-flow.spec.ts:222:3 › manual delivery lifecycle (flags on) › buyer ack missing returns 409, no false success, retry after ack (1.6s)
+  ✓  15 [chromium] › e2e/lifecycle-flow.spec.ts:263:3 › manual delivery lifecycle (flags on) › rate limited deliver shows 429, keeps the order shipped (1.9s)
+  ✓  16 [chromium] › e2e/lifecycle-flow.spec.ts:291:3 › manual delivery lifecycle (flags on) › session expired on deliver leaves the order shipped and offers login (1.4s)
+[WebServer] 12:58:19 AM [vite] (client) [console.error] Encountered two children with the same key, `10`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 12:58:19 AM [vite] (client) [console.error] Encountered two children with the same key, `10`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+  ✓  17 [chromium] › e2e/lifecycle-flow.spec.ts:323:3 › manual delivery lifecycle (flags on) › session expired on buyer ack shows the inline error, no success (1.5s)
+  ✓  18 [chromium] › e2e/lifecycle-flow.spec.ts:358:3 › manual delivery lifecycle (flags on) › files on shows the file input and the mock upload path, without S3 (1.3s)
+
+  4 skipped
+  14 passed (51.6s)

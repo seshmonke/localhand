@@ -1,0 +1,94 @@
+$ playwright test -c playwright.lifecycle.config.ts lifecycle-flow.spec.ts
+
+Running 6 tests using 1 worker
+
+[WebServer] 12:32:47 AM [vite] (client) [console.error] Encountered two children with the same key, `3`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 12:32:47 AM [vite] (client) [console.error] Encountered two children with the same key, `3`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+  ✘  1 [chromium] › e2e/lifecycle-flow.spec.ts:49:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only (4.7s)
+  ✓  2 [chromium] › e2e/lifecycle-flow.spec.ts:238:3 › manual delivery lifecycle (flags on) › buyer ack missing returns 409, no false success, retry after ack (2.2s)
+  ✓  3 [chromium] › e2e/lifecycle-flow.spec.ts:277:3 › manual delivery lifecycle (flags on) › rate limited deliver shows 429, keeps the order shipped (1.8s)
+  ✓  4 [chromium] › e2e/lifecycle-flow.spec.ts:305:3 › manual delivery lifecycle (flags on) › session expired on deliver leaves the order shipped and offers login (1.3s)
+  ✘  5 [chromium] › e2e/lifecycle-flow.spec.ts:337:3 › manual delivery lifecycle (flags on) › session expired on buyer ack shows the inline error, no success (10.9s)
+  ✓  6 [chromium] › e2e/lifecycle-flow.spec.ts:369:3 › manual delivery lifecycle (flags on) › files on shows the file input and the mock upload path, without S3 (1.7s)
+
+
+  1) [chromium] › e2e/lifecycle-flow.spec.ts:49:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only
+
+    Error: files off must not request the evidence upload contour
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "http://127.0.0.1:5174/api/orders/3/manual-evidence",
+    +   "http://127.0.0.1:5174/api/orders/3/manual-evidence",
+    + ]
+
+      229 |
+      230 |       expect(foreignRequests, "browser e2e must not call outside the local web origin").toEqual([]);
+    > 231 |       expect(lifecycleRequests, "files off must not request the evidence upload contour").toEqual([]);
+          |                                                                                           ^
+      232 |     } finally {
+      233 |       await sellerContext.close();
+      234 |       await buyerContext.close();
+        at <worktree>/apps/web/e2e/lifecycle-flow.spec.ts:231:91
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/lifecycle/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lifecycle/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/lifecycle/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/lifecycle-flow.spec.ts:337:3 › manual delivery lifecycle (flags on) › session expired on buyer ack shows the inline error, no success
+
+    TimeoutError: locator.check: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: 'Условия доставки продавцом' }).getByRole('checkbox').first()
+
+
+      356 |       await buyerContext.clearCookies();
+      357 |       const checkboxes = ack.getByRole("checkbox");
+    > 358 |       await checkboxes.nth(0).check();
+          |                               ^
+      359 |       await checkboxes.nth(1).check();
+      360 |       await checkboxes.nth(2).check();
+      361 |       await ack.getByRole("button", { name: "Подтвердить условия" }).click();
+        at <worktree>/apps/web/e2e/lifecycle-flow.spec.ts:358:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle/lifecycle-flow-manual-deli-5f243-the-inline-error-no-success-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/lifecycle/lifecycle-flow-manual-deli-5f243-the-inline-error-no-success-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lifecycle/lifecycle-flow-manual-deli-5f243-the-inline-error-no-success-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/lifecycle/lifecycle-flow-manual-deli-5f243-the-inline-error-no-success-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › e2e/lifecycle-flow.spec.ts:49:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only
+    [chromium] › e2e/lifecycle-flow.spec.ts:337:3 › manual delivery lifecycle (flags on) › session expired on buyer ack shows the inline error, no success
+  4 passed (26.4s)
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <worktree>/apps/web
