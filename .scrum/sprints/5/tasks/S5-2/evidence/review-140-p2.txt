@@ -1,0 +1,27 @@
+Review #140 REQUEST_CHANGES — P2 fixes (test-only)
+Branch: task/S5-2-pagination-api
+Code SHA: ed90d43fc39a356ccb15529b32d55d3846e09c57
+Base: 9cb1ab7 (main #139 merged)
+
+P2-1 out-of-range is deterministic:
+  cursor 2020 -> orders [] (exact), total 4, nextCursor null
+  cursor 2030 -> exact own ids [4,3,2,1] in createdAt DESC,id DESC, total 4
+  (fails without the cursor filter for the 2020 boundary)
+
+P2-2 limit=50 SQL count asserted:
+  limit=1 -> listQueries 4
+  limit=50 -> listQueries 4
+  empty page -> listQueries 2
+
+Command: DATABASE_URL_TEST=<isolated PG18 C.utf8 :55470> pnpm --filter @localhand/api exec vitest run src/orders/orders.route.db.test.ts
+Exit: 0 (21/21)
+
+Command: pnpm --filter @localhand/api typecheck
+Exit: 0
+
+No production/server, shared, web, i18n or spec changes.
+Size vs main eb2c36f: 671 additions / 96 deletions (limit 1200).
+
+P3 drift (SM at merge): openspec/changes/09-orders-pagination/proposal.md
+still Status: plan; board/tasks checkboxes are not updated by this code PR.
+No spec/board/state changes are made here.

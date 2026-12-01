@@ -44,3 +44,14 @@ changed; the old web UI still parses the additive API response.
 - Do not drop the web fixture updates: they keep the API-first PR green;
   the web PR replaces them with the final `orderList` fixtures and adds
   cursor behavior.
+
+## Review #140 P2 / P3 drift
+
+- P2-1 fixed in `ed90d43`: cursor 2020 returns exactly `[]`; cursor 2030
+  returns exactly `[4,3,2,1]` own rows with `total: 4`, `nextCursor: null`.
+- P2-2 fixed in `ed90d43`: `limit=1` and `limit=50` both assert
+  `listQueries === 4`; empty page keeps `=== 2`.
+- Targeted route DB 21/21, API typecheck exit 0.
+- P3 drift: `openspec/changes/09-orders-pagination/proposal.md` still
+  `Status: plan`; board/tasks are not updated by this code PR — SM
+  updates at merge. No specs/board/state changes here.

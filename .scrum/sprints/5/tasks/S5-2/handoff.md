@@ -37,3 +37,10 @@
 «Понял: API PR `bd6e0d2` зелёный на `fb0af19`, size 662; web PR поверх
 добавит `apps/web`/`i18n` и финальные тесты. Делаю: web slice, не
 реверчу C2b. Не трогаю: main, 08/11, `openspec/specs/`, state/board.»
+
+## Review #140
+
+- Code `ed90d43` addresses P2-1/P2-2 in tests only; route DB 21/21 and
+  API typecheck exit 0. Evidence `evidence/review-140-p2.txt`.
+- P3 drift (proposal `Status: plan`, board/tasks) is left to SM at merge;
+  do not edit specs/board in this branch.
