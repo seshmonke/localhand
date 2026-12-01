@@ -13,10 +13,9 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: S5-1a C2 manual evidence/ack UI, flag off; затем D4 e2e.
-  C1 merged `286a066`. [#128](https://github.com/seshmonke/localhand/pull/128)
+- Next gate: S5-1a C2b files (receipt/photo) и D4 e2e; C2a merged `95049ac`. [#128](https://github.com/seshmonke/localhand/pull/128)
   остаётся черновиком, вне merge train. Флаги off.
-- WIP: 0. C1 merged `286a066`; следующий — C2 manual evidence/ack.
+- WIP: 0. C2a merged `95049ac`; следующий — C2b files/D4.
   S5-1b ждёт архивации 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.

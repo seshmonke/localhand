@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T15:14:12Z",
+  "updated_at": "2026-12-01T15:42:35Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -489,6 +489,16 @@
       "pr": 133,
       "branch": "task/S5-1a-c1-cdek-ui",
       "note": "merged 286a066; flag off; D4 e2e/axe debt; 401/keyboard/copy P3 -> C2"
+    },
+    {
+      "id": "S5-1a-c2a",
+      "title": "Manual deliver track + seller ack UI",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 135,
+      "branch": "task/S5-1a-c2a-manual",
+      "note": "merged 95049ac; flag off; D4 e2e/a11y and C2b copy P3 debts"
     }
   ]
 }

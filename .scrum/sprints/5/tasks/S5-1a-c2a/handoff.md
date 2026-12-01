@@ -1,6 +1,6 @@
 # Handoff: S5-1a C2a — seller manual deliver: track + seller ack
 
-> **Context:** `status: partial (copy review pending)` · `updated: 2026-12-01` ·
+> **Context:** `status: merged` · `updated: 2026-12-01` ·
 > `owner: scrum-worker` · `sprint: 5` · `task: S5-1a-c2a` ·
 > `change: 08-order-lifecycle` · links: [brief](brief.md) ·
 > [report](report.md) · [evidence](evidence/)
@@ -14,17 +14,15 @@ Durable-путь: `.scrum/sprints/5/tasks/S5-1a-c2a/handoff.md`. Worktree,
   `apps/web/src/lib/api.ts`, `apps/web/src/lib/terms.ts`,
   `packages/i18n/src/resources/ru.ts`, тесты `AdminDeliveryCard.test.tsx`
   и `AdminOrdersPage.test.tsx`.
-- Коммиты: `ca88101` RED tests, `7159cac` GREEN implementation,
-  `ec61403` copy clarification. Локально, без push/merge/PR.
-- PR: нет.
+- Коммиты: `ca88101` RED, `7159cac` GREEN, `ec61403` copy.
+- PR [#135](https://github.com/seshmonke/localhand/pull/135) merged `95049ac`.
 - Evidence: [evidence/](evidence/) — RED/GREEN, web 363/363, typecheck,
   check:i18n, axe 12 scans, verify, size, copy pre-check.
 
 ## Осталось
 
-- Следующий шаг: non-author Copywriter review
-  (`evidence/copy-review-request.md`); при изменениях — применить
-  значения и обновить тесты 1:1, перезапустить targeted + web.
+- Следующий шаг: C2b files/copy P3 и D4 e2e; copy review APPROVE
+  (`../../../../reviews/135-c2a-copy.md`).
 - Что не делать: не включать `VITE_SELLER_DELIVER_ACTIONS_ENABLED` до
   legal + D4; не менять server/shared/OpenSpec behavior; не расширять
   срез на receipt/photo/upload/S3/buyer UI.
