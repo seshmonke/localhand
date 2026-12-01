@@ -53,7 +53,7 @@ Durable-путь: `.scrum/sprints/5/tasks/S5-1a-task2/handoff.md`.
 
 | Команда | Exit | Результат |
 |---|---:|---|
-| `DATABASE_URL_TEST=... pnpm verify` | 0 | shared 181, api 473, web 339; build; openspec 11/11 |
+| `DATABASE_URL_TEST=... pnpm verify` | 0 | shared 182, api 477, web 339; build; openspec 11/11; first run, no 57P01 rerun |
 | `openspec validate 08-order-lifecycle --strict` | 0 | valid |
 | `openspec validate --all --strict` | 0 | 11 passed |
 | `git diff --check 9f8b300..HEAD` | 0 | clean |
@@ -62,6 +62,7 @@ Durable-путь: `.scrum/sprints/5/tasks/S5-1a-task2/handoff.md`.
 | targeted P2/NUL GREEN `5ce130f` | 0 | 4/4 targeted; route DB 43/43 |
 
 DB: disposable PG18.7 C.utf8, port 55450, database `localhand_test`.
+Size: 801 additions / 57 deletions code+tests from `9f8b300` (≤1200).
 
 ## Debt (P3)
 

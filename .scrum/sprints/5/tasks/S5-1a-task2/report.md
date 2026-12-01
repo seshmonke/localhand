@@ -18,7 +18,7 @@
   `5ce130f` GREEN P2/NUL.
 - Evidence: [evidence/00-summary.md](evidence/00-summary.md).
 - Проверки: `pnpm verify` exit 0; `openspec validate` 08/all strict 0;
-  `git diff --check` 0; code+tests `680` additions (≤ 1200).
+  `git diff --check` 0; code+tests `801` additions (≤ 1200).
 - Блокеры/риски: legal source/review OPEN; политики — draft, не оферта;
   gate остаётся off; нужен review не-автора и merge; `tasks.md` чекбоксы
   не менялись (SM после review).
@@ -39,7 +39,7 @@
 | P3 seller NUL wire | NUL in `termsVersion`/`returnPolicyVersion` → 400 `invalid_request`, not 500 | pass | [16-seller-dto-nul-red](evidence/16-seller-dto-nul-red.txt), [16-seller-dto-nul-green](evidence/16-seller-dto-nul-green.txt) |
 | Concurrency | two exact replays → one row/time; conflict → one winner, no overwrite | pass | [03](evidence/03-buyer-ack-red.txt), [07](evidence/07-route-db-green.txt) |
 | T2 artifacts | property/DB/contract; threat model L4/L4c/L8; runbook; safe SLO signal | pass | [05](evidence/05-shared-green.txt), [07](evidence/07-route-db-green.txt), [threat model](../../../../../docs/quality/threat-model.md), [runbook](../../../../../docs/stack/runbooks/delivery-manual-confirm.md) |
-| `pnpm verify` / strict / size | verify 0; 08/all strict 0; 680 additions | pass | [11](evidence/11-verify.txt), [14](evidence/14-verify-final.txt), [13](evidence/13-openspec-strict.txt), [12](evidence/12-diff-check.txt) |
+| `pnpm verify` / strict / size | verify 0; 08/all strict 0; 801 additions | pass | [16-verify](evidence/16-verify-final.txt), [16-openspec](evidence/16-openspec-strict.txt), [16-diff](evidence/16-diff-check.txt), [16-size](evidence/16-size.txt) |
 
 ## TDD / ATDD
 
@@ -50,8 +50,8 @@
   473/473; `pnpm verify` 0.
 - Review fix RED: `4c44d65` — `SELLER-LEGACY-ACK-CONFLICT` 3 cases return
   false 200; `SELLER-DTO-NUL` returns 500; contract NUL accepted.
-- Review fix GREEN: `5ce130f` — 4 targeted tests + route DB 43/43;
-  stored seller conflict fails before order update.
+- Review fix GREEN: `5ce130f` — 4 targeted tests; route DB 43/43; full
+  shared 182/182, API 477/477; `16-verify-final` exit 0 first run.
 - REFACTOR: formatting-only and type annotation changes; behavior tests
   stayed green.
 
@@ -80,12 +80,13 @@
 
 | Команда | Exit | Вывод (хвост) |
 |---|---:|---|
-| `pnpm verify` (with `DATABASE_URL_TEST`) | 0 | shared 181, api 473, web 339; openspec 11/11 |
-| `pnpm verify` on final content `59c77fc` | 0 | same counts; [14](evidence/14-verify-final.txt) |
+| `pnpm verify` (with `DATABASE_URL_TEST`) | 0 | shared 182, api 477, web 339; openspec 11/11; [16](evidence/16-verify-final.txt) |
+| `pnpm verify` on review-fix content `520fa89` | 0 | first run, no 57P01 rerun needed |
 | `openspec validate 08-order-lifecycle --strict` | 0 | valid |
 | `openspec validate --all --strict` | 0 | 11 passed |
-| `git diff --check 9f8b300..HEAD` | 0 | clean |
-| `pnpm --filter @localhand/api typecheck` | 0 | clean |
+| `git diff --check 9f8b300..HEAD` | 0 | clean; [16](evidence/16-diff-check.txt) |
+| code+tests from `9f8b300` | — | 801 additions / 57 deletions, 10 files; [16](evidence/16-size.txt) |
+| `pnpm --filter @localhand/api typecheck` | 0 | clean; [16](evidence/16-api-typecheck.txt) |
 | targeted P2/NUL RED (`4c44d65`) | 1 | seller conflict 200, NUL 500, contract NUL accepted |
 | targeted P2/NUL GREEN (`5ce130f`) | 0 | 4/4 targeted; route DB 43/43 |
 | `SELLER-LEGACY-ACK-CONFLICT` / `SELLER-DTO-NUL` | 0 | 409 with unchanged snapshot; 400 not 500 |
