@@ -1,16 +1,15 @@
 # Report: S5-1a C2a — seller manual deliver: track + seller ack (test-first)
 
-> **Context:** `status: review-approved` · `updated: 2026-12-01` · `owner: scrum-worker` ·
+> **Context:** `status: merged` · `updated: 2026-12-01` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-c2a` · `change: 08-order-lifecycle` ·
 > `tier: T2-путь, UI only` · `branch: task/S5-1a-c2a-manual` ·
-> `base: 9661b70` · `head: a9dd1f5` ·
+> `base: 9661b70` · `head: 95049ac` ·
 > links: [brief](brief.md) · [handoff](handoff.md) · [evidence](evidence/) ·
 > [spec](../../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md)
 
 ## Итог для координатора (≤ 10 строк)
 
-- Статус: **review-approved** — код/тесты/axe и copy/scrum/security
-  APPROVE; merge с флагом off.
+- Статус: **merged** — PR #135, `95049ac`; флаг off; D4/C2b debts.
 - Сделано: manual deliver UI на `/admin/orders/:id` за флагом: read-only
   трек, sha256 Web Crypto, seller ack, POST с evidence/terms из
   `SELLER_ACK_POLICY`, success refetch/read-only/focus, 400/409/429.
@@ -101,7 +100,7 @@
   evidence; manual server gate `MANUAL_DELIVERY_API_ENABLED` — отдельный
   env, UI-флаг его не заменяет.
 - Открытые треды: `#task-S5-1a-c2a` (PR/merge), `#spec` не требуется.
-- Следующий шаг: merge train → C2b/D4.
+- Следующий шаг: C2b files / D4 e2e.
 
 ## Блокеры
 
