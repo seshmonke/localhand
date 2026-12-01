@@ -1079,17 +1079,22 @@ describeWithDb("checkout and orders routes with a real database", () => {
       `/orders/mine?${cursorQuery(cursorFrom(listAt(11), foreignId))}`,
     );
     expect([listIds(scoped), scoped.total]).toEqual([[...orderIds].reverse(), 4]);
-    for (const cursor of [
-      cursorFrom("2020-01-01T00:00:00.000000Z", 1),
-      cursorFrom("2030-01-01T00:00:00.000000Z", 1),
-    ]) {
-      const page = await listPage(buyer, `/orders/mine?${cursorQuery(cursor)}`);
-      expect([
-        page.total,
-        page.nextCursor,
-        page.orders.length === 0 || page.orders.length === 4,
-      ]).toEqual([4, null, true]);
-    }
+
+    const older = await listPage(
+      buyer,
+      `/orders/mine?${cursorQuery(cursorFrom("2020-01-01T00:00:00.000000Z", 1))}`,
+    );
+    expect([listIds(older), older.total, older.nextCursor]).toEqual([[], 4, null]);
+
+    const newer = await listPage(
+      buyer,
+      `/orders/mine?${cursorQuery(cursorFrom("2030-01-01T00:00:00.000000Z", 1))}`,
+    );
+    expect([listIds(newer), newer.total, newer.nextCursor]).toEqual([
+      [...orderIds].reverse(),
+      4,
+      null,
+    ]);
     const deleted = await seedListOrder(buyer, shop.id, listAt(2, "500000"));
     await dbClient.requirePool().query("DELETE FROM orders WHERE id = $1", [deleted]);
     const boundary = await listPage(
@@ -1148,6 +1153,9 @@ describeWithDb("checkout and orders routes with a real database", () => {
         "no-store",
       ]);
       querySpy.mockClear();
+      const maximum = await request(buyer, "GET", "/orders/mine?limit=50");
+      expect([maximum.statusCode, listQueries(querySpy)]).toEqual([200, 4]);
+      querySpy.mockClear();
       await request(
         buyer,
         "GET",
@@ -1158,6 +1166,7 @@ describeWithDb("checkout and orders routes with a real database", () => {
       const logs = infoSpy.mock.calls.filter(([, message]) => message === "order list loaded");
       expect(logs).toEqual([
         [{ limit: 1, total: 2, hasCursor: true }, "order list loaded"],
+        [{ limit: 50, total: 2, hasCursor: false }, "order list loaded"],
         [{ limit: 20, total: 2, hasCursor: true }, "order list loaded"],
         [{ limit: 50, total: 2, hasCursor: false }, "order list loaded"],
       ]);
