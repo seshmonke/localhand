@@ -28,7 +28,7 @@ export function ScreenState({ kind, title, description, action }: ScreenStatePro
       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-orange-text">
         {stateLabel(kind, t)}
       </p>
-      <h2 className="mt-3 font-display text-2xl uppercase sm:text-3xl">{title}</h2>
+      <h2 className="mt-3 break-words font-display text-2xl uppercase sm:text-3xl">{title}</h2>
       {description ? <p className="mt-3 max-w-xl text-sm leading-relaxed">{description}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </>

@@ -8,7 +8,7 @@ import {
 import { Button, buttonVariants } from "@localhand/ui";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { ScreenState } from "../components/ScreenState.js";
 import { AdminDeliveryCard } from "../components/admin/AdminDeliveryCard.js";
 import { PaymentStatusBadge } from "../components/admin/PaymentStatusBadge.js";
@@ -23,6 +23,7 @@ import {
   Stack,
 } from "../components/layout/index.js";
 import { ApiError } from "../lib/api.js";
+import { ordersBackPath } from "../lib/order-list-navigation.js";
 import { useSellerOrderPaymentQuery, useSellerOrderQuery } from "../lib/queries.js";
 import {
   formatOrderDate,
@@ -33,6 +34,7 @@ import {
 
 export function AdminOrderPage() {
   const { t } = useTranslation();
+  const location = useLocation();
   const { id } = useParams();
   const orderId = Number(id);
   const isValidId = Number.isInteger(orderId) && orderId > 0;
@@ -100,7 +102,7 @@ export function AdminOrderPage() {
       <Stack gap={8}>
         <Stack gap={4}>
           <Link
-            to="/admin/orders"
+            to={ordersBackPath("/admin/orders", location.state)}
             className="inline-flex min-h-11 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] underline decoration-[3px] underline-offset-4 hover:text-accent-red-text"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />

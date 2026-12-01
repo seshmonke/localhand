@@ -8,10 +8,13 @@ import {
 } from "@localhand/shared";
 import { Button, buttonVariants } from "@localhand/ui";
 import { useQueries } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { Announcer } from "../components/FormField.js";
 import { DeliveryListLine } from "../components/orders/DeliverySummaryCard.js";
+import { OrderListPagination } from "../components/orders/OrderListPagination.js";
+import { OrderListResetState } from "../components/orders/OrderListResetState.js";
 import { orderStatusLabel } from "../components/orders/order-status.js";
 import { ScreenState } from "../components/ScreenState.js";
 import { PaymentReadStatus, type PaymentRead } from "../components/admin/payment-read.js";
@@ -19,6 +22,7 @@ import { SessionExpiredState } from "../components/admin/SessionExpiredState.js"
 import { PageHeader, PageShell, Stack } from "../components/layout/index.js";
 import { ApiError, fetchOrderPayment } from "../lib/api.js";
 import { orderKeys, useMyOrdersQuery } from "../lib/queries.js";
+import { useOrderListNavigation } from "../lib/use-order-list-navigation.js";
 import { pluralizeItems } from "../cart/item-count.js";
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
@@ -89,11 +93,46 @@ type OrdersLocationState = {
 
 export function OrdersPage() {
   const { t } = useTranslation();
-  const ordersQuery = useMyOrdersQuery();
+  const nav = useOrderListNavigation("buyer");
+  const ordersQuery = useMyOrdersQuery(nav.cursor);
   const location = useLocation();
   const state = location.state as OrdersLocationState | null;
   const checkoutDone = state?.checkoutDone === true;
   const orders = ordersQuery.data?.orders ?? [];
+  const total = ordersQuery.data?.total ?? 0;
+  const nextCursor = ordersQuery.data?.nextCursor ?? null;
+  const invalidCursor =
+    ordersQuery.isError &&
+    ordersQuery.error instanceof ApiError &&
+    ordersQuery.error.status === 400 &&
+    nav.cursor !== null;
+  const outOfRange =
+    ordersQuery.isSuccess && total > 0 && orders.length === 0 && nav.cursor !== null;
+  const listRef = useRef<HTMLDivElement>(null);
+  const focusAfterNavigation = useRef(false);
+  const [announcement, setAnnouncement] = useState("");
+
+  useEffect(() => {
+    if (!focusAfterNavigation.current || !ordersQuery.isSuccess) {
+      return;
+    }
+    focusAfterNavigation.current = false;
+    setAnnouncement(t("orders.pagination.loaded", { count: orders.length }));
+    listRef.current?.focus();
+  }, [ordersQuery.isSuccess, orders.length, location.search, t]);
+
+  function goNext() {
+    if (nextCursor === null) {
+      return;
+    }
+    focusAfterNavigation.current = true;
+    nav.next(nextCursor);
+  }
+
+  function goPrev() {
+    focusAfterNavigation.current = true;
+    nav.prev();
+  }
 
   return (
     <PageShell className="py-10 sm:py-12">
@@ -104,7 +143,7 @@ export function OrdersPage() {
           description={t("orders.description")}
         />
 
-        <Announcer message={checkoutDone ? t("orders.announcer.checkoutDone") : ""} />
+        <Announcer message={checkoutDone ? t("orders.announcer.checkoutDone") : announcement} />
 
         <div>
           {ordersQuery.isPending ? (
@@ -115,11 +154,23 @@ export function OrdersPage() {
             />
           ) : null}
 
-          {ordersQuery.isError ? (
-            <OrdersLoadError error={ordersQuery.error} onRetry={() => void ordersQuery.refetch()} />
+          {invalidCursor ? (
+            <OrderListResetState variant="invalid" onReset={() => nav.reset()} />
           ) : null}
 
-          {ordersQuery.isSuccess && orders.length === 0 ? (
+          {outOfRange ? (
+            <OrderListResetState variant="outOfRange" onReset={() => nav.reset()} />
+          ) : null}
+
+          {ordersQuery.isError && !invalidCursor ? (
+            <OrdersLoadError
+              error={ordersQuery.error}
+              onRetry={() => void ordersQuery.refetch()}
+              next={`${location.pathname}${location.search}`}
+            />
+          ) : null}
+
+          {ordersQuery.isSuccess && total === 0 ? (
             <ScreenState
               kind="empty"
               title={t("orders.empty.title")}
@@ -132,7 +183,28 @@ export function OrdersPage() {
             />
           ) : null}
 
-          {ordersQuery.isSuccess && orders.length > 0 ? <OrdersList orders={orders} /> : null}
+          {ordersQuery.isSuccess && orders.length > 0 ? (
+            <>
+              <section
+                ref={listRef}
+                aria-label={t("orders.pagination.label")}
+                tabIndex={-1}
+                className="focus-visible:outline-none"
+              >
+                <OrdersList orders={orders} ordersCursor={nav.cursor} />
+              </section>
+              {nextCursor !== null || nav.prevAvailable ? (
+                <div className="mt-6">
+                  <OrderListPagination
+                    prevDisabled={!nav.prevAvailable}
+                    nextDisabled={nextCursor === null}
+                    onPrev={goPrev}
+                    onNext={goNext}
+                  />
+                </div>
+              ) : null}
+            </>
+          ) : null}
         </div>
       </Stack>
     </PageShell>
@@ -140,11 +212,18 @@ export function OrdersPage() {
 }
 
 /**
- * Loads the payment status for each visible order. There is no pagination yet,
- * so one read per order is bounded by the list size; the keys match the order
- * detail page, so opening an order reuses the cached read.
+ * Reads payment status only for orders on the current cursor page. The list is
+ * capped at ORDER_LIST_LIMIT_DEFAULT (20), so one read per visible order is
+ * bounded; keys match the order detail page, so opening an order reuses the
+ * cached read.
  */
-function OrdersList({ orders }: { orders: OrderSummary[] }) {
+function OrdersList({
+  orders,
+  ordersCursor,
+}: {
+  orders: OrderSummary[];
+  ordersCursor: string | null;
+}) {
   const payments = useQueries({
     queries: orders.map((order) => ({
       queryKey: orderKeys.payment(order.id),
@@ -173,14 +252,26 @@ function OrdersList({ orders }: { orders: OrderSummary[] }) {
     <ul className="flex flex-col gap-4">
       {orders.map((order, index) => (
         <li key={order.id}>
-          <OrderCard order={order} read={reads[index] ?? { kind: "loading" }} />
+          <OrderCard
+            order={order}
+            read={reads[index] ?? { kind: "loading" }}
+            ordersCursor={ordersCursor}
+          />
         </li>
       ))}
     </ul>
   );
 }
 
-function OrderCard({ order, read }: { order: OrderSummary; read: PaymentRead }) {
+function OrderCard({
+  order,
+  read,
+  ordersCursor,
+}: {
+  order: OrderSummary;
+  read: PaymentRead;
+  ordersCursor: string | null;
+}) {
   const { t } = useTranslation();
   const headingId = `order-card-${order.id}`;
 
@@ -243,6 +334,7 @@ function OrderCard({ order, read }: { order: OrderSummary; read: PaymentRead }) 
           </p>
           <Link
             to={`/orders/${order.id}`}
+            state={{ ordersCursor }}
             className={buttonVariants({ variant: "outline", size: "md" })}
           >
             {t("orders.details")}
@@ -253,10 +345,18 @@ function OrderCard({ order, read }: { order: OrderSummary; read: PaymentRead }) 
   );
 }
 
-function OrdersLoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+function OrdersLoadError({
+  error,
+  onRetry,
+  next,
+}: {
+  error: unknown;
+  onRetry: () => void;
+  next: string;
+}) {
   const { t } = useTranslation();
   if (error instanceof ApiError && error.status === 401) {
-    return <SessionExpiredState next="/orders" />;
+    return <SessionExpiredState next={next} />;
   }
 
   return (

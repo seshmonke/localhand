@@ -20,6 +20,7 @@ import {
   MeResponseSchema,
   createManualEvidenceUploadResponseSchema,
   type ManualEvidenceUploadRequest,
+  ORDER_LIST_LIMIT_DEFAULT,
   OrderListResponseSchema,
   OrderManualEvidenceResponseSchema,
   OrderPaymentResponseSchema,
@@ -271,8 +272,16 @@ export function checkout(input: Checkout) {
   return requestJson("/checkout", { method: "POST", body: input }, CheckoutResponseSchema);
 }
 
-export function fetchMyOrders() {
-  return requestJson("/orders/mine", {}, OrderListResponseSchema);
+function orderListPath(path: string, cursor: string | null, limit: number): string {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (cursor !== null && cursor !== "") {
+    params.set("cursor", cursor);
+  }
+  return `${path}?${params.toString()}`;
+}
+
+export function fetchMyOrders(cursor: string | null = null, limit = ORDER_LIST_LIMIT_DEFAULT) {
+  return requestJson(orderListPath("/orders/mine", cursor, limit), {}, OrderListResponseSchema);
 }
 
 export function fetchOrder(id: number) {
@@ -311,8 +320,8 @@ export function fetchOrderEvents(id: number) {
   );
 }
 
-export function fetchSellerOrders() {
-  return requestJson("/seller/orders", {}, OrderListResponseSchema);
+export function fetchSellerOrders(cursor: string | null = null, limit = ORDER_LIST_LIMIT_DEFAULT) {
+  return requestJson(orderListPath("/seller/orders", cursor, limit), {}, OrderListResponseSchema);
 }
 
 export function fetchSellerOrder(id: number) {

@@ -1,0 +1,19 @@
+SPLIT WEB PR (PR 2/2, stacked on task/S5-2-pagination-api)
+Base for review: task/S5-2-pagination-api @ 9cb1ab791363f81a1ac0e2db66a9bcac15962ee8
+Code SHA: 9af23a18b552a3c7b3b62091b334722b81ed5c91
+Branch: task/S5-2-pagination-web
+
+Size vs API branch: 725 additions / 39 deletions (limit 1200)
+Size vs main eb2c36f (stacked total): 1387 additions / 135 deletions
+
+Verify exit: 0 on branch HEAD after main #139 sync (shared 185, i18n 4, web 387, api 485, openspec 12/12)
+Strict 09: exit 0; strict all: 12/12 exit 0
+Diff-check: exit 0
+Axe ad-hoc: 8/8 scans, 0 violations, no overflow at 320/1440 light/dark
+
+Merged C2b (#138) web changes without reverting: manual evidence upload in api.ts,
+AdminDeliveryCard, features, i18n keys remain.
+Synced main #139 (lifecycle e2e) into the web branch after origin/main advanced
+from fb0af19 to eb2c36f; feature size is unchanged.
+The API branch's test-only fixtures were replaced by the final orderList fixtures
+and navigation tests.

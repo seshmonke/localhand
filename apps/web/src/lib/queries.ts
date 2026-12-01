@@ -1,5 +1,9 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
-import type { CatalogQuery, DeliveryStatus } from "@localhand/shared";
+import {
+  ORDER_LIST_LIMIT_DEFAULT,
+  type CatalogQuery,
+  type DeliveryStatus,
+} from "@localhand/shared";
 import {
   ApiError,
   fetchCatalog,
@@ -31,6 +35,8 @@ export const sellerKeys = {
   shop: ["seller", "shop"] as const,
   products: ["seller", "products"] as const,
   orders: ["seller", "orders"] as const,
+  ordersList: (cursor: string | null, limit: number) =>
+    ["seller", "orders", { cursor, limit }] as const,
   order: (id: number) => ["seller", "orders", id] as const,
   orderPayment: (id: number) => ["seller", "orders", id, "payment"] as const,
   events: (id: number) => ["seller", "orders", id, "events"] as const,
@@ -42,11 +48,15 @@ export const sellerKeys = {
 export const orderKeys = {
   all: ["orders"] as const,
   mine: ["orders", "mine"] as const,
+  mineList: (cursor: string | null, limit: number) =>
+    ["orders", "mine", { cursor, limit }] as const,
   detail: (id: number) => ["orders", "detail", id] as const,
   payment: (id: number) => ["orders", "detail", id, "payment"] as const,
   events: (id: number) => ["orders", "detail", id, "events"] as const,
   evidence: (id: number) => ["orders", "detail", id, "evidence"] as const,
 };
+
+export type OrderListScope = "buyer" | "seller";
 
 export async function clearSellerQueries(queryClient: QueryClient): Promise<void> {
   await queryClient.cancelQueries({ queryKey: sellerKeys.all });
@@ -81,10 +91,11 @@ export function useSellerProductsQuery(enabled = true) {
   });
 }
 
-export function useMyOrdersQuery() {
+export function useMyOrdersQuery(cursor: string | null = null) {
+  const limit = ORDER_LIST_LIMIT_DEFAULT;
   return useQuery({
-    queryKey: orderKeys.mine,
-    queryFn: fetchMyOrders,
+    queryKey: orderKeys.mineList(cursor, limit),
+    queryFn: () => fetchMyOrders(cursor, limit),
     retry: false,
   });
 }
@@ -116,10 +127,11 @@ export function useOrderEvidenceQuery(id: number, enabled = true) {
   });
 }
 
-export function useSellerOrdersQuery(enabled = true) {
+export function useSellerOrdersQuery(enabled = true, cursor: string | null = null) {
+  const limit = ORDER_LIST_LIMIT_DEFAULT;
   return useQuery({
-    queryKey: sellerKeys.orders,
-    queryFn: fetchSellerOrders,
+    queryKey: sellerKeys.ordersList(cursor, limit),
+    queryFn: () => fetchSellerOrders(cursor, limit),
     enabled,
     retry: false,
   });

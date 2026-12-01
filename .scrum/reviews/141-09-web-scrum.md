@@ -1,0 +1,4 @@
+# Review 141 — APPROVE: S5-2 web, change 09, head 9acccc3 (code 594f410), base main b8cbf2d, PR нет
+P0/P1/P2 нет. Проверено: flake 10/10 независимо + 20/20 evidence; RED 18debca→GREEN 158c0e5; typography 40/40 + 40 screenshots; axe reset 4/4; copy/security APPROVE; size 997/43; apps/api+packages/shared без diff; targeted vitest, i18n, typecheck, openspec 09 strict — exit 0; [report](.scrum/sprints/5/tasks/S5-2/report.md).
+P3 debt: reset invalid/out-of-range сбрасывает фокус в body и не объявляет загрузку; out-of-range объявляет «Загружено 0 заказов» при «Страница не существует» — debtor Frontend, owner SM.
+P3 typography exceptions: short-heading «повреждена» (320 base/zoom, 768–1440 text zoom, 640 page zoom) + PBI-10 320@200% reflow — debtor Designer/Copywriter, owner SM; merge на API-ветке, archive 09 после обоих merge; drift proposal Status: plan/tasks unchecked и stale split-web 725/387 — SM at merge.

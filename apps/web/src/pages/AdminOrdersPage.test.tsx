@@ -356,7 +356,7 @@ describe("AdminOrdersPage", () => {
     });
 
     const browser = userEvent.setup();
-    renderApp(["/admin/orders"]);
+    renderApp(["/admin/orders?cursor=seller-deep"]);
 
     expect(
       await screen.findByRole("heading", { level: 2, name: "Сессия истекла" }),
@@ -367,7 +367,55 @@ describe("AdminOrdersPage", () => {
     await browser.click(screen.getByRole("button", { name: "Войти" }));
 
     expect(await screen.findByRole("heading", { level: 1, name: "Вход" })).toBeInTheDocument();
-    expect(screen.getByTestId("location")).toHaveTextContent("/login?next=%2Fadmin%2Forders");
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/login?next=%2Fadmin%2Forders%3Fcursor%3Dseller-deep",
+    );
+  });
+
+  it("walks seller cursor pages, resets out-of-range and returns from the card", async () => {
+    const calls: Array<Record<string, string>> = [];
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/shop": { body: { shop: publishedShop } },
+      "GET /seller/orders": ({ query }) => {
+        calls.push(query);
+        if (query.cursor === "gone") return { body: orderList([], { total: 2 }) };
+        if (query.cursor === "seller-next") return { body: orderList([secondOrder], { total: 2 }) };
+        if (query.cursor === "seller-deep") {
+          return { body: orderList([firstOrder], { total: 2, nextCursor: "seller-next" }) };
+        }
+        return { body: orderList([firstOrder], { total: 2, nextCursor: "seller-next" }) };
+      },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+      "GET /seller/orders/43/payment": { body: { payment: null } },
+      "GET /seller/orders/43": { body: { order: secondOrder } },
+    });
+
+    const browser = userEvent.setup();
+    renderApp(["/admin/orders?tab=all&cursor=gone"]);
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Страница не\u00A0существует" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("В ваших заказах такой страницы нет.")).toBeInTheDocument();
+    await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
+
+    expect(await screen.findByRole("rowheader", { name: "42" })).toBeInTheDocument();
+    expect(
+      new URLSearchParams(screen.getByTestId("location").textContent?.split("?")[1]).get("tab"),
+    ).toBe("all");
+    await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
+    expect(await screen.findByRole("rowheader", { name: "43" })).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/admin/orders?tab=all&cursor=seller-next",
+    );
+
+    const table = screen.getByRole("table", { name: "Заказы вашего магазина" });
+    await browser.click(within(table).getByRole("link", { name: "Открыть" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Заказ №43" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "К заказам" })).toHaveAttribute(
+      "href",
+      "/admin/orders?cursor=seller-next",
+    );
   });
 });
 
