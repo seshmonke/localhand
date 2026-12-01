@@ -27,6 +27,7 @@ import {
   ProductDetailSchema,
   type RequestCodeRequest,
   RequestCodeResponseSchema,
+  type SellerDeliverBody,
   SellerPaymentAccountResponseSchema,
   SellerProductListResponseSchema,
   SellerProductResponseSchema,
@@ -332,10 +333,10 @@ export function shipSellerOrder(orderId: number, trackNumber?: string) {
   );
 }
 
-export function deliverSellerOrder(orderId: number) {
+export function deliverSellerOrder(orderId: number, body?: SellerDeliverBody) {
   return requestJson(
     `/seller/orders/${encodeURIComponent(String(orderId))}/deliver`,
-    { method: "POST" },
+    { method: "POST", body },
     OrderResponseSchema,
   );
 }

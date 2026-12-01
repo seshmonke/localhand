@@ -27,6 +27,7 @@ import {
   useSellerOrderDeliveryQuery,
   useSellerOrderEventsQuery,
 } from "../../lib/queries.js";
+import { SELLER_ACK_POLICY } from "../../lib/terms.js";
 import { fieldControlClass, fieldDescribedBy, FormError, FormField } from "../FormField.js";
 import { Card } from "../layout/index.js";
 import { deliveryStatusLabel } from "../orders/DeliverySummaryCard.js";
@@ -58,6 +59,10 @@ const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeStyle: "short",
 });
 const formatDate = (value: string) => dateFormatter.format(new Date(value));
+const sha256Hex = async (value: string): Promise<string> => {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+};
 const periodLabel = (min: number | null, max: number | null, t: Translate) => {
   const single = max ?? min;
   if (single === null) return null;
@@ -110,6 +115,14 @@ function deliverErrorMessage(error: unknown, t: Translate): string {
       return t("admin.deliver.error.orderNotShipped");
     case "shipment_required":
       return t("admin.deliver.error.shipmentRequired");
+    case "acknowledgment_required":
+      return t("admin.deliver.error.acknowledgmentRequired");
+    case "manual_evidence_required":
+      return t("admin.deliver.error.manualEvidenceRequired");
+    case "manual_evidence_invalid":
+      return t("admin.deliver.error.manualEvidenceInvalid");
+    case "manual_delivery_disabled":
+      return t("admin.deliver.error.manualDisabled");
     case "invalid_order_transition":
       return t("order.lifecycle.conflict");
     default:
@@ -248,6 +261,8 @@ export function AdminDeliveryCard({
   const shipHintId = useId();
   const deliverHeadingId = useId();
   const deliverHintId = useId();
+  const deliverEvidenceFieldId = useId();
+  const deliverAckHintId = useId();
   const carrierInputRef = useRef<HTMLInputElement>(null);
   const trackInputRef = useRef<HTMLInputElement>(null);
   const deliverNoticeRef = useRef<HTMLOutputElement>(null);
@@ -271,6 +286,7 @@ export function AdminDeliveryCard({
   const [deliverError, setDeliverError] = useState<string | null>(null);
   const [deliverNotice, setDeliverNotice] = useState<string | null>(null);
   const [deliverSucceeded, setDeliverSucceeded] = useState(false);
+  const [deliverAcknowledged, setDeliverAcknowledged] = useState(false);
 
   useEffect(() => {
     if (deliverNotice !== null) {
@@ -288,6 +304,7 @@ export function AdminDeliveryCard({
     (queryError instanceof ApiError && queryError.status === 401) ||
     actionError === t("common.sessionExpired.inline") ||
     shipError === t("common.sessionExpired.inline") ||
+    deliverError === t("common.sessionExpired.inline") ||
     (tariffsQuery.error instanceof ApiError && tariffsQuery.error.status === 401);
   const notFound = queryError instanceof ApiError && queryError.status === 404;
   const quota = tariffsQuery.data;
@@ -415,7 +432,19 @@ export function AdminDeliveryCard({
   });
 
   const deliverMutation = useMutation({
-    mutationFn: () => deliverSellerOrder(orderId),
+    mutationFn: async (input: { evidenceRef: string } | null) => {
+      if (input === null) {
+        return deliverSellerOrder(orderId);
+      }
+      return deliverSellerOrder(orderId, {
+        evidenceType: "track",
+        evidenceRef: input.evidenceRef,
+        evidenceSha256: await sha256Hex(input.evidenceRef),
+        sellerAcknowledged: true,
+        termsVersion: SELLER_ACK_POLICY.version,
+        termsHash: SELLER_ACK_POLICY.hash,
+      });
+    },
     onSuccess: async (data) => {
       setDeliverError(null);
       setDeliverSucceeded(true);
@@ -440,7 +469,7 @@ export function AdminDeliveryCard({
     },
   });
 
-  const deliverVisible =
+  const deliverCdek =
     sellerDeliverEnabled &&
     orderStatus === "shipped" &&
     !sessionExpired &&
@@ -450,7 +479,18 @@ export function AdminDeliveryCard({
     (current.status === "created" ||
       current.status === "in_transit" ||
       current.status === "delivered");
-  const deliverReady = deliverVisible && current?.status === "delivered";
+  const deliverManual =
+    sellerDeliverEnabled &&
+    orderStatus === "shipped" &&
+    !sessionExpired &&
+    !notFound &&
+    !deliverSucceeded &&
+    current?.provider === "manual" &&
+    current.status === "seller_reported" &&
+    current.trackNumber !== null;
+  const deliverVisible = deliverCdek || deliverManual;
+  const deliverReady = deliverCdek && current?.status === "delivered";
+  const deliverManualReady = deliverManual && deliverAcknowledged;
 
   const track =
     current !== null && current.trackNumber !== null
@@ -579,7 +619,60 @@ export function AdminDeliveryCard({
           <h3 id={deliverHeadingId} className="font-mono text-[10px] uppercase tracking-[0.18em]">
             {t("admin.deliver.title")}
           </h3>
-          {deliverReady ? null : (
+          {deliverManual ? (
+            <>
+              <fieldset className="mt-3">
+                <legend className="font-mono text-[11px] uppercase tracking-[0.18em]">
+                  {t("admin.deliver.manual.evidenceTitle")}
+                </legend>
+                <div className="mt-3">
+                  <FormField
+                    id={deliverEvidenceFieldId}
+                    label={t("admin.delivery.manual.track")}
+                    hint={t("admin.deliver.manual.evidenceHint")}
+                  >
+                    <input
+                      id={deliverEvidenceFieldId}
+                      name="deliverTrackNumber"
+                      type="text"
+                      readOnly
+                      value={current?.trackNumber ?? ""}
+                      aria-describedby={fieldDescribedBy(
+                        deliverEvidenceFieldId,
+                        t("admin.deliver.manual.evidenceHint"),
+                      )}
+                      className={fieldControlClass}
+                    />
+                  </FormField>
+                </div>
+              </fieldset>
+              <fieldset className="mt-4">
+                <legend className="font-mono text-[11px] uppercase tracking-[0.18em]">
+                  {t("admin.deliver.manual.ackTitle")}
+                </legend>
+                <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed">
+                  <input
+                    type="checkbox"
+                    checked={deliverAcknowledged}
+                    onChange={(event) => setDeliverAcknowledged(event.target.checked)}
+                    aria-required="true"
+                    aria-describedby={deliverAckHintId}
+                    className="mt-1 size-5 shrink-0 accent-accent-red"
+                  />
+                  <span>{t("admin.deliver.manual.ackLabel")}</span>
+                </label>
+                <p
+                  id={deliverAckHintId}
+                  aria-live="polite"
+                  className="mt-3 text-sm leading-relaxed text-ink/70"
+                >
+                  {deliverAcknowledged
+                    ? t("admin.deliver.manual.ready")
+                    : t("admin.deliver.manual.ackHint")}
+                </p>
+              </fieldset>
+            </>
+          ) : deliverReady ? null : (
             <p id={deliverHintId} className="mt-3 text-sm leading-relaxed text-ink/70">
               {t("admin.deliver.waiting")}
             </p>
@@ -588,14 +681,27 @@ export function AdminDeliveryCard({
             type="button"
             className="mt-3 w-full"
             onClick={() => {
-              if (!deliverReady || deliverMutation.isPending) return;
+              if (deliverMutation.isPending) return;
+              if (deliverManual) {
+                const evidenceRef = current?.trackNumber;
+                if (!deliverManualReady || !evidenceRef) return;
+                setDeliverError(null);
+                setDeliverNotice(null);
+                deliverMutation.mutate({ evidenceRef });
+                return;
+              }
+              if (!deliverReady) return;
               setDeliverError(null);
               setDeliverNotice(null);
-              deliverMutation.mutate();
+              deliverMutation.mutate(null);
             }}
-            disabled={deliverMutation.isPending}
-            aria-disabled={!deliverReady || deliverMutation.isPending}
-            aria-describedby={!deliverReady ? deliverHintId : undefined}
+            disabled={deliverMutation.isPending || (deliverManual && !deliverManualReady)}
+            aria-disabled={
+              deliverMutation.isPending || (deliverManual ? !deliverManualReady : !deliverReady)
+            }
+            aria-describedby={
+              deliverManual ? deliverAckHintId : deliverReady ? undefined : deliverHintId
+            }
           >
             {deliverMutation.isPending ? t("admin.deliver.pending") : t("admin.deliver.action")}
           </Button>
