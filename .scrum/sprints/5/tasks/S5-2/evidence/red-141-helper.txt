@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 <worktree>/apps/web
+
+ ❯ src/lib/order-list-navigation.test.ts (1 test | 1 failed) 8ms
+   ❯ order cursor trail without storage (1)
+     × keeps the in-tab history when sessionStorage is unavailable 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/order-list-navigation.test.ts > order cursor trail without storage > keeps the in-tab history when sessionStorage is unavailable
+AssertionError: expected null to deeply equal { cursor: 'a', trail: { …(2) } }
+
+- Expected:
+{
+  "cursor": "a",
+  "trail": {
+    "current": "a",
+    "previous": [],
+  },
+}
+
++ Received:
+null
+
+ ❯ src/lib/order-list-navigation.test.ts:24:47
+     22|         previous: ["a"],
+     23|       });
+     24|       expect(previousOrderListTrail("buyer")).toEqual({
+       |                                               ^
+     25|         cursor: "a",
+     26|         trail: { current: "a", previous: [] },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  01:29:05
+   Duration  658ms (environment 74%, setup 17%, transform 6%, tests 2%, import 1%, worker 1%)

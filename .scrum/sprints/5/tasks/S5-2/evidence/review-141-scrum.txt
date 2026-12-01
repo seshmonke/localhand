@@ -1,0 +1,32 @@
+Scrum review #141 — fixes (web)
+Review head: 1205dca235136d0c1ed901f42e3133a22b1c0ad8
+Branch: task/S5-2-pagination-web
+
+P2 flake OrdersPage.test.tsx: after login the auth/me mock returned a user,
+so LoginPage redirected back and the H1 'Вход' was unmounted (found then gone).
+Fix: mark the session expired (auth/me 401) before clicking 'Войти', matching
+the expired-session scenario. 20/20 targeted runs pass.
+  flake fix SHA 857e720bd5519b5345e55d1a165ac650b0541ba1
+
+P2 typography: 40 ad-hoc Playwright line-box/200% scans (invalid + outOfRange,
+320/768/1024/1440, light/dark, text zoom 200%, page zoom 720/640), 40/40.
+Fixes: NBSP in H2 titles ('на\u00A0страницу', 'не\u00A0существует') and
+break-words on ScreenState H2; no heading overflow.
+Explicit exceptions recorded by the spec:
+  - short-heading single long final word ('повреждена') at 320 base and
+    200% text/page zoom; last line is 42-81% of measure, not a short tail;
+  - PBI-10 page reflow exception at 320@200% (documented in typography.md).
+Screenshots: evidence/typography-141/ (40 files); log: typography-141-run.txt.
+
+P2 TDD: genuine RED on parent 18debca — previousOrderListTrail returned null
+when sessionStorage throws; GREEN 158c0e5 adds in-tab memory fallback.
+RED log: red-141-helper.txt; GREEN log: green-141-helper.txt.
+
+P3: OrdersPage.tsx comment updated (payment reads bounded by current page).
+axe reset states invalid/outOfRange 320/1440: 4/4, 0 violations
+(axe-reset-141-run.txt). proposal Status/board/tasks — SM at merge.
+
+Checks: targeted 20x 17/17 each; full web 388/388; typecheck 0;
+check:i18n 0; pnpm verify 0 (shared 185, web 388, api 485, openspec 12/12);
+diff-check 0; size vs API branch 997/43 (limit 1200).
+SHAs: flake 857e720, RED 18debca, GREEN 158c0e5, typography 594f410.

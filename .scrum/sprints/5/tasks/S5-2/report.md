@@ -54,3 +54,19 @@
 - Assertions updated in OrdersPage/AdminOrdersPage tests.
 - `pnpm check:i18n` exit 0; targeted web 40/40; full web 387/387.
 - Evidence: `evidence/review-141-copy.txt`. No API/server/spec/board changes.
+
+## Scrum review #141
+
+- Flake fixed in `857e720`: expired 401 mock before login; 20/20 targeted
+  runs pass (17/17 each). Evidence `evidence/flake-141-20x.txt`.
+- Genuine TDD: RED `18debca` (`previousOrderListTrail` null without
+  sessionStorage) → GREEN `158c0e5` (in-tab memory fallback); logs in
+  `evidence/red-141-helper.txt` / `green-141-helper.txt`.
+- Typography `594f410`: 40 line-box/200% scans, 40/40, screenshots in
+  `evidence/typography-141/`; NBSP titles + `break-words`; explicit
+  short-heading and PBI-10 320@200% exceptions recorded.
+- P3: stale OrdersPage comment updated; axe reset states 4/4, 0 violations
+  (`evidence/axe-reset-141-run.txt`); proposal Status/board/tasks — SM at
+  merge.
+- Checks: full web 388/388, typecheck 0, check:i18n 0, `pnpm verify` 0,
+  diff-check 0; size vs API branch 997/43 (limit 1200).

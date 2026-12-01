@@ -1,0 +1,13 @@
+
+Running 4 tests using 1 worker
+
+AXE_RESET {"kind":"invalid","width":320,"violations":[]}
+  ✓  1 [chromium] › e2e/axe-reset-141.spec.ts:17:5 › invalid axe 320 (1.5s)
+AXE_RESET {"kind":"invalid","width":1440,"violations":[]}
+  ✓  2 [chromium] › e2e/axe-reset-141.spec.ts:17:5 › invalid axe 1440 (1.3s)
+AXE_RESET {"kind":"outOfRange","width":320,"violations":[]}
+  ✓  3 [chromium] › e2e/axe-reset-141.spec.ts:17:5 › outOfRange axe 320 (1.3s)
+AXE_RESET {"kind":"outOfRange","width":1440,"violations":[]}
+  ✓  4 [chromium] › e2e/axe-reset-141.spec.ts:17:5 › outOfRange axe 1440 (1.4s)
+
+  4 passed (6.1s)
