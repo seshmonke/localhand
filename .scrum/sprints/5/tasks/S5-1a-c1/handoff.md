@@ -2,7 +2,7 @@
 
 > **Context:** `status: review-approved` · `updated: 2026-12-01` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
-> `branch: task/S5-1a-c1-cdek-ui` · `base: 91a8424` · `head: fb25b75` ·
+> `branch: task/S5-1a-c1-cdek-ui` · `base: 91a8424` · `head: 0f777dc` ·
 > links: [brief](brief.md) · [report](report.md) · [evidence](evidence/)
 
 ## Сделано
@@ -12,26 +12,20 @@
   `apps/web/src/pages/AdminOrderPage.tsx`,
   `packages/i18n/src/resources/ru.ts`, `apps/web/.env.example`,
   `AdminDeliveryCard.test.tsx`, `AdminOrdersPage.test.tsx`.
-- Коммиты: `ee7ca6a` (test-only RED), `8c968f1` (GREEN),
-  `fb25b75` (`key={order.id}`).
-- PR: не создавался; push/merge не выполнялись.
+- Коммиты: `ee7ca6a` RED, `8c968f1` GREEN, `fb25b75` key, docs `8106fd3`/`0f777dc`.
+- PR: [#133](https://github.com/seshmonke/localhand/pull/133), merge после CI.
 - Evidence: [evidence/](evidence/) — RED/GREEN, web 346/346, axe on/off,
-  size 399, slop/motif, verify.
+  size 399, slop/motif, verify. Ревью: copy/scrum/security APPROVE.
 
 ## Осталось
 
-- Следующий шаг: **non-author Copywriter review** по
-  [request](evidence/copy-review-request.md); строки `admin.deliver.*` —
-  draft, legal OPEN. При changes — применить в `ru.ts` + тестах 1:1,
-  перезапустить targeted/web tests.
-- Затем review не-автора кода и merge train.
-- Browser e2e реального seller deliver-перехода — QA/D4; в срезе только
-  ad-hoc axe (on 8 / off 4 scans, 0 violations), постоянный e2e не
-  добавлен из-за бюджета 399/400.
+- Copy review: [APPROVE](.scrum/reviews/133-c1-copy.md), P1/P2 нет; P3-формулировки — C2.
+  Строки `admin.deliver.*` — draft, legal OPEN.
+- C2: 401 `deliverError`/sessionExpired, keyboard-тесты, copy P3.
+- Browser e2e/постоянный axe — QA/D4; в срезе ad-hoc axe (on 8 / off 4, 0 violations).
 - Что не делать: не добавлять manual evidence/ack/buyer UI, не менять
   server/shared/OpenSpec behavior, не включать флаг по умолчанию.
-- Зависимости/блокеры: Copywriter non-author review (platform
-  `Subagent depth limit reached (1)`); legal OPEN.
+- Блокеры: legal OPEN; включение флага только после legal + D4 e2e.
 
 ## Грабли
 
@@ -59,14 +53,14 @@
 
 ## Открытые треды
 
-- `#task-S5-1a-c1`: Copywriter review не-автора (request готов).
+- `#task-S5-1a-c1`: PR #133; C2/D4 debts.
 - `#spec`: не требуется — поведение в 08 уже описано, server не менялся.
-- Review: не запускался; PR нет.
+- Review: copy/scrum/security APPROVE; PR #133.
 
 ## Doc change
 
 - `No doc change: host docs unchanged; task artifacts in .scrum.`
-- `ru.ts` — draft-строки с `copy_pending`; legal OPEN.
+- `ru.ts` — draft-строки, copy APPROVE; legal OPEN.
 
 ## Read-back получателя
 

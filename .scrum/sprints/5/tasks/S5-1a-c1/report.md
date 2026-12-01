@@ -28,7 +28,7 @@
 | AC | Проверка | Результат | Ссылка |
 |---|---|---|---|
 | Флаг default `false`; действие/запросы отсутствуют; ship C-B2a не менялся | component test flag off; full web tests | pass | `evidence/green-targeted.txt`, `evidence/green-web.txt` |
-| CDEK `created`/`in_transit`: disabled + hint, без запроса | jsdom: `aria-disabled`, `aria-describedby`, click/Enter не шлёт POST | pass | `evidence/green-targeted.txt` |
+| CDEK `created`/`in_transit`: disabled + hint, без запроса | jsdom: `aria-disabled`, `aria-describedby`, click не шлёт POST; `created`/Enter/Space — C2 gap | partial | `evidence/green-targeted.txt` |
 | CDEK `delivered` + `shipped`: кнопка, POST без тела, success → refetch order/events/delivery, read-only | component + page: `postBody === undefined`, GET order/events/delivery > 1, badge «Доставлен» | pass | `evidence/green-targeted.txt` |
 | 409/429: сообщение по коду, refetch, состояние не теряется, повтор по правилам сервера | `delivery_not_delivered` и `rate_limited`: error text, GET refetch, snapshot, button state | pass | `evidence/green-targeted.txt` |
 | a11y: labels/hint `aria-describedby`, focus после успеха, pending/disabled; axe 320/1440 light/dark off/on | jsdom focus/aria + ad-hoc axe: on 8 scans / off 4 scans, 0 violations | pass | `evidence/green-targeted.txt`, `evidence/axe-summary.txt` |
