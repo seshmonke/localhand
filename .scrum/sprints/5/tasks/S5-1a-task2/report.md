@@ -14,7 +14,8 @@
   seller-политику и buyer ack по серверной паре; уже `delivered` — no-op.
 - Commits: `3cd5d8c` RED shared/DTO, `c09929e` RED buyer ack, `a96a268`
   RED seller, `1a34b3c` shared GREEN, `35a2b2b` API GREEN, `4affe84`
-  threat model/runbook.
+  threat model/runbook; review fix `4c44d65` RED seller stored-ack/NUL,
+  `5ce130f` GREEN P2/NUL.
 - Evidence: [evidence/00-summary.md](evidence/00-summary.md).
 - Проверки: `pnpm verify` exit 0; `openspec validate` 08/all strict 0;
   `git diff --check` 0; code+tests `680` additions (≤ 1200).
@@ -34,6 +35,8 @@
 | Shared policy + strict seller DTO | exact pairs, property, `buyerTerms*`/`status` → отказ | pass | [05](evidence/05-shared-green.txt), [02](evidence/02-seller-dto-contract-red.txt) |
 | Buyer ack | policy mismatch no-write; exact replay original time; legacy hash/returnPolicy/actor conflict; rotation; concurrency | pass | [03](evidence/03-buyer-ack-red.txt), [07](evidence/07-route-db-green.txt) |
 | Seller deliver | seller policy after state/track/evidence; buyer lookup by server policy; missing/stale 409; delivered no-op; no `buyerTerms*` | pass | [04](evidence/04-seller-policy-red.txt), [07](evidence/07-route-db-green.txt) |
+| P2 seller stored-ack conflict | legacy seller row same version/different hash/actor/returnPolicy → 409 before order update; full lifecycle snapshot unchanged; storage untouched | pass | [16-seller-p2-red](evidence/16-seller-p2-red.txt), [16-seller-p2-green](evidence/16-seller-p2-green.txt) |
+| P3 seller NUL wire | NUL in `termsVersion`/`returnPolicyVersion` → 400 `invalid_request`, not 500 | pass | [16-seller-dto-nul-red](evidence/16-seller-dto-nul-red.txt), [16-seller-dto-nul-green](evidence/16-seller-dto-nul-green.txt) |
 | Concurrency | two exact replays → one row/time; conflict → one winner, no overwrite | pass | [03](evidence/03-buyer-ack-red.txt), [07](evidence/07-route-db-green.txt) |
 | T2 artifacts | property/DB/contract; threat model L4/L4c/L8; runbook; safe SLO signal | pass | [05](evidence/05-shared-green.txt), [07](evidence/07-route-db-green.txt), [threat model](../../../../../docs/quality/threat-model.md), [runbook](../../../../../docs/stack/runbooks/delivery-manual-confirm.md) |
 | `pnpm verify` / strict / size | verify 0; 08/all strict 0; 680 additions | pass | [11](evidence/11-verify.txt), [14](evidence/14-verify-final.txt), [13](evidence/13-openspec-strict.txt), [12](evidence/12-diff-check.txt) |
@@ -45,6 +48,10 @@
   Commands, expected failures and exits — [evidence/00-summary.md](evidence/00-summary.md).
 - GREEN: `1a34b3c` shared 53/53; `35a2b2b` API route 39/39, full API
   473/473; `pnpm verify` 0.
+- Review fix RED: `4c44d65` — `SELLER-LEGACY-ACK-CONFLICT` 3 cases return
+  false 200; `SELLER-DTO-NUL` returns 500; contract NUL accepted.
+- Review fix GREEN: `5ce130f` — 4 targeted tests + route DB 43/43;
+  stored seller conflict fails before order update.
 - REFACTOR: formatting-only and type annotation changes; behavior tests
   stayed green.
 
@@ -54,10 +61,12 @@
   web draft values), `SELLER_ACK_POLICY` (explicit synthetic draft,
   legal OPEN), `matchesTermsPolicy`, `normalizeReturnPolicyVersion`.
 - `packages/shared/src/contracts/order.ts` — `SellerDeliverBodySchema`
-  strict, no `buyerTerms*`.
+  strict, no `buyerTerms*`; `BoundedText`/NUL guard for seller
+  `termsVersion`/`returnPolicyVersion`.
 - `apps/api/src/orders/order-lifecycle.service.ts` — buyer ack policy
   check/replay conflict comparison; seller policy + server buyer-policy
-  lookup.
+  lookup; stored seller-ack read/compare under `lockOrder` fails closed
+  before order mutation.
 - `apps/api/src/orders/order-lifecycle.route.ts` — uses shared seller DTO.
 - `apps/web/src/lib/terms.ts` — only re-export from shared.
 - Tests: shared policy/property/contract; route DB policy/replay/
@@ -77,12 +86,17 @@
 | `openspec validate --all --strict` | 0 | 11 passed |
 | `git diff --check 9f8b300..HEAD` | 0 | clean |
 | `pnpm --filter @localhand/api typecheck` | 0 | clean |
+| targeted P2/NUL RED (`4c44d65`) | 1 | seller conflict 200, NUL 500, contract NUL accepted |
+| targeted P2/NUL GREEN (`5ce130f`) | 0 | 4/4 targeted; route DB 43/43 |
+| `SELLER-LEGACY-ACK-CONFLICT` / `SELLER-DTO-NUL` | 0 | 409 with unchanged snapshot; 400 not 500 |
 
 ## Doc change и drift
 
 - Host-файлы: `docs/quality/threat-model.md` (L4/L4c/L8, проверки,
-  остаточные риски), `docs/stack/runbooks/delivery-manual-confirm.md`
-  (версии/re-ack, gate off, legal OPEN).
+  остаточные риски; full snapshot сузит до policy mismatch/legacy/actor/
+  rotation и no-op, concurrent conflict — ack-строки/время),
+  `docs/stack/runbooks/delivery-manual-confirm.md` (версии/re-ack,
+  gate off, legal OPEN).
 - Stale claims: none; `tasks.md` не редактировался намеренно.
 - Обещание теста: каждый AC ссылается на evidence.
 - Будущее как текущее: Web UI re-ack и Task 3 не заявлены сделанными;
@@ -96,6 +110,17 @@
   сравнивается с `null` при отсутствии; policy rotation не делает backfill.
 - Открытые треды: `#task-S5-1a-task2`, `#spec` (legal OPEN).
 - Следующий шаг: review → merge train → re-run `pnpm verify`.
+
+## Debt (P3, не исправлено сейчас)
+
+| Debt | Owner | Срок |
+|---|---|---|
+| a11y e2e fixture typechecks, но `test:e2e` не запускался | QA/Frontend | D4 / close 08 |
+| `SELLER-POLICY` happy fixture использует track-only; R2 §4 требует track + clean receipt до решения owner | QA/Architect | D3/D5 / close 08, после owner decision |
+| Property покрывает только `matchesTermsPolicy`; replay/rotation — фиксированные DB-кейсы | QA | D2/D5 |
+| Placeholder hash (seller all-zero) проходит schema/DB; нет стартового guard, запрещающего enable gate с placeholder-парой | DevSecOps/Legal | до включения gate |
+| Mutation/SAST — действующее owner-исключение, nightly ещё не активирован | DevSecOps | Q1.3/Q1.4 |
+| Если полный verify ловит migration `57P01` flake — targeted rerun; это не зелёный с первого раза | DevSecOps/SM | S5-8 P3 |
 
 ## Блокеры
 
