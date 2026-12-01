@@ -193,6 +193,7 @@ export function AdminOrderPage() {
 
               {isPaidOrderStatus(order.status) ? (
                 <AdminDeliveryCard
+                  key={order.id}
                   orderId={order.id}
                   orderStatus={order.status}
                   delivery={order.delivery}
