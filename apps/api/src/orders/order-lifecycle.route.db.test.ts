@@ -126,7 +126,7 @@ const sha = "a".repeat(64);
 async function buildWithEvidence(
   filesEnabled = true,
   storage: typeof fakeStorage | null = fakeStorage,
-  manualDeliveryApiEnabled?: boolean,
+  manualDeliveryApiEnabled = false,
 ) {
   const target = appModule.buildApp({
     evidenceStorage: storage ?? undefined,
@@ -284,6 +284,7 @@ describeWithDb("order lifecycle API core", () => {
     app = appModule.buildApp({
       evidenceStorage: fakeStorage,
       manualEvidenceFilesEnabled: false,
+      manualDeliveryApiEnabled: false,
       reconcile: false,
       deliveryReconcile: false,
     });
@@ -537,6 +538,36 @@ describeWithDb("order lifecycle API core", () => {
     const response = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({ error: "order_not_shipped" });
+  });
+  it("MG-SELLER-SHIPMENT keeps shipment_required ahead of the disabled gate", async ({
+    onTestFinished,
+  }) => {
+    const seller = await createSeller();
+    const buyer = await createUser();
+    const target = await buildWithEvidence(false, fakeStorage, false);
+    onTestFinished(() => target.close());
+    const warn = vi.spyOn(target.log, "warn");
+    onTestFinished(() => warn.mockRestore());
+    const cases: Array<[string, DeliveryFixture | undefined]> = [
+      ["missing delivery", undefined],
+      ["manual not seller_reported", manualDelivery("manual")],
+      ["manual without track", manualDelivery("seller_reported", null)],
+    ];
+    for (const [label, delivery] of cases) {
+      const orderId = await createOrder(buyer, seller.shopId, "shipped", delivery);
+      const before = await lifecycleSnapshot(orderId);
+      const response = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        undefined,
+        target,
+      );
+      expect(response.statusCode, label).toBe(409);
+      expect(response.json(), label).toEqual({ error: "shipment_required" });
+      expect(await lifecycleSnapshot(orderId), label).toStrictEqual(before);
+      expect(warn.mock.calls.at(-1)?.[0], label).toMatchObject({ code: "shipment_required" });
+    }
   });
   it.for([false, true])(
     "MG-BUYER-409 denies with existing ack=%s",
