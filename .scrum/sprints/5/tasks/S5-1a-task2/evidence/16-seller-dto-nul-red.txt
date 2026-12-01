@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 <worktree>/packages/shared
+
+ ❯ src/contracts/order.test.ts (47 tests | 1 failed | 46 skipped) 10ms
+   ❯ seller deliver wire contract (3)
+     × rejects a NUL byte in seller terms fields before the database 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/contracts/order.test.ts > seller deliver wire contract > rejects a NUL byte in seller terms fields before the database
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/contracts/order.test.ts:460:94
+    458|
+    459|   it("rejects a NUL byte in seller terms fields before the database", …
+    460|     expect(SellerDeliverBodySchema.safeParse({ ...body, termsVersion: …
+       |                                                                                              ^
+    461|       false,
+    462|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 46 skipped (47)
+   Start at  17:23:50
+   Duration  250ms (import 48%, transform 42%, tests 7%, worker 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/packages/shared
+
+EXIT:1

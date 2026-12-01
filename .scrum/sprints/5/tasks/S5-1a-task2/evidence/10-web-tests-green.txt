@@ -1,0 +1,15 @@
+$ vitest run
+
+ RUN  v5.1.2 <worktree>/apps/web
+
+
+ Test Files  38 passed (38)
+      Tests  339 passed (339)
+   Start at  17:08:17
+   Duration  14.06s (tests 37%, environment 32%, import 17%, setup 7%, transform 7%)
+
+Environment  jsdom was created 38 times · 28.42s total, 32% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+EXIT:0

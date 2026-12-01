@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 <worktree>/packages/shared
+
+ ❯ src/contracts/order.test.ts (46 tests | 2 failed) 29ms
+   ❯ seller deliver wire contract (2)
+     × accepts the strict manual body without buyer terms fields 3ms
+     × rejects client-supplied buyer terms and order status 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/contracts/order.test.ts > seller deliver wire contract > accepts the strict manual body without buyer terms fields
+TypeError: Cannot read properties of undefined (reading 'parse')
+ ❯ src/contracts/order.test.ts:444:36
+    442|
+    443|   it("accepts the strict manual body without buyer terms fields", () =…
+    444|     expect(SellerDeliverBodySchema.parse(body)).toEqual(body);
+       |                                    ^
+    445|   });
+    446|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/contracts/order.test.ts > seller deliver wire contract > rejects client-supplied buyer terms and order status
+TypeError: Cannot read properties of undefined (reading 'safeParse')
+ ❯ src/contracts/order.test.ts:455:38
+    453|       { status: "delivered" },
+    454|     ]) {
+    455|       expect(SellerDeliverBodySchema.safeParse({ ...body, ...extra }).…
+       |                                      ^
+    456|     }
+    457|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 44 passed (46)
+   Start at  17:04:10
+   Duration  287ms (transform 47%, import 36%, tests 16%, worker 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/packages/shared
+
+EXIT:1

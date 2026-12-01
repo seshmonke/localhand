@@ -24,6 +24,7 @@ import {
   OrderSummarySchema,
   PAID_ORDER_STATUSES,
   REQUIRED_MANUAL_DELIVERY_ACK_SCOPES,
+  SellerDeliverBodySchema,
   TermsAcknowledgmentSchema,
   createManualEvidenceReadSchema,
   createManualEvidenceUploadResponseSchema,
@@ -426,6 +427,42 @@ describe("terms acknowledgment contract", () => {
         acknowledged: true,
       }).acknowledged,
     ).toBe(true);
+  });
+});
+
+describe("seller deliver wire contract", () => {
+  const body = {
+    evidenceType: "track",
+    evidenceRef: "TRACK-1",
+    evidenceSha256: sha256,
+    sellerAcknowledged: true,
+    termsVersion: "2026-12-01-synthetic-seller-ack-draft",
+    termsHash: "0".repeat(64),
+  };
+
+  it("accepts the strict manual body without buyer terms fields", () => {
+    expect(SellerDeliverBodySchema.parse(body)).toEqual(body);
+  });
+
+  it("rejects client-supplied buyer terms and order status", () => {
+    for (const extra of [
+      { buyerTermsVersion: "2026-11-30-draft" },
+      { buyerTermsHash: sha256 },
+      { buyerTermsVersion: "2026-11-30-draft", buyerTermsHash: sha256 },
+      { buyerAcknowledged: true },
+      { status: "delivered" },
+    ]) {
+      expect(SellerDeliverBodySchema.safeParse({ ...body, ...extra }).success).toBe(false);
+    }
+  });
+
+  it("rejects a NUL byte in seller terms fields before the database", () => {
+    expect(SellerDeliverBodySchema.safeParse({ ...body, termsVersion: "v1\u0000" }).success).toBe(
+      false,
+    );
+    expect(
+      SellerDeliverBodySchema.safeParse({ ...body, returnPolicyVersion: "return\u0000v1" }).success,
+    ).toBe(false);
   });
 });
 

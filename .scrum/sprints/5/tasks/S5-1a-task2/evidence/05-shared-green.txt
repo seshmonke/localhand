@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 <worktree>/packages/shared
+
+
+ Test Files  2 passed (2)
+      Tests  53 passed (53)
+   Start at  17:07:07
+   Duration  259ms (import 45%, transform 28%, tests 23%, worker 3%)
+
+EXIT:0

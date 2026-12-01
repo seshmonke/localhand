@@ -1,4 +1,5 @@
 import {
+  BUYER_TERMS_POLICY,
   MANUAL_EVIDENCE_CONTENT_TYPES,
   MANUAL_EVIDENCE_FILE_MAX_BYTES,
   MANUAL_EVIDENCE_READ_MAX,
@@ -6,6 +7,9 @@ import {
   ManualEvidenceStorageKeySchema,
   ORDER_STATUS_EVENTS_MAX,
   REQUIRED_MANUAL_DELIVERY_ACK_SCOPES,
+  SELLER_ACK_POLICY,
+  matchesTermsPolicy,
+  normalizeReturnPolicyVersion,
   type AcknowledgeOrderBody,
   type DeliveryProvider,
   type DeliveryStatus,
@@ -128,12 +132,26 @@ function toLifecycleDelivery(
     trackNumber: delivery.trackNumber,
   };
 }
-async function hasBuyerAcknowledged(
-  tx: OrderDbTransaction,
-  orderId: number,
-  termsVersion: string,
-  termsHash: string,
-): Promise<boolean> {
+async function findSellerAcknowledgment(tx: OrderDbTransaction, orderId: number) {
+  const [row] = await tx
+    .select({
+      userId: orderTermsAcknowledgments.userId,
+      termsHash: orderTermsAcknowledgments.termsHash,
+      returnPolicyVersion: orderTermsAcknowledgments.returnPolicyVersion,
+    })
+    .from(orderTermsAcknowledgments)
+    .where(
+      and(
+        eq(orderTermsAcknowledgments.orderId, orderId),
+        eq(orderTermsAcknowledgments.party, "seller"),
+        eq(orderTermsAcknowledgments.scope, "manual_delivery"),
+        eq(orderTermsAcknowledgments.termsVersion, SELLER_ACK_POLICY.version),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+async function hasBuyerAcknowledged(tx: OrderDbTransaction, orderId: number): Promise<boolean> {
   const rows = await tx
     .select({ scope: orderTermsAcknowledgments.scope })
     .from(orderTermsAcknowledgments)
@@ -141,8 +159,8 @@ async function hasBuyerAcknowledged(
       and(
         eq(orderTermsAcknowledgments.orderId, orderId),
         eq(orderTermsAcknowledgments.party, "buyer"),
-        eq(orderTermsAcknowledgments.termsVersion, termsVersion),
-        eq(orderTermsAcknowledgments.termsHash, termsHash),
+        eq(orderTermsAcknowledgments.termsVersion, BUYER_TERMS_POLICY.version),
+        eq(orderTermsAcknowledgments.termsHash, BUYER_TERMS_POLICY.hash),
         inArray(orderTermsAcknowledgments.scope, [...REQUIRED_MANUAL_DELIVERY_ACK_SCOPES]),
       ),
     );
@@ -331,6 +349,7 @@ async function applyDeliver(
   };
   let plan: EvidencePlan | null = null;
   let buyerAcknowledged = false;
+  const returnPolicyVersion = normalizeReturnPolicyVersion(input?.returnPolicyVersion);
   if (actor === "buyer") {
     const decision = canTransition({
       action: "buyer_deliver",
@@ -367,13 +386,20 @@ async function applyDeliver(
       if (!input?.sellerAcknowledged || !input.termsVersion || !input.termsHash) {
         return fail("acknowledgment_required", context);
       }
-      buyerAcknowledged = await hasBuyerAcknowledged(
-        tx,
-        orderId,
-        input.termsVersion,
-        input.termsHash,
-      );
+      if (!matchesTermsPolicy(SELLER_ACK_POLICY, input.termsVersion, input.termsHash)) {
+        return fail("acknowledgment_required", context);
+      }
+      buyerAcknowledged = await hasBuyerAcknowledged(tx, orderId);
       if (!buyerAcknowledged) {
+        return fail("acknowledgment_required", context);
+      }
+      const storedSellerAck = await findSellerAcknowledgment(tx, orderId);
+      if (
+        storedSellerAck &&
+        (storedSellerAck.userId !== actorUserId ||
+          storedSellerAck.termsHash !== SELLER_ACK_POLICY.hash ||
+          storedSellerAck.returnPolicyVersion !== returnPolicyVersion)
+      ) {
         return fail("acknowledgment_required", context);
       }
     } else if (delivery.status !== "delivered") {
@@ -422,9 +448,9 @@ async function applyDeliver(
         party: "seller",
         userId: actorUserId,
         scope: "manual_delivery",
-        termsVersion: input?.termsVersion as string,
-        termsHash: input?.termsHash as string,
-        returnPolicyVersion: input?.returnPolicyVersion ?? null,
+        termsVersion: SELLER_ACK_POLICY.version,
+        termsHash: SELLER_ACK_POLICY.hash,
+        returnPolicyVersion,
       })
       .onConflictDoNothing();
   }
@@ -527,8 +553,12 @@ export async function acknowledge(
   if (!(await findScopedOrder(requireDb(), orderId, { buyerUserId: userId }))) {
     return fail("not_found", { orderId });
   }
-  const writeAcknowledgment = () =>
-    requireDb().transaction(async (tx) => {
+  const returnPolicyVersion = normalizeReturnPolicyVersion(input.returnPolicyVersion);
+  const writeAcknowledgment = () => {
+    if (!matchesTermsPolicy(BUYER_TERMS_POLICY, input.termsVersion, input.termsHash)) {
+      return fail("acknowledgment_required", { orderId, actorRole: "buyer" });
+    }
+    return requireDb().transaction(async (tx) => {
       await lockOrder(tx, orderId);
       await tx
         .insert(orderTermsAcknowledgments)
@@ -539,11 +569,12 @@ export async function acknowledge(
           scope: input.scope,
           termsVersion: input.termsVersion,
           termsHash: input.termsHash,
-          returnPolicyVersion: input.returnPolicyVersion ?? null,
+          returnPolicyVersion,
         })
         .onConflictDoNothing();
       const [acknowledgment] = await tx
         .select({
+          userId: orderTermsAcknowledgments.userId,
           party: orderTermsAcknowledgments.party,
           scope: orderTermsAcknowledgments.scope,
           termsVersion: orderTermsAcknowledgments.termsVersion,
@@ -561,8 +592,19 @@ export async function acknowledge(
           ),
         )
         .limit(1);
+      if (!acknowledgment) {
+        throw new Error("acknowledgment insert returned no row");
+      }
+      if (
+        acknowledgment.userId !== userId ||
+        acknowledgment.termsHash !== input.termsHash ||
+        acknowledgment.returnPolicyVersion !== returnPolicyVersion
+      ) {
+        return fail("acknowledgment_required", { orderId, actorRole: "buyer" });
+      }
       return acknowledgment;
     });
+  };
   const row = await guardManualDelivery(manualDeliveryApiEnabled, writeAcknowledgment);
   if (row && "ok" in row) {
     return { ...row, orderId, actorRole: "buyer" };

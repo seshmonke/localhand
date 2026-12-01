@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { BUYER_TERMS_POLICY, SELLER_ACK_POLICY } from "@localhand/shared";
 import {
   BASE_URL,
   cartStateFor,
@@ -308,7 +309,12 @@ test("axe has no serious or critical findings on the lifecycle order page", asyn
   for (const scope of ["platform_role", "seller_terms", "pii_transfer"] as const) {
     const ack = await request.post(`/api/orders/${orderId}/acknowledge`, {
       headers: { cookie: buyer.cookie },
-      data: { scope, termsVersion: "v1", termsHash: sha, acknowledged: true },
+      data: {
+        scope,
+        termsVersion: BUYER_TERMS_POLICY.version,
+        termsHash: BUYER_TERMS_POLICY.hash,
+        acknowledged: true,
+      },
     });
     expect(ack.status(), await ack.text()).toBe(200);
   }
@@ -319,8 +325,8 @@ test("axe has no serious or critical findings on the lifecycle order page", asyn
       evidenceRef: track,
       evidenceSha256: sha,
       sellerAcknowledged: true,
-      termsVersion: "v1",
-      termsHash: sha,
+      termsVersion: SELLER_ACK_POLICY.version,
+      termsHash: SELLER_ACK_POLICY.hash,
     },
   });
   expect(deliver.status(), await deliver.text()).toBe(200);

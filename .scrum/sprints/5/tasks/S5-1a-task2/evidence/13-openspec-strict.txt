@@ -1,0 +1,15 @@
+Change '08-order-lifecycle' is valid
+EXIT_08:0
+✓ change/08-order-lifecycle
+✓ change/10-ai-agent
+✓ spec/cart
+✓ spec/catalog-discovery
+✓ spec/checkout-orders
+✓ spec/delivery
+✓ spec/payments
+✓ spec/phone-auth
+✓ spec/product-management
+✓ spec/seller-shop
+✓ spec/storefront
+Totals: 11 passed, 0 failed (11 items)
+EXIT_ALL:0

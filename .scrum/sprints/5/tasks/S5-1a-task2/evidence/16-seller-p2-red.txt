@@ -1,0 +1,99 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (43 tests | 4 failed | 39 skipped) 1105ms
+   ❯ order lifecycle API core (43)
+     × SELLER-LEGACY-ACK-CONFLICT (different hash) rejects a conflicting stored seller ack without writes 143ms
+     × SELLER-LEGACY-ACK-CONFLICT (different actor) rejects a conflicting stored seller ack without writes 80ms
+     × SELLER-LEGACY-ACK-CONFLICT (different returnPolicyVersion) rejects a conflicting stored seller ack without writes 80ms
+     × SELLER-DTO-NUL rejects a NUL returnPolicyVersion with 400, not 500 85ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > SELLER-LEGACY-ACK-CONFLICT (different hash) rejects a conflicting stored seller ack without writes
+AssertionError: different hash: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1184:50
+    1182|         enabled,
+    1183|       );
+    1184|       expect(response.statusCode, fixture.label).toBe(409);
+       |                                                  ^
+    1185|       expect(response.json(), fixture.label).toEqual({ error: "acknowl…
+    1186|       expect(await lifecycleSnapshot(orderId), fixture.label).toStrict…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > SELLER-LEGACY-ACK-CONFLICT (different actor) rejects a conflicting stored seller ack without writes
+AssertionError: different actor: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1184:50
+    1182|         enabled,
+    1183|       );
+    1184|       expect(response.statusCode, fixture.label).toBe(409);
+       |                                                  ^
+    1185|       expect(response.json(), fixture.label).toEqual({ error: "acknowl…
+    1186|       expect(await lifecycleSnapshot(orderId), fixture.label).toStrict…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > SELLER-LEGACY-ACK-CONFLICT (different returnPolicyVersion) rejects a conflicting stored seller ack without writes
+AssertionError: different returnPolicyVersion: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1184:50
+    1182|         enabled,
+    1183|       );
+    1184|       expect(response.statusCode, fixture.label).toBe(409);
+       |                                                  ^
+    1185|       expect(response.json(), fixture.label).toEqual({ error: "acknowl…
+    1186|       expect(await lifecycleSnapshot(orderId), fixture.label).toStrict…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > SELLER-DTO-NUL rejects a NUL returnPolicyVersion with 400, not 500
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1302:33
+    1300|       enabled,
+    1301|     );
+    1302|     expect(response.statusCode).toBe(400);
+       |                                 ^
+    1303|     expect(response.json()).toEqual({ error: "invalid_request" });
+    1304|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 39 skipped (43)
+   Start at  17:23:53
+   Duration  1.39s (tests 86%, transform 7%, import 7%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+EXIT:1

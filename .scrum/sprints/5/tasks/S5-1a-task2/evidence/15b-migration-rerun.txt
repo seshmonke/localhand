@@ -1,0 +1,16 @@
+Targeted migration test rerun
+Head: 0a268845e5ebc1e45c74925bd4d9fb44d7cb9334
+Started UTC: 2026-12-01T14:15:40Z
+Command: pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.migration.db.test.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:15:40
+   Duration  666ms (import 63%, tests 34%, transform 2%, worker 1%)
+
+
+exit: 0
+Finished UTC: 2026-12-01T14:15:41Z

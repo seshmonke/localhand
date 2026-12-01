@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 <worktree>/packages/shared
+
+ ❯ src/terms-policy.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/terms-policy.test.ts [ src/terms-policy.test.ts ]
+Error: Cannot find module './terms-policy.js' imported from <worktree>/packages/shared/src/terms-policy.test.ts
+ ❯ src/terms-policy.test.ts:3:1
+      1| import fc from "fast-check";
+      2| import { describe, expect, it } from "vitest";
+      3| import {
+       | ^
+      4|   BUYER_TERMS_HASH,
+      5|   BUYER_TERMS_POLICY,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  17:04:07
+   Duration  172ms (worker 97%, environment 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/packages/shared
+
+EXIT:1

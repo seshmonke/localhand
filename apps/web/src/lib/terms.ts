@@ -1,7 +1,6 @@
 /**
- * DRAFT — legal OPEN. These are not a published offer or final consumer terms.
- * The hash is a placeholder for the draft text, not a hash of published terms.
- * Legal must replace both values before buyer ack is enabled in production.
+ * The buyer draft pair lives in @localhand/shared so the server policy and the
+ * web copy cannot drift. This module keeps the established import names only;
+ * it is not a second source of truth.
  */
-export const BUYER_TERMS_VERSION = "2026-11-30-draft";
-export const BUYER_TERMS_HASH = "020817b9e5c196fdcb36965af0577b9a5c8e9fb0d3e8e6182179240e485c7bd8";
+export { BUYER_TERMS_HASH, BUYER_TERMS_VERSION } from "@localhand/shared";

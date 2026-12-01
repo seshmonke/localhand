@@ -123,6 +123,23 @@ async function createOrder(
   return orderId;
 }
 const sha = "a".repeat(64);
+/** Independent literals: server behavior must match these exact draft pairs. */
+const BUYER_POLICY = {
+  version: "2026-11-30-draft",
+  hash: "020817b9e5c196fdcb36965af0577b9a5c8e9fb0d3e8e6182179240e485c7bd8",
+} as const;
+const SELLER_POLICY = {
+  version: "2026-12-01-synthetic-seller-ack-draft",
+  hash: "0".repeat(64),
+} as const;
+const LEGACY_BUYER_POLICY = {
+  version: "2025-01-01-draft",
+  hash: "b".repeat(64),
+} as const;
+const LEGACY_SELLER_POLICY = {
+  version: "2025-01-01-seller-draft",
+  hash: "c".repeat(64),
+} as const;
 async function buildWithEvidence(
   filesEnabled = true,
   storage: typeof fakeStorage | null = fakeStorage,
@@ -157,15 +174,47 @@ async function insertBuyerAcks(
   buyer: Session,
   orderId: number,
   scopes = ["platform_role", "seller_terms", "pii_transfer"],
-  version = "v1",
-  hash = sha,
+  version: string = BUYER_POLICY.version,
+  hash: string = BUYER_POLICY.hash,
+  returnPolicyVersion: string | null = null,
+  userId: number = buyer.id,
 ) {
   await pool().query(
     `INSERT INTO order_terms_acknowledgments
-       (order_id, party, user_id, scope, terms_version, terms_hash)
-     SELECT $1, 'buyer', $2, scope, $3, $4 FROM unnest($5::text[]) AS scope`,
-    [orderId, buyer.id, version, hash, scopes],
+       (order_id, party, user_id, scope, terms_version, terms_hash, return_policy_version)
+     SELECT $1, 'buyer', $2, scope, $3, $4, $5 FROM unnest($6::text[]) AS scope`,
+    [orderId, userId, version, hash, returnPolicyVersion, scopes],
   );
+}
+function buyerAckBody(scope: string, overrides: Record<string, unknown> = {}) {
+  return {
+    scope,
+    termsVersion: BUYER_POLICY.version,
+    termsHash: BUYER_POLICY.hash,
+    acknowledged: true,
+    ...overrides,
+  };
+}
+function sellerDeliverBody(overrides: Record<string, unknown> = {}) {
+  return {
+    evidenceType: "track",
+    evidenceRef: "TRACK-1",
+    evidenceSha256: sha,
+    sellerAcknowledged: true,
+    termsVersion: SELLER_POLICY.version,
+    termsHash: SELLER_POLICY.hash,
+    ...overrides,
+  };
+}
+async function acknowledgmentRows(orderId: number, version: string) {
+  const result = await pool().query<{ row: Record<string, unknown> }>(
+    `SELECT to_jsonb(a) AS row
+       FROM order_terms_acknowledgments a
+      WHERE a.order_id = $1 AND a.terms_version = $2
+      ORDER BY a.id`,
+    [orderId, version],
+  );
+  return result.rows.map((row) => row.row);
 }
 async function setup(status = "paid", delivery?: DeliveryFixture) {
   const seller = await createSeller();
@@ -676,7 +725,7 @@ describeWithDb("order lifecycle API core", () => {
       call(buyer, "POST", `/orders/${orderId}/acknowledge`, body, enabled);
     const scopes = ["platform_role", "seller_terms", "pii_transfer"] as const;
     for (const scope of scopes) {
-      const body = { scope, termsVersion: "v1", termsHash: sha, acknowledged: true };
+      const body = buyerAckBody(scope);
       const response = await ack(body);
       expect(response.statusCode).toBe(200);
       const replay = await ack(body);
@@ -691,6 +740,234 @@ describeWithDb("order lifecycle API core", () => {
     expect(sellerOnly.statusCode).toBe(400);
     expect(sellerOnly.json()).toEqual({ error: "invalid_request" });
   });
+  it("ACK-POLICY rejects a non-current version or hash before writing", async ({
+    onTestFinished,
+  }) => {
+    const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const cases = [
+      { termsVersion: LEGACY_BUYER_POLICY.version },
+      { termsVersion: LEGACY_BUYER_POLICY.version, termsHash: LEGACY_BUYER_POLICY.hash },
+      { termsHash: "1".repeat(64) },
+      { termsVersion: BUYER_POLICY.version, termsHash: LEGACY_BUYER_POLICY.hash },
+    ];
+    for (const overrides of cases) {
+      const response = await call(
+        buyer,
+        "POST",
+        `/orders/${orderId}/acknowledge`,
+        buyerAckBody("platform_role", overrides),
+        enabled,
+      );
+      expect(response.statusCode, JSON.stringify(overrides)).toBe(409);
+      expect(response.json(), JSON.stringify(overrides)).toEqual({
+        error: "acknowledgment_required",
+      });
+      expect(await lifecycleSnapshot(orderId), JSON.stringify(overrides)).toStrictEqual(before);
+    }
+    expect(await count("order_terms_acknowledgments", orderId)).toBe(0);
+  });
+  it("ACK-REPLAY returns the original acknowledgedAt for the exact same actor and payload", async ({
+    onTestFinished,
+  }) => {
+    const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const body = buyerAckBody("seller_terms", { returnPolicyVersion: "return-2026-11" });
+    const ack = (payload: unknown) =>
+      call(buyer, "POST", `/orders/${orderId}/acknowledge`, payload, enabled);
+    const first = await ack(body);
+    expect(first.statusCode).toBe(200);
+    const firstJson = first.json<{
+      acknowledgment: {
+        party: string;
+        scope: string;
+        termsVersion: string;
+        termsHash: string;
+        returnPolicyVersion: string;
+        acknowledgedAt: string;
+      };
+    }>();
+    expect(firstJson.acknowledgment).toMatchObject({
+      party: "buyer",
+      scope: "seller_terms",
+      termsVersion: BUYER_POLICY.version,
+      termsHash: BUYER_POLICY.hash,
+      returnPolicyVersion: "return-2026-11",
+      acknowledgedAt: expect.any(String),
+    });
+    const replay = await ack(body);
+    expect(replay.statusCode).toBe(200);
+    expect(replay.json()).toEqual(firstJson);
+    expect(await count("order_terms_acknowledgments", orderId)).toBe(1);
+  });
+  it("ACK-REPLAY-CONFLICT rejects a different returnPolicyVersion without mutating the row", async ({
+    onTestFinished,
+  }) => {
+    const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    await insertBuyerAcks(
+      buyer,
+      orderId,
+      ["platform_role"],
+      BUYER_POLICY.version,
+      BUYER_POLICY.hash,
+      "return-v1",
+    );
+    const before = await lifecycleSnapshot(orderId);
+    const response = await call(
+      buyer,
+      "POST",
+      `/orders/${orderId}/acknowledge`,
+      buyerAckBody("platform_role", { returnPolicyVersion: "return-v2" }),
+      enabled,
+    );
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: "acknowledgment_required" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+  });
+  it("ACK-LEGACY-CONFLICT keeps a same-version row with another hash and returns 409", async ({
+    onTestFinished,
+  }) => {
+    const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    await insertBuyerAcks(
+      buyer,
+      orderId,
+      ["platform_role"],
+      BUYER_POLICY.version,
+      LEGACY_BUYER_POLICY.hash,
+      null,
+    );
+    const before = await lifecycleSnapshot(orderId);
+    const response = await call(
+      buyer,
+      "POST",
+      `/orders/${orderId}/acknowledge`,
+      buyerAckBody("platform_role"),
+      enabled,
+    );
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: "acknowledgment_required" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+  });
+  it("ACK-ACTOR-CONFLICT keeps an exact pair from another actor and returns 409", async ({
+    onTestFinished,
+  }) => {
+    const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const otherBuyer = await createUser();
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    await insertBuyerAcks(
+      buyer,
+      orderId,
+      ["platform_role"],
+      BUYER_POLICY.version,
+      BUYER_POLICY.hash,
+      null,
+      otherBuyer.id,
+    );
+    const before = await lifecycleSnapshot(orderId);
+    const response = await call(
+      buyer,
+      "POST",
+      `/orders/${orderId}/acknowledge`,
+      buyerAckBody("platform_role"),
+      enabled,
+    );
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: "acknowledgment_required" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+  });
+  it("ACK-ROTATION writes the current version without rewriting an older row", async ({
+    onTestFinished,
+  }) => {
+    const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    await insertBuyerAcks(
+      buyer,
+      orderId,
+      ["platform_role"],
+      LEGACY_BUYER_POLICY.version,
+      LEGACY_BUYER_POLICY.hash,
+      "return-legacy",
+    );
+    const legacyBefore = await acknowledgmentRows(orderId, LEGACY_BUYER_POLICY.version);
+    const ack = (payload: unknown) =>
+      call(buyer, "POST", `/orders/${orderId}/acknowledge`, payload, enabled);
+    const current = await ack(buyerAckBody("platform_role"));
+    expect(current.statusCode).toBe(200);
+    expect(await count("order_terms_acknowledgments", orderId)).toBe(2);
+    expect(await acknowledgmentRows(orderId, LEGACY_BUYER_POLICY.version)).toStrictEqual(
+      legacyBefore,
+    );
+    const oldRequest = await ack(
+      buyerAckBody("platform_role", {
+        termsVersion: LEGACY_BUYER_POLICY.version,
+        termsHash: LEGACY_BUYER_POLICY.hash,
+        returnPolicyVersion: "return-legacy",
+      }),
+    );
+    expect(oldRequest.statusCode).toBe(409);
+    expect(oldRequest.json()).toEqual({ error: "acknowledgment_required" });
+    expect(await count("order_terms_acknowledgments", orderId)).toBe(2);
+    expect(await acknowledgmentRows(orderId, LEGACY_BUYER_POLICY.version)).toStrictEqual(
+      legacyBefore,
+    );
+  });
+  it("ACK-CONCURRENT exact replays share one acknowledgedAt and one row", async ({
+    onTestFinished,
+  }) => {
+    const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const body = buyerAckBody("pii_transfer");
+    const ack = () => call(buyer, "POST", `/orders/${orderId}/acknowledge`, body, enabled);
+    const [first, second] = await Promise.all([ack(), ack()]);
+    expect(first.statusCode).toBe(200);
+    expect(second.statusCode).toBe(200);
+    expect(first.json()).toEqual(second.json());
+    expect(await count("order_terms_acknowledgments", orderId)).toBe(1);
+  });
+  it("ACK-CONCURRENT conflict writes exactly one row and never returns a false 200", async ({
+    onTestFinished,
+  }) => {
+    const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const [first, second] = await Promise.all([
+      call(
+        buyer,
+        "POST",
+        `/orders/${orderId}/acknowledge`,
+        buyerAckBody("platform_role", { returnPolicyVersion: "return-a" }),
+        enabled,
+      ),
+      call(
+        buyer,
+        "POST",
+        `/orders/${orderId}/acknowledge`,
+        buyerAckBody("platform_role", { returnPolicyVersion: "return-b" }),
+        enabled,
+      ),
+    ]);
+    expect([first.statusCode, second.statusCode].sort()).toEqual([200, 409]);
+    expect(await count("order_terms_acknowledgments", orderId)).toBe(1);
+    const winner = first.statusCode === 200 ? first : second;
+    const loser = first.statusCode === 409 ? first : second;
+    expect(loser.json()).toEqual({ error: "acknowledgment_required" });
+    const stored = await acknowledgmentRows(orderId, BUYER_POLICY.version);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.return_policy_version).toBe(
+      winner.json<{ acknowledgment: { returnPolicyVersion: string } }>().acknowledgment
+        .returnPolicyVersion,
+    );
+  });
   it("requires evidence and ack for manual seller deliver in one transaction", async ({
     onTestFinished,
   }) => {
@@ -700,14 +977,7 @@ describeWithDb("order lifecycle API core", () => {
     const deliverManual = (body?: unknown) =>
       call(seller, "POST", `/seller/orders/${orderId}/deliver`, body, withoutFiles);
     await insertBuyerAcks(buyer, orderId, ["platform_role", "seller_terms"]);
-    const body = {
-      evidenceType: "track",
-      evidenceRef: "TRACK-1",
-      evidenceSha256: sha,
-      sellerAcknowledged: true,
-      termsVersion: "v1",
-      termsHash: sha,
-    };
+    const body = sellerDeliverBody();
     const noEvidence = await deliverManual();
     expect(noEvidence.statusCode).toBe(409);
     expect(noEvidence.json()).toEqual({ error: "manual_evidence_required" });
@@ -787,6 +1057,245 @@ describeWithDb("order lifecycle API core", () => {
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await count("order_manual_evidence", orderId)).toBe(1);
+  });
+  it("SELLER-POLICY accepts the current seller pair and stores it with the transition", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, orderId);
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const response = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody(),
+      enabled,
+    );
+    expect(response.statusCode).toBe(200);
+    expect(response.json().order.status).toBe("delivered");
+    const sellerAck = await pool().query<{
+      terms_version: string;
+      terms_hash: string;
+      return_policy_version: string | null;
+    }>(
+      `SELECT terms_version, terms_hash, return_policy_version
+         FROM order_terms_acknowledgments
+        WHERE order_id = $1 AND party = 'seller'`,
+      [orderId],
+    );
+    expect(sellerAck.rows).toEqual([
+      {
+        terms_version: SELLER_POLICY.version,
+        terms_hash: SELLER_POLICY.hash,
+        return_policy_version: null,
+      },
+    ]);
+    expect(await count("order_manual_evidence", orderId)).toBe(1);
+    expect(await count("order_status_events", orderId)).toBe(1);
+  });
+  it("SELLER-POLICY-STALE rejects another seller pair after evidence without writes", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, orderId);
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const cases = [
+      { termsVersion: LEGACY_SELLER_POLICY.version },
+      { termsHash: LEGACY_SELLER_POLICY.hash },
+      { termsVersion: BUYER_POLICY.version, termsHash: BUYER_POLICY.hash },
+    ];
+    for (const overrides of cases) {
+      const response = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        sellerDeliverBody(overrides),
+        enabled,
+      );
+      expect(response.statusCode, JSON.stringify(overrides)).toBe(409);
+      expect(response.json(), JSON.stringify(overrides)).toEqual({
+        error: "acknowledgment_required",
+      });
+      expect(await lifecycleSnapshot(orderId), JSON.stringify(overrides)).toStrictEqual(before);
+    }
+    expect(await count("order_terms_acknowledgments", orderId, "AND party = 'seller'")).toBe(0);
+  });
+  it.for([
+    {
+      label: "different hash",
+      termsHash: LEGACY_SELLER_POLICY.hash,
+      returnPolicyVersion: null,
+      actor: "seller",
+    },
+    {
+      label: "different actor",
+      termsHash: SELLER_POLICY.hash,
+      returnPolicyVersion: null,
+      actor: "other",
+    },
+    {
+      label: "different returnPolicyVersion",
+      termsHash: SELLER_POLICY.hash,
+      returnPolicyVersion: "legacy-return-policy",
+      actor: "seller",
+    },
+  ] as const)(
+    "SELLER-LEGACY-ACK-CONFLICT ($label) rejects a conflicting stored seller ack without writes",
+    async (fixture, { onTestFinished }) => {
+      const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+      await insertBuyerAcks(buyer, orderId);
+      const actorUserId = fixture.actor === "seller" ? seller.id : (await createUser()).id;
+      await pool().query(
+        `INSERT INTO order_terms_acknowledgments
+           (order_id, party, user_id, scope, terms_version, terms_hash, return_policy_version)
+         VALUES ($1, 'seller', $2, 'manual_delivery', $3, $4, $5)`,
+        [
+          orderId,
+          actorUserId,
+          SELLER_POLICY.version,
+          fixture.termsHash,
+          fixture.returnPolicyVersion,
+        ],
+      );
+      const enabled = await buildWithEvidence(false, fakeStorage, true);
+      onTestFinished(() => enabled.close());
+      const head = vi.spyOn(fakeStorage, "head");
+      const remove = vi.spyOn(fakeStorage, "delete");
+      const upload = vi.spyOn(fakeStorage, "createUploadUrl");
+      onTestFinished(() => {
+        head.mockRestore();
+        remove.mockRestore();
+        upload.mockRestore();
+      });
+      const before = await lifecycleSnapshot(orderId);
+      const response = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        sellerDeliverBody(),
+        enabled,
+      );
+      expect(response.statusCode, fixture.label).toBe(409);
+      expect(response.json(), fixture.label).toEqual({ error: "acknowledgment_required" });
+      expect(await lifecycleSnapshot(orderId), fixture.label).toStrictEqual(before);
+      expect(head, fixture.label).not.toHaveBeenCalled();
+      expect(remove, fixture.label).not.toHaveBeenCalled();
+      expect(upload, fixture.label).not.toHaveBeenCalled();
+    },
+  );
+  it("SELLER-BUYER-ACK looks up the server buyer policy for the three required scopes", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(
+      buyer,
+      orderId,
+      ["platform_role", "seller_terms", "pii_transfer"],
+      LEGACY_BUYER_POLICY.version,
+      LEGACY_BUYER_POLICY.hash,
+    );
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const response = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody(),
+      enabled,
+    );
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: "acknowledgment_required" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+  });
+  it("SELLER-POLICY-ORDER keeps state, evidence and seller ack ahead of policy", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const deliver = (payload?: unknown) =>
+      call(seller, "POST", `/seller/orders/${orderId}/deliver`, payload, enabled);
+    const noEvidence = await deliver({
+      sellerAcknowledged: true,
+      termsVersion: LEGACY_SELLER_POLICY.version,
+      termsHash: LEGACY_SELLER_POLICY.hash,
+    });
+    expect(noEvidence.statusCode).toBe(409);
+    expect(noEvidence.json()).toEqual({ error: "manual_evidence_required" });
+    const noSellerAck = await deliver(sellerDeliverBody({ sellerAcknowledged: false }));
+    expect(noSellerAck.statusCode).toBe(409);
+    expect(noSellerAck.json()).toEqual({ error: "acknowledgment_required" });
+    const staleSeller = await deliver(
+      sellerDeliverBody({ termsVersion: LEGACY_SELLER_POLICY.version }),
+    );
+    expect(staleSeller.statusCode).toBe(409);
+    expect(staleSeller.json()).toEqual({ error: "acknowledgment_required" });
+    const missingBuyerAck = await deliver(sellerDeliverBody());
+    expect(missingBuyerAck.statusCode).toBe(409);
+    expect(missingBuyerAck.json()).toEqual({ error: "acknowledgment_required" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    await insertBuyerAcks(buyer, orderId);
+    const delivered = await deliver(sellerDeliverBody());
+    expect(delivered.statusCode).toBe(200);
+    expect(delivered.json().order.status).toBe("delivered");
+  });
+  it("SELLER-POLICY-REPLAY keeps an already delivered order as a no-op before policy", async () => {
+    const { seller, orderId } = await setup("delivered", manualDelivery("delivered"));
+    const before = await lifecycleSnapshot(orderId);
+    for (const payload of [
+      undefined,
+      sellerDeliverBody({
+        termsVersion: LEGACY_SELLER_POLICY.version,
+        termsHash: LEGACY_SELLER_POLICY.hash,
+      }),
+    ]) {
+      const response = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, payload);
+      expect(response.statusCode).toBe(200);
+      expect(response.json().order.status).toBe("delivered");
+      expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    }
+  });
+  it("SELLER-DTO rejects buyerTerms fields on the wire", async () => {
+    const { seller, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const before = await lifecycleSnapshot(orderId);
+    for (const extra of [
+      { buyerTermsVersion: BUYER_POLICY.version },
+      { buyerTermsHash: BUYER_POLICY.hash },
+      { buyerTermsVersion: BUYER_POLICY.version, buyerTermsHash: BUYER_POLICY.hash },
+      { buyerAcknowledged: true },
+    ]) {
+      const response = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+        ...sellerDeliverBody(),
+        ...extra,
+      });
+      expect(response.statusCode, JSON.stringify(extra)).toBe(400);
+      expect(response.json(), JSON.stringify(extra)).toEqual({ error: "invalid_request" });
+      expect(await lifecycleSnapshot(orderId), JSON.stringify(extra)).toStrictEqual(before);
+    }
+  });
+  it("SELLER-DTO-NUL rejects a NUL returnPolicyVersion with 400, not 500", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, orderId);
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const response = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody({ returnPolicyVersion: "return\u0000v1" }),
+      enabled,
+    );
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "invalid_request" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
   });
   it("serves upload-url only when files are enabled and returns a private key", async () => {
     const { seller, buyer, orderId } = await setup("paid", manualDelivery());
