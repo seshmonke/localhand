@@ -6,7 +6,7 @@ import {
   type OrderSummary,
 } from "@localhand/shared";
 import { QueryClient } from "@tanstack/react-query";
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { authKeys, orderKeys, sellerKeys } from "../lib/queries.js";
@@ -79,6 +79,10 @@ function payment(overrides: Partial<OrderPayment> = {}): OrderPayment {
 
 function price(value: number): string {
   return formatRubles(kopecks(value)).replace(/\s+/g, " ");
+}
+
+function currentSearch(): URLSearchParams {
+  return new URLSearchParams(screen.getByTestId("location").textContent?.split("?")[1] ?? "");
 }
 
 afterEach(() => {
@@ -381,5 +385,177 @@ describe("OrdersPage", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/login?next=%2Forders");
     expect(client.getQueryData(authKeys.me)).toBeUndefined();
     expect(client.getQueryCache().findAll({ queryKey: orderKeys.all })).toHaveLength(0);
+  });
+
+  it("walks next and prev, keeps params, focuses and bounds payment reads", async () => {
+    const reads: number[] = [];
+    const payment = (id: number) => () => {
+      reads.push(id);
+      return { body: { payment: null } };
+    };
+    const calls: Array<Record<string, string>> = [];
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": ({ query }) => {
+        calls.push(query);
+        return query.cursor === "p2"
+          ? { body: orderList([{ ...order, id: 44 }], { total: 3 }) }
+          : {
+              body: orderList(
+                [
+                  { ...order, id: 42 },
+                  { ...order, id: 43 },
+                ],
+                { total: 3, nextCursor: "p2" },
+              ),
+            };
+      },
+      "GET /orders/42/payment": payment(42),
+      "GET /orders/43/payment": payment(43),
+      "GET /orders/44/payment": payment(44),
+    });
+
+    const browser = userEvent.setup();
+    renderApp(["/orders?foo=bar&limit=50"]);
+    expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+    expect(calls[0]).toMatchObject({ limit: "20" });
+    await waitFor(() => expect(currentSearch().toString()).toBe("foo=bar"));
+    expect(screen.getByRole("button", { name: "Предыдущая страница" })).toBeDisabled();
+
+    await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
+    expect(await screen.findByRole("article", { name: "Заказ №44" })).toBeInTheDocument();
+    expect([calls[1]?.cursor, currentSearch().get("foo"), currentSearch().has("limit")]).toEqual([
+      "p2",
+      "bar",
+      false,
+    ]);
+    expect(screen.getByRole("button", { name: "Следующая страница" })).toBeDisabled();
+    expect(screen.getByText("Загружен 1 заказ")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Страницы заказов" })).toHaveFocus();
+
+    await browser.click(screen.getByRole("button", { name: "Предыдущая страница" }));
+    expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+    expect([currentSearch().get("cursor"), screen.getByText("Загружено 2 заказа")]).toEqual([
+      null,
+      expect.anything(),
+    ]);
+    await waitFor(() => expect(reads.sort((left, right) => left - right)).toEqual([42, 43, 44]));
+  });
+
+  it("keeps a deep-link cursor on the card back link and resets bad cursors", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": () => ({ body: orderList([order], { total: 21, nextCursor: "more" }) }),
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42": { body: { order } },
+      "GET /orders/42/events": { body: { events: [] } },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/orders?cursor=deep"]);
+    expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Предыдущая страница" })).toBeDisabled();
+    await browser.click(screen.getByRole("link", { name: "Подробнее" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Заказ №42" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "К заказам" })).toHaveAttribute(
+      "href",
+      "/orders?cursor=deep",
+    );
+
+    cleanup();
+    const calls: Array<string | undefined> = [];
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": ({ query }) => {
+        calls.push(query.cursor);
+        return query.cursor === undefined
+          ? { body: orderList([order]) }
+          : query.cursor === "broken"
+            ? { status: 400, body: { error: "invalid_request" } }
+            : { body: orderList([], { total: 3 }) };
+      },
+      "GET /orders/42/payment": { body: { payment: null } },
+    });
+    renderApp(["/orders?cursor=&foo=bar"]);
+    expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+    expect(calls[0]).toBeUndefined();
+    await waitFor(() => expect(currentSearch().toString()).toBe("foo=bar"));
+
+    cleanup();
+    renderApp(["/orders?cursor=broken&foo=bar"]);
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Ссылка на страницу повреждена" }),
+    ).toBeInTheDocument();
+    expect(calls).toEqual([undefined, "broken"]);
+    await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
+    expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+    expect(currentSearch().get("foo")).toBe("bar");
+
+    cleanup();
+    renderApp(["/orders?cursor=gone"]);
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Страница не существует" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Следующая страница" })).not.toBeInTheDocument();
+    await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
+    expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+  });
+
+  it("retries the same cursor on error and keeps it in the 401 login next", async () => {
+    let fail = true;
+    const calls: Array<string | undefined> = [];
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": ({ query }) => {
+        calls.push(query.cursor);
+        return fail
+          ? { status: 500, body: { error: "internal_error" } }
+          : { body: orderList([{ ...order, id: 50 }], { total: 21 }) };
+      },
+      "GET /orders/50/payment": { body: { payment: null } },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/orders?cursor=p2"]);
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Заказы не загрузились" }),
+    ).toBeInTheDocument();
+    fail = false;
+    await browser.click(screen.getByRole("button", { name: "Повторить" }));
+    expect(await screen.findByRole("article", { name: "Заказ №50" })).toBeInTheDocument();
+    expect([calls, currentSearch().get("cursor")]).toEqual([["p2", "p2"], "p2"]);
+
+    cleanup();
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": { status: 401, body: { error: "unauthorized" } },
+    });
+    renderApp(["/orders?cursor=p2"]);
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Сессия истекла" }),
+    ).toBeInTheDocument();
+    await browser.click(screen.getByRole("button", { name: "Войти" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Вход" })).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/login?next=%2Forders%3Fcursor%3Dp2");
+  });
+
+  it("loads the first page when session storage is unavailable", async () => {
+    const getItem = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    try {
+      installFetchMock({
+        "GET /auth/me": { body: { user: demoUser } },
+        "GET /orders/mine": { body: orderList([order]) },
+        "GET /orders/42/payment": { body: { payment: null } },
+      });
+      renderApp(["/orders"]);
+      expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Предыдущая страница" })).not.toBeInTheDocument();
+    } finally {
+      getItem.mockRestore();
+      setItem.mockRestore();
+    }
   });
 });

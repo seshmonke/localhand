@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { FormError } from "../components/FormField.js";
 import { BuyerDeliveryActions } from "../components/orders/BuyerDeliveryActions.js";
 import { DeliverySummaryCard } from "../components/orders/DeliverySummaryCard.js";
@@ -33,6 +33,7 @@ import {
 } from "../components/layout/index.js";
 import { ApiError, createOrderPayment } from "../lib/api.js";
 import { goToExternal } from "../lib/navigation.js";
+import { ordersBackPath } from "../lib/order-list-navigation.js";
 import {
   orderKeys,
   useOrderEventsQuery,
@@ -52,9 +53,10 @@ const PAYMENT_POLL_TIMEOUT_MS = 60_000;
 
 function BackToOrders() {
   const { t } = useTranslation();
+  const location = useLocation();
   return (
     <Link
-      to="/orders"
+      to={ordersBackPath("/orders", location.state)}
       className="inline-flex min-h-11 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] underline decoration-[3px] underline-offset-4 hover:text-accent-red-text"
     >
       <ArrowLeft aria-hidden="true" className="size-4" />

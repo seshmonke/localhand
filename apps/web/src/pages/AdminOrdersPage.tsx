@@ -1,23 +1,38 @@
 import { formatRubles, kopecks, type OrderSummary } from "@localhand/shared";
 import { Button, buttonVariants } from "@localhand/ui";
 import { useQueries } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { pluralizeItems } from "../cart/item-count.js";
+import { OrderListPagination } from "../components/orders/OrderListPagination.js";
+import { OrderListResetState } from "../components/orders/OrderListResetState.js";
 import { ScreenState } from "../components/ScreenState.js";
 import { PaymentReadStatus, type PaymentRead } from "../components/admin/payment-read.js";
 import { SessionExpiredState } from "../components/admin/SessionExpiredState.js";
 import { PageHeader, PageShell, Stack } from "../components/layout/index.js";
 import { ApiError, fetchSellerOrderPayment } from "../lib/api.js";
 import { sellerKeys, useSellerOrdersQuery, useSellerShopQuery } from "../lib/queries.js";
+import { useOrderListNavigation } from "../lib/use-order-list-navigation.js";
 import { formatOrderDate, formatOrderPhone, OrderStatusBadge } from "./OrdersPage.js";
 
 export function AdminOrdersPage() {
   const { t } = useTranslation();
+  const location = useLocation();
+  const nav = useOrderListNavigation("seller");
   const shopQuery = useSellerShopQuery();
   const shop = shopQuery.data?.shop ?? null;
-  const ordersQuery = useSellerOrdersQuery(shop !== null);
+  const ordersQuery = useSellerOrdersQuery(shop !== null, nav.cursor);
   const orders = ordersQuery.data?.orders ?? [];
+  const total = ordersQuery.data?.total ?? 0;
+  const nextCursor = ordersQuery.data?.nextCursor ?? null;
+  const invalidCursor =
+    ordersQuery.isError &&
+    ordersQuery.error instanceof ApiError &&
+    ordersQuery.error.status === 400 &&
+    nav.cursor !== null;
+  const outOfRange =
+    ordersQuery.isSuccess && total > 0 && orders.length === 0 && nav.cursor !== null;
   const paymentQueries = useQueries({
     queries: orders.map((order) => ({
       queryKey: sellerKeys.orderPayment(order.id),
@@ -40,6 +55,31 @@ export function AdminOrdersPage() {
     }
     return { kind: "ready", payment: query.data?.payment ?? null };
   });
+  const listRef = useRef<HTMLDivElement>(null);
+  const focusAfterNavigation = useRef(false);
+  const [announcement, setAnnouncement] = useState("");
+
+  useEffect(() => {
+    if (!focusAfterNavigation.current || !ordersQuery.isSuccess) {
+      return;
+    }
+    focusAfterNavigation.current = false;
+    setAnnouncement(t("orders.pagination.loaded", { count: orders.length }));
+    listRef.current?.focus();
+  }, [ordersQuery.isSuccess, orders.length, location.search, t]);
+
+  function goNext() {
+    if (nextCursor === null) {
+      return;
+    }
+    focusAfterNavigation.current = true;
+    nav.next(nextCursor);
+  }
+
+  function goPrev() {
+    focusAfterNavigation.current = true;
+    nav.prev();
+  }
 
   return (
     <PageShell size="admin">
@@ -52,6 +92,10 @@ export function AdminOrdersPage() {
             shop ? t("admin.order.list.description.shop") : t("admin.order.list.description.noShop")
           }
         />
+
+        <output aria-live="polite" className={announcement ? "text-sm font-semibold" : "sr-only"}>
+          {announcement}
+        </output>
 
         <div>
           {shopQuery.isPending ? (
@@ -66,7 +110,7 @@ export function AdminOrdersPage() {
             <OrdersLoadError
               error={shopQuery.error}
               onRetry={() => void shopQuery.refetch()}
-              next="/admin/orders"
+              next={`${location.pathname}${location.search}`}
             />
           ) : null}
 
@@ -93,15 +137,23 @@ export function AdminOrdersPage() {
                 />
               ) : null}
 
-              {ordersQuery.isError ? (
+              {invalidCursor ? (
+                <OrderListResetState variant="invalid" onReset={() => nav.reset()} />
+              ) : null}
+
+              {outOfRange ? (
+                <OrderListResetState variant="outOfRange" onReset={() => nav.reset()} />
+              ) : null}
+
+              {ordersQuery.isError && !invalidCursor ? (
                 <OrdersLoadError
                   error={ordersQuery.error}
                   onRetry={() => void ordersQuery.refetch()}
-                  next="/admin/orders"
+                  next={`${location.pathname}${location.search}`}
                 />
               ) : null}
 
-              {ordersQuery.isSuccess && orders.length === 0 ? (
+              {ordersQuery.isSuccess && total === 0 ? (
                 <ScreenState
                   kind="empty"
                   title={t("admin.order.list.empty.title")}
@@ -111,8 +163,25 @@ export function AdminOrdersPage() {
 
               {ordersQuery.isSuccess && orders.length > 0 ? (
                 <>
-                  <OrdersTable orders={orders} reads={paymentReads} />
-                  <OrdersCards orders={orders} reads={paymentReads} />
+                  <section
+                    ref={listRef}
+                    aria-label={t("orders.pagination.label")}
+                    tabIndex={-1}
+                    className="focus-visible:outline-none"
+                  >
+                    <OrdersTable orders={orders} reads={paymentReads} ordersCursor={nav.cursor} />
+                    <OrdersCards orders={orders} reads={paymentReads} ordersCursor={nav.cursor} />
+                  </section>
+                  {nextCursor !== null || nav.prevAvailable ? (
+                    <div className="mt-6">
+                      <OrderListPagination
+                        prevDisabled={!nav.prevAvailable}
+                        nextDisabled={nextCursor === null}
+                        onPrev={goPrev}
+                        onNext={goNext}
+                      />
+                    </div>
+                  ) : null}
                 </>
               ) : null}
             </>
@@ -127,7 +196,15 @@ function orderItemsLabel(order: OrderSummary): string {
   return order.items.map((item) => item.name).join(", ");
 }
 
-function OrdersTable({ orders, reads }: { orders: OrderSummary[]; reads: PaymentRead[] }) {
+function OrdersTable({
+  orders,
+  reads,
+  ordersCursor,
+}: {
+  orders: OrderSummary[];
+  reads: PaymentRead[];
+  ordersCursor: string | null;
+}) {
   const { t } = useTranslation();
   return (
     <div className="hidden lg:block">
@@ -199,6 +276,7 @@ function OrdersTable({ orders, reads }: { orders: OrderSummary[]; reads: Payment
                 <td className="px-3 py-4">
                   <Link
                     to={`/admin/orders/${order.id}`}
+                    state={{ ordersCursor }}
                     className="inline-flex min-h-11 items-center border-[3px] border-ink px-2 font-mono text-[10px] uppercase tracking-[0.1em] whitespace-nowrap hover:bg-ink hover:text-paper"
                   >
                     {t("admin.order.open")}
@@ -213,7 +291,15 @@ function OrdersTable({ orders, reads }: { orders: OrderSummary[]; reads: Payment
   );
 }
 
-function OrdersCards({ orders, reads }: { orders: OrderSummary[]; reads: PaymentRead[] }) {
+function OrdersCards({
+  orders,
+  reads,
+  ordersCursor,
+}: {
+  orders: OrderSummary[];
+  reads: PaymentRead[];
+  ordersCursor: string | null;
+}) {
   const { t } = useTranslation();
   return (
     <ul className="grid gap-4 lg:hidden">
@@ -257,6 +343,7 @@ function OrdersCards({ orders, reads }: { orders: OrderSummary[]; reads: Payment
 
             <Link
               to={`/admin/orders/${order.id}`}
+              state={{ ordersCursor }}
               className={buttonVariants({
                 variant: "outline",
                 className: "mt-4 w-full",
