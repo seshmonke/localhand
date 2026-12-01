@@ -1,7 +1,7 @@
 # Sprint 5: MVP foundation
 
 > **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
-> `sprint: 5` · `task: S5-c-b2b-api` · `change: 08-order-lifecycle, 09-orders-pagination, 10-ai-agent, 11-order-cancel-refund` ·
+> `sprint: 5` · `task: S5-1a-task2` · `change: 08-order-lifecycle, 09-orders-pagination, 10-ai-agent, 11-order-cancel-refund` ·
 > links: [plan](../../../docs/tasks/05-mvp-foundation.md) ·
 > [quality wave](../../../docs/tasks/quality-wave-1.md) ·
 > [legal](../../../docs/legal/context.md) · [review](review.md) · [retro](retro.md)
@@ -9,26 +9,27 @@
 ## Goal
 
 S5-1a lifecycle code, S5-1b cancel/refund spec/design, orders
-pagination, Q1.1/Q1.2; AI agent discovery and legal kickoff without
-prod risk.
+pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery
+and legal kickoff without prod risk.
 
 ## PBI и trace
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129 | B1/B2/C-A/C-B1/C-B2a + server floor merged; C UI, Task 2/D e2e pending |
+| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131 | B1/B2/C-A/C-B1/C-B2a + server floor + policies merged; C UI/D e2e pending |
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
 | S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
 | S5-c-b2b [Seller deliver](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-c-b2b/brief.md) | 08-order-lifecycle | scrum-worker | [#128](https://github.com/seshmonke/localhand/pull/128) | draft, `REQUEST_CHANGES`; [Scrum R2](../../reviews/128-c-b2b-scrum-r2.md), [security/a11y](../../reviews/128-c-b2b-security-r1.md), [verify](tasks/S5-c-b2b/evidence/resume-128.md), [rework](tasks/S5-c-b2b/brief-r2.md) |
 | S5-c-b2b-api [Серверная основа](tasks/S5-c-b2b-api/brief.md) | 08-order-lifecycle | scrum-worker | [#129](https://github.com/seshmonke/localhand/pull/129) | merged `9f8b300`; [план](tasks/S5-c-b2b-api/plan.md), [final verify](tasks/S5-c-b2b-api/evidence/06-final-verify.txt), [P3](tasks/S5-c-b2b-api/evidence/05-p3-hardening.txt), [T2 docs](tasks/S5-c-b2b-api/evidence/04-t2-docs.txt); reviews APPROVE |
+| S5-1a Task 2 [Server policies](tasks/S5-1a-task2/brief.md) | 08-order-lifecycle | scrum-worker | [#131](https://github.com/seshmonke/localhand/pull/131) | merged `d9787b4`; 801 additions; reviews APPROVE; [evidence](tasks/S5-1a-task2/evidence/00-summary.md) |
 | S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged `5c577ee` |
 | S5-COUNCIL Midpoint council | No spec change | SM | #128 | [протокол](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-COUNCIL/report.md); не приёмка |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
 | S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |
 | S5-DOCS-size Size policy | No spec change | SM | #120 | merged |
 | S5-2 Orders pagination | 09-orders-pagination | scrum-worker | — | pending |
-| S5-3 Q1.1 TDD/ATDD | No spec change | QA (SM consultant) | — | pending |
+| S5-3 Q1.1 TDD/ATDD | No spec change | QA (SM consultant) | — | deferred: после текущих целей 08/09/11/legal (owner 01.12.2026) |
 | S5-4 Q1.2 Contract tests | No spec change | Backend (Frontend consultant) | — | pending |
 | S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect (roles consultants) | #110 | merged |
 | S5-6 Legal kickoff | No spec change | SM (Legal consultant) | — | pending |
@@ -41,7 +42,7 @@ Tier: S5-1a T2, S5-1b T2, S5-2 T1, S5-3 T0, S5-4 T1, S5-5 T0, S5-6 T0, S5-7 T0, 
 
 1. Planning + 08 spec (done) + AI research/council (done).
 2. 08 code A1/A2 + B1/B2 + C-A (done) + C-B1 review + 11 split/spec review (done).
-3. 08 C UI/D e2e; 09 + Q1.1 + 11 owner decisions.
+3. 08 C UI/D e2e; 09 + 11 owner decisions; Q1.1 — после целей S5.
 4. Q1.2 + AI proposal review + legal.
 5. 08 archive + 11 PR/merge + W3 + S5-8.
 6. Close.

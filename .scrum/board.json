@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T13:58:38Z",
+  "updated_at": "2026-12-01T14:43:39Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -304,7 +304,7 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 126,
-      "note": "B1/B2/C-A/C-B1/C-B2a + server floor #129 merged; C UI, Task 2/D e2e pending"
+      "note": "B1/B2/C-A/C-B1/C-B2a + server floor #129 + Task 2 policies #131 merged; C UI, D e2e pending"
     },
     {
       "id": "S5-2",
@@ -318,11 +318,11 @@
     {
       "id": "S5-3",
       "title": "Q1.1 TDD/ATDD",
-      "status": "pending",
+      "status": "deferred",
       "owner": "QA+SM",
       "change": null,
       "pr": null,
-      "note": "T0 process"
+      "note": "Owner 01.12.2026: после текущих целей спринта (08/09/11/legal), не сейчас; TDD enforcement — отдельный PBI после Sprint 5 goals"
     },
     {
       "id": "S5-4",
@@ -385,7 +385,7 @@
       "owner": "QA+Architect",
       "change": null,
       "pr": null,
-      "note": "Sprint 4 retro actions; T1"
+      "note": "Sprint 4 retro actions + migration db test admin-termination flake (P3, owner QA); T1"
     },
     {
       "id": "S5-DOCS-size",
@@ -469,6 +469,16 @@
       "change": "no spec change",
       "pr": null,
       "note": "консилиум завершён; протокол в #128; не формальная приёмка"
+    },
+    {
+      "id": "S5-1a-task2",
+      "title": "Server policies and exact ack replay",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 131,
+      "branch": "task/S5-1a-task2",
+      "note": "merged d9787b4; 801 additions; reviews APPROVE; B4a closed; P3 debts in report"
     }
   ]
 }

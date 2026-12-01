@@ -1,6 +1,6 @@
 # Спринт 5: MVP foundation
 
-> **Context:** `status: active` · `updated: 2026-11-30` · `owner: SM` ·
+> **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
 > `sprint: 5` · `task: —` · `change: 08-order-lifecycle, 09-orders-pagination` ·
 > links: [INDEX](INDEX.md) · [backlog](backlog.md) ·
 > [quality wave](quality-wave-1.md) · [legal context](../legal/context.md)
@@ -12,8 +12,8 @@
 ## Sprint Goal
 
 S5-1a lifecycle code, S5-1b cancel/refund spec/design, orders
-pagination, Q1.1/Q1.2; AI agent discovery and legal kickoff without
-prod risk. AI-агент — research + OpenSpec/ADR/threat model, не прод-код;
+pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery
+and legal kickoff without prod risk. AI-агент — research + OpenSpec/ADR/threat model, не прод-код;
 11 cancel/refund — spec/design в S5, код в S6.
 
 ## PBI
@@ -52,7 +52,7 @@ Tier: T1.
 
 ### S5-3. Q1.1 TDD/ATDD enforcement
 
-Tier: T0 process.
+Tier: T0 process. Deferred: после текущих целей S5 (owner 01.12.2026), кандидат S6.
 
 - RED/GREEN evidence, QA-аудит, 3 PR без test-after; PR-шаблон/DoD.
 
@@ -101,7 +101,7 @@ Tier: T0 docs.
 
 1. Planning + 08 spec (done) + AI research/council (done).
 2. 08 code + 11 split/spec review.
-3. 09 + Q1.1 + 11 owner decisions.
+3. 09 + 11 owner decisions; Q1.1 — после целей S5.
 4. Q1.2 + AI proposal review + legal.
 5. 08/11 merge + W3 + S5-8.
 6. Close.
