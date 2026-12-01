@@ -1,0 +1,48 @@
+S5-c-b2b-api · конфигурационный RED · 2026-12-01
+Ветка: task/S5-c-b2b-api-floor
+Baseline SHA: 5c577ee2956d24bd71df307ab245040bdba46ec3
+Test-only SHA: 06a83ad87f5723bea1cd3bb23909bd6cee08fe6e
+Diff: только apps/api/src/env.test.ts, +20/-0.
+Node v26.13.1 · pnpm 12.23.0 · Vitest v5.1.2
+
+Команда: pnpm --filter @localhand/api exec vitest run src/env.test.ts
+Первый прогон: baseline HEAD + незакоммиченный test-only diff, exit 1.
+Повторный прогон: чистый checkout на test-only SHA, exit 1.
+Оба прогона: 1 файл, 51 тест — 4 упали, 47 прошли.
+
+Фрагменты вывода повторного прогона:
+
+FAIL src/env.test.ts > parseEnv > defaults MANUAL_DELIVERY_API_ENABLED to false when unset
+AssertionError: expected { NODE_ENV: 'test', …(9) } to have property "MANUAL_DELIVERY_API_ENABLED" with value false
+Expected: false
+Received: undefined
+src/env.test.ts:37:44
+
+FAIL src/env.test.ts > parseEnv > parses MANUAL_DELIVERY_API_ENABLED=false as boolean false
+AssertionError: expected { NODE_ENV: 'test', …(9) } to have property "MANUAL_DELIVERY_API_ENABLED" with value false
+Expected: false
+Received: undefined
+src/env.test.ts:44:78
+
+FAIL src/env.test.ts > parseEnv > parses MANUAL_DELIVERY_API_ENABLED=true as boolean true
+AssertionError: expected { NODE_ENV: 'test', …(9) } to have property "MANUAL_DELIVERY_API_ENABLED" with value true
+Expected: true
+Received: undefined
+src/env.test.ts:44:78
+
+FAIL src/env.test.ts > parseEnv > rejects an invalid MANUAL_DELIVERY_API_ENABLED value
+AssertionError: expected [Function] to throw an error
+src/env.test.ts:51:86
+
+Test Files  1 failed (1)
+     Tests  4 failed | 47 passed (51)
+
+Причина RED: parseEnv не возвращает поле во всех трёх случаях и не
+отклоняет "yes". Падают assertions, не импорт или окружение.
+
+Команда: pnpm --filter @localhand/api typecheck
+Вывод: $ tsc --noEmit
+Exit: 0 (baseline + тот же test-only diff до коммита).
+git diff --check: exit 0.
+
+API, маршруты, БД и внешний трафик не запускались.

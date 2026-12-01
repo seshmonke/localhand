@@ -133,12 +133,14 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [x] B5a RED: parseEnv (unset/empty/false/true/invalid) и отдельные
       чистые off-тесты buyer/seller продолжений без старого маршрута;
       SHA, команды, assertion и exit — evidence S5-c-b2b-api.
-      CFG-EMPTY: [сохранённый RED, `91f0321`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/01-config-empty-red.txt#L8-L25);
-      GREEN `6a0f553`; policy RED `aee9955` / GREEN `3ca5177`, wire RED
-      `cc56579` — [evidence](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/05-p3-hardening.txt).
+      CFG-EMPTY: [RED `91f0321`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/01-config-empty-red.txt#L8-L25);
+      config [GREEN `6a0f553`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/01-config-green-sm.txt);
+      policy [RED `aee9955`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/02-policy-red.txt) /
+      [GREEN `3ca5177`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/02-policy-green-sm.txt);
+      wire [RED `cc56579`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/03-wire-red.txt).
 - [x] B5b Серверный default deny в двух точках после scope, с исходными
       lock/replay и отдельным files gate; shared код, 409 и no-store.
-      Кандидат `9edfa1a`: [verify](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/03-wiring-verify-sm.txt),
+      Кандидат `9edfa1a`: [verify `c92206f`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/06-final-verify.txt),
       [P3](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/05-p3-hardening.txt).
 - [ ] B5c GREEN и controls: provider contract, property нового guard,
       приоритеты, scope/lock, полные снимки, СДЭК/ship/read/history,

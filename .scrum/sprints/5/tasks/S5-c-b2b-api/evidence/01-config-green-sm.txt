@@ -1,0 +1,20 @@
+Actual HEAD: 6a0f5532fcf40456c0f57dab3d628781a57da80b
+M	apps/api/src/env.ts
+git diff --check exit: 0
+test parity git diff exit: 0
+Command: pnpm --filter @localhand/api exec vitest run src/env.test.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  16:09:56
+   Duration  222ms (import 63%, tests 23%, transform 11%, worker 3%)
+
+
+Vitest exit: 0
+Command: pnpm --filter @localhand/api typecheck
+$ tsc --noEmit
+Typecheck exit: 0
+2026-12-01T13:09:58Z

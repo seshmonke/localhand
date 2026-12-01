@@ -1,0 +1,28 @@
+S5-c-b2b-api · конфигурационный GREEN · 2026-12-01
+Ветка: task/S5-c-b2b-api-floor
+RED SHA: 91f032177264a0632131356ac97db31ae5a4e0b3 (01-config-empty-red.txt).
+DoR SHA / родитель GREEN: f9b7db1a19ecfbbe143cb24a02ea8ad843379ec1
+(независимое ревью и strict validate: spec-r3-review.md, spec-r3-apply-sm.txt).
+GREEN SHA: 6a0f5532fcf40456c0f57dab3d628781a57da80b
+Diff: apps/api/src/env.ts, +1/-0: MANUAL_DELIVERY_API_ENABLED: BooleanFlagSchema.
+
+Повторные проверки на чистом GREEN SHA:
+
+Команда: pnpm --filter @localhand/api exec vitest run src/env.test.ts
+Vitest v5.1.2
+Test Files  1 passed (1)
+     Tests  52 passed (52)
+Exit: 0. Та же команда на RED: exit 1, 5 падений на assertions, 47 pass.
+
+Команда: pnpm --filter @localhand/api typecheck
+Вывод: $ tsc --noEmit
+Exit: 0.
+
+Команда: git diff --check HEAD^ HEAD
+Exit: 0. До коммита git diff --check и git diff --cached --check: exit 0.
+
+Команда: git diff --exit-code 91f032177264a0632131356ac97db31ae5a4e0b3 HEAD -- apps/api/src/env.test.ts
+Exit: 0, вывод пуст: тесты идентичны RED.
+
+Это GREEN конфигурации, не полный verify. App wiring и реальные env не
+менялись. API, маршруты, БД, сеть и PoC не запускались. Без push и merge.

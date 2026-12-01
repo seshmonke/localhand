@@ -1,0 +1,25 @@
+Actual HEAD: f9b7db1a19ecfbbe143cb24a02ea8ad843379ec1
+M	openspec/changes/08-order-lifecycle/design.md
+M	openspec/changes/08-order-lifecycle/proposal.md
+M	openspec/changes/08-order-lifecycle/specs/delivery/spec.md
+M	openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md
+M	openspec/changes/08-order-lifecycle/tasks.md
+git diff --check exit: 0
+Command: openspec validate 08-order-lifecycle --strict
+Change '08-order-lifecycle' is valid
+strict change exit: 0
+Command: openspec validate --all --strict
+✓ change/08-order-lifecycle
+✓ change/10-ai-agent
+✓ spec/cart
+✓ spec/catalog-discovery
+✓ spec/checkout-orders
+✓ spec/delivery
+✓ spec/payments
+✓ spec/phone-auth
+✓ spec/product-management
+✓ spec/seller-shop
+✓ spec/storefront
+Totals: 11 passed, 0 failed (11 items)
+strict all exit: 0
+2026-12-01T13:07:44Z

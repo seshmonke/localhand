@@ -1,0 +1,574 @@
+S5-c-b2b-api · P3 hardening evidence · 2026-12-01
+Ветка: task/S5-c-b2b-api-floor
+Base: 5c577ee2956d24bd71df307ab245040bdba46ec3
+Previous head: 5500022c33d51797a55b8a41358a43cb4f8a1791 (docs runbook P3)
+Final head: 9edfa1ae335f8ec0922bc8441560b320ccdf3643
+Рабочее дерево на final head: clean.
+
+## Scope
+- Scrum P1 MG-SELLER-SHIPMENT: controls существующего порядка (не RED) —
+  три строки shipment_required при явном manualDeliveryApiEnabled=false,
+  exact error + неизменный lifecycleSnapshot.
+- Scrum P2 MG-PROP: ретроспективное доказательство падения свойства на
+  нейтральном шве bb6a8af; эксперимент в throwaway worktree, не в задаче.
+- Security P3: route off-тесты используют явный false; buildWithEvidence
+  default = false; доказательство при MANUAL_DELIVERY_API_ENABLED=true.
+- Security P3: guard строго `enabled !== true`; unit RED → GREEN, типы и
+  сигнатура не менялись.
+- MG-SELLER-SCOPE-LOST намеренно не добавлялся: детерминированно не
+  воспроизводится без нового hook; owner SM откроет в B5c со сроком D2.
+  Новых lock/hook нет.
+- Вне этого брифа: runbook P3 (docs) и NODE_ENV-гейт test-only override
+  (существующий паттерн) — не менялись.
+
+## Локальные commits поверх 5500022
+a0b3107 test(api): pin off route tests and cover shipment precedence
+82d4844 test(api): specify strict true manual delivery guard
+9edfa1a fix(api): require strict true in manual delivery guard
+
+## 1. Strict guard RED (82d4844, guard ещё `if (!enabled)`)
+Command: pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.manual-gate.test.ts
+Head: 82d4844e35a9a843be710d60e527ac00ee26ebde test(api): specify strict true manual delivery guard
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts (6 tests | 1 failed) 25ms
+   ❯ guardManualDelivery (6)
+     × MG-GUARD-STRICT denies truthy non-booleans without delegation 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-GUARD-STRICT denies truthy non-booleans without delegation (2 times)
+AssertionError: expected { profile: 'buyer' } to strictly equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "manual_delivery_disabled",
+-   "ok": false,
++   "profile": "buyer",
+  }
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:44:27
+     42|       const result = guardManualDelivery(enabled, next);
+     43|
+     44|       expect.soft(result).toStrictEqual({ ok: false, code: "manual_del…
+       |                           ^
+     45|       expect.soft(next).not.toHaveBeenCalled();
+     46|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-GUARD-STRICT denies truthy non-booleans without delegation (2 times)
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:45:29
+     43|
+     44|       expect.soft(result).toStrictEqual({ ok: false, code: "manual_del…
+     45|       expect.soft(next).not.toHaveBeenCalled();
+       |                             ^
+     46|     }
+     47|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  16:39:32
+   Duration  166ms (tests 44%, import 34%, transform 16%, worker 6%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+exit=1
+
+## 2. Strict guard GREEN (9edfa1a, `enabled !== true`)
+Command: pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.manual-gate.test.ts
+Head: 82d4844e35a9a843be710d60e527ac00ee26ebde + working tree guard fix (enabled !== true)
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:39:36
+   Duration  172ms (transform 40%, import 31%, tests 24%, worker 5%)
+
+exit=0
+
+## 3. MG-PROP retrospective на нейтральном шве bb6a8af
+Throwaway worktree создан от bb6a8af в <throwaway-worktree>,
+в него скопирован финальный manual-gate.test.ts (из 9edfa1a), запущен
+targeted vitest. Ожидаемо упали MG-BUYER-OFF, MG-SELLER-OFF,
+MG-GUARD-STRICT и MG-PROP (pass-through seam). Эксперимент не закоммичен;
+worktree удалён `git worktree remove --force` + `git worktree prune`.
+MG-PROP retrospective on neutral seam
+Seam commit: bb6a8af01b3b3b618f2fd40dc515da0d68548323 refactor(api): add isolated manual delivery callback seam
+Test file: final apps/api/src/orders/order-lifecycle.manual-gate.test.ts copied from 9edfa1ae335f8ec0922bc8441560b320ccdf3643
+Seam content:
+export function guardManualDelivery<T>(_enabled: boolean, next: () => T): T {
+  return next();
+}
+Command: cd <throwaway-worktree>/apps/api && ./node_modules/.bin/vitest run src/orders/order-lifecycle.manual-gate.test.ts
+
+
+ RUN  v5.1.2 <throwaway-worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts (6 tests | 4 failed) 19ms
+   ❯ guardManualDelivery (6)
+     × MG-BUYER-OFF denies without calling the buyer continuation 7ms
+     × MG-SELLER-OFF denies without calling the seller continuation 1ms
+     × MG-GUARD-STRICT denies truthy non-booleans without delegation 2ms
+     × MG-PROP delegates exactly once only when enabled for either callback profile 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-BUYER-OFF denies without calling the buyer continuation
+AssertionError: expected { profile: 'buyer' } to strictly equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "manual_delivery_disabled",
+-   "ok": false,
++   "profile": "buyer",
+  }
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:27:25
+     25|     const result = guardManualDelivery(false, next);
+     26|
+     27|     expect.soft(result).toStrictEqual({ ok: false, code: "manual_deliv…
+       |                         ^
+     28|     expect.soft(next).not.toHaveBeenCalled();
+     29|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-BUYER-OFF denies without calling the buyer continuation
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:28:27
+     26|
+     27|     expect.soft(result).toStrictEqual({ ok: false, code: "manual_deliv…
+     28|     expect.soft(next).not.toHaveBeenCalled();
+       |                           ^
+     29|   });
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-SELLER-OFF denies without calling the seller continuation
+AssertionError: expected { profile: 'seller' } to strictly equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "manual_delivery_disabled",
+-   "ok": false,
++   "profile": "seller",
+  }
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:35:25
+     33|     const result = guardManualDelivery(false, next);
+     34|
+     35|     expect.soft(result).toStrictEqual({ ok: false, code: "manual_deliv…
+       |                         ^
+     36|     expect.soft(next).not.toHaveBeenCalled();
+     37|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-SELLER-OFF denies without calling the seller continuation
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:36:27
+     34|
+     35|     expect.soft(result).toStrictEqual({ ok: false, code: "manual_deliv…
+     36|     expect.soft(next).not.toHaveBeenCalled();
+       |                           ^
+     37|   });
+     38|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-GUARD-STRICT denies truthy non-booleans without delegation (2 times)
+AssertionError: expected { profile: 'buyer' } to strictly equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "manual_delivery_disabled",
+-   "ok": false,
++   "profile": "buyer",
+  }
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:44:27
+     42|       const result = guardManualDelivery(enabled, next);
+     43|
+     44|       expect.soft(result).toStrictEqual({ ok: false, code: "manual_del…
+       |                           ^
+     45|       expect.soft(next).not.toHaveBeenCalled();
+     46|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-GUARD-STRICT denies truthy non-booleans without delegation (2 times)
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:45:29
+     43|
+     44|       expect.soft(result).toStrictEqual({ ok: false, code: "manual_del…
+     45|       expect.soft(next).not.toHaveBeenCalled();
+       |                             ^
+     46|     }
+     47|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-PROP delegates exactly once only when enabled for either callback profile
+Error: Property failed after 1 tests
+{ seed: 5212026, path: "0:0", endOnFailure: true }
+Counterexample: [false,0]
+Shrunk 1 time(s)
+
+Hint: Enable verbose mode in order to have the list of all failing values encountered during the run
+ ❯ buildError ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2497:16
+ ❯ throwIfFailed ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2504:8
+ ❯ reportRunDetails ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2520:14
+ ❯ Module.assert ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2711:53
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:50:8
+     48|
+     49|   it("MG-PROP delegates exactly once only when enabled for either call…
+     50|     fc.assert(
+       |        ^
+     51|       fc.property(fc.boolean(), fc.integer(), (enabled, marker) => {
+     52|         for (const { profile } of [buyerSentinel, sellerSentinel]) {
+
+Caused by: AssertionError: expected "vi.fn()" to be called +0 times, but got 1 times
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:57:24
+ ❯ Property.predicate ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:1379:99
+ ❯ Property.run ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:1348:24
+ ❯ propertyExecution ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2589:23
+ ❯ run ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2685:91
+ ❯ runIt ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2582:15
+ ❯ check ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2701:14
+ ❯ Module.assert ../../../../..<repo>/node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2706:14
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:50:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  16:40:01
+   Duration  186ms (transform 44%, import 28%, tests 23%, worker 4%)
+
+exit=1
+
+## 4. Targeted unit + route DB на одноразовой PG18 C.utf8
+Disposable cluster: PostgreSQL 18.6, datcollate/datctype=C.utf8,
+127.0.0.1:55439, отдельная localhand_test. Fixtures синтетические,
+storage — fake.
+localhand_test|C.utf8|C.utf8
+
+Command: DATABASE_URL_TEST=<PG18 C.utf8 127.0.0.1:55439> pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.manual-gate.test.ts src/orders/order-lifecycle.route.db.test.ts
+Head: 9edfa1ae335f8ec0922bc8441560b320ccdf3643
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
+   Start at  16:40:13
+   Duration  2.53s (tests 92%, import 4%, transform 4%)
+
+exit=0
+
+## 5. Focused MG-SELLER-SHIPMENT control
+Command: DATABASE_URL_TEST=<PG18 C.utf8> pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.route.db.test.ts -t MG-SELLER-SHIPMENT
+Head: 9edfa1ae335f8ec0922bc8441560b320ccdf3643
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 24 skipped (25)
+   Start at  16:41:36
+   Duration  945ms (tests 87%, import 9%, transform 3%)
+
+exit=0
+
+## 6. Ambient env proof: MANUAL_DELIVERY_API_ENABLED=true
+Explicit false в beforeAll/buildWithEvidence делает off-assertions
+самодостаточными; поведение тестов не меняется.
+Command: MANUAL_DELIVERY_API_ENABLED=true DATABASE_URL_TEST=<PG18 C.utf8> pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.manual-gate.test.ts src/orders/order-lifecycle.route.db.test.ts
+Head: 9edfa1ae335f8ec0922bc8441560b320ccdf3643
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
+   Start at  16:40:20
+   Duration  2.68s (tests 90%, import 7%, transform 2%)
+
+exit=0
+
+## 7. API typecheck
+Command: pnpm --filter @localhand/api typecheck
+Head: 9edfa1ae335f8ec0922bc8441560b320ccdf3643
+
+$ tsc --noEmit
+exit=0
+
+## 8. Full pnpm verify, strict OpenSpec, diff check, size
+Verifier: worker (P3 hardening)
+Head pinned: 9edfa1ae335f8ec0922bc8441560b320ccdf3643 fix(api): require strict true in manual delivery guard
+Database: PostgreSQL 18.6, locale C.utf8, disposable 127.0.0.1:55439
+Started UTC: 2026-12-01T13:40:26Z
+
+Command: DATABASE_URL_TEST=postgres://postgres@127.0.0.1:55439/localhand_test pnpm verify
+$ pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:public && pnpm check:i18n && pnpm test && pnpm build && pnpm openspec:validate
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r typecheck
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+packages/shared typecheck$ tsc --noEmit
+packages/ui typecheck$ tsc --noEmit
+packages/i18n typecheck$ tsc --noEmit
+packages/ui typecheck: Done
+packages/shared typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/web typecheck$ tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit
+apps/api typecheck: Done
+apps/web typecheck: Done
+$ oxlint .
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+$ node scripts/check-public-repo.mjs
+Public repo check: 1246 tracked files, no secrets/PII patterns found
+$ node scripts/check-i18n.mjs
+i18n scan: 138 production files, 105 test files; 716 keys, 711 production usages
+cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 0 findings)
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r test && node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-include=scripts/check-i18n.mjs scripts/check-i18n.test.mjs
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+Scope: 5 of 6 workspace projects
+packages/i18n test$ vitest run
+packages/ui test$ vitest run --passWithNoTests
+packages/shared test$ vitest run --passWithNoTests
+packages/shared test: 
+packages/shared test:  RUN  v5.1.2 <repo>/packages/shared
+packages/shared test: 
+packages/i18n test: 
+packages/i18n test:  RUN  v5.1.2 <repo>/packages/i18n
+packages/i18n test: 
+packages/ui test: 
+packages/ui test:  RUN  v5.1.2 <repo>/packages/ui
+packages/ui test: 
+packages/ui test: No test files found, exiting with code 0
+packages/ui test: 
+packages/ui test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+packages/ui test: exclude:  **/node_modules/**, **/.git/**
+packages/ui test: 
+packages/ui test: Done
+packages/i18n test: 
+packages/i18n test:  Test Files  1 passed (1)
+packages/i18n test:       Tests  4 passed (4)
+packages/i18n test:    Start at  16:40:38
+packages/i18n test:    Duration  287ms (import 53%, transform 22%, tests 14%, worker 11%)
+packages/i18n test: 
+packages/i18n test: Done
+packages/shared test: 
+packages/shared test:  Test Files  12 passed (12)
+packages/shared test:       Tests  172 passed (172)
+packages/shared test:    Start at  16:40:38
+packages/shared test:    Duration  713ms (import 65%, tests 21%, transform 9%, worker 5%)
+packages/shared test: 
+packages/shared test: Done
+apps/api test$ vitest run
+apps/web test$ vitest run
+apps/api test: 
+apps/api test:  RUN  v5.1.2 <repo>/apps/api
+apps/api test: 
+apps/web test: 
+apps/web test:  RUN  v5.1.2 <repo>/apps/web
+apps/web test: 
+apps/web test: 
+apps/web test:  Test Files  38 passed (38)
+apps/web test:       Tests  339 passed (339)
+apps/web test:    Start at  16:40:39
+apps/web test:    Duration  16.04s (tests 38%, environment 33%, import 19%, setup 7%, transform 2%)
+apps/web test: 
+apps/web test: Environment  jsdom was created 38 times · 33.39s total, 33% of tracked time
+apps/web test:              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+apps/web test:              learn more: https://vitest.dev/guide/improving-performance#test-environments
+apps/web test: 
+apps/web test: Done
+apps/api test: 
+apps/api test:  Test Files  51 passed (51)
+apps/api test:       Tests  459 passed (459)
+apps/api test:    Start at  16:40:39
+apps/api test:    Duration  41.63s (tests 79%, import 20%, worker 1%)
+apps/api test: 
+apps/api test:     Isolate  51 workers spawned · ~96ms startup each (spawn + environment, per file)
+apps/api test:              at least ~4.82s faster with isolate: false — reuses workers across files instead of one per file
+apps/api test: 
+apps/api test: Done
+✔ scanner catches fixture kinds and ignores comments/clean source (104.87204ms)
+✔ fails closed when a project config is missing (2.464027ms)
+✔ scans packages/ui and packages/i18n outside the catalog (55.411946ms)
+✔ allowlist matches file+kind+text and index strips only html-text (105.299751ms)
+✔ new violation and count growth fail the gate (106.559762ms)
+✔ baseline init/update is idempotent, prunes, and refuses to mask (306.392359ms)
+✔ missing and dead keys fail the gate (101.90667ms)
+✔ allowlist requires texts+kinds (0.300426ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 898.070373
+ℹ start of coverage report
+ℹ --------------------------------------------------------------------------------------------------------------------------
+ℹ file            | line % | branch % | funcs % | uncovered lines
+ℹ --------------------------------------------------------------------------------------------------------------------------
+ℹ scripts         |        |          |         | 
+ℹ  check-i18n.mjs |  93.54 |    84.02 |   84.38 | 83-84 101-104 128-131 163 236-237 272-274 281-284 378-379 405-407 417-418
+ℹ --------------------------------------------------------------------------------------------------------------------------
+ℹ all files       |  93.54 |    84.02 |   84.38 | 
+ℹ --------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report
+$ pnpm -r build
+packages/i18n build$ tsc -p tsconfig.build.json
+packages/shared build$ tsc -p tsconfig.build.json
+packages/ui build$ tsc --noEmit
+packages/shared build: Done
+packages/ui build: Done
+packages/i18n build: Done
+apps/web build$ vite build
+apps/api build$ tsc -p tsconfig.build.json
+apps/web build: vite v8.4.0 building client environment for production...
+apps/web build: transforming...
+apps/web build: ✓ 2503 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                                                   1.19 kB │ gzip:   0.53 kB
+apps/web build: dist/assets/martian-mono-cyrillic-wght-normal-B84CD5C_.woff2     10.56 kB
+apps/web build: dist/assets/martian-mono-latin-ext-wght-normal-DlL6xMw5.woff2    15.90 kB
+apps/web build: dist/assets/golos-text-cyrillic-ext-wght-normal-hICkpzq7.woff2   17.50 kB
+apps/web build: dist/assets/golos-text-latin-ext-wght-normal-B-I5lbAQ.woff2      19.18 kB
+apps/web build: dist/assets/golos-text-cyrillic-wght-normal-mKek_fSS.woff2       22.03 kB
+apps/web build: dist/assets/martian-mono-latin-wght-normal-5W32yIyr.woff2        23.55 kB
+apps/web build: dist/assets/golos-text-latin-wght-normal-BS5oQT7X.woff2          37.91 kB
+apps/web build: dist/assets/index-mDmS5nDI.css                                   42.78 kB │ gzip:  11.45 kB
+apps/web build: dist/assets/index-CbW5Ydfz.js                                   734.89 kB │ gzip: 201.08 kB
+apps/web build: 
+apps/web build: [plugin builtin:vite-reporter] 
+apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
+apps/web build: - Using dynamic import() to code-split the application
+apps/web build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/web build: ✓ built in 646ms
+apps/web build: Done
+apps/api build: Done
+$ openspec validate --all --strict
+✓ change/08-order-lifecycle
+✓ change/10-ai-agent
+✓ spec/cart
+✓ spec/catalog-discovery
+✓ spec/checkout-orders
+✓ spec/delivery
+✓ spec/payments
+✓ spec/phone-auth
+✓ spec/product-management
+✓ spec/seller-shop
+✓ spec/storefront
+Totals: 11 passed, 0 failed (11 items)
+pnpm verify exit=0
+
+Command: OPENSPEC_TELEMETRY=0 openspec validate 08-order-lifecycle --strict
+Change '08-order-lifecycle' is valid
+openspec 08 strict exit=0
+
+Command: git diff --check 5c577ee...HEAD
+diff check exit=0
+
+Size from merge base 5c577ee (apps packages scripts infra):
+ 10 files changed, 334 insertions(+), 51 deletions(-)
+Finished UTC: 2026-12-01T13:41:24Z
+
+## 9. Итог
+- RED strict guard: 1 failed | 5 passed, exit 1 (truthiness делегирует).
+- GREEN strict guard: 6/6, exit 0.
+- MG-PROP на bb6a8af: 4 failed | 2 passed, exit 1; среди них MG-PROP.
+- Targeted unit + route DB: 31/31, exit 0; с ambient=true — 31/31, exit 0.
+- Focused MG-SELLER-SHIPMENT: 1 passed | 24 skipped, exit 0.
+- API typecheck: exit 0.
+- pnpm verify: exit 0; api 459/459, shared 172/172, web 339/339,
+  strict OpenSpec 11/11, check:public clean; 08 strict exit 0;
+  git diff --check exit 0.
+- Size от 5c577ee (apps/packages/scripts/infra): 334 additions, 51
+  deletions; лимит 1200 не превышен.
+- Push/merge/PR/state/board/spec/Web/migrations не менялись.
+
+## 10. Cleanup throwaway и финальное состояние
+Command: git worktree remove --force <throwaway-worktree>
+Command: git worktree prune
+Результат: removed, exit 0; путь отсутствует (`ls`: No such file or directory);
+`git worktree list` содержит только <repo> (main) и
+рабочий worktree задачи; throwaway в списке нет.
+Основная ветка не менялась: HEAD 9edfa1ae335f8ec0922bc8441560b320ccdf3643,
+`git status --porcelain` пуст.
+Disposable PostgreSQL 18 остановлен (`pg_ctl stop` exit 0), каталог кластера удалён.

@@ -1,0 +1,11 @@
+S5-c-b2b-api · чистый wire RED · 2026-12-01
+Base: 3ca51777654973cc8d47d5801022a2d7015b67e4
+Test-only RED: cc565794ed2b793353452c530dfbe4188b899c4b
+Diff: только packages/shared/src/contracts/order.test.ts (+4/-0).
+Команда: pnpm --filter @localhand/shared exec vitest run src/contracts/order.test.ts
+До коммита и повторно на test-only SHA: exit 1; 1 failed | 43 passed (44).
+MG-CODE-409, src/contracts/order.test.ts:442:89:
+AssertionError: expected false to be true // Object.is equality
+safeParse("manual_delivery_disabled").success вернул false.
+git diff --check: exit 0.
+API, маршруты и БД на RED не запускались.

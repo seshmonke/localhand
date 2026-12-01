@@ -1,0 +1,63 @@
+S5-c-b2b-api · OpenSpec 08 · Task 1 · применение R3 · 2026-12-01
+
+Разрешение: spec-r3-review.md, APPROVE только на текст.
+SHA-256 входных предложений (sha256sum, exit 0):
+  spec-r3.md: e3c136f6c54cbff8a74c8e4f2c5edab4e9ddf8ff3ff22bcf4d4c560d1ad565d8
+  spec-r2.md: 48c93741be71b6841a0a778a9322636445511123e082297d5ec63c3ab6609ede
+
+Целевой worktree: s5-c-b2b-api-floor.
+Ветка: task/S5-c-b2b-api-floor.
+Base OpenSpec: 5c577ee2956d24bd71df307ab245040bdba46ec3.
+Начальный HEAD / родитель: 91f032177264a0632131356ac97db31ae5a4e0b3.
+Локальный spec-only commit: f9b7db1a19ecfbbe143cb24a02ea8ad843379ec1.
+
+Целевые пути (ровно эти пять, все M):
+  openspec/changes/08-order-lifecycle/proposal.md
+  openspec/changes/08-order-lifecycle/design.md
+  openspec/changes/08-order-lifecycle/tasks.md
+  openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md
+  openspec/changes/08-order-lifecycle/specs/delivery/spec.md
+
+Перенесены обе P3-поправки: CFG-EMPTY в B5a ссылается на сохранённый
+RED 91f0321 (01-config-empty-red.txt#L8-L25), GREEN остаётся будущим;
+таблица ошибок сохраняет manual_evidence_files_disabled при недоступном
+storage или сбое подписания upload URL.
+
+Команды/exit в целевом worktree, если не оговорено иное:
+  git --no-optional-locks status --porcelain=v1 -b → 0, чисто до/после.
+  git rev-parse HEAD → 0, начальный HEAD как указан выше.
+  git diff --exit-code 5c577ee HEAD -- openspec/changes/08-order-lifecycle
+    → 0 до правок: артефакты соответствовали base.
+  OPENSPEC_TELEMETRY=0 openspec list --json → 0, repo-local root,
+    08 in-progress: 23/42 чекбоксов.
+  OPENSPEC_TELEMETRY=0 openspec status --change 08-order-lifecycle --json
+    → 0, существующие planning artifacts и подтверждённые цели.
+  OPENSPEC_TELEMETRY=0 openspec validate 08-order-lifecycle --strict → 1
+  OPENSPEC_TELEMETRY=0 openspec validate --all --strict → 1
+    Первоначально: WARNING >500 chars в тексте одного требования.
+    Исправление формата: уже согласованная семантика env вынесена
+    в отдельный WHEN/THEN сценарий без изменения условий.
+  OPENSPEC_TELEMETRY=0 openspec validate 08-order-lifecycle --strict → 0
+    Change '08-order-lifecycle' is valid. Повторено после commit → 0.
+  OPENSPEC_TELEMETRY=0 openspec validate --all --strict → 0
+    Totals: 11 passed, 0 failed (11 items). Повторено после commit → 0.
+  git diff --check → 0 до staging.
+  node --input-type=module -e <проверка ссылок tasks.md> → 0:
+    обе ссылки разрешаются к durable-файлам в основном checkout,
+    диапазон строк CFG-EMPTY существует. Файлы evidence не включены в commit.
+  node --input-type=module -e <сравнение checkbox ID/status с git show HEAD:…>
+    → 0: 42 исходных отметки не менялись, добавлены только [ ] B5a–c.
+  git diff --name-status → 0: ровно пять целевых путей.
+  git add -- <ровно пять путей выше> → 0.
+  git diff --cached --name-status → 0: ровно пять целевых путей.
+  git diff --cached --check → 0; git diff --exit-code → 0.
+  git commit -m "docs(openspec): specify default-deny manual delivery"
+    → 0, штатный pre-commit public check прошёл (1243 tracked files).
+  git log -1 --format='%H %P %s' → 0: commit/parent указаны выше.
+  git diff-tree --no-commit-id --name-status -r HEAD → 0:
+    ровно пять целевых путей, все M.
+  git diff --check HEAD^ HEAD → 0.
+
+Test suite намеренно остаётся RED на унаследованном test-only коде.
+Тесты, API, БД и пробы не запускались. Не выполнялись push/merge,
+archive, изменения runtime, CI, главных specs, state или board.
