@@ -304,7 +304,7 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 126,
-      "note": "B1/B2/C-A/C-B1/C-B2a + server floor #129 + Task 2 policies #131 merged; C UI, D e2e pending"
+      "note": "B1/B2/C-A/C-B1/C-B2a + #129 + #131 + C1 #133 merged; C2/D e2e pending"
     },
     {
       "id": "S5-2",

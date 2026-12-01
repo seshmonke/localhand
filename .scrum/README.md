@@ -1,7 +1,7 @@
 # Карта спринта
 
 > **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
-> `sprint: 5` · `task: S5-1a-task2` · `change: 08-order-lifecycle` ·
+> `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
 > links: [state](state.json) · [board](board.json) ·
 > [sprint](sprints/5/sprint.md) · [INDEX](../docs/tasks/INDEX.md) ·
 > [DoD](../docs/quality/dod.md)

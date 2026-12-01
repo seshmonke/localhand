@@ -21,7 +21,7 @@
 - Debts: 401 `deliverError`/sessionExpired и keyboard-тесты — C2;
   permanent browser e2e/axe — D4 (owner QA, close 08); флаг off до legal+D4.
 - Doc change: `No doc change: host docs unchanged; task artifacts in .scrum.`
-- PR: не создавался (по брифу: локальные commits, без push/merge).
+- PR [#133](https://github.com/seshmonke/localhand/pull/133) merged `286a066`.
 
 ## AC и evidence
 

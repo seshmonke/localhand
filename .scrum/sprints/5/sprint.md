@@ -16,7 +16,7 @@ and legal kickoff without prod risk.
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131 | B1/B2/C-A/C-B1/C-B2a + server floor + policies merged; C UI/D e2e pending |
+| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131, #133 | B1/B2/C-A/C-B1/C-B2a + server floor + policies + C1 merged; C2/D e2e pending |
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
 | S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
