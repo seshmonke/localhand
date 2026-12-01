@@ -33,9 +33,11 @@ base `9f8b300`. Вход: [архитектор R2](../S5-c-b2b/evidence/archite
 
 ## Границы
 
-Только `apps/api`, `packages/shared`, тесты, docs threat/runbook, tasks.md.
-Без Web/UI, флагов, реальных документов/legal, миграций, Task 1 guard,
-track-only, archive 08. #128 не источник кода. Флаги off, прод не трогать.
+Только `apps/api`, `packages/shared`, тесты, docs threat/runbook, tasks.md;
+`apps/web/src/lib/terms.ts` — только re-export buyer-констант из shared,
+без изменения UI/поведения. Без новых UI-экранов, флагов, реальных
+документов/legal, миграций, Task 1 guard, track-only, archive 08.
+#128 не источник кода. Флаги off, прод не трогать.
 
 ## Evidence
 
