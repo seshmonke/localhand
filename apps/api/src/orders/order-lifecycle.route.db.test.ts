@@ -1123,6 +1123,69 @@ describeWithDb("order lifecycle API core", () => {
     }
     expect(await count("order_terms_acknowledgments", orderId, "AND party = 'seller'")).toBe(0);
   });
+  it.for([
+    {
+      label: "different hash",
+      termsHash: LEGACY_SELLER_POLICY.hash,
+      returnPolicyVersion: null,
+      actor: "seller",
+    },
+    {
+      label: "different actor",
+      termsHash: SELLER_POLICY.hash,
+      returnPolicyVersion: null,
+      actor: "other",
+    },
+    {
+      label: "different returnPolicyVersion",
+      termsHash: SELLER_POLICY.hash,
+      returnPolicyVersion: "legacy-return-policy",
+      actor: "seller",
+    },
+  ] as const)(
+    "SELLER-LEGACY-ACK-CONFLICT ($label) rejects a conflicting stored seller ack without writes",
+    async (fixture, { onTestFinished }) => {
+      const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+      await insertBuyerAcks(buyer, orderId);
+      const actorUserId = fixture.actor === "seller" ? seller.id : (await createUser()).id;
+      await pool().query(
+        `INSERT INTO order_terms_acknowledgments
+           (order_id, party, user_id, scope, terms_version, terms_hash, return_policy_version)
+         VALUES ($1, 'seller', $2, 'manual_delivery', $3, $4, $5)`,
+        [
+          orderId,
+          actorUserId,
+          SELLER_POLICY.version,
+          fixture.termsHash,
+          fixture.returnPolicyVersion,
+        ],
+      );
+      const enabled = await buildWithEvidence(false, fakeStorage, true);
+      onTestFinished(() => enabled.close());
+      const head = vi.spyOn(fakeStorage, "head");
+      const remove = vi.spyOn(fakeStorage, "delete");
+      const upload = vi.spyOn(fakeStorage, "createUploadUrl");
+      onTestFinished(() => {
+        head.mockRestore();
+        remove.mockRestore();
+        upload.mockRestore();
+      });
+      const before = await lifecycleSnapshot(orderId);
+      const response = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        sellerDeliverBody(),
+        enabled,
+      );
+      expect(response.statusCode, fixture.label).toBe(409);
+      expect(response.json(), fixture.label).toEqual({ error: "acknowledgment_required" });
+      expect(await lifecycleSnapshot(orderId), fixture.label).toStrictEqual(before);
+      expect(head, fixture.label).not.toHaveBeenCalled();
+      expect(remove, fixture.label).not.toHaveBeenCalled();
+      expect(upload, fixture.label).not.toHaveBeenCalled();
+    },
+  );
   it("SELLER-BUYER-ACK looks up the server buyer policy for the three required scopes", async ({
     onTestFinished,
   }) => {
@@ -1214,6 +1277,25 @@ describeWithDb("order lifecycle API core", () => {
       expect(response.json(), JSON.stringify(extra)).toEqual({ error: "invalid_request" });
       expect(await lifecycleSnapshot(orderId), JSON.stringify(extra)).toStrictEqual(before);
     }
+  });
+  it("SELLER-DTO-NUL rejects a NUL returnPolicyVersion with 400, not 500", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, orderId);
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const response = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody({ returnPolicyVersion: "return\u0000v1" }),
+      enabled,
+    );
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ error: "invalid_request" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
   });
   it("serves upload-url only when files are enabled and returns a private key", async () => {
     const { seller, buyer, orderId } = await setup("paid", manualDelivery());

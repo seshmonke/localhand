@@ -455,6 +455,15 @@ describe("seller deliver wire contract", () => {
       expect(SellerDeliverBodySchema.safeParse({ ...body, ...extra }).success).toBe(false);
     }
   });
+
+  it("rejects a NUL byte in seller terms fields before the database", () => {
+    expect(SellerDeliverBodySchema.safeParse({ ...body, termsVersion: "v1\u0000" }).success).toBe(
+      false,
+    );
+    expect(
+      SellerDeliverBodySchema.safeParse({ ...body, returnPolicyVersion: "return\u0000v1" }).success,
+    ).toBe(false);
+  });
 });
 
 describe("order lifecycle errors contract", () => {
