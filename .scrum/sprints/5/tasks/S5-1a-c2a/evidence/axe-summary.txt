@@ -1,0 +1,14 @@
+Axe — S5-1a C2a seller manual deliver
+
+Environment: Vite dev only (no API/DB/external network): flag-on :5174,
+flag-off :5175. Seller order and delivery responses stubbed in Playwright;
+the real app renders with manual delivery `seller_reported` + track and
+order `shipped`. Ad-hoc spec kept at `evidence/axe-ad-hoc.spec.ts`.
+
+Scans (axe tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22a, wcag22aa):
+- flag on: unchecked + checked acknowledgment × 320/1440 × light/dark
+  = 8 scans, 0 violations;
+- flag off: same page without the deliver section × 320/1440 × light/dark
+  = 4 scans, 0 violations.
+
+Full run: evidence/axe-run.txt (8/8 tests passed).

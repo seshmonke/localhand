@@ -1,0 +1,22 @@
+RED — S5-1a C2a manual deliver UI
+
+Command: pnpm --filter @localhand/web exec vitest run \
+  src/components/admin/AdminDeliveryCard.test.tsx \
+  src/pages/AdminOrdersPage.test.tsx
+
+Result: 12 failed | 97 passed (109).
+
+Failed for the expected reason:
+- manual deliver section absent for shipped + manual seller_reported
+  (read-only track, ack, submit, success/refetch);
+- 401 deliver does not switch to SessionExpiredState;
+- P3 notDelivered copy still old;
+- manual 400/409/429 code mapping absent (6 cases), including
+  acknowledgment_required explanation.
+
+Passing before implementation (regression tests):
+- flag off manual deliver: no section, no delivery/deliver requests;
+- created/in_transit disabled + hint;
+- keyboard Enter/Space ready/waiting for CDEK.
+
+Full log: evidence/red-targeted.txt.

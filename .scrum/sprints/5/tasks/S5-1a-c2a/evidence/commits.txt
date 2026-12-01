@@ -1,0 +1,4 @@
+ec61403 fix(web): clarify manual deliver error copy
+7159cac feat(web): add seller manual deliver evidence and ack
+ca88101 test(web): add manual seller deliver RED tests
+7ff1a2f docs(scrum): add S5-1a C2a manual deliver UI brief

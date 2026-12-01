@@ -1,0 +1,25 @@
+
+Running 8 tests using 1 worker
+
+AXE_SCAN {"label":"on-unchecked-light-320","violations":[]}
+AXE_SCAN {"label":"on-checked-light-320","violations":[]}
+  ✓  1 [chromium] › e2e/manual-deliver-axe.spec.ts:83:3 › manual deliver flag on — light 320 (2.4s)
+AXE_SCAN {"label":"off-light-320","violations":[]}
+  ✓  2 [chromium] › e2e/manual-deliver-axe.spec.ts:95:3 › manual deliver flag off — light 320 (1.8s)
+AXE_SCAN {"label":"on-unchecked-dark-320","violations":[]}
+AXE_SCAN {"label":"on-checked-dark-320","violations":[]}
+  ✓  3 [chromium] › e2e/manual-deliver-axe.spec.ts:83:3 › manual deliver flag on — dark 320 (2.1s)
+AXE_SCAN {"label":"off-dark-320","violations":[]}
+  ✓  4 [chromium] › e2e/manual-deliver-axe.spec.ts:95:3 › manual deliver flag off — dark 320 (1.5s)
+AXE_SCAN {"label":"on-unchecked-light-1440","violations":[]}
+AXE_SCAN {"label":"on-checked-light-1440","violations":[]}
+  ✓  5 [chromium] › e2e/manual-deliver-axe.spec.ts:83:3 › manual deliver flag on — light 1440 (2.1s)
+AXE_SCAN {"label":"off-light-1440","violations":[]}
+  ✓  6 [chromium] › e2e/manual-deliver-axe.spec.ts:95:3 › manual deliver flag off — light 1440 (1.5s)
+AXE_SCAN {"label":"on-unchecked-dark-1440","violations":[]}
+AXE_SCAN {"label":"on-checked-dark-1440","violations":[]}
+  ✓  7 [chromium] › e2e/manual-deliver-axe.spec.ts:83:3 › manual deliver flag on — dark 1440 (2.1s)
+AXE_SCAN {"label":"off-dark-1440","violations":[]}
+  ✓  8 [chromium] › e2e/manual-deliver-axe.spec.ts:95:3 › manual deliver flag off — dark 1440 (1.5s)
+
+  8 passed (15.7s)

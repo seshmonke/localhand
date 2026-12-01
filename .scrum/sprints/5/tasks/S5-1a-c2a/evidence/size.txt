@@ -1,0 +1,8 @@
+47	0	.scrum/sprints/5/tasks/S5-1a-c2a/brief.md
+294	9	apps/web/src/components/admin/AdminDeliveryCard.test.tsx
+115	9	apps/web/src/components/admin/AdminDeliveryCard.tsx
+3	2	apps/web/src/lib/api.ts
+2	2	apps/web/src/lib/terms.ts
+100	0	apps/web/src/pages/AdminOrdersPage.test.tsx
+22	4	packages/i18n/src/resources/ru.ts
+additions=583 deletions=26 total=609
