@@ -1,0 +1,142 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (39 tests | 6 failed | 31 skipped) 1793ms
+   ❯ order lifecycle API core (39)
+     × ACK-POLICY rejects a non-current version or hash before writing 135ms
+     × ACK-REPLAY-CONFLICT rejects a different returnPolicyVersion without mutating the row 84ms
+     × ACK-LEGACY-CONFLICT keeps a same-version row with another hash and returns 409 81ms
+     × ACK-ACTOR-CONFLICT keeps an exact pair from another actor and returns 409 85ms
+     × ACK-ROTATION writes the current version without rewriting an older row 91ms
+     × ACK-CONCURRENT conflict writes exactly one row and never returns a false 200 93ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ACK-POLICY rejects a non-current version or hash before writing
+AssertionError: {"termsVersion":"2025-01-01-draft"}: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:764:62
+    762|         enabled,
+    763|       );
+    764|       expect(response.statusCode, JSON.stringify(overrides)).toBe(409);
+       |                                                              ^
+    765|       expect(response.json(), JSON.stringify(overrides)).toEqual({
+    766|         error: "acknowledgment_required",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ACK-REPLAY-CONFLICT rejects a different returnPolicyVersion without mutating the row
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:821:33
+    819|       enabled,
+    820|     );
+    821|     expect(response.statusCode).toBe(409);
+       |                                 ^
+    822|     expect(response.json()).toEqual({ error: "acknowledgment_required"…
+    823|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ACK-LEGACY-CONFLICT keeps a same-version row with another hash and returns 409
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:847:33
+    845|       enabled,
+    846|     );
+    847|     expect(response.statusCode).toBe(409);
+       |                                 ^
+    848|     expect(response.json()).toEqual({ error: "acknowledgment_required"…
+    849|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ACK-ACTOR-CONFLICT keeps an exact pair from another actor and returns 409
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:875:33
+    873|       enabled,
+    874|     );
+    875|     expect(response.statusCode).toBe(409);
+       |                                 ^
+    876|     expect(response.json()).toEqual({ error: "acknowledgment_required"…
+    877|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ACK-ROTATION writes the current version without rewriting an older row
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:909:35
+    907|       }),
+    908|     );
+    909|     expect(oldRequest.statusCode).toBe(409);
+       |                                   ^
+    910|     expect(oldRequest.json()).toEqual({ error: "acknowledgment_require…
+    911|     expect(await count("order_terms_acknowledgments", orderId)).toBe(2…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > ACK-CONCURRENT conflict writes exactly one row and never returns a false 200
+AssertionError: expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   409,
++   200,
+  ]
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:952:58
+    950|       ),
+    951|     ]);
+    952|     expect([first.statusCode, second.statusCode].sort()).toEqual([200,…
+       |                                                          ^
+    953|     expect(await count("order_terms_acknowledgments", orderId)).toBe(1…
+    954|     const winner = first.statusCode === 200 ? first : second;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 2 passed | 31 skipped (39)
+   Start at  17:05:16
+   Duration  2.10s (tests 91%, transform 5%, import 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+EXIT:1
