@@ -1,6 +1,6 @@
 # Report: S5-1a C1 — seller CDEK deliver UI (test-first)
 
-> **Context:** `status: partial` · `updated: 2026-12-01` · `owner: scrum-worker` ·
+> **Context:** `status: done` · `updated: 2026-12-01` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
 > `tier: T2-путь, UI only` · `branch: task/S5-1a-c1-cdek-ui` ·
 > `base: 91a8424` · `head: fb25b75` ·
@@ -9,15 +9,15 @@
 
 ## Итог для координатора (≤ 10 строк)
 
-- Статус: **partial** — код/тесты/axe готовы; не-авторский Copywriter review
-  не запущен: worker-сессия получила `Subagent depth limit reached (1)`.
+- Статус: **done** — код/тесты/axe и не-авторский Copywriter review готовы
+  ([APPROVE](.scrum/reviews/133-c1-copy.md)); P3-формулировки — follow-up C2.
 - Сделано: seller CDEK deliver UI на `/admin/orders/:id` за флагом;
   POST без тела; success refetch order/events/delivery; 409/429 по коду.
 - Коммиты: `ee7ca6a` RED → `8c968f1` GREEN → `fb25b75` key по orderId.
 - Evidence: [evidence/](evidence/) — RED/GREEN, web 346/346, axe on/off,
   size 399, copy pre-check (slop/motif OK), verify.
-- Блокер: Copywriter non-author review — [request](evidence/copy-review-request.md).
-  Legal OPEN; строки — draft.
+- Copy: [APPROVE](.scrum/reviews/133-c1-copy.md), P1/P2 нет; P3-формулировки
+  перенесены в C2; legal OPEN, строки draft.
 - Doc change: `No doc change: host docs unchanged; task artifacts in .scrum.`
 - PR: не создавался (по брифу: локальные commits, без push/merge).
 
@@ -30,7 +30,7 @@
 | CDEK `delivered` + `shipped`: кнопка, POST без тела, success → refetch order/events/delivery, read-only | component + page: `postBody === undefined`, GET order/events/delivery > 1, badge «Доставлен» | pass | `evidence/green-targeted.txt` |
 | 409/429: сообщение по коду, refetch, состояние не теряется, повтор по правилам сервера | `delivery_not_delivered` и `rate_limited`: error text, GET refetch, snapshot, button state | pass | `evidence/green-targeted.txt` |
 | a11y: labels/hint `aria-describedby`, focus после успеха, pending/disabled; axe 320/1440 light/dark off/on | jsdom focus/aria + ad-hoc axe: on 8 scans / off 4 scans, 0 violations | pass | `evidence/green-targeted.txt`, `evidence/axe-summary.txt` |
-| Copy: draft в `ru.ts`, Copywriter review не-автора, slop/motif, legal OPEN | draft + author pre-check OK; **non-author review pending** | partial | `evidence/slop.txt`, `evidence/motif.txt`, `evidence/copy-review-request.md` |
+| Copy: draft в `ru.ts`, Copywriter review не-автора, slop/motif, legal OPEN | APPROVE, P1/P2 нет; P3 в C2 | pass | `.scrum/reviews/133-c1-copy.md`, `evidence/slop.txt`, `evidence/motif.txt` |
 
 ## TDD / ATDD
 
