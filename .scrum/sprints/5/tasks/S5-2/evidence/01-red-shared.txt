@@ -1,0 +1,28 @@
+Command: pnpm --filter @localhand/shared exec vitest run src/contracts/order-list.test.ts
+Date: 2026-12-01T21:22:33Z
+-   "nextCursor": null,
+    "orders": [],
+-   "total": 0,
+  }
+
+ ❯ src/contracts/order-list.test.ts:55:87
+     53| describe("OrderListResponseSchema", () => {
+     54|   it("requires orders, total and a nullable cursor", () => {
+     55|     expect(OrderListResponseSchema.parse({ orders: [], total: 0, nextC…
+       |                                                                                       ^
+     56|       orders: [],
+     57|       total: 0,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 1 passed (15)
+   Start at  00:22:34
+   Duration  248ms (import 66%, tests 15%, transform 14%, worker 5%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/packages/shared
+
+exit: 1

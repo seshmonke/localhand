@@ -1,0 +1,14 @@
+Commits (base main 6dc802b, brief 3edc8ed)
+b872573 docs(scrum): record S5-2 cursor pagination evidence
+eed3ee4 test(web): wait for empty-cursor URL normalization
+d2242b3 refactor: compact order pagination tests and shared reset states
+740ed52 style(api): format cursor pagination tests
+9eb835b fix(web): use section landmarks for order list regions
+664589e test(shared): align order list response fixture with cursor contract
+0098567 feat(web): add cursor navigation for order lists
+17dcf47 feat(api): add cursor pagination for order lists
+c41cc2e test(orders): red for cursor pagination contract
+3edc8ed docs(scrum): add S5-2 pagination implementation brief
+
+Final code HEAD: eed3ee4cbd3a12824e1c82648d023a0fa8e107b4
+Docs evidence HEAD: b4a5519118a9207c51b7f90b10033d181ac93f97
