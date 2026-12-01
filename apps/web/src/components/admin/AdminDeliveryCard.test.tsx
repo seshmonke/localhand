@@ -1459,7 +1459,7 @@ describe("AdminDeliveryCard seller manual deliver", () => {
 
     expect(
       await within(section).findByText(
-        "Покупатель ещё не подтвердил условия доставки. Попросите его подтвердить условия в его заказе.",
+        "Не хватает подтверждения условий доставки. Покупатель должен подтвердить их в своём заказе.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText("Заказ отмечен доставленным.")).not.toBeInTheDocument();
@@ -1472,7 +1472,7 @@ describe("AdminDeliveryCard seller manual deliver", () => {
     [
       "manual_evidence_invalid",
       400,
-      "Доказательство доставки не принято. Проверьте трек и повторите.",
+      "Доказательство доставки не принято. Обновите страницу и повторите.",
       false,
     ],
     [
