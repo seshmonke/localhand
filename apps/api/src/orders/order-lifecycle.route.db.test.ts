@@ -809,7 +809,14 @@ describeWithDb("order lifecycle API core", () => {
     const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
     const enabled = await buildWithEvidence(false, fakeStorage, true);
     onTestFinished(() => enabled.close());
-    await insertBuyerAcks(buyer, orderId, ["platform_role"], BUYER_POLICY.version, BUYER_POLICY.hash, "return-v1");
+    await insertBuyerAcks(
+      buyer,
+      orderId,
+      ["platform_role"],
+      BUYER_POLICY.version,
+      BUYER_POLICY.hash,
+      "return-v1",
+    );
     const before = await lifecycleSnapshot(orderId);
     const response = await call(
       buyer,
@@ -1054,10 +1061,7 @@ describeWithDb("order lifecycle API core", () => {
   it("SELLER-POLICY accepts the current seller pair and stores it with the transition", async ({
     onTestFinished,
   }) => {
-    const { seller, buyer, orderId } = await setup(
-      "shipped",
-      manualDelivery("seller_reported"),
-    );
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
     await insertBuyerAcks(buyer, orderId);
     const enabled = await buildWithEvidence(false, fakeStorage, true);
     onTestFinished(() => enabled.close());
@@ -1093,10 +1097,7 @@ describeWithDb("order lifecycle API core", () => {
   it("SELLER-POLICY-STALE rejects another seller pair after evidence without writes", async ({
     onTestFinished,
   }) => {
-    const { seller, buyer, orderId } = await setup(
-      "shipped",
-      manualDelivery("seller_reported"),
-    );
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
     await insertBuyerAcks(buyer, orderId);
     const enabled = await buildWithEvidence(false, fakeStorage, true);
     onTestFinished(() => enabled.close());
@@ -1125,10 +1126,7 @@ describeWithDb("order lifecycle API core", () => {
   it("SELLER-BUYER-ACK looks up the server buyer policy for the three required scopes", async ({
     onTestFinished,
   }) => {
-    const { seller, buyer, orderId } = await setup(
-      "shipped",
-      manualDelivery("seller_reported"),
-    );
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
     await insertBuyerAcks(
       buyer,
       orderId,
@@ -1153,10 +1151,7 @@ describeWithDb("order lifecycle API core", () => {
   it("SELLER-POLICY-ORDER keeps state, evidence and seller ack ahead of policy", async ({
     onTestFinished,
   }) => {
-    const { seller, buyer, orderId } = await setup(
-      "shipped",
-      manualDelivery("seller_reported"),
-    );
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
     const enabled = await buildWithEvidence(false, fakeStorage, true);
     onTestFinished(() => enabled.close());
     const before = await lifecycleSnapshot(orderId);
@@ -1196,12 +1191,7 @@ describeWithDb("order lifecycle API core", () => {
         termsHash: LEGACY_SELLER_POLICY.hash,
       }),
     ]) {
-      const response = await call(
-        seller,
-        "POST",
-        `/seller/orders/${orderId}/deliver`,
-        payload,
-      );
+      const response = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, payload);
       expect(response.statusCode).toBe(200);
       expect(response.json().order.status).toBe("delivered");
       expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
