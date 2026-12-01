@@ -45,9 +45,43 @@ DELIVERY_QUOTE_SECRET=... DELIVERY_LIVE_PII=false
 
 `delivery-a11y.spec.ts` (axe checkout/order/admin-order в `quoted` и
 `created`, `/admin/shop`, `/admin/products/new`) и LCP `/orders/:id` в
-`perf.spec.ts` входят в дерево. Полный `pnpm test:e2e` — **13 passed**,
-включая `buyer-flow.spec.ts` и `layout.spec.ts`, адаптированные к
-обязательной доставке.
+`perf.spec.ts` входят в дерево. Полный `pnpm test:e2e` включает
+существующие сценарии (включая `buyer-flow.spec.ts` и `layout.spec.ts`,
+адаптированные к обязательной доставке); flags-on lifecycle-тесты в нём
+скипаются и запускаются отдельным `test:e2e:lifecycle`.
+
+## Manual delivery lifecycle (08)
+
+Ручная доставка — fallback без провайдера-перевозчика. Чтобы заказ
+получил `provider: manual`, API для этого прогона запускается **без**
+`DELIVERY_PROVIDER` (checkout без delivery), fake-платежи включены:
+
+```bash
+DELIVERY_PROVIDER= MANUAL_DELIVERY_API_ENABLED=true \
+PAYMENTS_PROVIDER=fake PAYMENTS_ENV=test PAYMENTS_FAKE_ENABLED=true \
+pnpm --filter @localhand/api dev
+```
+
+`lifecycle-flow.spec.ts` проверяет реальный API/DB: seller сохраняет
+track → ship (`shipped` + `seller_reported`), buyer проходит три
+обязательных ack по `BUYER_TERMS_POLICY`, seller подтверждает трек →
+`delivered`/read-only; 409 без buyer ack, 429 rate limit, 401 session
+expired, focus/aria-live, отсутствие внешней сети. Флаги on через
+`test:e2e:lifecycle` (Vite :5174 files off, :5175 files on):
+
+```bash
+pnpm --filter @localhand/web test:e2e:lifecycle
+```
+
+`lifecycle-a11y.spec.ts` — постоянный axe: flags off/on, manual form
+waiting/ready/pending/error, files on track/receipt, 320/1440 light/dark.
+Flags-off сканы идут в обычном `pnpm test:e2e`; flags-on — в
+`test:e2e:lifecycle`. Files-on upload в этом spec замокан в браузере (без
+S3); серверный files-on путь остаётся unit/contract-covered.
+
+CDEK carrier `delivered` по-прежнему нельзя провести через fake provider
+по HTTP: остаётся UI-only stub карточки в `delivery-flow.spec.ts` плюс
+API e2e `delivery.e2e.db.test.ts`. Это не подменяется browser-тестом.
 
 ## CI и границы гейта
 
@@ -109,8 +143,11 @@ field data — отдельный P3 в `docs/tasks/backlog.md`.
 
 Бюджет 2,5 с — **gate для preview**: на собранном бандле (порт 4173)
 `perf.spec.ts` проверяет `expect(labP75).toBeLessThan(2500)` для `/`,
-`/checkout` и `/orders/:id`, а evidence содержит
-`budget.enforced: true`. Для
+`/checkout`, `/orders/:id` и `/admin/orders/:id` (seller 1440x900), а
+evidence содержит `budget.enforced: true`. Стек без
+`DELIVERY_PROVIDER` создаёт manual `seller_reported`-заказ, поэтому
+изменённые lifecycle-поверхности попадают в замер; на delivery-стеке
+тот же spec использует paid delivery order с формой ручного трека. Для
 unbundled dev 5173 (и любого другого baseURL) бюджет — **info**:
 превышение фиксируется аннотацией `lab-lcp-over-budget` и
 `budget.enforced: false`, прогон не падает. `PERF_ENFORCE=1` включает
