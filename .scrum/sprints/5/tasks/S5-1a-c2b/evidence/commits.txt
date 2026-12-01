@@ -1,3 +1,4 @@
+b467f0c docs(scrum): record C2b review 137 copy and security fixes
 104d56e fix(web): freeze evidence controls while deliver pending
 a1610d5 test(web): cover mid-flight evidence freeze
 ca8e0a9 fix(web): apply C2b copy review P2
