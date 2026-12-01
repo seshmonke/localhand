@@ -230,9 +230,9 @@ export const SellerDeliverBodySchema = z
     evidenceRef: z.string().trim().min(1).max(MANUAL_EVIDENCE_REF_MAX_LENGTH).optional(),
     evidenceSha256: Sha256HexSchema.optional(),
     sellerAcknowledged: z.boolean().optional(),
-    termsVersion: z.string().trim().min(1).max(TERMS_VERSION_MAX_LENGTH).optional(),
+    termsVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),
     termsHash: Sha256HexSchema.optional(),
-    returnPolicyVersion: z.string().trim().min(1).max(TERMS_VERSION_MAX_LENGTH).optional(),
+    returnPolicyVersion: BoundedText(TERMS_VERSION_MAX_LENGTH).optional(),
   })
   .strict();
 export type SellerDeliverBody = z.infer<typeof SellerDeliverBodySchema>;

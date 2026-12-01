@@ -132,6 +132,25 @@ function toLifecycleDelivery(
     trackNumber: delivery.trackNumber,
   };
 }
+async function findSellerAcknowledgment(tx: OrderDbTransaction, orderId: number) {
+  const [row] = await tx
+    .select({
+      userId: orderTermsAcknowledgments.userId,
+      termsHash: orderTermsAcknowledgments.termsHash,
+      returnPolicyVersion: orderTermsAcknowledgments.returnPolicyVersion,
+    })
+    .from(orderTermsAcknowledgments)
+    .where(
+      and(
+        eq(orderTermsAcknowledgments.orderId, orderId),
+        eq(orderTermsAcknowledgments.party, "seller"),
+        eq(orderTermsAcknowledgments.scope, "manual_delivery"),
+        eq(orderTermsAcknowledgments.termsVersion, SELLER_ACK_POLICY.version),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
 async function hasBuyerAcknowledged(tx: OrderDbTransaction, orderId: number): Promise<boolean> {
   const rows = await tx
     .select({ scope: orderTermsAcknowledgments.scope })
@@ -330,6 +349,7 @@ async function applyDeliver(
   };
   let plan: EvidencePlan | null = null;
   let buyerAcknowledged = false;
+  const returnPolicyVersion = normalizeReturnPolicyVersion(input?.returnPolicyVersion);
   if (actor === "buyer") {
     const decision = canTransition({
       action: "buyer_deliver",
@@ -371,6 +391,15 @@ async function applyDeliver(
       }
       buyerAcknowledged = await hasBuyerAcknowledged(tx, orderId);
       if (!buyerAcknowledged) {
+        return fail("acknowledgment_required", context);
+      }
+      const storedSellerAck = await findSellerAcknowledgment(tx, orderId);
+      if (
+        storedSellerAck &&
+        (storedSellerAck.userId !== actorUserId ||
+          storedSellerAck.termsHash !== SELLER_ACK_POLICY.hash ||
+          storedSellerAck.returnPolicyVersion !== returnPolicyVersion)
+      ) {
         return fail("acknowledgment_required", context);
       }
     } else if (delivery.status !== "delivered") {
@@ -421,7 +450,7 @@ async function applyDeliver(
         scope: "manual_delivery",
         termsVersion: SELLER_ACK_POLICY.version,
         termsHash: SELLER_ACK_POLICY.hash,
-        returnPolicyVersion: input?.returnPolicyVersion ?? null,
+        returnPolicyVersion,
       })
       .onConflictDoNothing();
   }
