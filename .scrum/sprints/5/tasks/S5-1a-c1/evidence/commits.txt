@@ -1,0 +1,15 @@
+base 91a8424
+fb25b75 fix(web): scope seller deliver state to the order
+8c968f1 feat(web): add seller CDEK deliver action behind flag
+ee7ca6a test(web): add failing seller CDEK deliver UI tests
+bde1261 docs(scrum): add S5-1a C1 seller CDEK UI brief
+
+ apps/web/.env.example                              |   3 +-
+ .../components/admin/AdminDeliveryCard.test.tsx    | 168 +++++++++++++++++++++
+ .../web/src/components/admin/AdminDeliveryCard.tsx | 126 +++++++++++++++-
+ apps/web/src/lib/api.ts                            |   8 +
+ apps/web/src/lib/features.ts                       |   9 +-
+ apps/web/src/pages/AdminOrderPage.tsx              |   1 +
+ apps/web/src/pages/AdminOrdersPage.test.tsx        |  80 +++++++++-
+ packages/i18n/src/resources/ru.ts                  |  11 ++
+ 8 files changed, 399 insertions(+), 7 deletions(-)

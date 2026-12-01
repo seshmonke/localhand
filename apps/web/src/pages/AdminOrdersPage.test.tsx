@@ -5,7 +5,7 @@ import {
   type OrderPayment,
   type OrderSummary,
 } from "@localhand/shared";
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installFetchMock } from "../test/mock-api.js";
@@ -89,6 +89,7 @@ function price(value: number): string {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("AdminOrdersPage", () => {
@@ -643,6 +644,83 @@ describe("AdminOrderPage", () => {
     const history = await screen.findByRole("region", { name: "История заказа" });
     expect(await within(history).findByText("Оплачен → Отправлен")).toBeInTheDocument();
     expect(within(history).getByText(/Продавец/)).toBeInTheDocument();
+  });
+
+  it("marks a shipped CDEK order delivered and shows the read-only delivered state", async () => {
+    vi.stubEnv("VITE_SELLER_DELIVER_ACTIONS_ENABLED", "true");
+    const cdekDelivery: DeliverySnapshot = {
+      provider: "cdek",
+      status: "delivered",
+      cityCode: 44,
+      cityName: "Москва",
+      pointCode: "MSK001",
+      pointAddress: "ул. Тестовая, 1, ПВЗ «Тестовый»",
+      recipientName: "Иван Тестов",
+      tariffCode: "136",
+      tariffName: "Посылка склад-ПВЗ",
+      priceKopecks: 45_000,
+      periodMin: 2,
+      periodMax: 5,
+      providerOrderId: "cdek-order-42",
+      providerNumber: "1234567890",
+      carrier: null,
+      trackNumber: "1234567890",
+      lastStatusCode: "DELIVERED",
+      lastStatusAt: createdAt,
+    };
+    const shippedOrder: OrderSummary = {
+      ...firstOrder,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: cdekDelivery,
+    };
+    const deliveredOrder: OrderSummary = {
+      ...shippedOrder,
+      status: "delivered",
+      deliveredAt: createdAt,
+    };
+    let delivered = false;
+    let postBody: unknown;
+    let orderReads = 0;
+    let deliveryReads = 0;
+    let eventReads = 0;
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/orders/42": () => {
+        orderReads += 1;
+        return { body: { order: delivered ? deliveredOrder : shippedOrder } };
+      },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+      "GET /seller/orders/42/delivery": () => {
+        deliveryReads += 1;
+        return { body: { delivery: cdekDelivery, events: [] } };
+      },
+      "GET /seller/orders/42/events": () => {
+        eventReads += 1;
+        return { body: { events: [] } };
+      },
+      "POST /seller/orders/42/deliver": ({ body }) => {
+        postBody = body;
+        delivered = true;
+        return { body: { order: deliveredOrder } };
+      },
+    });
+    const browser = userEvent.setup();
+
+    renderApp(["/admin/orders/42"]);
+
+    const section = await screen.findByRole("region", { name: "Завершение доставки" });
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    await waitFor(() => expect(postBody).toBeUndefined());
+    expect(await screen.findByText("Заказ отмечен доставленным.")).toBeInTheDocument();
+    const header = screen.getByRole("heading", { level: 1, name: "Заказ №42" }).closest("header");
+    expect(header).not.toBeNull();
+    expect(await within(header as HTMLElement).findByText("Доставлен")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Завершение доставки" })).not.toBeInTheDocument();
+    await waitFor(() => expect(orderReads).toBeGreaterThan(1));
+    await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
+    await waitFor(() => expect(eventReads).toBeGreaterThan(1));
   });
 
   it("shows a not-found state for a foreign order", async () => {

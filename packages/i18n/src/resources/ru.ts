@@ -457,6 +457,17 @@ export const ru = {
   "admin.ship.error.notPaid": "Заказ ещё не оплачен. Отметить его отправленным можно после оплаты.",
   "admin.ship.error.notInTransit": "СДЭК ещё не принял заказ. Передайте его и повторите позже.",
   "admin.ship.error.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
+  // copy: approved by Copywriter 2026-12-01 (P3 follow-ups in C2); legal OPEN; draft.
+  "admin.deliver.title": "Завершение доставки",
+  "admin.deliver.action": "Отметить доставленным",
+  "admin.deliver.pending": "Отмечаем…",
+  "admin.deliver.waiting": "СДЭК ещё не сообщил о доставке.",
+  "admin.deliver.success": "Заказ отмечен доставленным.",
+  "admin.deliver.error": "Не удалось отметить заказ доставленным. Попробуйте ещё раз.",
+  "admin.deliver.error.notDelivered":
+    "СДЭК ещё не сообщил о доставке. Повторите, когда СДЭК обновит статус.",
+  "admin.deliver.error.orderNotShipped": "Сначала отметьте заказ отправленным.",
+  "admin.deliver.error.shipmentRequired": "Данные доставки не найдены. Обновите страницу.",
   "marketplace.hero.eyebrow": "Витрина локальных магазинов",
   "marketplace.hero.title": "Секонд-хенд, винтаж и\u00A0локальные бренды в\u00A0одном\u00A0месте",
   "marketplace.hero.lead":

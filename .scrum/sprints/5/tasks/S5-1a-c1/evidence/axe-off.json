@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-01T14:56:31.473Z",
+  "mode": "off",
+  "base": "http://localhost:5175",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa"
+  ],
+  "orderId": 694,
+  "scans": {
+    "deliver-off-320-light": {
+      "url": "http://localhost:5175/admin/orders/694",
+      "violations": []
+    },
+    "deliver-off-320-dark": {
+      "url": "http://localhost:5175/admin/orders/694",
+      "violations": []
+    },
+    "deliver-off-1440-light": {
+      "url": "http://localhost:5175/admin/orders/694",
+      "violations": []
+    },
+    "deliver-off-1440-dark": {
+      "url": "http://localhost:5175/admin/orders/694",
+      "violations": []
+    }
+  }
+}

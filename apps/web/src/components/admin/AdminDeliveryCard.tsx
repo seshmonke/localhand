@@ -11,14 +11,16 @@ import {
 } from "@localhand/shared";
 import { Button } from "@localhand/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ApiError,
   createSellerShipment,
+  deliverSellerOrder,
   saveSellerManualTrack,
   shipSellerOrder,
 } from "../../lib/api.js";
+import { isSellerDeliverActionsEnabled } from "../../lib/features.js";
 import {
   sellerKeys,
   useSellerDeliveryTariffsQuery,
@@ -93,6 +95,25 @@ function shipErrorMessage(error: unknown, t: Translate): string {
       return t("order.lifecycle.conflict");
     default:
       return t("admin.ship.error");
+  }
+}
+
+function deliverErrorMessage(error: unknown, t: Translate): string {
+  if (!(error instanceof ApiError)) return t("admin.deliver.error");
+  if (error.status === 401) return t("common.sessionExpired.inline");
+  if (error.status === 404) return t("admin.delivery.error.notFound");
+  if (error.status === 429) return t("order.lifecycle.rateLimitedAction");
+  switch (error.code) {
+    case "delivery_not_delivered":
+      return t("admin.deliver.error.notDelivered");
+    case "order_not_shipped":
+      return t("admin.deliver.error.orderNotShipped");
+    case "shipment_required":
+      return t("admin.deliver.error.shipmentRequired");
+    case "invalid_order_transition":
+      return t("order.lifecycle.conflict");
+    default:
+      return t("admin.deliver.error");
   }
 }
 
@@ -225,10 +246,17 @@ export function AdminDeliveryCard({
   const shipHeadingId = useId();
   const shipTrackFieldId = useId();
   const shipHintId = useId();
+  const deliverHeadingId = useId();
+  const deliverHintId = useId();
   const carrierInputRef = useRef<HTMLInputElement>(null);
   const trackInputRef = useRef<HTMLInputElement>(null);
+  const deliverNoticeRef = useRef<HTMLOutputElement>(null);
+  const sellerDeliverEnabled = isSellerDeliverActionsEnabled();
   const paid = orderStatus === "paid";
-  const deliveryQuery = useSellerOrderDeliveryQuery(orderId, paid && delivery !== null);
+  const deliveryQuery = useSellerOrderDeliveryQuery(
+    orderId,
+    delivery !== null && (paid || (sellerDeliverEnabled && orderStatus === "shipped")),
+  );
   const [tariffsRequested, setTariffsRequested] = useState(false);
   const tariffsQuery = useSellerDeliveryTariffsQuery(orderId, tariffsRequested);
   const [notice, setNotice] = useState<string | null>(null);
@@ -240,8 +268,18 @@ export function AdminDeliveryCard({
   const [shipTrackDraft, setShipTrackDraft] = useState<string | null>(null);
   const [shipError, setShipError] = useState<string | null>(null);
   const [shipNotice, setShipNotice] = useState<string | null>(null);
+  const [deliverError, setDeliverError] = useState<string | null>(null);
+  const [deliverNotice, setDeliverNotice] = useState<string | null>(null);
+  const [deliverSucceeded, setDeliverSucceeded] = useState(false);
 
-  const current = orderStatus === "paid" ? (deliveryQuery.data?.delivery ?? delivery) : delivery;
+  useEffect(() => {
+    if (deliverNotice !== null) {
+      deliverNoticeRef.current?.focus();
+    }
+  }, [deliverNotice]);
+
+  const liveDelivery = paid || (sellerDeliverEnabled && orderStatus === "shipped");
+  const current = liveDelivery ? (deliveryQuery.data?.delivery ?? delivery) : delivery;
   const events = [...(deliveryQuery.data?.events ?? [])].sort(
     (left, right) => Date.parse(right.occurredAt) - Date.parse(left.occurredAt),
   );
@@ -376,6 +414,44 @@ export function AdminDeliveryCard({
     },
   });
 
+  const deliverMutation = useMutation({
+    mutationFn: () => deliverSellerOrder(orderId),
+    onSuccess: async (data) => {
+      setDeliverError(null);
+      setDeliverSucceeded(true);
+      setDeliverNotice(t("admin.deliver.success"));
+      queryClient.setQueryData(sellerKeys.order(orderId), data);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: sellerKeys.order(orderId) }),
+        queryClient.invalidateQueries({ queryKey: sellerKeys.events(orderId) }),
+        queryClient.invalidateQueries({ queryKey: sellerKeys.delivery(orderId) }),
+      ]);
+    },
+    onError: (error) => {
+      setDeliverNotice(null);
+      setDeliverError(deliverErrorMessage(error, t));
+      if (error instanceof ApiError && (error.status === 409 || error.status === 429)) {
+        void Promise.all([
+          queryClient.invalidateQueries({ queryKey: sellerKeys.order(orderId) }),
+          queryClient.invalidateQueries({ queryKey: sellerKeys.events(orderId) }),
+          queryClient.invalidateQueries({ queryKey: sellerKeys.delivery(orderId) }),
+        ]);
+      }
+    },
+  });
+
+  const deliverVisible =
+    sellerDeliverEnabled &&
+    orderStatus === "shipped" &&
+    !sessionExpired &&
+    !notFound &&
+    !deliverSucceeded &&
+    current?.provider === "cdek" &&
+    (current.status === "created" ||
+      current.status === "in_transit" ||
+      current.status === "delivered");
+  const deliverReady = deliverVisible && current?.status === "delivered";
+
   const track =
     current !== null && current.trackNumber !== null
       ? `${current.carrier ?? t("delivery.carrierFallback")} · ${current.trackNumber}`
@@ -495,6 +571,50 @@ export function AdminDeliveryCard({
       {shipNotice === null ? null : (
         <output aria-live="polite" className="mt-4 block text-sm font-semibold">
           {shipNotice}
+        </output>
+      )}
+
+      {deliverVisible ? (
+        <section className="mt-6 border-t-[3px] border-ink pt-4" aria-labelledby={deliverHeadingId}>
+          <h3 id={deliverHeadingId} className="font-mono text-[10px] uppercase tracking-[0.18em]">
+            {t("admin.deliver.title")}
+          </h3>
+          {deliverReady ? null : (
+            <p id={deliverHintId} className="mt-3 text-sm leading-relaxed text-ink/70">
+              {t("admin.deliver.waiting")}
+            </p>
+          )}
+          <Button
+            type="button"
+            className="mt-3 w-full"
+            onClick={() => {
+              if (!deliverReady || deliverMutation.isPending) return;
+              setDeliverError(null);
+              setDeliverNotice(null);
+              deliverMutation.mutate();
+            }}
+            disabled={deliverMutation.isPending}
+            aria-disabled={!deliverReady || deliverMutation.isPending}
+            aria-describedby={!deliverReady ? deliverHintId : undefined}
+          >
+            {deliverMutation.isPending ? t("admin.deliver.pending") : t("admin.deliver.action")}
+          </Button>
+          {deliverError === null || sessionExpired ? null : (
+            <div className="mt-3">
+              <FormError message={deliverError} />
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {deliverNotice === null ? null : (
+        <output
+          ref={deliverNoticeRef}
+          tabIndex={-1}
+          aria-live="polite"
+          className="mt-4 block text-sm font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink"
+        >
+          {deliverNotice}
         </output>
       )}
 

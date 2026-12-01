@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-01T14:56:21.156Z",
+  "mode": "on",
+  "base": "http://localhost:5174",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa"
+  ],
+  "orderId": 693,
+  "scans": {
+    "deliver-ready-320-light": {
+      "url": "http://localhost:5174/admin/orders/693",
+      "violations": []
+    },
+    "deliver-waiting-320-light": {
+      "url": "http://localhost:5174/admin/orders/693",
+      "violations": []
+    },
+    "deliver-ready-320-dark": {
+      "url": "http://localhost:5174/admin/orders/693",
+      "violations": []
+    },
+    "deliver-waiting-320-dark": {
+      "url": "http://localhost:5174/admin/orders/693",
+      "violations": []
+    },
+    "deliver-ready-1440-light": {
+      "url": "http://localhost:5174/admin/orders/693",
+      "violations": []
+    },
+    "deliver-waiting-1440-light": {
+      "url": "http://localhost:5174/admin/orders/693",
+      "violations": []
+    },
+    "deliver-ready-1440-dark": {
+      "url": "http://localhost:5174/admin/orders/693",
+      "violations": []
+    },
+    "deliver-waiting-1440-dark": {
+      "url": "http://localhost:5174/admin/orders/693",
+      "violations": []
+    }
+  }
+}

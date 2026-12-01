@@ -1,0 +1,19 @@
+$ tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit
+$ vitest run
+
+ RUN  v5.1.2 <worktree>/apps/web
+
+
+ Test Files  38 passed (38)
+      Tests  346 passed (346)
+   Start at  17:52:40
+   Duration  13.93s (tests 38%, environment 33%, import 18%, setup 8%, transform 3%)
+
+Environment  jsdom was created 38 times · 29.14s total, 33% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+$ node scripts/check-i18n.mjs
+i18n scan: 139 production files, 106 test files; 725 keys, 720 production usages
+cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 0 findings)

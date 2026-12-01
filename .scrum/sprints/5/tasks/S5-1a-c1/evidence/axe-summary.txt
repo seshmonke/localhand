@@ -1,0 +1,22 @@
+Axe — S5-1a C1 seller CDEK deliver
+
+Environment: local API :3000 (dev SMS, fake delivery/payments, test DB) +
+Vite dev servers :5174 (flag on) and :5175 (flag off). No external network,
+no prod data.
+
+Ad-hoc Playwright spec (temporary, deleted after run):
+- seller order patched UI-only to `shipped` + CDEK `delivered` (ready),
+  then `in_transit` (waiting); delivery GET patched accordingly.
+- flag on: scans ready + waiting at 320/1440, light/dark = 8 scans.
+- flag off: scan same shipped+delivered page = 4 scans.
+- axe tags: wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22a, wcag22aa.
+
+Result:
+- flag on: 8 scans, 0 violations.
+- flag off: 4 scans, 0 violations.
+- Full logs: evidence/axe-on.txt, evidence/axe-off.txt.
+- JSON: evidence/axe-on.json, evidence/axe-off.json.
+
+Note: browser e2e for the actual seller deliver transition remains D4
+(coverage in this slice is jsdom + ad-hoc axe; no permanent e2e spec added
+to keep code+tests within the ≤400 line budget).
