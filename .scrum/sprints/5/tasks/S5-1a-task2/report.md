@@ -72,6 +72,7 @@
 | Команда | Exit | Вывод (хвост) |
 |---|---:|---|
 | `pnpm verify` (with `DATABASE_URL_TEST`) | 0 | shared 181, api 473, web 339; openspec 11/11 |
+| `pnpm verify` on final content `59c77fc` | 0 | same counts; [14](evidence/14-verify-final.txt) |
 | `openspec validate 08-order-lifecycle --strict` | 0 | valid |
 | `openspec validate --all --strict` | 0 | 11 passed |
 | `git diff --check 9f8b300..HEAD` | 0 | clean |

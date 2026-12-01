@@ -27,6 +27,7 @@
 | [09](09-web-typecheck.txt) | `pnpm --filter @localhand/web typecheck` | web + e2e TS, shared re-export resolves | 0 |
 | [10](10-web-tests-green.txt) | `pnpm --filter @localhand/web test` | 38 files, 339/339 | 0 |
 | [11](11-verify.txt) | `DATABASE_URL_TEST=... pnpm verify` | typecheck, lint, format, check:public, i18n, tests (shared 181, api 473, web 339), build, openspec all strict | 0 |
+| [14](14-verify-final.txt) | `DATABASE_URL_TEST=... pnpm verify` on final content SHA `59c77fc` | same full verify after report/evidence; shared 181, api 473, web 339; openspec 11/11 | 0 |
 | [12](12-diff-check.txt) | `git diff --check 9f8b300..HEAD` | no whitespace errors | 0 |
 | [13](13-openspec-strict.txt) | `openspec validate 08-order-lifecycle --strict`; `openspec validate --all --strict` | 08 valid; 11/11 passed | 0 |
 
