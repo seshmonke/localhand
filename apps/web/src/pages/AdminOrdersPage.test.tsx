@@ -394,7 +394,7 @@ describe("AdminOrdersPage", () => {
     const browser = userEvent.setup();
     renderApp(["/admin/orders?tab=all&cursor=gone"]);
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Страница не существует" }),
+      await screen.findByRole("heading", { level: 2, name: "Страница не\u00A0существует" }),
     ).toBeInTheDocument();
     expect(screen.getByText("В ваших заказах такой страницы нет.")).toBeInTheDocument();
     await browser.click(screen.getByRole("button", { name: "На первую страницу" }));

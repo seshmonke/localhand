@@ -212,9 +212,10 @@ export function OrdersPage() {
 }
 
 /**
- * Loads the payment status for each visible order. There is no pagination yet,
- * so one read per order is bounded by the list size; the keys match the order
- * detail page, so opening an order reuses the cached read.
+ * Reads payment status only for orders on the current cursor page. The list is
+ * capped at ORDER_LIST_LIMIT_DEFAULT (20), so one read per visible order is
+ * bounded; keys match the order detail page, so opening an order reuses the
+ * cached read.
  */
 function OrdersList({
   orders,

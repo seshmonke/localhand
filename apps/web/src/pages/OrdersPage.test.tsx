@@ -483,7 +483,7 @@ describe("OrdersPage", () => {
     cleanup();
     renderApp(["/orders?cursor=broken&foo=bar"]);
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Ссылка на страницу повреждена" }),
+      await screen.findByRole("heading", { level: 2, name: "Ссылка на\u00A0страницу повреждена" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Не удалось открыть страницу из ссылки.")).toBeInTheDocument();
     expect(calls).toEqual([undefined, "broken"]);
@@ -494,7 +494,7 @@ describe("OrdersPage", () => {
     cleanup();
     renderApp(["/orders?cursor=gone"]);
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Страница не существует" }),
+      await screen.findByRole("heading", { level: 2, name: "Страница не\u00A0существует" }),
     ).toBeInTheDocument();
     expect(screen.getByText("В ваших заказах такой страницы нет.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Следующая страница" })).not.toBeInTheDocument();
