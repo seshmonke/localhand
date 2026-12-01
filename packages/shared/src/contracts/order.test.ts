@@ -437,6 +437,10 @@ describe("order lifecycle errors contract", () => {
     }
     expect(OrderLifecycleErrorCodeSchema.safeParse("payment_requires_review").success).toBe(false);
   });
+
+  it("MG-CODE-409 accepts manual_delivery_disabled as an order lifecycle error", () => {
+    expect(OrderLifecycleErrorCodeSchema.safeParse("manual_delivery_disabled").success).toBe(true);
+  });
 });
 
 describe("order response contracts", () => {
