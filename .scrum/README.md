@@ -13,11 +13,11 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.1/Q1.2; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: post-merge verify `main` `9f8b300` и выбор следующей
-  задачи спринта. [#128](https://github.com/seshmonke/localhand/pull/128)
+- Next gate: S5-c-b2b-api merged `9f8b300`; post-merge verify 0.
+  Следующий пункт исходного плана — 08 Task 2/C UI и D e2e. [#128](https://github.com/seshmonke/localhand/pull/128)
   остаётся черновиком, вне merge train. Флаги off.
-- WIP: 1 — [S5-c-b2b-api](sprints/5/tasks/S5-c-b2b-api/brief.md),
-  срез S5-1a. S5-1b ждёт архивации 08.
+- WIP: 0. Следующий срез — 08 Task 2/C UI по плану;
+  [S5-c-b2b-api](sprints/5/tasks/S5-c-b2b-api/brief.md) merged. S5-1b ждёт архивации 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —

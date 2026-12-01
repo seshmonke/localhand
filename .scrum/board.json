@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T13:14:45Z",
+  "updated_at": "2026-12-01T13:58:38Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -304,7 +304,7 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 126,
-      "note": "B1/B2/C-A/C-B1/C-B2a merged; C-B2b review"
+      "note": "B1/B2/C-A/C-B1/C-B2a + server floor #129 merged; C UI, Task 2/D e2e pending"
     },
     {
       "id": "S5-2",
