@@ -21,10 +21,14 @@ legal review evidence/terms (OPEN) и не заменяет files gate.
 | CDEK ship, carrier confirm, read/history                                       | Без изменений                                                                                              | Без изменений                                 |
 | Deliver уже `delivered`                                                        | `200` no-op                                                                                                | `200` no-op                                   |
 
-`files gate` (`MANUAL_EVIDENCE_FILES_ENABLED`) действует отдельно:
-управляет receipt/photo upload и preview, не buyer ack и не seller
-manual deliver. `track`/`handover_code` не требуют S3 и не обходят
-manual gate. Детали bucket/AV — `manual-evidence-storage.md`.
+`files gate` (`MANUAL_EVIDENCE_FILES_ENABLED`) управляет receipt/photo
+evidence: upload/preview и receipt/photo внутри manual deliver. Он
+действует отдельно и не отменяет manual gate: при manual off seller
+deliver отвечает `409 manual_delivery_disabled`, при files off
+receipt/photo в manual deliver отклоняются
+`409 manual_evidence_files_disabled`; buyer ack от files gate не
+зависит. `track`/`handover_code` не требуют S3 и не обходят manual
+gate. Детали bucket/AV — `manual-evidence-storage.md`.
 
 ## Значения и старт
 
@@ -43,13 +47,19 @@ manual gate. Детали bucket/AV — `manual-evidence-storage.md`.
    и этим runbook не закрывается.
 2. Задать `MANUAL_DELIVERY_API_ENABLED=true` в окружении API, не в
    репозитории.
-3. Если нужны receipt/photo: отдельно `MANUAL_EVIDENCE_FILES_ENABLED=true`
+3. Согласовать web-флаг `VITE_MANUAL_DELIVERY_ACK_ENABLED=true`
+   (build-time, `apps/web/src/lib/features.ts`) с серверным. При
+   server=true и web=false buyer ack UI скрыт; seller manual deliver UI
+   в текущей web-сборке на main нет (будущий #128), поэтому из
+   продукта он недоступен. UI и сервер включать согласованно;
+   UI-флаги остаются owner-gated.
+4. Если нужны receipt/photo: отдельно `MANUAL_EVIDENCE_FILES_ENABLED=true`
    и private-dedicated S3; без полного S3 API не стартует
    (`private_dedicated_s3_required`). Для track/handover files не нужен.
-4. Перезапустить API и проверить старт/`409`-путь на staging или
+5. Перезапустить API и проверить старт/`409`-путь на staging или
    тестовой БД. Runtime-проверка на проде — только по инцидентной
    процедуре.
-5. Наблюдать структурный `warn`: `code=manual_delivery_disabled`,
+6. Наблюдать структурный `warn`: `code=manual_delivery_disabled`,
    `actor_role`, `order_id`; для seller также `from_status/to_status`.
    Без тела, PII, трека, ключей и подписанных URL. Это сигнал отказа,
    не новый SLO; p95/error/availability остаются прежними.
