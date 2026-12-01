@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-01T21:58:29.047Z",
+  "base": "http://localhost:5173",
+  "flags": "off",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa"
+  ],
+  "scans": {
+    "flags-off-320-light": {
+      "url": "http://localhost:5173/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    }
+  }
+}

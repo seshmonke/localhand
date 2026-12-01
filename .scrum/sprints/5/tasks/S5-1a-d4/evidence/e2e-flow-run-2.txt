@@ -1,0 +1,54 @@
+$ playwright test -c playwright.lifecycle.config.ts lifecycle-flow.spec.ts
+
+Running 6 tests using 1 worker
+
+[WebServer] 12:33:37 AM [vite] (client) [console.error] Encountered two children with the same key, `8`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 12:33:37 AM [vite] (client) [console.error] Encountered two children with the same key, `8`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+  ✓  1 [chromium] › e2e/lifecycle-flow.spec.ts:49:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only (9.2s)
+  ✓  2 [chromium] › e2e/lifecycle-flow.spec.ts:238:3 › manual delivery lifecycle (flags on) › buyer ack missing returns 409, no false success, retry after ack (3.4s)
+  ✓  3 [chromium] › e2e/lifecycle-flow.spec.ts:277:3 › manual delivery lifecycle (flags on) › rate limited deliver shows 429, keeps the order shipped (3.9s)
+  ✓  4 [chromium] › e2e/lifecycle-flow.spec.ts:305:3 › manual delivery lifecycle (flags on) › session expired on deliver leaves the order shipped and offers login (1.5s)
+[WebServer] 12:33:51 AM [vite] (client) [console.error] Encountered two children with the same key, `12`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 12:33:51 AM [vite] (client) [console.error] Encountered two children with the same key, `12`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+  ✘  5 [chromium] › e2e/lifecycle-flow.spec.ts:337:3 › manual delivery lifecycle (flags on) › session expired on buyer ack shows the inline error, no success (11.3s)
+  ✓  6 [chromium] › e2e/lifecycle-flow.spec.ts:370:3 › manual delivery lifecycle (flags on) › files on shows the file input and the mock upload path, without S3 (1.6s)
+
+
+  1) [chromium] › e2e/lifecycle-flow.spec.ts:337:3 › manual delivery lifecycle (flags on) › session expired on buyer ack shows the inline error, no success
+
+    TimeoutError: locator.check: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: 'Условия доставки продавцом' }).getByRole('checkbox').first()
+        - locator resolved to <input type="checkbox" aria-required="true" aria-describedby="order-ack-note-12" class="mt-1 size-5 shrink-0 accent-accent-red"/>
+
+
+      357 |       await buyerContext.clearCookies();
+      358 |       const checkboxes = ack.getByRole("checkbox");
+    > 359 |       await checkboxes.nth(0).check();
+          |                               ^
+      360 |       await checkboxes.nth(1).check();
+      361 |       await checkboxes.nth(2).check();
+      362 |       await ack.getByRole("button", { name: "Подтвердить условия" }).click();
+        at <worktree>/apps/web/e2e/lifecycle-flow.spec.ts:359:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle/lifecycle-flow-manual-deli-5f243-the-inline-error-no-success-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/lifecycle/lifecycle-flow-manual-deli-5f243-the-inline-error-no-success-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lifecycle/lifecycle-flow-manual-deli-5f243-the-inline-error-no-success-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/lifecycle/lifecycle-flow-manual-deli-5f243-the-inline-error-no-success-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/lifecycle-flow.spec.ts:337:3 › manual delivery lifecycle (flags on) › session expired on buyer ack shows the inline error, no success
+  5 passed (35.7s)
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <worktree>/apps/web

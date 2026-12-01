@@ -1,0 +1,29 @@
+Network / S3 — S5-1a D4
+========================
+
+Manual deliver flow (flags on, files off), green run
+`e2e-lifecycle-run-final.txt`:
+- `lifecycle-flow.spec.ts` asserts every browser request stays on the
+  local web origin and that no `/manual-evidence/upload-url` is requested.
+- Track/handover evidence only; no upload-url, no signed PUT, no S3 host.
+- The buyer order page does read `GET /api/orders/:id/manual-evidence`
+  (OrderEvidenceCard). That is a local API read, not an upload; it is not
+  counted as an upload request.
+- Payments use the API fake provider; delivery is manual-only (no CDEK).
+
+Files-on test (`lifecycle-flow.spec.ts`, stubs):
+- `/manual-evidence/upload-url`, the PUT and the deliver POST are fulfilled
+  by Playwright routes in the browser.
+- PUT goes to `http://127.0.0.1:5175/mock-upload/...` with
+  `Content-Type: image/png`; the test asserts the PUT body length, the
+  `Content-Type`, and that the request has **no** `Cookie` and **no**
+  `Authorization` header (`credentials: omit` in the app), plus the
+  deliver payload.
+- No real S3, no external network, no live provider.
+
+CDEK carrier-delivered residual:
+- the fake provider keeps shipment state in the API process and cannot be
+  advanced to `delivered` over HTTP; D4 does not fake it as a browser flow.
+- UI-only delivered render stays in `delivery-flow.spec.ts`; the real
+  created->delivered transition is API e2e
+  `apps/api/src/delivery/delivery.e2e.db.test.ts`.

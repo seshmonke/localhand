@@ -1,0 +1,10 @@
+70cf502d77aa23c8a573db8853f20a8db705d18414d170f257a9e939113aad47  ./assets/golos-text-cyrillic-ext-wght-normal-hICkpzq7.woff2
+17d048ca05cb1218af3c0d6dcdf882989e6d1cc5dcb598ea50eaf54850ff7229  ./assets/golos-text-cyrillic-wght-normal-mKek_fSS.woff2
+05befabe4813f41238ce6ea4f5ecd6b758591e9ef2f303a9932bff68ba66dc66  ./assets/golos-text-latin-ext-wght-normal-B-I5lbAQ.woff2
+9a69d0aa4734c4022224c002a3d944a702e0204972a49d892789f5668b922c2a  ./assets/golos-text-latin-wght-normal-BS5oQT7X.woff2
+11a6f02436f9f881cb31218ce8c7e0d2ba904c1cb16b235d270d34084085c481  ./assets/index-DO3crqLz.js
+beade56fae11e068c497058046c16962619935e06fd467571cfb68708e680907  ./assets/index-Dnyvi3jF.css
+2d30189f145a92ec118dc73194c7d813f218db9ec084444f6c071d419ce6b529  ./assets/martian-mono-cyrillic-wght-normal-B84CD5C_.woff2
+c26a87eedc388afebc0c6331d99b248196ea64a883322fc519831278ffd169d5  ./assets/martian-mono-latin-ext-wght-normal-DlL6xMw5.woff2
+d0be3a78a854bcea53a9dc26b6620ba322eaa515ccbd92bb4b6ec20a3c91b291  ./assets/martian-mono-latin-wght-normal-5W32yIyr.woff2
+f68938d57a4051144286a294a0a5618cc8337739e8e5cc3e41f77bee403c30aa  ./index.html

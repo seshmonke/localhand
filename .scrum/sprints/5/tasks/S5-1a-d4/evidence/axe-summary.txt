@@ -1,0 +1,34 @@
+Axe — S5-1a D4 permanent lifecycle coverage
+===========================================
+
+Specs (in repo, not ad-hoc):
+- apps/web/e2e/lifecycle-a11y.spec.ts
+- apps/web/e2e/lifecycle-stubs.ts
+- apps/web/e2e/lifecycle-flow.spec.ts (keyboard/focus, real API)
+- apps/web/playwright.lifecycle.config.ts
+
+Environment:
+- flags off: default Vite :5173, LIFECYCLE_UI_FLAGS unset (4 scans);
+- flags on: lifecycle config starts Vite :5174 files off and :5175 files
+  on with VITE_MANUAL_DELIVERY_ACK_ENABLED=true,
+  VITE_SELLER_DELIVER_ACTIONS_ENABLED=true (8 tests, 24 scans).
+- Real theme switch: document.documentElement[data-theme=light|dark]
+  (the app uses data-theme, not only prefers-color-scheme).
+- API responses stubbed in the browser; no API/DB/external network.
+
+Scans:
+- flags off, admin order without deliver actions: 320/1440 x light/dark
+  = 4 scans;
+- flags on manual deliver form: waiting, ready, pending, error
+  x 320/1440 x light/dark = 16 scans;
+- files on: track default + receipt selected
+  x 320/1440 x light/dark = 8 scans.
+
+Results: 28 scans, 0 violations, 0 serious/critical.
+- flags-on merge: axe-flags-on-summary.json (24 scans);
+- flags-off merge: axe-flags-off-summary.json (4 scans);
+- raw JSONs: axe-flags-on/, axe-flags-off/;
+- run logs: e2e-lifecycle-run-final.txt (flags on),
+  axe-flags-off-run-final.txt (flags off).
+
+Tags: wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22a, wcag22aa.

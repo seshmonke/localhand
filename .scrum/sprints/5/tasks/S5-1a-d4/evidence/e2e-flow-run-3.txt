@@ -1,0 +1,16 @@
+$ playwright test -c playwright.lifecycle.config.ts lifecycle-flow.spec.ts
+
+Running 6 tests using 1 worker
+
+[WebServer] 12:34:29 AM [vite] (client) [console.error] Encountered two children with the same key, `13`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 12:34:29 AM [vite] (client) [console.error] Encountered two children with the same key, `13`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+  ✓  1 [chromium] › e2e/lifecycle-flow.spec.ts:49:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only (4.3s)
+  ✓  2 [chromium] › e2e/lifecycle-flow.spec.ts:238:3 › manual delivery lifecycle (flags on) › buyer ack missing returns 409, no false success, retry after ack (1.5s)
+  ✓  3 [chromium] › e2e/lifecycle-flow.spec.ts:277:3 › manual delivery lifecycle (flags on) › rate limited deliver shows 429, keeps the order shipped (1.7s)
+  ✓  4 [chromium] › e2e/lifecycle-flow.spec.ts:305:3 › manual delivery lifecycle (flags on) › session expired on deliver leaves the order shipped and offers login (1.5s)
+[WebServer] 12:34:37 AM [vite] (client) [console.error] Encountered two children with the same key, `17`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 12:34:37 AM [vite] (client) [console.error] Encountered two children with the same key, `17`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+  ✓  5 [chromium] › e2e/lifecycle-flow.spec.ts:337:3 › manual delivery lifecycle (flags on) › session expired on buyer ack shows the inline error, no success (1.3s)
+  ✓  6 [chromium] › e2e/lifecycle-flow.spec.ts:372:3 › manual delivery lifecycle (flags on) › files on shows the file input and the mock upload path, without S3 (1.2s)
+
+  6 passed (13.4s)

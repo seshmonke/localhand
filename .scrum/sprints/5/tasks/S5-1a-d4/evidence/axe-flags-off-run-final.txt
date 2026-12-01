@@ -1,0 +1,18 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — light 320 (2.0s)
+  ✓   2 [chromium] › e2e/lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — dark 320 (1.8s)
+  ✓   3 [chromium] › e2e/lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — light 1440 (1.9s)
+  ✓   4 [chromium] › e2e/lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — dark 1440 (2.6s)
+  -   5 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 320
+  -   6 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 320
+  -   7 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 1440
+  -   8 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 1440
+  -   9 [chromium] › e2e/lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — light 320
+  -  10 [chromium] › e2e/lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — dark 320
+  -  11 [chromium] › e2e/lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — light 1440
+  -  12 [chromium] › e2e/lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — dark 1440
+
+  8 skipped
+  4 passed (9.2s)
