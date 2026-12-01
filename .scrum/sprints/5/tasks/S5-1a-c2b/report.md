@@ -77,6 +77,7 @@
 | `pnpm lint` | 0 | oxlint clean |
 | ad-hoc axe on/off | 0 | 8 tests, 16 scans, 0 violations |
 | `pnpm verify` | 0 | см. `evidence/verify.txt` |
+| verified SHA | — | `9431bbe` (docs HEAD; code `98a7c83`) |
 | `git diff --check feb8a93..HEAD` | 0 | clean |
 | size code+tests | — | 686 additions / 36 deletions |
 

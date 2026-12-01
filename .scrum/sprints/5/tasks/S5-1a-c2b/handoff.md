@@ -51,7 +51,7 @@ Durable-путь: `.scrum/sprints/5/tasks/S5-1a-c2b/handoff.md`. Worktree, ве�
 
 | Команда | Exit | Результат |
 |---|---:|---|
-| `pnpm verify` | 0 | см. `evidence/verify.txt` |
+| `pnpm verify` | 0 | `verified_sha=9431bbe`; см. `evidence/verify.txt` |
 | `pnpm --filter @localhand/web test` | 0 | 381/381 |
 | targeted vitest | 0 | 108/108 |
 | ad-hoc axe on/off | 0 | 16 scans, 0 violations |
