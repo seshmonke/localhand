@@ -297,6 +297,7 @@ export function AdminDeliveryCard({
   const carrierInputRef = useRef<HTMLInputElement>(null);
   const trackInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const ackInputRef = useRef<HTMLInputElement>(null);
   const deliverNoticeRef = useRef<HTMLOutputElement>(null);
   const sellerDeliverEnabled = isSellerDeliverActionsEnabled();
   const filesEnabled = isManualEvidenceFilesEnabled();
@@ -570,6 +571,9 @@ export function AdminDeliveryCard({
     : deliverAcknowledged && fileEvidenceType !== null && evidenceFile === null
       ? t("admin.deliver.manual.file.required")
       : t("admin.deliver.manual.ackHint");
+  const deliverPendingLabel = uploading
+    ? t("admin.deliver.manual.file.uploading")
+    : t("admin.deliver.pending");
 
   const track =
     current !== null && current.trackNumber !== null
@@ -582,7 +586,7 @@ export function AdminDeliveryCard({
   const requestTariffs = () =>
     tariffsRequested ? void tariffsQuery.refetch() : setTariffsRequested(true);
   const chooseEvidenceKind = (kind: EvidenceKind) => {
-    if (kind === evidenceKind) return;
+    if (deliverMutation.isPending || kind === evidenceKind) return;
     setEvidenceKind(kind);
     setEvidenceFile(null);
     setFileError(null);
@@ -590,6 +594,7 @@ export function AdminDeliveryCard({
     setDeliverNotice(null);
   };
   const chooseEvidenceFile = (file: File | null) => {
+    if (deliverMutation.isPending) return;
     if (file === null) {
       setEvidenceFile(null);
       setFileError(null);
@@ -745,6 +750,7 @@ export function AdminDeliveryCard({
                             name={`deliverEvidenceKind-${orderId}`}
                             value={value}
                             checked={evidenceKind === value}
+                            disabled={deliverMutation.isPending}
                             onChange={() => chooseEvidenceKind(value)}
                             className="size-5 shrink-0 accent-accent-red"
                           />
@@ -790,6 +796,7 @@ export function AdminDeliveryCard({
                         name="deliverEvidenceFile"
                         type="file"
                         accept="image/jpeg,image/png,application/pdf"
+                        disabled={deliverMutation.isPending}
                         onChange={(event) => chooseEvidenceFile(event.target.files?.[0] ?? null)}
                         aria-invalid={fileError ? true : undefined}
                         aria-describedby={fieldDescribedBy(
@@ -809,9 +816,14 @@ export function AdminDeliveryCard({
                 </legend>
                 <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed">
                   <input
+                    ref={ackInputRef}
                     type="checkbox"
                     checked={deliverAcknowledged}
-                    onChange={(event) => setDeliverAcknowledged(event.target.checked)}
+                    disabled={deliverMutation.isPending}
+                    onChange={(event) => {
+                      if (deliverMutation.isPending) return;
+                      setDeliverAcknowledged(event.target.checked);
+                    }}
                     aria-required="true"
                     aria-describedby={deliverAckHintId}
                     className="mt-1 size-5 shrink-0 accent-accent-red"
@@ -838,7 +850,11 @@ export function AdminDeliveryCard({
             onClick={() => {
               if (deliverMutation.isPending) return;
               if (deliverManual) {
-                if (!deliverAcknowledged) return;
+                const acknowledged = ackInputRef.current?.checked ?? deliverAcknowledged;
+                if (!acknowledged) {
+                  if (deliverAcknowledged) setDeliverAcknowledged(false);
+                  return;
+                }
                 if (fileEvidenceType !== null) {
                   if (!evidenceFile) {
                     setFileError(t("admin.deliver.manual.file.required"));
@@ -870,16 +886,16 @@ export function AdminDeliveryCard({
             aria-disabled={
               deliverMutation.isPending || (deliverManual ? !deliverManualReady : !deliverReady)
             }
+            aria-busy={deliverMutation.isPending}
             aria-describedby={
               deliverManual ? deliverAckHintId : deliverReady ? undefined : deliverHintId
             }
           >
-            {deliverMutation.isPending
-              ? uploading
-                ? t("admin.deliver.manual.file.uploading")
-                : t("admin.deliver.pending")
-              : t("admin.deliver.action")}
+            {deliverMutation.isPending ? deliverPendingLabel : t("admin.deliver.action")}
           </Button>
+          <output aria-live="polite" className="sr-only">
+            {deliverMutation.isPending ? deliverPendingLabel : ""}
+          </output>
           {deliverError === null || sessionExpired ? null : (
             <div className="mt-3">
               <FormError message={deliverError} />
