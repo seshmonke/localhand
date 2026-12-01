@@ -1746,9 +1746,11 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     const put = fetchMock.mock.calls.find(
       ([url, init]) => String(url) === uploadUrl && init?.method === "PUT",
     );
-    expect(put?.[1]?.body).toBe(receipt);
-    expect((put?.[1]?.headers as Record<string, string>)["Content-Type"]).toBe("image/png");
-    expect(put?.[1]?.credentials).toBe("omit");
+    if (!put) throw new Error("PUT was not called");
+    const putHeaders = put[1]?.headers as Record<string, string> | undefined;
+    expect(put[1]?.body).toBe(receipt);
+    expect(putHeaders?.["Content-Type"]).toBe("image/png");
+    expect(put[1]?.credentials).toBe("omit");
 
     const notice = await screen.findByText("Заказ отмечен доставленным.");
     await waitFor(() => expect(notice).toHaveFocus());
