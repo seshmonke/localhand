@@ -457,17 +457,35 @@ export const ru = {
   "admin.ship.error.notPaid": "Заказ ещё не оплачен. Отметить его отправленным можно после оплаты.",
   "admin.ship.error.notInTransit": "СДЭК ещё не принял заказ. Передайте его и повторите позже.",
   "admin.ship.error.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
-  // copy: approved by Copywriter 2026-12-01 (P3 follow-ups in C2); legal OPEN; draft.
+  // copy: C1 approved 2026-12-01; P3 applied in C2. New manual strings are
+  // drafts: seller terms and legal review are OPEN, not an offer.
   "admin.deliver.title": "Завершение доставки",
   "admin.deliver.action": "Отметить доставленным",
   "admin.deliver.pending": "Отмечаем…",
   "admin.deliver.waiting": "СДЭК ещё не сообщил о доставке.",
+  "admin.deliver.manual.evidenceTitle": "Доказательство доставки",
+  "admin.deliver.manual.evidenceHint":
+    "Трек из доставки. Он сохранится как доказательство, изменить его нельзя.",
+  "admin.deliver.manual.ackTitle": "Подтверждение продавца",
+  "admin.deliver.manual.ackLabel":
+    "Подтверждаю: данные о заказе и доставке верны, срок доставки соблюдён, персональные данные получателя обрабатываются по закону, права покупателя по ЗоЗПП сохраняются.",
+  "admin.deliver.manual.ackHint": "Без подтверждения отметить доставку нельзя.",
+  "admin.deliver.manual.ready": "Можно отметить доставку.",
   "admin.deliver.success": "Заказ отмечен доставленным.",
   "admin.deliver.error": "Не удалось отметить заказ доставленным. Попробуйте ещё раз.",
   "admin.deliver.error.notDelivered":
-    "СДЭК ещё не сообщил о доставке. Повторите, когда СДЭК обновит статус.",
-  "admin.deliver.error.orderNotShipped": "Сначала отметьте заказ отправленным.",
-  "admin.deliver.error.shipmentRequired": "Данные доставки не найдены. Обновите страницу.",
+    "СДЭК ещё не сообщил о доставке. Повторите, когда статус обновится.",
+  "admin.deliver.error.orderNotShipped":
+    "Заказ ещё не отправлен. Отметить его доставленным можно после отправки.",
+  "admin.deliver.error.shipmentRequired": "Данные доставки изменились. Обновите страницу.",
+  "admin.deliver.error.acknowledgmentRequired":
+    "Не хватает подтверждения условий доставки. Покупатель должен подтвердить их в своём заказе.",
+  "admin.deliver.error.manualEvidenceRequired":
+    "Не хватает доказательства доставки. Обновите страницу и повторите.",
+  "admin.deliver.error.manualEvidenceInvalid":
+    "Доказательство доставки не принято. Обновите страницу и повторите.",
+  "admin.deliver.error.manualDisabled":
+    "Подтверждение доставки продавцом сейчас недоступно. Заказ останется отправленным.",
   "marketplace.hero.eyebrow": "Витрина локальных магазинов",
   "marketplace.hero.title": "Секонд-хенд, винтаж и\u00A0локальные бренды в\u00A0одном\u00A0месте",
   "marketplace.hero.lead":
