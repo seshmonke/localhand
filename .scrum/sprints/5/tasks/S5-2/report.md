@@ -45,3 +45,12 @@
 - Remaining DoD: Copywriter review of new `orders.pagination.*`,
   typography gate for new H2 state titles, non-author review, permanent
   e2e/preview/perf if required, archive 09 after both merges.
+
+## Copy review #141
+
+- REQUEST_CHANGES applied 1:1 in `3c775e3`:
+  `outOfRange.description` → «В ваших заказах такой страницы нет.»;
+  `invalidCursor.description` → «Не удалось открыть страницу из ссылки.»
+- Assertions updated in OrdersPage/AdminOrdersPage tests.
+- `pnpm check:i18n` exit 0; targeted web 40/40; full web 387/387.
+- Evidence: `evidence/review-141-copy.txt`. No API/server/spec/board changes.

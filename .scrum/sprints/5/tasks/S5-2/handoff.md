@@ -42,3 +42,12 @@
 «Понял: PR2 `9af23a1` поверх API `bd6e0d2`, size 725 vs API, verify/axe
 зелёные, C2b не реверснут. Делаю: merge API→web, review, archive 09.
 Не трогаю: main, 08/11, `openspec/specs/`, state/board.»
+
+## Copy review #141
+
+- REQUEST_CHANGES applied 1:1 in `3c775e3`:
+  `outOfRange.description` → «В ваших заказах такой страницы нет.»;
+  `invalidCursor.description` → «Не удалось открыть страницу из ссылки.»
+- Assertions updated in OrdersPage/AdminOrdersPage tests.
+- `pnpm check:i18n` exit 0; targeted web 40/40; full web 387/387.
+- Evidence: `evidence/review-141-copy.txt`. No API/server/spec/board changes.
