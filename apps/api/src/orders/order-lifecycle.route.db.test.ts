@@ -126,10 +126,12 @@ const sha = "a".repeat(64);
 async function buildWithEvidence(
   filesEnabled = true,
   storage: typeof fakeStorage | null = fakeStorage,
+  manualDeliveryApiEnabled?: boolean,
 ) {
   const target = appModule.buildApp({
     evidenceStorage: storage ?? undefined,
     manualEvidenceFilesEnabled: filesEnabled,
+    manualDeliveryApiEnabled,
   });
   await target.ready();
   return target;
@@ -218,6 +220,18 @@ const orderRow = (orderId: number) =>
 const deliveryRow = (orderId: number) =>
   queryRow<{ status: string; track_number: string | null }>(
     "SELECT status, track_number FROM order_deliveries WHERE order_id = $1",
+    orderId,
+  );
+const lifecycleSnapshot = (orderId: number) =>
+  queryRow(
+    `SELECT
+       (SELECT to_jsonb(o) FROM orders o WHERE o.id = $1) AS "order",
+       ARRAY(SELECT to_jsonb(d) FROM order_deliveries d WHERE d.order_id = $1 ORDER BY d.id) AS delivery,
+       ARRAY(SELECT to_jsonb(a) FROM order_terms_acknowledgments a WHERE a.order_id = $1 ORDER BY a.id) AS acknowledgments,
+       ARRAY(SELECT to_jsonb(e) FROM order_manual_evidence e WHERE e.order_id = $1 ORDER BY e.id) AS evidence,
+       ARRAY(SELECT to_jsonb(e) FROM order_status_events e WHERE e.order_id = $1 ORDER BY e.id) AS order_events,
+       ARRAY(SELECT to_jsonb(e) FROM delivery_events e JOIN order_deliveries d ON d.id = e.delivery_id
+             WHERE d.order_id = $1 ORDER BY e.id) AS delivery_events`,
     orderId,
   );
 const count = (table: string, orderId: number, extra = "") =>
@@ -524,17 +538,120 @@ describeWithDb("order lifecycle API core", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({ error: "order_not_shipped" });
   });
-  it("requires three buyer ack scopes and is idempotent", async () => {
+  it.for([false, true])(
+    "MG-BUYER-409 denies with existing ack=%s",
+    async (hasAck, { onTestFinished }) => {
+      const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+      const target = hasAck ? await buildWithEvidence(false, fakeStorage, false) : app;
+      if (hasAck) {
+        onTestFinished(() => target.close());
+        await insertBuyerAcks(buyer, orderId, ["return_policy"]);
+      }
+      const warn = vi.spyOn(target.log, "warn");
+      onTestFinished(() => {
+        warn.mockRestore();
+      });
+      const before = await lifecycleSnapshot(orderId);
+      const response = await call(
+        buyer,
+        "POST",
+        `/orders/${orderId}/acknowledge`,
+        {
+          scope: "return_policy",
+          termsVersion: "v1",
+          termsHash: sha,
+          returnPolicyVersion: "policy-v1",
+          acknowledged: true,
+        },
+        target,
+      );
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({ error: "manual_delivery_disabled" });
+      expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+      expect(warn.mock.calls.at(-1)?.[0]).toStrictEqual({
+        actor_role: "buyer",
+        code: "manual_delivery_disabled",
+        order_id: orderId,
+        from_status: undefined,
+        to_status: undefined,
+      });
+    },
+  );
+  it.for([false, true])(
+    "MG-SELLER-409 denies with files=%s before storage",
+    async (files, { onTestFinished }) => {
+      const { buyer, seller, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+      await insertBuyerAcks(buyer, orderId);
+      const target = files ? await buildWithEvidence(true, fakeStorage, false) : app;
+      if (files) onTestFinished(() => target.close());
+      const head = vi.spyOn(fakeStorage, "head");
+      const remove = vi.spyOn(fakeStorage, "delete");
+      const warn = vi.spyOn(target.log, "warn");
+      onTestFinished(() => {
+        head.mockRestore();
+        remove.mockRestore();
+        warn.mockRestore();
+      });
+      const storageKey = `manual-evidence/${orderId}/${randomUUID()}`;
+      if (files) {
+        objects.set(storageKey, { contentType: "image/png", sizeBytes: 100, scanStatus: "clean" });
+      }
+      const before = await lifecycleSnapshot(orderId);
+      const response = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        {
+          evidenceType: files ? "receipt" : "track",
+          evidenceRef: files ? storageKey : "TRACK-1",
+          evidenceSha256: sha,
+          sellerAcknowledged: true,
+          termsVersion: "v1",
+          termsHash: sha,
+        },
+        target,
+      );
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({ error: "manual_delivery_disabled" });
+      expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+      expect(head).not.toHaveBeenCalled();
+      expect(remove).not.toHaveBeenCalled();
+      expect(warn.mock.calls.at(-1)?.[0]).toStrictEqual({
+        actor_role: "seller",
+        code: "manual_delivery_disabled",
+        order_id: orderId,
+        from_status: "shipped",
+        to_status: "delivered",
+      });
+    },
+  );
+  it("MG-REPLAY-BUYER and MG-REPLAY-SELLER are no-ops with both flags off", async () => {
+    const { buyer, seller, orderId } = await setup("delivered", manualDelivery("delivered"));
+    const before = await lifecycleSnapshot(orderId);
+    const buyerReplay = await call(buyer, "POST", `/orders/${orderId}/deliver`);
+    expect(buyerReplay.statusCode).toBe(200);
+    expect(buyerReplay.json().order.status).toBe("delivered");
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    const sellerReplay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
+    expect(sellerReplay.statusCode).toBe(200);
+    expect(sellerReplay.json().order.status).toBe("delivered");
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+  });
+  it("requires three buyer ack scopes and is idempotent", async ({ onTestFinished }) => {
     const { buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const ack = (body: unknown) =>
+      call(buyer, "POST", `/orders/${orderId}/acknowledge`, body, enabled);
     const scopes = ["platform_role", "seller_terms", "pii_transfer"] as const;
     for (const scope of scopes) {
       const body = { scope, termsVersion: "v1", termsHash: sha, acknowledged: true };
-      const response = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
+      const response = await ack(body);
       expect(response.statusCode).toBe(200);
-      const replay = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, body);
+      const replay = await ack(body);
       expect(replay.json()).toEqual(response.json());
     }
-    const sellerOnly = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, {
+    const sellerOnly = await ack({
       scope: "manual_delivery",
       termsVersion: "v1",
       termsHash: sha,
@@ -543,8 +660,14 @@ describeWithDb("order lifecycle API core", () => {
     expect(sellerOnly.statusCode).toBe(400);
     expect(sellerOnly.json()).toEqual({ error: "invalid_request" });
   });
-  it("requires evidence and ack for manual seller deliver in one transaction", async () => {
+  it("requires evidence and ack for manual seller deliver in one transaction", async ({
+    onTestFinished,
+  }) => {
     const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const withoutFiles = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => withoutFiles.close());
+    const deliverManual = (body?: unknown) =>
+      call(seller, "POST", `/seller/orders/${orderId}/deliver`, body, withoutFiles);
     await insertBuyerAcks(buyer, orderId, ["platform_role", "seller_terms"]);
     const body = {
       evidenceType: "track",
@@ -554,40 +677,40 @@ describeWithDb("order lifecycle API core", () => {
       termsVersion: "v1",
       termsHash: sha,
     };
-    const noEvidence = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
+    const noEvidence = await deliverManual();
     expect(noEvidence.statusCode).toBe(409);
     expect(noEvidence.json()).toEqual({ error: "manual_evidence_required" });
-    const noSellerAck = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+    const noSellerAck = await deliverManual({
       ...body,
       sellerAcknowledged: false,
     });
     expect(noSellerAck.statusCode).toBe(409);
     expect(noSellerAck.json()).toEqual({ error: "acknowledgment_required" });
-    const noTerms = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+    const noTerms = await deliverManual({
       ...body,
       termsVersion: undefined,
       termsHash: undefined,
     });
     expect(noTerms.statusCode).toBe(409);
     expect(noTerms.json()).toEqual({ error: "acknowledgment_required" });
-    const foreignKey = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+    const foreignKey = await deliverManual({
       ...body,
       evidenceType: "receipt",
       evidenceRef: `manual-evidence/${orderId + 1}/${randomUUID()}`,
     });
     expect(foreignKey.statusCode).toBe(400);
     expect(foreignKey.json()).toEqual({ error: "manual_evidence_invalid" });
-    const wrongHash = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+    const wrongHash = await deliverManual({
       ...body,
       termsHash: "b".repeat(64),
     });
     expect(wrongHash.statusCode).toBe(409);
     expect(wrongHash.json()).toEqual({ error: "acknowledgment_required" });
-    const partialAck = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
+    const partialAck = await deliverManual(body);
     expect(partialAck.statusCode).toBe(409);
     expect(partialAck.json()).toEqual({ error: "acknowledgment_required" });
     await insertBuyerAcks(buyer, orderId, ["pii_transfer"]);
-    const enabled = await buildWithEvidence();
+    const enabled = await buildWithEvidence(true, fakeStorage, true);
     try {
       const oversizedKey = `manual-evidence/${orderId}/${randomUUID()}`;
       objects.set(oversizedKey, {
@@ -621,7 +744,7 @@ describeWithDb("order lifecycle API core", () => {
     } finally {
       await enabled.close();
     }
-    const delivered = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
+    const delivered = await deliverManual(body);
     expect(delivered.statusCode).toBe(200);
     expect(delivered.json().order.status).toBe("delivered");
     expect((await deliveryRow(orderId))?.status).toBe("delivered");
@@ -629,7 +752,7 @@ describeWithDb("order lifecycle API core", () => {
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await count("order_manual_evidence", orderId)).toBe(1);
     expect(await count("order_terms_acknowledgments", orderId, "AND party = 'seller'")).toBe(1);
-    const replay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body);
+    const replay = await deliverManual(body);
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await count("order_manual_evidence", orderId)).toBe(1);
