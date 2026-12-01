@@ -565,6 +565,11 @@ export function AdminDeliveryCard({
   ];
   const deliverManualReady =
     deliverManual && deliverAcknowledged && (fileEvidenceType === null || evidenceFile !== null);
+  const deliverAckHint = deliverManualReady
+    ? t("admin.deliver.manual.ready")
+    : deliverAcknowledged && fileEvidenceType !== null && evidenceFile === null
+      ? t("admin.deliver.manual.file.required")
+      : t("admin.deliver.manual.ackHint");
 
   const track =
     current !== null && current.trackNumber !== null
@@ -818,9 +823,7 @@ export function AdminDeliveryCard({
                   aria-live="polite"
                   className="mt-3 text-sm leading-relaxed text-ink/70"
                 >
-                  {deliverAcknowledged
-                    ? t("admin.deliver.manual.ready")
-                    : t("admin.deliver.manual.ackHint")}
+                  {deliverAckHint}
                 </p>
               </fieldset>
             </>

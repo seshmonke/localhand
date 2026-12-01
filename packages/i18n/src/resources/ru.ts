@@ -474,19 +474,20 @@ export const ru = {
   "admin.deliver.manual.ready": "Заказ можно отметить доставленным.",
   "admin.deliver.manual.typeTitle": "Тип доказательства",
   "admin.deliver.manual.type.track": "Трек",
-  "admin.deliver.manual.type.receipt": "Чек",
+  "admin.deliver.manual.type.receipt": "Квитанция",
   "admin.deliver.manual.type.photo": "Фото",
   "admin.deliver.manual.file.label": "Файл",
-  "admin.deliver.manual.file.hint": "JPEG, PNG или PDF, до 10 МБ.",
+  "admin.deliver.manual.file.hint":
+    "JPEG, PNG или PDF, до 10 МБ. Покупатель увидит доказательство в заказе.",
   "admin.deliver.manual.file.required":
     "Приложите файл: без него отметить заказ доставленным нельзя.",
-  "admin.deliver.manual.file.type": "Нужен JPEG, PNG или PDF.",
+  "admin.deliver.manual.file.type": "Нужен JPEG, PNG или PDF. Выберите другой файл.",
   "admin.deliver.manual.file.empty": "Файл пустой. Выберите другой.",
   "admin.deliver.manual.file.size": "Больше 10 МБ. Выберите другой.",
   "admin.deliver.manual.file.uploading": "Загружаем файл…",
   "admin.deliver.manual.error.upload": "Загрузка не удалась. Попробуйте ещё раз.",
   "admin.deliver.manual.error.filesDisabled":
-    "Загрузка чека или фото сейчас недоступна. Выберите трек.",
+    "Загрузка квитанции или фото недоступна. Выберите трек.",
   "admin.deliver.success": "Заказ отмечен доставленным.",
   "admin.deliver.error": "Не удалось отметить заказ доставленным. Попробуйте ещё раз.",
   "admin.deliver.error.notDelivered":
