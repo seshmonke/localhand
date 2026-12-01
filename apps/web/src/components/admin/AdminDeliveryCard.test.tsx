@@ -1,11 +1,12 @@
 import {
+  MANUAL_EVIDENCE_FILE_MAX_BYTES,
   SELLER_ACK_POLICY,
   type DeliverySnapshot,
   type DeliveryTariffListResponse,
   type OrderSummary,
 } from "@localhand/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1375,13 +1376,18 @@ describe("AdminDeliveryCard seller manual deliver", () => {
     expect(ack).not.toBeChecked();
     const button = within(section).getByRole("button", { name: "Отметить доставленным" });
     expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription("Без подтверждения отметить доставку нельзя.");
+    expect(
+      within(section).getByRole("group", { name: "Подтверждение продавца" }),
+    ).toBeInTheDocument();
+    expect(button).toHaveAccessibleDescription(
+      "Без подтверждения отметить заказ доставленным нельзя.",
+    );
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
 
     await browser.click(ack);
     expect(ack).toBeChecked();
     expect(button).not.toBeDisabled();
-    expect(within(section).getByText("Можно отметить доставку.")).toBeInTheDocument();
+    expect(within(section).getByText("Заказ можно отметить доставленным.")).toBeInTheDocument();
   });
 
   it("posts track evidence and the seller acknowledgment, then refetches and becomes read-only", async () => {
@@ -1522,5 +1528,484 @@ describe("AdminDeliveryCard seller manual deliver", () => {
     } else {
       expect(deliveryReads).toBe(1);
     }
+  });
+});
+
+describe("AdminDeliveryCard seller manual deliver files", () => {
+  const enableDeliver = () => vi.stubEnv("VITE_SELLER_DELIVER_ACTIONS_ENABLED", "true");
+  const enableFiles = () => vi.stubEnv("VITE_MANUAL_EVIDENCE_FILES_ENABLED", "true");
+  const manualSellerReported: DeliverySnapshot = { ...manual, status: "seller_reported" };
+  const manualDelivered: DeliverySnapshot = { ...manualSellerReported, status: "delivered" };
+  const eventsRoute = { "GET /seller/orders/42/events": { body: { events: [] } } };
+  const deliveredOrder: OrderSummary = {
+    ...orderBase,
+    status: "delivered",
+    deliveredAt: createdAt,
+    delivery: manualDelivered,
+  };
+  const ackLabel =
+    "Подтверждаю: данные о заказе и доставке верны, срок доставки соблюдён, персональные данные получателя обрабатываются по закону, права покупателя по ЗоЗПП сохраняются.";
+  const trackSha = "2aafad1dda8666b0ebe09b289807f8ccdab63efd3ede7ae641cd386d887bc75b";
+  const storageKey = "manual-evidence/42/evidence-1";
+  const uploadUrl = "https://s3.example/manual-evidence/42/evidence-1";
+  const uploadRoute = "POST /seller/orders/42/manual-evidence/upload-url";
+  const putRoute = "PUT /manual-evidence/42/evidence-1";
+  const receiptSha = "9e85aa95f04db5f108534e48b63e75e8045a7ecab59988405e70a9260300a0d6";
+  const photoSha = "2a6927613ddc903379f3e02145f22074ccf048c7753cfa1ed8ee26c746682997";
+  const receiptFile = () => new File(["receipt bytes"], "receipt.png", { type: "image/png" });
+  const photoFile = () => new File(["photo bytes"], "photo.jpg", { type: "image/jpeg" });
+  const uploadBody = { storageKey, uploadUrl, expiresAt: "2026-12-01T10:10:00.000Z" };
+  const fileDeliverBody = (evidenceType: "receipt" | "photo", sha: string) => ({
+    evidenceType,
+    evidenceRef: storageKey,
+    evidenceSha256: sha,
+    sellerAcknowledged: true,
+    termsVersion: SELLER_ACK_POLICY.version,
+    termsHash: SELLER_ACK_POLICY.hash,
+  });
+
+  async function renderFiles(routes: MockRoutes = {}) {
+    enableDeliver();
+    enableFiles();
+    const fetchMock = renderCard(
+      {
+        ...eventsRoute,
+        "GET /seller/orders/42/delivery": {
+          body: { delivery: manualSellerReported, events: [] },
+        },
+        ...routes,
+      },
+      { orderStatus: "shipped", delivery: manualSellerReported },
+    );
+    const section = await screen.findByRole("region", { name: "Завершение доставки" });
+    return { fetchMock, section };
+  }
+
+  function chooseType(
+    browser: ReturnType<typeof userEvent.setup>,
+    section: HTMLElement,
+    name: string,
+  ) {
+    const group = within(section).getByRole("radiogroup", { name: "Тип доказательства" });
+    return browser.click(within(group).getByRole("radio", { name }));
+  }
+
+  it.each([false, true])("keeps the track flow and sends no upload (files %s)", async (filesOn) => {
+    enableDeliver();
+    if (filesOn) enableFiles();
+    let postBody: unknown;
+    const fetchMock = renderCard(
+      {
+        ...eventsRoute,
+        "GET /seller/orders/42/delivery": {
+          body: { delivery: manualSellerReported, events: [] },
+        },
+        "POST /seller/orders/42/deliver": ({ body }) => {
+          postBody = body;
+          return { body: { order: deliveredOrder } };
+        },
+      },
+      { orderStatus: "shipped", delivery: manualSellerReported },
+    );
+    const browser = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Завершение доставки" });
+    if (filesOn) {
+      expect(
+        within(section).getByRole("radiogroup", { name: "Тип доказательства" }),
+      ).toBeInTheDocument();
+    } else {
+      expect(within(section).queryByRole("radiogroup")).toBeNull();
+    }
+    expect(within(section).queryByLabelText("Файл")).toBeNull();
+
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+    await waitFor(() =>
+      expect(postBody).toEqual({
+        evidenceType: "track",
+        evidenceRef: "RA123456789RU",
+        evidenceSha256: trackSha,
+        sellerAcknowledged: true,
+        termsVersion: SELLER_ACK_POLICY.version,
+        termsHash: SELLER_ACK_POLICY.hash,
+      }),
+    );
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("upload-url"))).toBe(false);
+  });
+
+  it("renders no deliver section when only the files flag is on", async () => {
+    enableFiles();
+    const fetchMock = renderCard(eventsRoute, {
+      orderStatus: "shipped",
+      delivery: manualSellerReported,
+    });
+    await screen.findByRole("region", { name: "Доставка" });
+    expect(screen.queryByRole("region", { name: "Завершение доставки" })).toBeNull();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("upload-url"))).toBe(false);
+  });
+
+  it("shows the ack title and evidence types, selects with the keyboard and waits for file and ack", async () => {
+    const { fetchMock, section } = await renderFiles();
+    const browser = userEvent.setup();
+    expect(
+      within(section).getByRole("group", { name: "Подтверждение продавца" }),
+    ).toBeInTheDocument();
+    const group = within(section).getByRole("radiogroup", { name: "Тип доказательства" });
+    expect(within(group).getAllByRole("radio")).toHaveLength(3);
+    const receipt = within(group).getByRole("radio", { name: "Квитанция" });
+    receipt.focus();
+    expect(receipt).toHaveFocus();
+    await browser.keyboard(" ");
+    expect(receipt).toBeChecked();
+
+    const input = within(section).getByLabelText("Файл");
+    expect(input).toHaveAttribute("accept", "image/jpeg,image/png,application/pdf");
+    expect(input).toHaveAccessibleDescription(
+      "JPEG, PNG или PDF, до 10 МБ. Покупатель увидит доказательство в заказе.",
+    );
+    const button = within(section).getByRole("button", { name: "Отметить доставленным" });
+    expect(button).toBeDisabled();
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    expect(button).toBeDisabled();
+    expect(
+      within(section).getByText("Приложите файл: без него отметить заказ доставленным нельзя."),
+    ).toHaveAttribute("aria-live", "polite");
+    await browser.upload(input, receiptFile());
+    expect(button).toBeEnabled();
+    expect(within(section).getByText("Заказ можно отметить доставленным.")).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("upload-url"))).toBe(false);
+  });
+
+  it.each([
+    ["text/html", "notes.html", undefined, "Нужен JPEG, PNG или PDF. Выберите другой файл."],
+    ["image/png", "big.png", MANUAL_EVIDENCE_FILE_MAX_BYTES + 1, "Больше 10 МБ. Выберите другой."],
+  ] as const)("rejects an invalid %s file before upload", async (type, name, size, message) => {
+    const { fetchMock, section } = await renderFiles();
+    const browser = userEvent.setup();
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    await chooseType(browser, section, "Фото");
+    const file = new File(["x"], name, { type });
+    if (size !== undefined) {
+      Object.defineProperty(file, "size", { value: size });
+    }
+    const input = within(section).getByLabelText("Файл");
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(within(section).getByText(message)).toBeInTheDocument();
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input.getAttribute("aria-describedby")).toContain(within(section).getByText(message).id);
+    const button = within(section).getByRole("button", { name: "Отметить доставленным" });
+    expect(button).toBeDisabled();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("upload-url"))).toBe(false);
+
+    fireEvent.change(input, { target: { files: [photoFile()] } });
+    expect(within(section).queryByText(message)).toBeNull();
+    expect(button).toBeEnabled();
+  });
+
+  it("uploads a receipt to the signed URL and delivers storageKey with sha256 of file bytes", async () => {
+    let sentUpload: unknown;
+    let sentDeliver: unknown;
+    let deliveryReads = 0;
+    let eventReads = 0;
+    const { fetchMock, section } = await renderFiles({
+      "GET /seller/orders/42/delivery": () => {
+        deliveryReads += 1;
+        return {
+          body: {
+            delivery: deliveryReads === 1 ? manualSellerReported : manualDelivered,
+            events: [],
+          },
+        };
+      },
+      "GET /seller/orders/42/events": () => {
+        eventReads += 1;
+        return { body: { events: [] } };
+      },
+      [uploadRoute]: ({ body }) => {
+        sentUpload = body;
+        return { body: uploadBody };
+      },
+      [putRoute]: { status: 200 },
+      "POST /seller/orders/42/deliver": ({ body }) => {
+        sentDeliver = body;
+        return { body: { order: deliveredOrder } };
+      },
+    });
+    const browser = userEvent.setup();
+    const receipt = receiptFile();
+    await chooseType(browser, section, "Квитанция");
+    await browser.upload(within(section).getByLabelText("Файл"), receipt);
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    await waitFor(() => expect(sentDeliver).toEqual(fileDeliverBody("receipt", receiptSha)));
+    expect(sentUpload).toEqual({
+      type: "receipt",
+      contentType: "image/png",
+      sizeBytes: receipt.size,
+    });
+    const put = fetchMock.mock.calls.find(
+      ([url, init]) => String(url) === uploadUrl && init?.method === "PUT",
+    );
+    if (!put) throw new Error("PUT was not called");
+    const putHeaders = put[1]?.headers as Record<string, string> | undefined;
+    expect(put[1]?.body).toBe(receipt);
+    expect(putHeaders?.["Content-Type"]).toBe("image/png");
+    expect(put[1]?.credentials).toBe("omit");
+
+    const notice = await screen.findByText("Заказ отмечен доставленным.");
+    await waitFor(() => expect(notice).toHaveFocus());
+    expect(screen.queryByRole("region", { name: "Завершение доставки" })).toBeNull();
+    expect(screen.getByText("Доставлено")).toBeInTheDocument();
+    await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
+    await waitFor(() => expect(eventReads).toBeGreaterThan(1));
+    expect(document.body.textContent).not.toContain(storageKey);
+    expect(document.body.textContent).not.toContain(receiptSha);
+  });
+
+  it("clears the chosen file when the evidence type changes and sends only the new file", async () => {
+    let sentUploads: unknown[] = [];
+    let sentDelivers: unknown[] = [];
+    const { section } = await renderFiles({
+      [uploadRoute]: ({ body }) => {
+        sentUploads = [...sentUploads, body];
+        return { body: uploadBody };
+      },
+      [putRoute]: { status: 200 },
+      "POST /seller/orders/42/deliver": ({ body }) => {
+        sentDelivers = [...sentDelivers, body];
+        return { body: { order: deliveredOrder } };
+      },
+    });
+    const browser = userEvent.setup();
+    await chooseType(browser, section, "Квитанция");
+    await browser.upload(within(section).getByLabelText("Файл"), receiptFile());
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    await chooseType(browser, section, "Фото");
+
+    const input = within(section).getByLabelText("Файл");
+    expect((input as HTMLInputElement).value).toBe("");
+    const button = within(section).getByRole("button", { name: "Отметить доставленным" });
+    expect(button).toBeDisabled();
+    await browser.upload(input, photoFile());
+    expect(button).toBeEnabled();
+    await browser.click(button);
+
+    await waitFor(() => expect(sentDelivers).toEqual([fileDeliverBody("photo", photoSha)]));
+    expect(sentUploads).toEqual([
+      { type: "photo", contentType: "image/jpeg", sizeBytes: photoFile().size },
+    ]);
+  });
+
+  it.each([
+    ["invalid_request", 400, "Загрузка не удалась. Попробуйте ещё раз."],
+    [
+      "manual_evidence_files_disabled",
+      409,
+      "Загрузка квитанции или фото недоступна. Выберите трек.",
+    ],
+    ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите."],
+  ] as const)(
+    "maps an upload-url %s error and keeps the file for retry",
+    async (code, status, message) => {
+      let attempts = 0;
+      let sentDeliver: unknown;
+      const { section } = await renderFiles({
+        [uploadRoute]: () => {
+          attempts += 1;
+          return attempts === 1 ? { status, body: { error: code } } : { body: uploadBody };
+        },
+        [putRoute]: { status: 200 },
+        "POST /seller/orders/42/deliver": ({ body }) => {
+          sentDeliver = body;
+          return { body: { order: deliveredOrder } };
+        },
+      });
+      const browser = userEvent.setup();
+      await chooseType(browser, section, "Квитанция");
+      await browser.upload(within(section).getByLabelText("Файл"), receiptFile());
+      await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+      const button = within(section).getByRole("button", { name: "Отметить доставленным" });
+      await browser.click(button);
+
+      expect(await within(section).findByText(message)).toBeInTheDocument();
+      expect(within(section).getByRole("checkbox", { name: ackLabel })).toBeChecked();
+      expect(button).toBeEnabled();
+      await browser.click(button);
+      await waitFor(() => expect(sentDeliver).toEqual(fileDeliverBody("receipt", receiptSha)));
+      expect(attempts).toBe(2);
+    },
+  );
+
+  it.each([
+    [400, "Загрузка не удалась. Попробуйте ещё раз."],
+    [409, "Загрузка не удалась. Попробуйте ещё раз."],
+    [429, "Слишком много попыток. Подождите минуту и повторите."],
+  ] as const)("maps a %i signed-url upload error and keeps the file", async (status, message) => {
+    let puts = 0;
+    let sentDeliver: unknown;
+    const { section } = await renderFiles({
+      [uploadRoute]: { body: uploadBody },
+      [putRoute]: () => {
+        puts += 1;
+        return puts === 1 ? { status } : { status: 200 };
+      },
+      "POST /seller/orders/42/deliver": ({ body }) => {
+        sentDeliver = body;
+        return { body: { order: deliveredOrder } };
+      },
+    });
+    const browser = userEvent.setup();
+    await chooseType(browser, section, "Фото");
+    await browser.upload(within(section).getByLabelText("Файл"), photoFile());
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    const button = within(section).getByRole("button", { name: "Отметить доставленным" });
+    await browser.click(button);
+
+    expect(await within(section).findByText(message)).toBeInTheDocument();
+    expect(button).toBeEnabled();
+    await browser.click(button);
+    await waitFor(() => expect(sentDeliver).toEqual(fileDeliverBody("photo", photoSha)));
+    expect(puts).toBe(2);
+  });
+
+  it.each([
+    [
+      "manual_evidence_invalid",
+      400,
+      "Доказательство доставки не принято. Обновите страницу и повторите.",
+    ],
+    [
+      "manual_evidence_files_disabled",
+      409,
+      "Загрузка квитанции или фото недоступна. Выберите трек.",
+    ],
+    ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите."],
+  ] as const)(
+    "maps a %s file deliver error and keeps the file for retry",
+    async (code, status, message) => {
+      let attempts = 0;
+      const { section } = await renderFiles({
+        [uploadRoute]: { body: uploadBody },
+        [putRoute]: { status: 200 },
+        "POST /seller/orders/42/deliver": () => {
+          attempts += 1;
+          return attempts === 1
+            ? { status, body: { error: code } }
+            : { body: { order: deliveredOrder } };
+        },
+      });
+      const browser = userEvent.setup();
+      await chooseType(browser, section, "Фото");
+      await browser.upload(within(section).getByLabelText("Файл"), photoFile());
+      await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+      const button = within(section).getByRole("button", { name: "Отметить доставленным" });
+      await browser.click(button);
+
+      expect(await within(section).findByText(message)).toBeInTheDocument();
+      expect(button).toBeEnabled();
+      await browser.click(button);
+      expect(await screen.findByText("Заказ отмечен доставленным.")).toBeInTheDocument();
+      expect(attempts).toBe(2);
+    },
+  );
+
+  it("shows upload progress and blocks a second submit while the file uploads", async () => {
+    let uploads = 0;
+    let resolveUpload!: (value: {
+      body: { storageKey: string; uploadUrl: string; expiresAt: string };
+    }) => void;
+    let sentDeliver: unknown;
+    const { section } = await renderFiles({
+      [uploadRoute]: () => {
+        uploads += 1;
+        return new Promise((resolve) => {
+          resolveUpload = resolve;
+        });
+      },
+      [putRoute]: { status: 200 },
+      "POST /seller/orders/42/deliver": ({ body }) => {
+        sentDeliver = body;
+        return { body: { order: deliveredOrder } };
+      },
+    });
+    const browser = userEvent.setup();
+    await chooseType(browser, section, "Квитанция");
+    await browser.upload(within(section).getByLabelText("Файл"), receiptFile());
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    const pending = await within(section).findByRole("button", { name: "Загружаем файл…" });
+    expect(pending).toBeDisabled();
+    await browser.click(pending);
+    expect(uploads).toBe(1);
+    resolveUpload({ body: uploadBody });
+    await waitFor(() => expect(sentDeliver).toEqual(fileDeliverBody("receipt", receiptSha)));
+    expect(await screen.findByText("Заказ отмечен доставленным.")).toBeInTheDocument();
+  });
+
+  it("freezes evidence controls while pending and keeps the form consistent after an error", async () => {
+    let uploads = 0;
+    let resolveUpload!: (value: { body: typeof uploadBody }) => void;
+    let sentDeliver: unknown;
+    const { section } = await renderFiles({
+      [uploadRoute]: () => {
+        uploads += 1;
+        if (uploads === 1) {
+          return new Promise((resolve) => {
+            resolveUpload = resolve;
+          });
+        }
+        return { body: uploadBody };
+      },
+      [putRoute]: { status: 200 },
+      "POST /seller/orders/42/deliver": ({ body }) => {
+        sentDeliver = body;
+        return { status: 409, body: { error: "manual_evidence_files_disabled" } };
+      },
+    });
+    const browser = userEvent.setup();
+    await chooseType(browser, section, "Квитанция");
+    await browser.upload(within(section).getByLabelText("Файл"), receiptFile());
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    const pending = await within(section).findByRole("button", { name: "Загружаем файл…" });
+    expect(pending).toBeDisabled();
+    expect(pending).toHaveAttribute("aria-busy", "true");
+    expect(within(section).getByText("Загружаем файл…", { selector: "output" })).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
+    const receipt = within(section).getByRole("radio", { name: "Квитанция" });
+    const photo = within(section).getByRole("radio", { name: "Фото" });
+    const file = within(section).getByLabelText("Файл");
+    const ack = within(section).getByRole("checkbox", { name: ackLabel });
+    expect(photo).toBeDisabled();
+    expect(file).toBeDisabled();
+    expect(ack).toBeDisabled();
+
+    fireEvent.click(photo);
+    fireEvent.click(ack);
+    expect(receipt).toBeChecked();
+    expect(ack).toBeChecked();
+
+    resolveUpload({ body: uploadBody });
+    expect(
+      await within(section).findByText("Загрузка квитанции или фото недоступна. Выберите трек."),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(sentDeliver).toEqual(fileDeliverBody("receipt", receiptSha)));
+    expect(receipt).toBeChecked();
+    expect(ack).toBeChecked();
+    const fileAfter = within(section).getByLabelText("Файл");
+    expect(fileAfter).not.toBeDisabled();
+    expect((fileAfter as HTMLInputElement).files?.[0]?.name).toBe("receipt.png");
+    const retry = within(section).getByRole("button", { name: "Отметить доставленным" });
+    expect(retry).toBeEnabled();
+    expect(retry).not.toHaveAttribute("aria-busy", "true");
   });
 });

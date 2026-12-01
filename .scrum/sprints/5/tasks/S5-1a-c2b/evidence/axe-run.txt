@@ -1,0 +1,29 @@
+
+Running 8 tests using 1 worker
+
+AXE_SCAN {"label":"off-unchecked-light-320","violations":[]}
+AXE_SCAN {"label":"off-checked-light-320","violations":[]}
+  ✓  1 [chromium] › e2e/manual-evidence-axe.spec.ts:84:3 › manual evidence files off — light 320 (2.5s)
+AXE_SCAN {"label":"on-track-light-320","violations":[]}
+AXE_SCAN {"label":"on-receipt-light-320","violations":[]}
+  ✓  2 [chromium] › e2e/manual-evidence-axe.spec.ts:95:3 › manual evidence files on — light 320 (2.4s)
+AXE_SCAN {"label":"off-unchecked-dark-320","violations":[]}
+AXE_SCAN {"label":"off-checked-dark-320","violations":[]}
+  ✓  3 [chromium] › e2e/manual-evidence-axe.spec.ts:84:3 › manual evidence files off — dark 320 (2.2s)
+AXE_SCAN {"label":"on-track-dark-320","violations":[]}
+AXE_SCAN {"label":"on-receipt-dark-320","violations":[]}
+  ✓  4 [chromium] › e2e/manual-evidence-axe.spec.ts:95:3 › manual evidence files on — dark 320 (2.3s)
+AXE_SCAN {"label":"off-unchecked-light-1440","violations":[]}
+AXE_SCAN {"label":"off-checked-light-1440","violations":[]}
+  ✓  5 [chromium] › e2e/manual-evidence-axe.spec.ts:84:3 › manual evidence files off — light 1440 (2.2s)
+AXE_SCAN {"label":"on-track-light-1440","violations":[]}
+AXE_SCAN {"label":"on-receipt-light-1440","violations":[]}
+  ✓  6 [chromium] › e2e/manual-evidence-axe.spec.ts:95:3 › manual evidence files on — light 1440 (2.3s)
+AXE_SCAN {"label":"off-unchecked-dark-1440","violations":[]}
+AXE_SCAN {"label":"off-checked-dark-1440","violations":[]}
+  ✓  7 [chromium] › e2e/manual-evidence-axe.spec.ts:84:3 › manual evidence files off — dark 1440 (2.3s)
+AXE_SCAN {"label":"on-track-dark-1440","violations":[]}
+AXE_SCAN {"label":"on-receipt-dark-1440","violations":[]}
+  ✓  8 [chromium] › e2e/manual-evidence-axe.spec.ts:95:3 › manual evidence files on — dark 1440 (2.4s)
+
+  8 passed (19.7s)

@@ -1,0 +1,14 @@
+b467f0c docs(scrum): record C2b review 137 copy and security fixes
+104d56e fix(web): freeze evidence controls while deliver pending
+a1610d5 test(web): cover mid-flight evidence freeze
+ca8e0a9 fix(web): apply C2b copy review P2
+29cec30 test(web): update C2b copy review expectations
+bed7f50 docs(scrum): sanitize C2b evidence and add orchestrator verify
+7f2b670 docs(scrum): record final C2b verify
+9431bbe docs(scrum): add S5-1a C2b files evidence and handoff
+98a7c83 test(web): cover signed url conflict
+3f80158 test(web): guard signed url assertions
+6cf1f1c fix(web): tighten manual evidence copy
+f4570d4 feat(web): add receipt and photo evidence upload behind flag
+fac843b test(web): add manual evidence file upload RED tests
+6464d0e docs(scrum): add S5-1a C2b files UI brief
