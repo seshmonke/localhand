@@ -1,0 +1,6 @@
+98a7c83 test(web): cover signed url conflict
+3f80158 test(web): guard signed url assertions
+6cf1f1c fix(web): tighten manual evidence copy
+f4570d4 feat(web): add receipt and photo evidence upload behind flag
+fac843b test(web): add manual evidence file upload RED tests
+6464d0e docs(scrum): add S5-1a C2b files UI brief
