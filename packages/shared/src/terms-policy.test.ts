@@ -42,11 +42,7 @@ describe("terms policies", () => {
 
   it("matches only the exact version and hash pair", () => {
     expect(
-      matchesTermsPolicy(
-        BUYER_TERMS_POLICY,
-        BUYER_TERMS_POLICY.version,
-        BUYER_TERMS_POLICY.hash,
-      ),
+      matchesTermsPolicy(BUYER_TERMS_POLICY, BUYER_TERMS_POLICY.version, BUYER_TERMS_POLICY.hash),
     ).toBe(true);
     expect(
       matchesTermsPolicy(

@@ -9,3 +9,4 @@ export * from "./contracts/product-admin.js";
 export * from "./contracts/seller.js";
 export * from "./contracts/storefront.js";
 export * from "./domain/money.js";
+export * from "./terms-policy.js";
