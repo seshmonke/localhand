@@ -1,0 +1,33 @@
+Flake notes — S5-1a D4
+======================
+
+Playwright config: workers=1, fullyParallel=false, retries=0. No test was
+retried to green.
+
+Manual deliver flow:
+- final run: 6/6 passed, ~40 s including both web servers and the
+  lifecycle+axe suite; flow alone ~13 s.
+- two earlier red iterations were test bugs, fixed before commit:
+  (1) the files-off network assertion counted the allowed
+  `GET /manual-evidence` reads; narrowed to `/manual-evidence/upload-url`;
+  (2) the buyer-ack 401 case cleared cookies and raced the page-level auth
+  reload; replaced with a scoped 401 route so the inline action error is
+  deterministic.
+- rate-limit test uses a dedicated seller, sends idempotent replay `ship`
+  requests until the real 30/min bucket returns 429, then asserts the UI
+  429; no shared fixture and no minute-window assumption beyond the test.
+- 409/429/401 tests assert the real API order stays `shipped` after the
+  error, so a false success cannot pass.
+
+Axe:
+- flags-on 24 scans and flags-off 4 scans passed twice; 0 violations and
+  0 serious/critical both times.
+- states are stubbed in the browser; no DB/API load, no order-dependent
+  data.
+
+Preview LCP:
+- two preview runs passed: 22.4 s and 23.0 s; final lab p75
+  576/740/924/672 ms on catalog/checkout/order/admin order (earlier run
+  540/860/932/684 ms); all < 2500, enforced.
+- dev unbundled numbers (3444-3856 ms) are informational only, as
+  designed; not used as a gate.

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { BUYER_TERMS_HASH, BUYER_TERMS_VERSION, SELLER_ACK_POLICY } from "@localhand/shared";
-import { BASE_URL, seedBrowserSession, waitForStablePage } from "./helpers.js";
+import { BASE_URL, seedBrowserSession } from "./helpers.js";
 import {
   acknowledgeBuyerTermsViaApi,
   createManualLifecycleFixture,
@@ -35,11 +35,6 @@ const TRACK = STUB_TRACK;
 const CARRIER = STUB_CARRIER;
 const MANUAL_ACK_TEXT = "Не хватает подтверждения условий доставки.";
 const RATE_LIMIT_TEXT = "Слишком много попыток. Подождите минуту и повторите.";
-
-async function screenshot(page: Page, name: string): Promise<void> {
-  await waitForStablePage(page);
-  await page.screenshot({ path: test.info().outputPath(name), animations: "disabled" });
-}
 
 test.describe("manual delivery lifecycle (flags on)", () => {
   test.beforeEach(() => {
@@ -89,7 +84,6 @@ test.describe("manual delivery lifecycle (flags on)", () => {
       await expect(delivery.getByText("Ручной трек сохранён.", { exact: true })).toBeVisible();
       await expect(delivery.getByText("Доставка продавцом", { exact: true })).toBeVisible();
       await expect(delivery.getByRole("heading", { name: "Ручной трек" })).toHaveCount(0);
-      await screenshot(sellerPage, "lifecycle-1-manual-track.png");
 
       const ship = delivery.getByRole("region", { name: "Отправка" });
       await expect(ship).toBeVisible();
@@ -100,7 +94,6 @@ test.describe("manual delivery lifecycle (flags on)", () => {
       await sellerPage.keyboard.press("Space");
       await expect(sellerPage.getByText("Заказ отмечен отправленным.")).toBeVisible();
       await expect(delivery.getByText(/Продавец сообщил об.отправке/)).toBeVisible();
-      await screenshot(sellerPage, "lifecycle-2-shipped.png");
 
       const shippedOrder = await getSellerOrder(request, fixture.catalog.seller, fixture.orderId);
       expect(shippedOrder.status).toBe("shipped");
@@ -151,12 +144,12 @@ test.describe("manual delivery lifecycle (flags on)", () => {
         expect(body.termsHash).toBe(BUYER_TERMS_HASH);
         expect(body.acknowledged).toBe(true);
       }
-      await screenshot(buyerPage, "lifecycle-3-buyer-ack.png");
 
       await sellerPage.bringToFront();
       const deliver = delivery.getByRole("region", { name: "Завершение доставки" });
       await expect(deliver).toBeVisible();
       await expect(deliver.getByRole("radio")).toHaveCount(0);
+      await expect(deliver.locator('input[type="file"]')).toHaveCount(0);
       const sellerAck = deliver.getByRole("checkbox");
       await sellerAck.focus();
       await sellerPage.keyboard.press("Space");
@@ -182,7 +175,6 @@ test.describe("manual delivery lifecycle (flags on)", () => {
       await expect(delivery.getByRole("region", { name: "Отправка" })).toHaveCount(0);
       await expect(delivery.getByRole("region", { name: "Завершение доставки" })).toHaveCount(0);
       await expect(delivery.getByText(`${CARRIER} · ${TRACK}`)).toBeVisible();
-      await screenshot(sellerPage, "lifecycle-4-delivered-read-only.png");
 
       expect(deliverBodies).toHaveLength(1);
       expect(deliverBodies[0]).toMatchObject({
@@ -377,7 +369,12 @@ test.describe("manual delivery lifecycle (flags on)", () => {
     });
     const page = await context.newPage();
     const deliverBodies: Array<Record<string, unknown>> = [];
-    const putRequests: Array<{ contentType: string | undefined; length: number }> = [];
+    const putRequests: Array<{
+      contentType: string | undefined;
+      length: number;
+      hasCookie: boolean;
+      hasAuthorization: boolean;
+    }> = [];
     await stubSellerAdmin(page);
     await page.route(`**/api/seller/orders/${STUB_ORDER_ID}/manual-evidence/upload-url`, (route) =>
       route.fulfill({
@@ -390,9 +387,12 @@ test.describe("manual delivery lifecycle (flags on)", () => {
       }),
     );
     await page.route(uploadUrl, (route) => {
+      const headers = route.request().headers();
       putRequests.push({
-        contentType: route.request().headers()["content-type"],
+        contentType: headers["content-type"],
         length: route.request().postDataBuffer()?.length ?? 0,
+        hasCookie: headers["cookie"] !== undefined,
+        hasAuthorization: headers["authorization"] !== undefined,
       });
       return route.fulfill({ status: 200, body: "" });
     });
@@ -421,6 +421,11 @@ test.describe("manual delivery lifecycle (flags on)", () => {
       expect(putRequests).toHaveLength(1);
       expect(putRequests[0]?.contentType).toBe("image/png");
       expect(putRequests[0]?.length).toBe(file.length);
+      expect(putRequests[0]?.hasCookie, "signed PUT must not send the session cookie").toBe(false);
+      expect(
+        putRequests[0]?.hasAuthorization,
+        "signed PUT must not send an Authorization header",
+      ).toBe(false);
       expect(deliverBodies).toHaveLength(1);
       expect(deliverBodies[0]).toMatchObject({
         evidenceType: "receipt",

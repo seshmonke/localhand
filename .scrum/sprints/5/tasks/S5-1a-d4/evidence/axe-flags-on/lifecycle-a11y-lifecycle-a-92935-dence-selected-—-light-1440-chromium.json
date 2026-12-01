@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-01T21:58:06.676Z",
+  "base": "http://127.0.0.1:5174",
+  "flags": "on",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa"
+  ],
+  "scans": {
+    "files-on-track-1440-light": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "files-on-receipt-1440-light": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    }
+  }
+}

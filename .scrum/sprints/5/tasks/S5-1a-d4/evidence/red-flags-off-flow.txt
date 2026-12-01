@@ -1,0 +1,52 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › e2e/lifecycle-flow.spec.ts:49:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only (15.4s)
+
+
+  1) [chromium] › e2e/lifecycle-flow.spec.ts:49:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Условия доставки продавцом' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Условия доставки продавцом' }) with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Условия доставки продавцом' })
+
+
+      114 |       await buyerPage.goto(`/orders/${fixture.orderId}`);
+      115 |       const ack = buyerPage.getByRole("region", { name: "Условия доставки продавцом" });
+    > 116 |       await expect(ack).toBeVisible();
+          |                         ^
+      117 |       const ackBodies: Array<Record<string, unknown>> = [];
+      118 |       buyerPage.on("request", (event) => {
+      119 |         if (
+        at <worktree>/apps/web/e2e/lifecycle-flow.spec.ts:116:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/lifecycle-flow-manual-deli-8eb4c-r-ack---delivered-read-only-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/lifecycle-flow.spec.ts:49:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/web

@@ -1,0 +1,236 @@
+{
+  "generated_at": "2026-12-01T21:58:25.968Z",
+  "base": "http://127.0.0.1:5174",
+  "flags": "on",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa"
+  ],
+  "scans": 24,
+  "violations": 0,
+  "serious_critical": 0,
+  "states": [
+    "files-on-receipt-1440-dark",
+    "files-on-receipt-1440-light",
+    "files-on-receipt-320-dark",
+    "files-on-receipt-320-light",
+    "files-on-track-1440-dark",
+    "files-on-track-1440-light",
+    "files-on-track-320-dark",
+    "files-on-track-320-light",
+    "flags-on-error-1440-dark",
+    "flags-on-error-1440-light",
+    "flags-on-error-320-dark",
+    "flags-on-error-320-light",
+    "flags-on-pending-1440-dark",
+    "flags-on-pending-1440-light",
+    "flags-on-pending-320-dark",
+    "flags-on-pending-320-light",
+    "flags-on-ready-1440-dark",
+    "flags-on-ready-1440-light",
+    "flags-on-ready-320-dark",
+    "flags-on-ready-320-light",
+    "flags-on-waiting-1440-dark",
+    "flags-on-waiting-1440-light",
+    "flags-on-waiting-320-dark",
+    "flags-on-waiting-320-light"
+  ],
+  "details": {
+    "files-on-track-1440-dark": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "files-on-receipt-1440-dark": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-waiting-320-light": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-ready-320-light": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-pending-320-light": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-error-320-light": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "files-on-track-320-light": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "files-on-receipt-320-light": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "files-on-track-320-dark": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "files-on-receipt-320-dark": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-waiting-320-dark": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-ready-320-dark": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-pending-320-dark": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-error-320-dark": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "files-on-track-1440-light": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "files-on-receipt-1440-light": {
+      "url": "http://127.0.0.1:5175/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-waiting-1440-dark": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-ready-1440-dark": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-pending-1440-dark": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-error-1440-dark": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-waiting-1440-light": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-ready-1440-light": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-pending-1440-light": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "flags-on-error-1440-light": {
+      "url": "http://127.0.0.1:5174/admin/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    }
+  }
+}

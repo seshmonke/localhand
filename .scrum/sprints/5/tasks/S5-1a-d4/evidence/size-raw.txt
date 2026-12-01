@@ -1,0 +1,9 @@
+42	5	apps/web/e2e/README.md
+194	0	apps/web/e2e/lifecycle-a11y.spec.ts
+457	0	apps/web/e2e/lifecycle-flow.spec.ts
+198	0	apps/web/e2e/lifecycle-helpers.ts
+71	0	apps/web/e2e/lifecycle-stubs.ts
+61	18	apps/web/e2e/perf.spec.ts
+1	0	apps/web/package.json
+79	0	apps/web/playwright.lifecycle.config.ts
+1	1	apps/web/tsconfig.e2e.json

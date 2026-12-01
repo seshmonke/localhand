@@ -1,0 +1,10 @@
+
+Running 1 test using 1 worker
+
+[lab-lcp-over-budget] /: lab p75 3444 ms >= 2500 ms
+[lab-lcp-over-budget] /checkout: lab p75 3740 ms >= 2500 ms
+[lab-lcp-over-budget] /orders/18: lab p75 3856 ms >= 2500 ms
+[lab-lcp-over-budget] /admin/orders/18: lab p75 3700 ms >= 2500 ms
+  ✓  1 [chromium] › e2e/perf.spec.ts:124:1 › lab LCP smoke on catalog, checkout and lifecycle order pages (1.3m)
+
+  1 passed (1.3m)

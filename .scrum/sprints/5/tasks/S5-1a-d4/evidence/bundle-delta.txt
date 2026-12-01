@@ -1,0 +1,27 @@
+Bundle delta — S5-1a D4
+========================
+
+Base: fb0af19 (origin/main at task start; C2b merge #138)
+Head: D4 worktree (tests/config/docs only at measurement time)
+Build: pnpm --filter @localhand/web build
+Env: VITE_MANUAL_DELIVERY_ACK_ENABLED=true
+     VITE_SELLER_DELIVER_ACTIONS_ENABLED=true
+     VITE_MANUAL_EVIDENCE_FILES_ENABLED=false
+     VITE_BUYER_CONFIRM_DELIVERED_ENABLED=false
+
+Method: sha256 of every file under apps/web/dist, sorted by relative path,
+built separately from fb0af19 (<base-worktree>) and from the D4
+worktree. Files are listed in bundle-base-fb0af19.sha256.txt and
+bundle-head-d4.sha256.txt; bundle-delta.diff.txt is the diff.
+
+Result:
+- files: 10 base, 10 head;
+- diff: empty;
+- changed files: 0; byte delta: 0 B (identical asset hashes);
+- main chunk both builds: assets/index-DO3crqLz.js 747.51 kB, gzip 203.85 kB;
+- D4 changes no product source: `git diff --name-only fb0af19..HEAD --
+  apps/web/src packages` is empty (only apps/web/e2e, the Playwright
+  lifecycle config, package script and e2e README changed).
+
+Conclusion: bundle delta is 0 B and inside the DoD budget. The lifecycle
+UI code was already present in base fb0af19; D4 adds test/evidence only.

@@ -1,0 +1,181 @@
+
+Running 4 tests using 1 worker
+
+  ✘  1 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 320 (12.0s)
+  ✘  2 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 320 (11.3s)
+  ✘  3 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 1440 (11.5s)
+  ✘  4 [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 1440 (11.4s)
+
+
+  1) [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 320
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.')
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.') with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.')
+
+
+      134 |         await page.goto(`/admin/orders/${STUB_ORDER_ID}`);
+      135 |         const deliver = page.getByRole("region", { name: "Завершение доставки" });
+    > 136 |         await expect(deliver.getByText(ACK_HINT)).toBeVisible();
+          |                                                   ^
+      137 |         await setTheme(page, theme);
+      138 |
+      139 |         const scans: Record<string, ScanResult> = {};
+        at <worktree>/apps/web/e2e/lifecycle-a11y.spec.ts:136:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-250a9-y-pending-error-—-light-320-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-250a9-y-pending-error-—-light-320-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/lifecycle-a11y-lifecycle-a-250a9-y-pending-error-—-light-320-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-250a9-y-pending-error-—-light-320-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/lifecycle-a11y-lifecycle-a-250a9-y-pending-error-—-light-320-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 320
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.')
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.') with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.')
+
+
+      134 |         await page.goto(`/admin/orders/${STUB_ORDER_ID}`);
+      135 |         const deliver = page.getByRole("region", { name: "Завершение доставки" });
+    > 136 |         await expect(deliver.getByText(ACK_HINT)).toBeVisible();
+          |                                                   ^
+      137 |         await setTheme(page, theme);
+      138 |
+      139 |         const scans: Record<string, ScanResult> = {};
+        at <worktree>/apps/web/e2e/lifecycle-a11y.spec.ts:136:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-88774-dy-pending-error-—-dark-320-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-88774-dy-pending-error-—-dark-320-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/lifecycle-a11y-lifecycle-a-88774-dy-pending-error-—-dark-320-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-88774-dy-pending-error-—-dark-320-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/lifecycle-a11y-lifecycle-a-88774-dy-pending-error-—-dark-320-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 1440
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.')
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.') with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.')
+
+
+      134 |         await page.goto(`/admin/orders/${STUB_ORDER_ID}`);
+      135 |         const deliver = page.getByRole("region", { name: "Завершение доставки" });
+    > 136 |         await expect(deliver.getByText(ACK_HINT)).toBeVisible();
+          |                                                   ^
+      137 |         await setTheme(page, theme);
+      138 |
+      139 |         const scans: Record<string, ScanResult> = {};
+        at <worktree>/apps/web/e2e/lifecycle-a11y.spec.ts:136:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-d5232--pending-error-—-light-1440-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-d5232--pending-error-—-light-1440-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/lifecycle-a11y-lifecycle-a-d5232--pending-error-—-light-1440-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-d5232--pending-error-—-light-1440-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/lifecycle-a11y-lifecycle-a-d5232--pending-error-—-light-1440-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 1440
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.')
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.') with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Завершение доставки' }).getByText('Без подтверждения отметить заказ доставленным нельзя.')
+
+
+      134 |         await page.goto(`/admin/orders/${STUB_ORDER_ID}`);
+      135 |         const deliver = page.getByRole("region", { name: "Завершение доставки" });
+    > 136 |         await expect(deliver.getByText(ACK_HINT)).toBeVisible();
+          |                                                   ^
+      137 |         await setTheme(page, theme);
+      138 |
+      139 |         const scans: Record<string, ScanResult> = {};
+        at <worktree>/apps/web/e2e/lifecycle-a11y.spec.ts:136:51
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-a328a-y-pending-error-—-dark-1440-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-a328a-y-pending-error-—-dark-1440-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/lifecycle-a11y-lifecycle-a-a328a-y-pending-error-—-dark-1440-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lifecycle-a11y-lifecycle-a-a328a-y-pending-error-—-dark-1440-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/lifecycle-a11y-lifecycle-a-a328a-y-pending-error-—-dark-1440-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 320
+    [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 320
+    [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 1440
+    [chromium] › e2e/lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 1440
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/web
