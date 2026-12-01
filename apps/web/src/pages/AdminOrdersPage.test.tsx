@@ -723,6 +723,106 @@ describe("AdminOrderPage", () => {
     await waitFor(() => expect(eventReads).toBeGreaterThan(1));
   });
 
+  it("marks a shipped manual order delivered with track evidence and seller acknowledgment", async () => {
+    vi.stubEnv("VITE_SELLER_DELIVER_ACTIONS_ENABLED", "true");
+    const manualDelivery: DeliverySnapshot = {
+      provider: "manual",
+      status: "manual",
+      cityCode: 0,
+      cityName: "Не указан",
+      pointCode: "manual",
+      pointAddress: "Не указан",
+      recipientName: "Не указан",
+      tariffCode: null,
+      tariffName: null,
+      priceKopecks: 0,
+      periodMin: null,
+      periodMax: null,
+      providerOrderId: null,
+      providerNumber: null,
+      carrier: "Почта России",
+      trackNumber: "RA123456789RU",
+      lastStatusCode: "MANUAL",
+      lastStatusAt: createdAt,
+    };
+    const shippedOrder: OrderSummary = {
+      ...firstOrder,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: { ...manualDelivery, status: "seller_reported" },
+    };
+    const deliveredOrder: OrderSummary = {
+      ...shippedOrder,
+      status: "delivered",
+      deliveredAt: createdAt,
+      delivery: { ...manualDelivery, status: "delivered" },
+    };
+    let delivered = false;
+    let postBody: unknown;
+    let orderReads = 0;
+    let deliveryReads = 0;
+    let eventReads = 0;
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/orders/42": () => {
+        orderReads += 1;
+        return { body: { order: delivered ? deliveredOrder : shippedOrder } };
+      },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+      "GET /seller/orders/42/delivery": () => {
+        deliveryReads += 1;
+        return {
+          body: {
+            delivery: delivered
+              ? { ...manualDelivery, status: "delivered" }
+              : { ...manualDelivery, status: "seller_reported" },
+            events: [],
+          },
+        };
+      },
+      "GET /seller/orders/42/events": () => {
+        eventReads += 1;
+        return { body: { events: [] } };
+      },
+      "POST /seller/orders/42/deliver": ({ body }) => {
+        postBody = body;
+        delivered = true;
+        return { body: { order: deliveredOrder } };
+      },
+    });
+    const browser = userEvent.setup();
+
+    renderApp(["/admin/orders/42"]);
+
+    const section = await screen.findByRole("region", { name: "Завершение доставки" });
+    await browser.click(
+      within(section).getByRole("checkbox", {
+        name: /Подтверждаю: данные о заказе и доставке/,
+      }),
+    );
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    await waitFor(() =>
+      expect(postBody).toMatchObject({
+        evidenceType: "track",
+        evidenceRef: "RA123456789RU",
+        evidenceSha256: "2aafad1dda8666b0ebe09b289807f8ccdab63efd3ede7ae641cd386d887bc75b",
+        sellerAcknowledged: true,
+      }),
+    );
+    expect(await screen.findByText("Заказ отмечен доставленным.")).toBeInTheDocument();
+    const header = screen.getByRole("heading", { level: 1, name: "Заказ №42" }).closest("header");
+    expect(header).not.toBeNull();
+    expect(await within(header as HTMLElement).findByText("Доставлен")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Завершение доставки" })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Доставка" })).getByText("Доставлено"),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(orderReads).toBeGreaterThan(1));
+    await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
+    await waitFor(() => expect(eventReads).toBeGreaterThan(1));
+  });
+
   it("shows a not-found state for a foreign order", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },

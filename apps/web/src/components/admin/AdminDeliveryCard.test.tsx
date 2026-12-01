@@ -1,4 +1,9 @@
-import type { DeliverySnapshot, DeliveryTariffListResponse, OrderSummary } from "@localhand/shared";
+import {
+  SELLER_ACK_POLICY,
+  type DeliverySnapshot,
+  type DeliveryTariffListResponse,
+  type OrderSummary,
+} from "@localhand/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -1097,26 +1102,110 @@ describe("AdminDeliveryCard seller CDEK deliver", () => {
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/delivery"))).toBe(false);
   });
 
-  it("disables CDEK deliver until the carrier reports delivered and describes why", async () => {
+  it.each(["created", "in_transit"] as const)(
+    "disables CDEK deliver while the delivery is %s and describes why",
+    async (status) => {
+      enableDeliver();
+      const waiting = { ...created, status };
+      const fetchMock = renderCard(
+        {
+          ...eventsRoute,
+          "GET /seller/orders/42/delivery": { body: { delivery: waiting, events: [] } },
+        },
+        { orderStatus: "shipped", delivery: waiting },
+      );
+      const browser = userEvent.setup();
+      const section = await screen.findByRole("region", { name: "Завершение доставки" });
+      const button = within(section).getByRole("button", { name: "Отметить доставленным" });
+      expect(button).not.toBeDisabled();
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      const hint = "СДЭК ещё не сообщил о доставке.";
+      expect(within(section).getByText(hint)).toBeInTheDocument();
+      expect(button).toHaveAccessibleDescription(hint);
+      await browser.click(button);
+      expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/deliver"))).toBe(false);
+    },
+  );
+
+  it.each([
+    ["Enter", "{Enter}"],
+    ["Space", " "],
+  ] as const)(
+    "keeps blocked CDEK deliver keyboard-focusable and ignores %s",
+    async (_, key) => {
+      enableDeliver();
+      const inTransit = { ...created, status: "in_transit" as const };
+      const fetchMock = renderCard(
+        {
+          ...eventsRoute,
+          "GET /seller/orders/42/delivery": { body: { delivery: inTransit, events: [] } },
+        },
+        { orderStatus: "shipped", delivery: inTransit },
+      );
+      const browser = userEvent.setup();
+      const section = await screen.findByRole("region", { name: "Завершение доставки" });
+      const button = within(section).getByRole("button", { name: "Отметить доставленным" });
+      button.focus();
+      expect(button).toHaveFocus();
+      await browser.keyboard(key);
+      expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/deliver"))).toBe(false);
+    },
+  );
+
+  it.each([
+    ["Enter", "{Enter}"],
+    ["Space", " "],
+  ] as const)("delivers CDEK with the keyboard via %s", async (_, key) => {
     enableDeliver();
-    const inTransit = { ...created, status: "in_transit" as const };
-    const fetchMock = renderCard(
+    let posts = 0;
+    renderCard(
       {
         ...eventsRoute,
-        "GET /seller/orders/42/delivery": { body: { delivery: inTransit, events: [] } },
+        "GET /seller/orders/42/delivery": { body: { delivery: deliveredCdek, events: [] } },
+        "POST /seller/orders/42/deliver": () => {
+          posts += 1;
+          return {
+            body: {
+              order: {
+                ...orderBase,
+                status: "delivered",
+                deliveredAt: createdAt,
+                delivery: deliveredCdek,
+              },
+            },
+          };
+        },
       },
-      { orderStatus: "shipped", delivery: inTransit },
+      { orderStatus: "shipped", delivery: deliveredCdek },
     );
     const browser = userEvent.setup();
     const section = await screen.findByRole("region", { name: "Завершение доставки" });
     const button = within(section).getByRole("button", { name: "Отметить доставленным" });
-    expect(button).not.toBeDisabled();
-    expect(button).toHaveAttribute("aria-disabled", "true");
-    const hint = "СДЭК ещё не сообщил о доставке.";
-    expect(within(section).getByText(hint)).toBeInTheDocument();
-    expect(button).toHaveAccessibleDescription(hint);
-    await browser.click(button);
-    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/deliver"))).toBe(false);
+    button.focus();
+    expect(button).toHaveFocus();
+    await browser.keyboard(key);
+    await waitFor(() => expect(posts).toBe(1));
+  });
+
+  it("shows an expired session for a deliver 401 and hides the action", async () => {
+    enableDeliver();
+    renderCard(
+      {
+        ...eventsRoute,
+        "GET /seller/orders/42/delivery": { body: { delivery: deliveredCdek, events: [] } },
+        "POST /seller/orders/42/deliver": { status: 401, body: { error: "unauthorized" } },
+      },
+      { orderStatus: "shipped", delivery: deliveredCdek },
+    );
+    const browser = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Завершение доставки" });
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Сессия истекла" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Войти" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Завершение доставки" })).not.toBeInTheDocument();
   });
 
   it("delivers a CDEK order without a body, refetches and becomes read-only", async () => {
@@ -1193,7 +1282,7 @@ describe("AdminDeliveryCard seller CDEK deliver", () => {
     [
       "delivery_not_delivered",
       409,
-      "СДЭК ещё не сообщил о доставке. Повторите, когда СДЭК обновит статус.",
+      "СДЭК ещё не сообщил о доставке. Повторите, когда статус обновится.",
       "in_transit",
     ],
     ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите.", "delivered"],
@@ -1235,6 +1324,205 @@ describe("AdminDeliveryCard seller CDEK deliver", () => {
         expect(button).not.toBeDisabled();
       } else {
         expect(button).toHaveAttribute("aria-disabled", "true");
+      }
+    },
+  );
+});
+
+describe("AdminDeliveryCard seller manual deliver", () => {
+  const enableDeliver = () => vi.stubEnv("VITE_SELLER_DELIVER_ACTIONS_ENABLED", "true");
+  const manualSellerReported: DeliverySnapshot = { ...manual, status: "seller_reported" };
+  const manualDelivered: DeliverySnapshot = { ...manualSellerReported, status: "delivered" };
+  const eventsRoute = { "GET /seller/orders/42/events": { body: { events: [] } } };
+  const deliveredOrder: OrderSummary = {
+    ...orderBase,
+    status: "delivered",
+    deliveredAt: createdAt,
+    delivery: manualDelivered,
+  };
+  const ackLabel =
+    "Подтверждаю: данные о заказе и доставке верны, срок доставки соблюдён, персональные данные получателя обрабатываются по закону, права покупателя по ЗоЗПП сохраняются.";
+  const trackSha = "2aafad1dda8666b0ebe09b289807f8ccdab63efd3ede7ae641cd386d887bc75b";
+
+  it("hides manual deliver actions and sends no deliver requests while the flag is off", async () => {
+    const fetchMock = renderCard(eventsRoute, {
+      orderStatus: "shipped",
+      delivery: manualSellerReported,
+    });
+    const section = await screen.findByRole("region", { name: "Доставка" });
+    expect(within(section).queryByText("Завершение доставки")).not.toBeInTheDocument();
+    expect(within(section).queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/delivery"))).toBe(false);
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/deliver"))).toBe(false);
+  });
+
+  it("shows read-only track evidence and keeps submit disabled until the seller acknowledges", async () => {
+    enableDeliver();
+    const fetchMock = renderCard(
+      {
+        ...eventsRoute,
+        "GET /seller/orders/42/delivery": { body: { delivery: manualSellerReported, events: [] } },
+      },
+      { orderStatus: "shipped", delivery: manualSellerReported },
+    );
+    const browser = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Завершение доставки" });
+
+    const evidence = within(section).getByRole("group", { name: "Доказательство доставки" });
+    const track = within(evidence).getByLabelText("Трек");
+    expect(track).toHaveValue("RA123456789RU");
+    expect(track).toHaveAttribute("readonly");
+    expect(track).toHaveAccessibleDescription(
+      "Трек из доставки. Он сохранится как доказательство, изменить его нельзя.",
+    );
+
+    const ack = within(section).getByRole("checkbox", { name: ackLabel });
+    expect(ack).not.toBeChecked();
+    const button = within(section).getByRole("button", { name: "Отметить доставленным" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription("Без подтверждения отметить доставку нельзя.");
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+
+    await browser.click(ack);
+    expect(ack).toBeChecked();
+    expect(button).not.toBeDisabled();
+    expect(within(section).getByText("Можно отметить доставку.")).toBeInTheDocument();
+  });
+
+  it("posts track evidence and the seller acknowledgment, then refetches and becomes read-only", async () => {
+    enableDeliver();
+    let deliveryReads = 0;
+    let eventReads = 0;
+    let postBody: unknown;
+    renderCard(
+      {
+        ...eventsRoute,
+        "GET /seller/orders/42/delivery": () => {
+          deliveryReads += 1;
+          return { body: { delivery: manualDelivered, events: [] } };
+        },
+        "GET /seller/orders/42/events": () => {
+          eventReads += 1;
+          return { body: { events: [] } };
+        },
+        "POST /seller/orders/42/deliver": ({ body }) => {
+          postBody = body;
+          return { body: { order: deliveredOrder } };
+        },
+      },
+      { orderStatus: "shipped", delivery: manualSellerReported },
+    );
+    const browser = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Завершение доставки" });
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    await waitFor(() =>
+      expect(postBody).toEqual({
+        evidenceType: "track",
+        evidenceRef: "RA123456789RU",
+        evidenceSha256: trackSha,
+        sellerAcknowledged: true,
+        termsVersion: SELLER_ACK_POLICY.version,
+        termsHash: SELLER_ACK_POLICY.hash,
+      }),
+    );
+    const notice = await screen.findByText("Заказ отмечен доставленным.");
+    await waitFor(() => expect(notice).toHaveFocus());
+    expect(screen.queryByRole("region", { name: "Завершение доставки" })).not.toBeInTheDocument();
+    expect(screen.getByText("Доставлено")).toBeInTheDocument();
+    await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
+    await waitFor(() => expect(eventReads).toBeGreaterThan(1));
+  });
+
+  it("explains that the buyer has not acknowledged and does not show a false success", async () => {
+    enableDeliver();
+    let deliveryReads = 0;
+    renderCard(
+      {
+        ...eventsRoute,
+        "GET /seller/orders/42/delivery": () => {
+          deliveryReads += 1;
+          return { body: { delivery: manualSellerReported, events: [] } };
+        },
+        "POST /seller/orders/42/deliver": {
+          status: 409,
+          body: { error: "acknowledgment_required" },
+        },
+      },
+      { orderStatus: "shipped", delivery: manualSellerReported },
+    );
+    const browser = userEvent.setup();
+    const section = await screen.findByRole("region", { name: "Завершение доставки" });
+    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    expect(
+      await within(section).findByText(
+        "Покупатель ещё не подтвердил условия доставки. Попросите его подтвердить условия в его заказе.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Заказ отмечен доставленным.")).not.toBeInTheDocument();
+    expect(within(section).getByText(/Продавец сообщил/)).toBeInTheDocument();
+    await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
+    expect(within(section).getByRole("button", { name: "Отметить доставленным" })).toBeEnabled();
+  });
+
+  it.each([
+    [
+      "manual_evidence_invalid",
+      400,
+      "Доказательство доставки не принято. Проверьте трек и повторите.",
+      false,
+    ],
+    [
+      "manual_evidence_required",
+      409,
+      "Не хватает доказательства доставки. Обновите страницу и повторите.",
+      true,
+    ],
+    [
+      "manual_delivery_disabled",
+      409,
+      "Подтверждение доставки продавцом сейчас недоступно. Заказ останется отправленным.",
+      true,
+    ],
+    [
+      "order_not_shipped",
+      409,
+      "Заказ ещё не отправлен. Отметить его доставленным можно после отправки.",
+      true,
+    ],
+    ["shipment_required", 409, "Данные доставки изменились. Обновите страницу.", true],
+    ["rate_limited", 429, "Слишком много попыток. Подождите минуту и повторите.", true],
+  ] as const)(
+    "maps a %s manual deliver error",
+    async (code, status, message, refetches) => {
+      enableDeliver();
+      let deliveryReads = 0;
+      renderCard(
+        {
+          ...eventsRoute,
+          "GET /seller/orders/42/delivery": () => {
+            deliveryReads += 1;
+            return { body: { delivery: manualSellerReported, events: [] } };
+          },
+          "POST /seller/orders/42/deliver": { status, body: { error: code } },
+        },
+        { orderStatus: "shipped", delivery: manualSellerReported },
+      );
+      const browser = userEvent.setup();
+      const section = await screen.findByRole("region", { name: "Завершение доставки" });
+      await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
+      await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+      expect(await within(section).findByText(message)).toBeInTheDocument();
+      expect(screen.queryByText("Заказ отмечен доставленным.")).not.toBeInTheDocument();
+      expect(within(section).getByText(/Продавец сообщил/)).toBeInTheDocument();
+      if (refetches) {
+        await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
+      } else {
+        expect(deliveryReads).toBe(1);
       }
     },
   );
