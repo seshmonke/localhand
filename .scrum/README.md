@@ -13,8 +13,8 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: post-merge verify `main` `d9787b4` и следующий пункт
-  плана — 08 C UI/D e2e, затем 09 и 11/legal. [#128](https://github.com/seshmonke/localhand/pull/128)
+- Next gate: S5-1a Task 2 merged `d9787b4`, post-merge verify 0.
+  Следующий пункт плана — 08 C UI/D e2e, затем 09 и 11/legal. [#128](https://github.com/seshmonke/localhand/pull/128)
   остаётся черновиком, вне merge train. Флаги off.
 - WIP: 0. S5-1a Task 2 merged `d9787b4`; следующий — 08 C UI/D e2e.
   S5-1b ждёт архивации 08.
