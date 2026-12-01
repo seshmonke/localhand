@@ -1,0 +1,23 @@
+$ pnpm --filter @localhand/web exec vitest run src/components/admin/AdminDeliveryCard.test.tsx
+# RED after test-only copy-review expectations (29cec30), before ru/component fix
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > shows the ack title and evidence types, selects with the keyboard and waits for file and ack
+TestingLibraryElementError: Unable to find an accessible element with the role "radio" and name "Квитанция"
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > rejects an invalid text/html file before upload
+TestingLibraryElementError: Unable to find an element with the text: Нужен JPEG, PNG или PDF. Выберите другой файл.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > uploads a receipt to the signed URL and delivers storageKey with sha256 of file bytes
+TestingLibraryElementError: Unable to find an accessible element with the role "radio" and name "Квитанция"
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > clears the chosen file when the evidence type changes and sends only the new file
+TestingLibraryElementError: Unable to find an accessible element with the role "radio" and name "Квитанция"
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps an upload-url invalid_request error and keeps the file for retry
+TestingLibraryElementError: Unable to find an accessible element with the role "radio" and name "Квитанция"
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps an upload-url manual_evidence_files_disabled error and keeps the file for retry
+TestingLibraryElementError: Unable to find an accessible element with the role "radio" and name "Квитанция"
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps an upload-url rate_limited error and keeps the file for retry
+TestingLibraryElementError: Unable to find an accessible element with the role "radio" and name "Квитанция"
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps a manual_evidence_files_disabled file deliver error and keeps the file for retry
+TestingLibraryElementError: Unable to find an element with the text: Загрузка квитанции или фото недоступна. Выберите трек.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > shows upload progress and blocks a second submit while the file uploads
+TestingLibraryElementError: Unable to find an accessible element with the role "radio" and name "Квитанция"
+
+Result: 9 failed | 96 passed (105); expected RED for «Квитанция», file.hint/type, filesDisabled, ready-vs-required.

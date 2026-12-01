@@ -1,0 +1,16 @@
+Axe — S5-1a C2b receipt/photo evidence
+
+Environment: Vite dev only (no API/DB/external network): deliver on/files off
+:5174, deliver on/files on :5175. Seller order and delivery responses stubbed
+in Playwright; the real app renders manual `seller_reported` + track. Ad-hoc
+spec kept at `evidence/axe-ad-hoc.spec.ts`; executed from a temporary copy under
+`apps/web/e2e/` and removed after the run.
+
+Scans (axe tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22a, wcag22aa):
+- files off: unchecked + checked acknowledgment × 320/1440 × light/dark
+  = 8 scans, 0 violations;
+- files on: default track + receipt selected with ack checked
+  × 320/1440 × light/dark = 8 scans, 0 violations.
+
+Full run: evidence/axe-run.txt (8/8 tests passed, 16 scans).
+Permanent browser e2e/axe remains D4 debt.

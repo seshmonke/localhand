@@ -2,9 +2,12 @@ import {
   DELIVERY_CARRIER_MAX_LENGTH,
   DELIVERY_TRACK_NUMBER_MAX_LENGTH,
   DeliveryManualTrackSchema,
+  MANUAL_EVIDENCE_CONTENT_TYPES,
+  MANUAL_EVIDENCE_FILE_MAX_BYTES,
   formatRubles,
   kopecks,
   type DeliverySnapshot,
+  type ManualEvidenceUploadRequest,
   type OrderStatus,
   type OrderStatusEvent,
   type SellerDeliveryResponse,
@@ -17,10 +20,12 @@ import {
   ApiError,
   createSellerShipment,
   deliverSellerOrder,
+  putManualEvidenceFile,
+  requestManualEvidenceUpload,
   saveSellerManualTrack,
   shipSellerOrder,
 } from "../../lib/api.js";
-import { isSellerDeliverActionsEnabled } from "../../lib/features.js";
+import { isManualEvidenceFilesEnabled, isSellerDeliverActionsEnabled } from "../../lib/features.js";
 import {
   sellerKeys,
   useSellerDeliveryTariffsQuery,
@@ -59,10 +64,12 @@ const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeStyle: "short",
 });
 const formatDate = (value: string) => dateFormatter.format(new Date(value));
-const sha256Hex = async (value: string): Promise<string> => {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-};
+const toHex = (digest: ArrayBuffer): string =>
+  [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+const sha256Hex = async (value: string): Promise<string> =>
+  toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+const sha256FileHex = async (file: File): Promise<string> =>
+  toHex(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
 const periodLabel = (min: number | null, max: number | null, t: Translate) => {
   const single = max ?? min;
   if (single === null) return null;
@@ -121,6 +128,10 @@ function deliverErrorMessage(error: unknown, t: Translate): string {
       return t("admin.deliver.error.manualEvidenceRequired");
     case "manual_evidence_invalid":
       return t("admin.deliver.error.manualEvidenceInvalid");
+    case "manual_evidence_files_disabled":
+      return t("admin.deliver.manual.error.filesDisabled");
+    case "evidence_upload_failed":
+      return t("admin.deliver.manual.error.upload");
     case "manual_delivery_disabled":
       return t("admin.deliver.error.manualDisabled");
     case "invalid_order_transition":
@@ -202,6 +213,24 @@ type ManualFieldErrors = {
   trackNumber?: string;
 };
 
+type EvidenceKind = "track" | ManualEvidenceUploadRequest["type"];
+type ManualDeliverMutationInput =
+  | { kind: "track"; evidenceRef: string }
+  | { kind: "file"; evidenceType: Exclude<EvidenceKind, "track">; file: File };
+
+function validateEvidenceFile(file: File, t: Translate): string | null {
+  if (!(MANUAL_EVIDENCE_CONTENT_TYPES as readonly string[]).includes(file.type)) {
+    return t("admin.deliver.manual.file.type");
+  }
+  if (file.size === 0) {
+    return t("admin.deliver.manual.file.empty");
+  }
+  if (file.size > MANUAL_EVIDENCE_FILE_MAX_BYTES) {
+    return t("admin.deliver.manual.file.size");
+  }
+  return null;
+}
+
 function validateManualTrack(
   input: {
     carrier: string;
@@ -262,11 +291,16 @@ export function AdminDeliveryCard({
   const deliverHeadingId = useId();
   const deliverHintId = useId();
   const deliverEvidenceFieldId = useId();
+  const deliverFileFieldId = useId();
+  const evidenceTypeLabelId = useId();
   const deliverAckHintId = useId();
   const carrierInputRef = useRef<HTMLInputElement>(null);
   const trackInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const ackInputRef = useRef<HTMLInputElement>(null);
   const deliverNoticeRef = useRef<HTMLOutputElement>(null);
   const sellerDeliverEnabled = isSellerDeliverActionsEnabled();
+  const filesEnabled = isManualEvidenceFilesEnabled();
   const paid = orderStatus === "paid";
   const deliveryQuery = useSellerOrderDeliveryQuery(
     orderId,
@@ -287,6 +321,10 @@ export function AdminDeliveryCard({
   const [deliverNotice, setDeliverNotice] = useState<string | null>(null);
   const [deliverSucceeded, setDeliverSucceeded] = useState(false);
   const [deliverAcknowledged, setDeliverAcknowledged] = useState(false);
+  const [evidenceKind, setEvidenceKind] = useState<EvidenceKind>("track");
+  const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (deliverNotice !== null) {
@@ -432,9 +470,39 @@ export function AdminDeliveryCard({
   });
 
   const deliverMutation = useMutation({
-    mutationFn: async (input: { evidenceRef: string } | null) => {
+    mutationFn: async (input: ManualDeliverMutationInput | null) => {
       if (input === null) {
         return deliverSellerOrder(orderId);
+      }
+      if (input.kind === "file") {
+        setUploading(true);
+        try {
+          const evidenceSha256 = await sha256FileHex(input.file);
+          const upload = await requestManualEvidenceUpload(orderId, {
+            type: input.evidenceType,
+            contentType: input.file.type as ManualEvidenceUploadRequest["contentType"],
+            sizeBytes: input.file.size,
+          }).catch((error: unknown) => {
+            if (!(error instanceof ApiError)) throw error;
+            const code =
+              error.code === "manual_evidence_files_disabled"
+                ? error.code
+                : "evidence_upload_failed";
+            throw new ApiError(error.status, code);
+          });
+          await putManualEvidenceFile(upload.uploadUrl, input.file);
+          setUploading(false);
+          return await deliverSellerOrder(orderId, {
+            evidenceType: input.evidenceType,
+            evidenceRef: upload.storageKey,
+            evidenceSha256,
+            sellerAcknowledged: true,
+            termsVersion: SELLER_ACK_POLICY.version,
+            termsHash: SELLER_ACK_POLICY.hash,
+          });
+        } finally {
+          setUploading(false);
+        }
       }
       return deliverSellerOrder(orderId, {
         evidenceType: "track",
@@ -490,7 +558,22 @@ export function AdminDeliveryCard({
     current.trackNumber !== null;
   const deliverVisible = deliverCdek || deliverManual;
   const deliverReady = deliverCdek && current?.status === "delivered";
-  const deliverManualReady = deliverManual && deliverAcknowledged;
+  const fileEvidenceType = evidenceKind === "track" ? null : evidenceKind;
+  const evidenceKindOptions = [
+    { value: "track" as const, label: t("admin.deliver.manual.type.track") },
+    { value: "receipt" as const, label: t("admin.deliver.manual.type.receipt") },
+    { value: "photo" as const, label: t("admin.deliver.manual.type.photo") },
+  ];
+  const deliverManualReady =
+    deliverManual && deliverAcknowledged && (fileEvidenceType === null || evidenceFile !== null);
+  const deliverAckHint = deliverManualReady
+    ? t("admin.deliver.manual.ready")
+    : deliverAcknowledged && fileEvidenceType !== null && evidenceFile === null
+      ? t("admin.deliver.manual.file.required")
+      : t("admin.deliver.manual.ackHint");
+  const deliverPendingLabel = uploading
+    ? t("admin.deliver.manual.file.uploading")
+    : t("admin.deliver.pending");
 
   const track =
     current !== null && current.trackNumber !== null
@@ -502,6 +585,25 @@ export function AdminDeliveryCard({
   const period = current === null ? null : periodLabel(current.periodMin, current.periodMax, t);
   const requestTariffs = () =>
     tariffsRequested ? void tariffsQuery.refetch() : setTariffsRequested(true);
+  const chooseEvidenceKind = (kind: EvidenceKind) => {
+    if (deliverMutation.isPending || kind === evidenceKind) return;
+    setEvidenceKind(kind);
+    setEvidenceFile(null);
+    setFileError(null);
+    setDeliverError(null);
+    setDeliverNotice(null);
+  };
+  const chooseEvidenceFile = (file: File | null) => {
+    if (deliverMutation.isPending) return;
+    if (file === null) {
+      setEvidenceFile(null);
+      setFileError(null);
+      return;
+    }
+    const error = validateEvidenceFile(file, t);
+    setEvidenceFile(error === null ? file : null);
+    setFileError(error);
+  };
   const manualAvailable =
     paid &&
     !sessionExpired &&
@@ -625,26 +727,88 @@ export function AdminDeliveryCard({
                 <legend className="font-mono text-[11px] uppercase tracking-[0.18em]">
                   {t("admin.deliver.manual.evidenceTitle")}
                 </legend>
-                <div className="mt-3">
-                  <FormField
-                    id={deliverEvidenceFieldId}
-                    label={t("admin.delivery.manual.track")}
-                    hint={t("admin.deliver.manual.evidenceHint")}
-                  >
-                    <input
+                {filesEnabled ? (
+                  <div className="mt-3">
+                    <p
+                      id={evidenceTypeLabelId}
+                      className="font-mono text-[11px] uppercase tracking-[0.18em]"
+                    >
+                      {t("admin.deliver.manual.typeTitle")}
+                    </p>
+                    <div
+                      role="radiogroup"
+                      aria-labelledby={evidenceTypeLabelId}
+                      className="mt-2 flex flex-wrap gap-x-5 gap-y-2"
+                    >
+                      {evidenceKindOptions.map(({ value, label }) => (
+                        <label
+                          key={value}
+                          className="flex min-h-11 items-center gap-2 text-sm leading-relaxed"
+                        >
+                          <input
+                            type="radio"
+                            name={`deliverEvidenceKind-${orderId}`}
+                            value={value}
+                            checked={evidenceKind === value}
+                            disabled={deliverMutation.isPending}
+                            onChange={() => chooseEvidenceKind(value)}
+                            className="size-5 shrink-0 accent-accent-red"
+                          />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+                {fileEvidenceType === null ? (
+                  <div className="mt-3">
+                    <FormField
                       id={deliverEvidenceFieldId}
-                      name="deliverTrackNumber"
-                      type="text"
-                      readOnly
-                      value={current?.trackNumber ?? ""}
-                      aria-describedby={fieldDescribedBy(
-                        deliverEvidenceFieldId,
-                        t("admin.deliver.manual.evidenceHint"),
-                      )}
-                      className={fieldControlClass}
-                    />
-                  </FormField>
-                </div>
+                      label={t("admin.delivery.manual.track")}
+                      hint={t("admin.deliver.manual.evidenceHint")}
+                    >
+                      <input
+                        id={deliverEvidenceFieldId}
+                        name="deliverTrackNumber"
+                        type="text"
+                        readOnly
+                        value={current?.trackNumber ?? ""}
+                        aria-describedby={fieldDescribedBy(
+                          deliverEvidenceFieldId,
+                          t("admin.deliver.manual.evidenceHint"),
+                        )}
+                        className={fieldControlClass}
+                      />
+                    </FormField>
+                  </div>
+                ) : (
+                  <div className="mt-3" aria-live="polite">
+                    <FormField
+                      id={deliverFileFieldId}
+                      label={t("admin.deliver.manual.file.label")}
+                      hint={t("admin.deliver.manual.file.hint")}
+                      error={fileError}
+                    >
+                      <input
+                        ref={fileInputRef}
+                        key={evidenceKind}
+                        id={deliverFileFieldId}
+                        name="deliverEvidenceFile"
+                        type="file"
+                        accept="image/jpeg,image/png,application/pdf"
+                        disabled={deliverMutation.isPending}
+                        onChange={(event) => chooseEvidenceFile(event.target.files?.[0] ?? null)}
+                        aria-invalid={fileError ? true : undefined}
+                        aria-describedby={fieldDescribedBy(
+                          deliverFileFieldId,
+                          t("admin.deliver.manual.file.hint"),
+                          fileError,
+                        )}
+                        className={fieldControlClass}
+                      />
+                    </FormField>
+                  </div>
+                )}
               </fieldset>
               <fieldset className="mt-4">
                 <legend className="font-mono text-[11px] uppercase tracking-[0.18em]">
@@ -652,9 +816,14 @@ export function AdminDeliveryCard({
                 </legend>
                 <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed">
                   <input
+                    ref={ackInputRef}
                     type="checkbox"
                     checked={deliverAcknowledged}
-                    onChange={(event) => setDeliverAcknowledged(event.target.checked)}
+                    disabled={deliverMutation.isPending}
+                    onChange={(event) => {
+                      if (deliverMutation.isPending) return;
+                      setDeliverAcknowledged(event.target.checked);
+                    }}
                     aria-required="true"
                     aria-describedby={deliverAckHintId}
                     className="mt-1 size-5 shrink-0 accent-accent-red"
@@ -666,9 +835,7 @@ export function AdminDeliveryCard({
                   aria-live="polite"
                   className="mt-3 text-sm leading-relaxed text-ink/70"
                 >
-                  {deliverAcknowledged
-                    ? t("admin.deliver.manual.ready")
-                    : t("admin.deliver.manual.ackHint")}
+                  {deliverAckHint}
                 </p>
               </fieldset>
             </>
@@ -683,11 +850,31 @@ export function AdminDeliveryCard({
             onClick={() => {
               if (deliverMutation.isPending) return;
               if (deliverManual) {
+                const acknowledged = ackInputRef.current?.checked ?? deliverAcknowledged;
+                if (!acknowledged) {
+                  if (deliverAcknowledged) setDeliverAcknowledged(false);
+                  return;
+                }
+                if (fileEvidenceType !== null) {
+                  if (!evidenceFile) {
+                    setFileError(t("admin.deliver.manual.file.required"));
+                    fileInputRef.current?.focus();
+                    return;
+                  }
+                  setDeliverError(null);
+                  setDeliverNotice(null);
+                  deliverMutation.mutate({
+                    kind: "file",
+                    evidenceType: fileEvidenceType,
+                    file: evidenceFile,
+                  });
+                  return;
+                }
                 const evidenceRef = current?.trackNumber;
-                if (!deliverManualReady || !evidenceRef) return;
+                if (!evidenceRef) return;
                 setDeliverError(null);
                 setDeliverNotice(null);
-                deliverMutation.mutate({ evidenceRef });
+                deliverMutation.mutate({ kind: "track", evidenceRef });
                 return;
               }
               if (!deliverReady) return;
@@ -699,12 +886,16 @@ export function AdminDeliveryCard({
             aria-disabled={
               deliverMutation.isPending || (deliverManual ? !deliverManualReady : !deliverReady)
             }
+            aria-busy={deliverMutation.isPending}
             aria-describedby={
               deliverManual ? deliverAckHintId : deliverReady ? undefined : deliverHintId
             }
           >
-            {deliverMutation.isPending ? t("admin.deliver.pending") : t("admin.deliver.action")}
+            {deliverMutation.isPending ? deliverPendingLabel : t("admin.deliver.action")}
           </Button>
+          <output aria-live="polite" className="sr-only">
+            {deliverMutation.isPending ? deliverPendingLabel : ""}
+          </output>
           {deliverError === null || sessionExpired ? null : (
             <div className="mt-3">
               <FormError message={deliverError} />

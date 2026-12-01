@@ -1,0 +1,45 @@
+$ pnpm --filter @localhand/web exec vitest run src/lib/features.test.ts src/components/admin/AdminDeliveryCard.test.tsx
+# RED at fac843b (test-only commit), before implementation
+
+ FAIL  src/lib/features.test.ts > buyer lifecycle flags > defaults to off when the env is not set
+TypeError: isManualEvidenceFilesEnabled is not a function
+ FAIL  src/lib/features.test.ts > buyer lifecycle flags > enables only for the literal true
+TypeError: isManualEvidenceFilesEnabled is not a function
+ FAIL  src/lib/features.test.ts > buyer lifecycle flags > accepts independent flags
+TypeError: isManualEvidenceFilesEnabled is not a function
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver > shows read-only track evidence and keeps submit disabled until the seller acknowledges
+[31m  Без подтверждения отметить доставку нельзя.[39m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > shows the ack title and evidence types, selects with the keyboard and waits for file and ack
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+      [0mБез подтверждения отметить доставку нельзя.[0m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > rejects an invalid text/html file before upload
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > rejects an invalid image/png file before upload
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > uploads a receipt to the signed URL and delivers storageKey with sha256 of file bytes
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+      [0mБез подтверждения отметить доставку нельзя.[0m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > clears the chosen file when the evidence type changes and sends only the new file
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+      [0mБез подтверждения отметить доставку нельзя.[0m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps an upload-url invalid_request error and keeps the file for retry
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+      [0mБез подтверждения отметить доставку нельзя.[0m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps an upload-url manual_evidence_files_disabled error and keeps the file for retry
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+      [0mБез подтверждения отметить доставку нельзя.[0m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps an upload-url rate_limited error and keeps the file for retry
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+      [0mБез подтверждения отметить доставку нельзя.[0m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps a 400 signed-url upload error and keeps the file
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+      [0mБез подтверждения отметить доставку нельзя.[0m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps a 429 signed-url upload error and keeps the file
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+      [0mБез подтверждения отметить доставку нельзя.[0m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps a manual_evidence_invalid file deliver error and keeps the file for retry
+TestingLibraryElementError: Unable to find an accessible element with the role "radiogroup" and name "Тип доказательства"
+      [0mБез подтверждения отметить доставку нельзя.[0m
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > maps a manual_evidence_files_disabled file deliver error and keeps the file for retry
+
+Result: 18 failed | 89 passed (107); Test Files 2 failed (expected RED: missing flag/type/upload UI; old ack copy).
