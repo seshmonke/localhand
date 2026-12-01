@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/_tmp-c1-axe.spec.ts:63:1 › C1 seller deliver axe on/off states (12.4s)
+
+  1 passed (13.1s)

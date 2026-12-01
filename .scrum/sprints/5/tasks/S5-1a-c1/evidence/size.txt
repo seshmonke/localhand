@@ -1,0 +1,9 @@
+2	1	apps/web/.env.example
+168	0	apps/web/src/components/admin/AdminDeliveryCard.test.tsx
+123	3	apps/web/src/components/admin/AdminDeliveryCard.tsx
+8	0	apps/web/src/lib/api.ts
+7	2	apps/web/src/lib/features.ts
+1	0	apps/web/src/pages/AdminOrderPage.tsx
+79	1	apps/web/src/pages/AdminOrdersPage.test.tsx
+11	0	packages/i18n/src/resources/ru.ts
+TOTAL additions=399 deletions=7
