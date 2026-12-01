@@ -36,6 +36,16 @@ describe("guardManualDelivery", () => {
     expect.soft(next).not.toHaveBeenCalled();
   });
 
+  it("MG-GUARD-STRICT denies truthy non-booleans without delegation", () => {
+    for (const enabled of [1 as unknown as boolean, "true" as unknown as boolean]) {
+      const next = vi.fn(() => buyerSentinel);
+      const result = guardManualDelivery(enabled, next);
+
+      expect.soft(result).toStrictEqual({ ok: false, code: "manual_delivery_disabled" });
+      expect.soft(next).not.toHaveBeenCalled();
+    }
+  });
+
   it("MG-PROP delegates exactly once only when enabled for either callback profile", () => {
     fc.assert(
       fc.property(fc.boolean(), fc.integer(), (enabled, marker) => {
