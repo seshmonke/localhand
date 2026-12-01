@@ -1,8 +1,8 @@
 # Handoff: S5-1a C1 — seller CDEK deliver UI
 
-> **Context:** `status: review-approved` · `updated: 2026-12-01` · `owner: scrum-worker` ·
+> **Context:** `status: merged` · `updated: 2026-12-01` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
-> `branch: task/S5-1a-c1-cdek-ui` · `base: 91a8424` · `head: 0f777dc` ·
+> `branch: task/S5-1a-c1-cdek-ui` · `base: 91a8424` · `head: 286a066` ·
 > links: [brief](brief.md) · [report](report.md) · [evidence](evidence/)
 
 ## Сделано
@@ -13,7 +13,7 @@
   `packages/i18n/src/resources/ru.ts`, `apps/web/.env.example`,
   `AdminDeliveryCard.test.tsx`, `AdminOrdersPage.test.tsx`.
 - Коммиты: `ee7ca6a` RED, `8c968f1` GREEN, `fb25b75` key, docs `8106fd3`/`0f777dc`.
-- PR: [#133](https://github.com/seshmonke/localhand/pull/133), merge после CI.
+- PR: [#133](https://github.com/seshmonke/localhand/pull/133) merged `286a066`.
 - Evidence: [evidence/](evidence/) — RED/GREEN, web 346/346, axe on/off,
   size 399, slop/motif, verify. Ревью: copy/scrum/security APPROVE.
 

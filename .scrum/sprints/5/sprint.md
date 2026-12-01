@@ -1,7 +1,7 @@
 # Sprint 5: MVP foundation
 
 > **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
-> `sprint: 5` · `task: S5-1a-task2` · `change: 08-order-lifecycle, 09-orders-pagination, 10-ai-agent, 11-order-cancel-refund` ·
+> `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle, 09-orders-pagination, 10-ai-agent, 11-order-cancel-refund` ·
 > links: [plan](../../../docs/tasks/05-mvp-foundation.md) ·
 > [quality wave](../../../docs/tasks/quality-wave-1.md) ·
 > [legal](../../../docs/legal/context.md) · [review](review.md) · [retro](retro.md)
@@ -23,6 +23,7 @@ and legal kickoff without prod risk.
 | S5-c-b2b [Seller deliver](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-c-b2b/brief.md) | 08-order-lifecycle | scrum-worker | [#128](https://github.com/seshmonke/localhand/pull/128) | draft, `REQUEST_CHANGES`; [Scrum R2](../../reviews/128-c-b2b-scrum-r2.md), [security/a11y](../../reviews/128-c-b2b-security-r1.md), [verify](tasks/S5-c-b2b/evidence/resume-128.md), [rework](tasks/S5-c-b2b/brief-r2.md) |
 | S5-c-b2b-api [Серверная основа](tasks/S5-c-b2b-api/brief.md) | 08-order-lifecycle | scrum-worker | [#129](https://github.com/seshmonke/localhand/pull/129) | merged `9f8b300`; [план](tasks/S5-c-b2b-api/plan.md), [final verify](tasks/S5-c-b2b-api/evidence/06-final-verify.txt), [P3](tasks/S5-c-b2b-api/evidence/05-p3-hardening.txt), [T2 docs](tasks/S5-c-b2b-api/evidence/04-t2-docs.txt); reviews APPROVE |
 | S5-1a Task 2 [Server policies](tasks/S5-1a-task2/brief.md) | 08-order-lifecycle | scrum-worker | [#131](https://github.com/seshmonke/localhand/pull/131) | merged `d9787b4`; 801 additions; reviews APPROVE; [evidence](tasks/S5-1a-task2/evidence/00-summary.md) |
+| S5-1a C1 [Seller CDEK UI](tasks/S5-1a-c1/brief.md) | 08-order-lifecycle | scrum-worker | [#133](https://github.com/seshmonke/localhand/pull/133) | merged `286a066`; flag off; [verify](tasks/S5-1a-c1/evidence/15-orchestrator-verify.txt); D4 e2e debt |
 | S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged `5c577ee` |
 | S5-COUNCIL Midpoint council | No spec change | SM | #128 | [протокол](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-COUNCIL/report.md); не приёмка |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |

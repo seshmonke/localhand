@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 3,
-  "updated_at": "2026-12-01T14:43:39Z",
+  "updated_at": "2026-12-01T15:14:12Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 3: main d9787b4 (#131 Task 2). Post-merge verify 19 exit 0. WIP 0. B4a closed; Task 2 P3 debts in report; S5-8 flake. Следующий пункт плана — 08 C UI/D e2e, затем 09 и 11/legal. TDD enforcement deferred after S5 goals. Флаги off."
+  "notes": "Sprint 5, cycle 3: main 286a066 (#133 C1 seller CDEK UI, flag off). Post-merge verify 16 exit 0. WIP 0. Next — C2 manual evidence/ack; D4 browser e2e/axe debt (owner QA, close 08); 401/keyboard/copy P3 -> C2. TDD enforcement deferred after S5 goals. Флаги off."
 }

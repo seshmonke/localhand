@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T14:43:39Z",
+  "updated_at": "2026-12-01T15:14:12Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -479,6 +479,16 @@
       "pr": 131,
       "branch": "task/S5-1a-task2",
       "note": "merged d9787b4; 801 additions; reviews APPROVE; B4a closed; P3 debts in report"
+    },
+    {
+      "id": "S5-1a-c1",
+      "title": "Seller CDEK deliver UI",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 133,
+      "branch": "task/S5-1a-c1-cdek-ui",
+      "note": "merged 286a066; flag off; D4 e2e/axe debt; 401/keyboard/copy P3 -> C2"
     }
   ]
 }
