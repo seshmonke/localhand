@@ -8,6 +8,12 @@ export type OrderListTrail = {
 const emptyTrail = (): OrderListTrail => ({ current: null, previous: [] });
 const isCursor = (value: unknown): value is string | null =>
   value === null || typeof value === "string";
+/** In-tab fallback: storage can be denied or full, but paging must keep working. */
+const memoryTrails = new Map<OrderListScope, OrderListTrail>();
+const cloneTrail = (trail: OrderListTrail): OrderListTrail => ({
+  current: trail.current,
+  previous: [...trail.previous],
+});
 
 export function orderListTrailStorageKey(scope: OrderListScope): string {
   return `localhand.orders.cursorTrail.${scope}`;
@@ -38,21 +44,22 @@ export function readOrderListTrail(scope: OrderListScope): OrderListTrail {
     const raw = window.sessionStorage.getItem(orderListTrailStorageKey(scope));
     const parsed =
       raw === null ? null : (JSON.parse(raw) as { current?: unknown; previous?: unknown });
-    if (
+    const trail =
       parsed === null ||
       !isCursor(parsed.current) ||
       !Array.isArray(parsed.previous) ||
       !parsed.previous.every(isCursor)
-    ) {
-      return emptyTrail();
-    }
-    return { current: parsed.current, previous: [...parsed.previous] };
+        ? emptyTrail()
+        : { current: parsed.current, previous: [...parsed.previous] };
+    memoryTrails.set(scope, trail);
+    return cloneTrail(trail);
   } catch {
-    return emptyTrail();
+    return cloneTrail(memoryTrails.get(scope) ?? emptyTrail());
   }
 }
 
 export function writeOrderListTrail(scope: OrderListScope, trail: OrderListTrail): void {
+  memoryTrails.set(scope, cloneTrail(trail));
   try {
     window.sessionStorage.setItem(orderListTrailStorageKey(scope), JSON.stringify(trail));
   } catch {
@@ -61,6 +68,7 @@ export function writeOrderListTrail(scope: OrderListScope, trail: OrderListTrail
 }
 
 export function clearOrderListTrail(scope: OrderListScope): void {
+  memoryTrails.delete(scope);
   try {
     window.sessionStorage.removeItem(orderListTrailStorageKey(scope));
   } catch {
