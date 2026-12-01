@@ -36,7 +36,7 @@
 | Seller deliver | seller policy after state/track/evidence; buyer lookup by server policy; missing/stale 409; delivered no-op; no `buyerTerms*` | pass | [04](evidence/04-seller-policy-red.txt), [07](evidence/07-route-db-green.txt) |
 | Concurrency | two exact replays → one row/time; conflict → one winner, no overwrite | pass | [03](evidence/03-buyer-ack-red.txt), [07](evidence/07-route-db-green.txt) |
 | T2 artifacts | property/DB/contract; threat model L4/L4c/L8; runbook; safe SLO signal | pass | [05](evidence/05-shared-green.txt), [07](evidence/07-route-db-green.txt), [threat model](../../../../../docs/quality/threat-model.md), [runbook](../../../../../docs/stack/runbooks/delivery-manual-confirm.md) |
-| `pnpm verify` / strict / size | verify 0; 08/all strict 0; 680 additions | pass | [11](evidence/11-verify.txt), [13](evidence/13-openspec-strict.txt), [12](evidence/12-diff-check.txt) |
+| `pnpm verify` / strict / size | verify 0; 08/all strict 0; 680 additions | pass | [11](evidence/11-verify.txt), [14](evidence/14-verify-final.txt), [13](evidence/13-openspec-strict.txt), [12](evidence/12-diff-check.txt) |
 
 ## TDD / ATDD
 
