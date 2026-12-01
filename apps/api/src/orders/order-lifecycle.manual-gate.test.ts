@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { guardManualDelivery } from "./order-lifecycle.manual-gate.js";
 
@@ -33,5 +34,25 @@ describe("guardManualDelivery", () => {
 
     expect.soft(result).toStrictEqual({ ok: false, code: "manual_delivery_disabled" });
     expect.soft(next).not.toHaveBeenCalled();
+  });
+
+  it("MG-PROP delegates exactly once only when enabled for either callback profile", () => {
+    fc.assert(
+      fc.property(fc.boolean(), fc.integer(), (enabled, marker) => {
+        for (const { profile } of [buyerSentinel, sellerSentinel]) {
+          const sentinel = { profile, marker };
+          const next = vi.fn(() => sentinel);
+          const result = guardManualDelivery(enabled, next);
+
+          expect(next).toHaveBeenCalledTimes(enabled ? 1 : 0);
+          if (enabled) {
+            expect(result).toBe(sentinel);
+          } else {
+            expect(result).toStrictEqual({ ok: false, code: "manual_delivery_disabled" });
+          }
+        }
+      }),
+      { seed: 5212026, numRuns: 100 },
+    );
   });
 });
