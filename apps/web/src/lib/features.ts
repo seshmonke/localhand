@@ -19,3 +19,8 @@ export function isManualDeliveryAckEnabled(): boolean {
 export function isSellerDeliverActionsEnabled(): boolean {
   return isTrue(import.meta.env.VITE_SELLER_DELIVER_ACTIONS_ENABLED);
 }
+
+/** Receipt/photo evidence upload. Off by default: track/handover only. */
+export function isManualEvidenceFilesEnabled(): boolean {
+  return isTrue(import.meta.env.VITE_MANUAL_EVIDENCE_FILES_ENABLED);
+}

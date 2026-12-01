@@ -18,6 +18,8 @@ import {
   SellerDeliveryResponseSchema,
   IDEMPOTENCY_KEY_HEADER,
   MeResponseSchema,
+  createManualEvidenceUploadResponseSchema,
+  type ManualEvidenceUploadRequest,
   OrderListResponseSchema,
   OrderManualEvidenceResponseSchema,
   OrderPaymentResponseSchema,
@@ -339,6 +341,32 @@ export function deliverSellerOrder(orderId: number, body?: SellerDeliverBody) {
     { method: "POST", body },
     OrderResponseSchema,
   );
+}
+
+/** Dev S3 emulators may sign a localhost `http:` URL; production stays https. */
+const manualEvidenceUploadSchema = createManualEvidenceUploadResponseSchema(
+  import.meta.env.DEV ? "development" : "production",
+);
+
+export function requestManualEvidenceUpload(orderId: number, input: ManualEvidenceUploadRequest) {
+  return requestJson(
+    `/seller/orders/${encodeURIComponent(String(orderId))}/manual-evidence/upload-url`,
+    { method: "POST", body: input },
+    manualEvidenceUploadSchema,
+  );
+}
+
+/** PUT bytes to the private signed URL; the app session cookie must not leak. */
+export async function putManualEvidenceFile(uploadUrl: string, file: File): Promise<void> {
+  const response = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+    credentials: "omit",
+  });
+  if (!response.ok) {
+    throw new ApiError(response.status, "evidence_upload_failed");
+  }
 }
 
 export function fetchSellerPaymentAccount() {

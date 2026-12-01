@@ -6,7 +6,7 @@ import {
   type OrderSummary,
 } from "@localhand/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1590,8 +1590,9 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     return browser.click(within(group).getByRole("radio", { name }));
   }
 
-  it("keeps the track-only C2a flow and sends no upload requests while files are off", async () => {
+  it.each([false, true])("keeps the track flow and sends no upload (files %s)", async (filesOn) => {
     enableDeliver();
+    if (filesOn) enableFiles();
     let postBody: unknown;
     const fetchMock = renderCard(
       {
@@ -1608,7 +1609,13 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     );
     const browser = userEvent.setup();
     const section = await screen.findByRole("region", { name: "Завершение доставки" });
-    expect(within(section).queryByRole("radiogroup")).toBeNull();
+    if (filesOn) {
+      expect(
+        within(section).getByRole("radiogroup", { name: "Тип доказательства" }),
+      ).toBeInTheDocument();
+    } else {
+      expect(within(section).queryByRole("radiogroup")).toBeNull();
+    }
     expect(within(section).queryByLabelText("Файл")).toBeNull();
 
     await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
@@ -1660,30 +1667,9 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     expect(button).toBeDisabled();
     await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
     expect(button).toBeEnabled();
-    expect(within(section).getByText("Заказ можно отметить доставленным.")).toBeInTheDocument();
-    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("upload-url"))).toBe(false);
-  });
-
-  it("keeps track evidence available when files are on and sends no upload", async () => {
-    let postBody: unknown;
-    const { fetchMock, section } = await renderFiles({
-      "POST /seller/orders/42/deliver": ({ body }) => {
-        postBody = body;
-        return { body: { order: deliveredOrder } };
-      },
-    });
-    const browser = userEvent.setup();
-    await browser.click(within(section).getByRole("checkbox", { name: ackLabel }));
-    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
-    await waitFor(() =>
-      expect(postBody).toEqual({
-        evidenceType: "track",
-        evidenceRef: "RA123456789RU",
-        evidenceSha256: trackSha,
-        sellerAcknowledged: true,
-        termsVersion: SELLER_ACK_POLICY.version,
-        termsHash: SELLER_ACK_POLICY.hash,
-      }),
+    expect(within(section).getByText("Заказ можно отметить доставленным.")).toHaveAttribute(
+      "aria-live",
+      "polite",
     );
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("upload-url"))).toBe(false);
   });
@@ -1705,17 +1691,17 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     if (size !== undefined) {
       Object.defineProperty(file, "size", { value: size });
     }
-    await browser.upload(within(section).getByLabelText("Файл"), file);
+    const input = within(section).getByLabelText("Файл");
+    fireEvent.change(input, { target: { files: [file] } });
 
     expect(within(section).getByText(message)).toBeInTheDocument();
-    const input = within(section).getByLabelText("Файл");
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input.getAttribute("aria-describedby")).toContain(within(section).getByText(message).id);
     const button = within(section).getByRole("button", { name: "Отметить доставленным" });
     expect(button).toBeDisabled();
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("upload-url"))).toBe(false);
 
-    await browser.upload(input, photoFile());
+    fireEvent.change(input, { target: { files: [photoFile()] } });
     expect(within(section).queryByText(message)).toBeNull();
     expect(button).toBeEnabled();
   });
