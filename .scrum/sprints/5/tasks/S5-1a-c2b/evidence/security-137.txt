@@ -1,0 +1,19 @@
+# Security review 137 — C2b response
+
+P3 mid-flight (fixed in `a1610d5` test / `104d56e` code):
+- while `deliverMutation.isPending`: evidence radios, file input and ack
+  checkbox are native `disabled`; handlers also no-op on pending, so a
+  programmatic change cannot mutate captured state.
+- submit already disabled; ack is read from `ackInputRef.current.checked`
+  (fallback state) before mutate.
+- button has `aria-busy`; an always-present sr-only `<output aria-live="polite">`
+  announces «Загружаем файл…» / «Отмечаем…».
+- jsdom mid-flight test: attempt type switch + ack uncheck while upload-url is
+  pending; sent deliver body remains `receipt` + `sellerAcknowledged:true`;
+  after 409 files-disabled the controls re-enable, type/ack/File stay
+  consistent and retry is enabled (`red-security-137.txt`, `green-targeted.txt`).
+
+Remaining (not this UI slice): deliver failure after successful PUT retries
+upload-url+PUT (orphan S3 risk) — needs retain storageKey/sha + deliver-only
+retry and lifecycle cleanup; permanent D4 e2e/axe for pending/error/file-selected
+and 200% zoom. Flags stay off; server remains authoritative.

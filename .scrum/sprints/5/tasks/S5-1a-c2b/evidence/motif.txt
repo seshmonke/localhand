@@ -1,1 +1,3 @@
-OK: motif not found
+REPEAT: "файл" — 5 раз в одном тексте
+
+EXCEPTION: REPEAT «файл» — доменный термин в label/required/type/empty/uploading; в одном UI-состоянии видны label + hint + один error. P2.3 требует «Выберите другой файл». Не мотив. Changed-value check: motif-137.txt exit 0.

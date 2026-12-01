@@ -3,8 +3,8 @@
 
 
  Test Files  2 passed (2)
-      Tests  108 passed (108)
-   Start at  23:54:49
-   Duration  4.71s (tests 69%, environment 18%, import 6%, setup 4%, transform 2%)
+      Tests  109 passed (109)
+   Start at  00:10:14
+   Duration  15.50s (tests 76%, environment 13%, import 6%, setup 4%, transform 1%)
 
 exit=0

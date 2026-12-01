@@ -1,0 +1,10 @@
+$ pnpm --filter @localhand/web exec vitest run src/components/admin/AdminDeliveryCard.test.tsx
+# RED at a1610d5 (test-only mid-flight freeze test), before component fix
+
+ FAIL  src/components/admin/AdminDeliveryCard.test.tsx > AdminDeliveryCard seller manual deliver files > freezes evidence controls while pending and keeps the form consistent after an error
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"aria-busy"[32m[39m[2m, [22m[32m[32m"true"[32m[39m[2m) // element.getAttribute("aria-busy") === "true"[22m
+Expected the element to have attribute:
+Received:
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+Result: 1 failed | 105 passed (106); expected RED: no aria-busy/live-region and controls not disabled while pending.
