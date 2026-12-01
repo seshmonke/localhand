@@ -16,7 +16,7 @@
 - Коммиты: `ca88101` RED → `7159cac` GREEN → `ec61403` copy.
 - Evidence: [evidence/](evidence/) — RED/GREEN 12→0, web 363/363,
   axe 12 scans/0 violations, verify, size 536/26 code+tests.
-- Copy: [APPROVE](.scrum/reviews/135-c2a-copy.md), P1/P2 нет; draft, legal OPEN;
+- Copy: [APPROVE](../../../../reviews/135-c2a-copy.md), P1/P2 нет; draft, legal OPEN;
   P3-формулировки — C2b/D4.
 - Debts: permanent browser e2e/axe и manual a11y keyboard/focus — D4;
   copy ackHint/ready и ackRequired split, ackTitle test — C2b;

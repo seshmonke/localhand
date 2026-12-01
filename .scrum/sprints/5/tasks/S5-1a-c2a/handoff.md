@@ -1,6 +1,6 @@
 # Handoff: S5-1a C2a — seller manual deliver: track + seller ack
 
-> **Context:** `status: partial (copy review pending)` · `updated: 2026-12-01` ·
+> **Context:** `status: merged` · `updated: 2026-12-01` ·
 > `owner: scrum-worker` · `sprint: 5` · `task: S5-1a-c2a` ·
 > `change: 08-order-lifecycle` · links: [brief](brief.md) ·
 > [report](report.md) · [evidence](evidence/)
