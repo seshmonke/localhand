@@ -130,17 +130,24 @@ worker-PR после review этой спеки; в spec-PR ни один код
       (`user.id`), **не** IP fallback; 401 до rate-limit; тест
       no-cookie→401 vs valid-user→429; логи без PII/трека/тела; strict
       empty body.
-- [ ] B5a RED: parseEnv (unset/empty/false/true/invalid) и отдельные
+- [x] B5a RED: parseEnv (unset/empty/false/true/invalid) и отдельные
       чистые off-тесты buyer/seller продолжений без старого маршрута;
       SHA, команды, assertion и exit — evidence S5-c-b2b-api.
       CFG-EMPTY: [сохранённый RED, `91f0321`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/01-config-empty-red.txt#L8-L25);
-      GREEN ещё не выполнен.
-- [ ] B5b Серверный default deny в двух точках после scope, с исходными
+      GREEN `6a0f553`; policy RED `aee9955` / GREEN `3ca5177`, wire RED
+      `cc56579` — [evidence](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/05-p3-hardening.txt).
+- [x] B5b Серверный default deny в двух точках после scope, с исходными
       lock/replay и отдельным files gate; shared код, 409 и no-store.
+      Кандидат `9edfa1a`: [verify](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/03-wiring-verify-sm.txt),
+      [P3](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/05-p3-hardening.txt).
 - [ ] B5c GREEN и controls: provider contract, property нового guard,
       приоритеты, scope/lock, полные снимки, СДЭК/ship/read/history,
       replay и матрица files; связать assertions с L4/L4c/L8 и
       [evidence S5-c-b2b-api](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/spec-r3.md).
+      MG-SELLER-SCOPE-LOST открыт до D2: детерминированная фикстура
+      повторного scoped-чтения под lock требует concurrency-harness;
+      этот срез повторную проверку scope не менял. Owner QA, срок — D2 /
+      close 08; долг P3.
 - [ ] B6 Payment integration: поздний/повторный вебхук не меняет
       `shipped/delivered`; canceled не возвращает в `new`; новый ключ
       на shipped/delivered — 409; reconcile/manual_review не трогают
