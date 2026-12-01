@@ -1,0 +1,88 @@
+# Runbook: ручное подтверждение доставки (08 lifecycle)
+
+Статус: owner/DevSecOps. Серверный gate `MANUAL_DELIVERY_API_ENABLED`
+управляет buyer acknowledgment и новым seller manual deliver. По
+умолчанию выключен: оба действия отвечают `409 manual_delivery_disabled`.
+Ручной трек и ship этим флагом не управляются. Включение не закрывает
+legal review evidence/terms (OPEN) и не заменяет files gate.
+
+Связанные документы: `docs/stack/runbooks/delivery-manual-track.md`,
+`docs/stack/runbooks/manual-evidence-storage.md`,
+`docs/quality/threat-model.md` (L4/L4c/L8),
+`openspec/changes/08-order-lifecycle/design.md` (Rollback).
+
+## Что закрывает флаг
+
+| Действие                                                                       | `false` (default)                                                                                          | `true`                                        |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Buyer `POST /orders/:id/acknowledge`                                           | `409 manual_delivery_disabled` после scoped `404`, до чтения ack и order-lock                              | Штатная запись ack (version/hash, idempotent) |
+| Seller `POST /seller/orders/:id/deliver` для manual `seller_reported` с треком | `409 manual_delivery_disabled` под order-lock, после scope/state/track, до evidence/ack/storage            | Штатные evidence/ack и `shipped→delivered`    |
+| Seller manual ship (`/seller/orders/:id/ship`)                                 | Без изменений                                                                                              | Без изменений                                 |
+| CDEK ship, carrier confirm, read/history                                       | Без изменений                                                                                              | Без изменений                                 |
+| Deliver уже `delivered`                                                        | `200` no-op                                                                                                | `200` no-op                                   |
+
+`files gate` (`MANUAL_EVIDENCE_FILES_ENABLED`) действует отдельно:
+управляет receipt/photo upload и preview, не buyer ack и не seller
+manual deliver. `track`/`handover_code` не требуют S3 и не обходят
+manual gate. Детали bucket/AV — `manual-evidence-storage.md`.
+
+## Значения и старт
+
+- unset, `""`, точная `"false"` → boolean `false`; точная `"true"` →
+  `true`.
+- Любое другое непустое значение (`yes`, `1`, `TRUE`) — ошибка
+  конфигурации, API не стартует. Регистр и пробелы не «исправляются».
+- Флаг читается при старте процесса. При нескольких API-инстансах
+  задать одно значение на всех и перезапустить все; иначе часть
+  трафика останется в другом режиме.
+- Флаг не задаётся телом запроса, UI или состоянием заказа.
+
+## Включение
+
+1. Решение owner/DevSecOps; legal review evidence/terms остаётся OPEN
+   и этим runbook не закрывается.
+2. Задать `MANUAL_DELIVERY_API_ENABLED=true` в окружении API, не в
+   репозитории.
+3. Если нужны receipt/photo: отдельно `MANUAL_EVIDENCE_FILES_ENABLED=true`
+   и private-dedicated S3; без полного S3 API не стартует
+   (`private_dedicated_s3_required`). Для track/handover files не нужен.
+4. Перезапустить API и проверить старт/`409`-путь на staging или
+   тестовой БД. Runtime-проверка на проде — только по инцидентной
+   процедуре.
+5. Наблюдать структурный `warn`: `code=manual_delivery_disabled`,
+   `actor_role`, `order_id`; для seller также `from_status/to_status`.
+   Без тела, PII, трека, ключей и подписанных URL. Это сигнал отказа,
+   не новый SLO; p95/error/availability остаются прежними.
+
+## Выключение
+
+1. Задать `MANUAL_DELIVERY_API_ENABLED=false` (или убрать переменную)
+   и перезапустить все API-инстансы.
+2. Buyer ack и новый seller manual deliver снова отвечают `409`;
+   manual ship, СДЭК, read/history и replay не меняются.
+3. Выключение **не откатывает факты**: уже записанные ack, evidence,
+   события, `shipped`/`delivered` и их времена остаются; существующие
+   подписанные URL не отзываются, S3-объекты не удаляются. Отдельного
+   «сброса» нет.
+4. Если manual-заказ уже `shipped` и не подтверждён, при off он
+   останется `shipped`; включение вернёт возможность завершить deliver.
+
+## Откат и границы
+
+- Откат поведения — только выключение флага на сборке с серверным
+  gate.
+- Сборка или бинарь без gate не является допустимым fallback: такой
+  откат снова разрешит manual ack/deliver без проверки. Не деплоить
+  SHA без эквивалентного gate как «откат».
+- Полный откат lifecycle-схемы — отдельная ops-процедура с backup и
+  подтверждением владельца; данный флаг её не запускает. См. design 08,
+  раздел Rollback.
+
+## Эскалация
+
+- Массовые `409 manual_delivery_disabled` после включения — проверить
+  значение флага и перезапуск всех инстансов; не обходить API.
+- Подозрение на подделку evidence/terms — owner S3-2 и security;
+  ручной разбор, не править БД напрямую.
+- Утечка PII/трека/подписанного URL — `#incident`, остановить трафик,
+  разбор по threat model.

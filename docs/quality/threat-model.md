@@ -230,7 +230,8 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
 `openspec/changes/08-order-lifecycle/design.md`,
 `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`,
 `docs/stack/adr/0003-orders.md`, `openspec/specs/payments/spec.md`,
-`openspec/specs/delivery/spec.md`.
+`openspec/specs/delivery/spec.md`,
+`docs/stack/runbooks/delivery-manual-confirm.md`.
 
 ### Границы доверия
 
@@ -264,19 +265,19 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
 | L1  | IDOR: чужой заказ                               | Перебор `id` в ship/deliver/events             | Buyer-scope `buyer_user_id`, seller-scope `shops.seller_id → sellers.user_id`; чужие/неизвестные → 404; нет 403 и утечки существования; scoped-чтение до lock; authz-тесты buyer/seller                            | Нет; ошибка scope — P1-дефект                                                  |
 | L2  | Replay/дубли перехода                           | Повтор, потерянный ответ, параллельные запросы | Общий order-lock `order:{id}` с payments; advisory lock до row-lock; conditional update `WHERE status=from`; unique `(order_id,to_status)`; event insert `RETURNING`, conflict → abort; повтор целевого статуса — 200 no-op без события/времени | Сбой БД/ручная правка; инвариант-тесты; rollback удаляет события |
 | L3  | Status confusion: назад/через шаг/client status | Прямой API, старый клиент, подмена тела        | Только явные action-ручки; статус не принимается из тела (400); серверный state machine; enum + DB check допустимых пар; 409 `invalid_order_transition`/`order_not_shipped`/`order_not_paid`/`buyer_confirm_unavailable`; exhaustive contracts | Ошибка в guard — тесты/property |
-| L4  | Manual delivery evidence/ack abuse             | Seller confirm без carrier evidence; подделка hash/storage | Owner decision accepted: seller-managed/не перевозчик; `order_manual_evidence` (private S3, sha256/size, retention), buyer/seller ack (version/hash), `seller_reported` до evidence, delivered сразу после evidence без 24h; без evidence/ack 409; **не** fraud-митигация; abuse test; residual false evidence/11 dispute; legal review OPEN | Подделка evidence/terms; 11 dispute/legal |
+| L4  | Manual delivery evidence/ack abuse             | Seller confirm без carrier evidence; подделка hash/storage | Owner decision accepted: seller-managed/не перевозчик; `order_manual_evidence` (private S3, sha256/size, retention), buyer/seller ack (version/hash), `seller_reported` до evidence, delivered сразу после evidence без 24h; без evidence/ack 409; серверный gate `MANUAL_DELIVERY_API_ENABLED` default false: buyer ack — после scoped-чтения до ack/lock, seller manual deliver — под lock после scope/state/track, до evidence/ack/storage (`MG-BUYER-409`, `MG-SELLER-409`); **не** fraud-митигация; abuse test; residual false evidence/11 dispute; legal review OPEN | Подделка evidence/terms; 11 dispute/legal |
 | L4b | Buyer confirm без carrier `DELIVERED`           | Buyer подтверждает `shipped` до вручения       | Buyer confirm только delivery с трекингом `delivered`; manual/`created`/`in_transit` → 409; seller confirm по evidence/manual; тесты | Ошибка guard/подделка CDEK webhook; provider verify |
-| L4c | Delivery status/event outside lifecycle transaction | manual ship/deliver race, payment webhook, no evidence | order-lock + одна транзакция: `manual→seller_reported`/`seller_reported→delivered`, `delivery_events`, order event; evidence/ack; CDEK не вызывается; payment webhook не меняет delivery; manual `canceled/failed` → 409; seller deliver требует `seller_reported`; tests | Ошибка транзакции/подделка evidence; 11 dispute |
+| L4c | Delivery status/event outside lifecycle transaction | manual ship/deliver race, payment webhook, no evidence | order-lock + одна транзакция: `manual→seller_reported`/`seller_reported→delivered`, `delivery_events`, order event; evidence/ack; CDEK не вызывается; payment webhook не меняет delivery; manual `canceled/failed` → 409; seller deliver требует `seller_reported`; manual gate seller manual deliver в той же транзакции до evidence/ack (`MG-BUYER-409`, `MG-SELLER-409`, `MG-REPLAY-*`); tests | Ошибка транзакции/подделка evidence; 11 dispute |
 | L5  | Ship track binding/фиктивный трек              | Body `trackNumber` не совпадает/нет delivery   | Manual: existing `provider=manual`+`track_number`, body match; no delivery 409 `shipment_required`, mismatch 400 `track_mismatch`; body не authoritative; CDEK body 400, `created` 409; legacy manual PATCH; tests | Подделка track/ops; поддержка |
 | L6  | Гонка оплаты и отправки | Вебхук `paid`/`canceled` одновременно с ship | Один order-lock; ship требует `paid` под lock; payment gate `paid/shipped/delivered`; вебхук условно меняет только `payment_pending → paid`; поздний canceled не возвращает в `new` | Внешний провайдер может прислать событие позже; reconcile |
 | L7  | Delivery webhook завершает заказ                | CDEK `DELIVERED` как команда lifecycle         | Вебхук меняет только delivery status; buyer confirm — только после `DELIVERED`; seller confirm — по evidence/manual; UI не показывает auto-кнопку                                                                  | Заказ может остаться `paid`/`shipped`, если актор не подтвердил; UI напоминает |
-| L8  | PII/трек в событиях/логах                       | История, error log, ответ                      | Event DTO только `fromStatus/toStatus/actorRole/occurredAt`; `actorUserId` не отдаётся; логи без телефона/комментария/адреса/трека/тела; `no-store`; redaction-тест                                                | DBA/ops видит БД; retention                                                    |
+| L8  | PII/трек в событиях/логах                       | История, error log, ответ                      | Event DTO только `fromStatus/toStatus/actorRole/occurredAt`; `actorUserId` не отдаётся; логи без телефона/комментария/адреса/трека/тела; deny-лог `{order_id,from_status,to_status,actor_role,code}`, без PII/URL; `no-store`; redaction-тест                                                | DBA/ops видит БД; retention                                                    |
 | L9  | CSRF/подделка действия                          | Кросс-сайтовый POST                            | Cookie `SameSite=Lax`, CORS `WEB_ORIGIN`, JSON POST, session guard, нет GET-мутаций; чужой Origin не получает cookie                                                                                               | XSS на домене платформы — общий риск                                           |
 | L10 | DoS/перебор переходов/evidence                  | Массовые ship/deliver/ack/upload/404           | Rate limit seller 30/мин, buyer 10/мин, evidence/history 60/мин по `user.id`; custom hook после JWT, no IP fallback; 401 vs 429 test; 404 до lock; body limit/no-store | In-memory, один API; P3 |
 | L11 | Подмена/удаление аудита                         | API/ops-правка событий                         | Append-only таблица; нет API update/delete; actor из сессии; unique/check; backup/restore                                                                                                                          | Прямой доступ DBA; второго approver в v1 нет                                   |
 | L12 | Расхождение статуса и времени / legacy          | Баг, ручная правка, старые заказы              | DB checks статус↔timestamp и `shipped_at <= delivered_at`; одна транзакция; backfill нет; старый `paid` остаётся `paid`; UI fallback                                                                               | Старые клиенты со строгим enum; web/API деплоятся вместе                       |
 
-### Проверки (A1/A2 реализованы; API/UI — план D5)
+### Проверки (A1/A2 и серверный срез B; UI — план D5)
 
 - A1: `packages/shared/src/contracts/order.test.ts`: статусы, timestamps,
   `PAID_ORDER_STATUSES`, event DTO/cross-field, storageKey, upload URL,
@@ -297,10 +298,28 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
 - A2: `payments.flow.db.test.ts`: retryFailedPlan/saveProviderResult на
   shipped/delivered → 409 `order_already_paid`, provider not called,
   failed/payment/status/events unchanged, race create→shipped.
-- B/C (plan): API routes, delivery/shipment tests, web pages/history/a11y,
-  browser e2e.
+- B (кандидат `983b408`): `apps/api/src/env.test.ts` — unset/`""`/
+  `"false"` → false, `"true"` → true, `yes` → ошибка старта; files gate
+  отдельно и требует private S3.
+- B: `apps/api/src/orders/order-lifecycle.manual-gate.test.ts` —
+  `MG-BUYER-OFF`/`MG-SELLER-OFF` deny без вызова continuation,
+  `MG-BUYER-ON`/`MG-SELLER-ON` ровно один вызов, `MG-PROP` (property,
+  seed 5212026).
+- B: `apps/api/src/orders/order-lifecycle.route.db.test.ts` —
+  `MG-BUYER-409` (ack был/нет) и `MG-SELLER-409` (files off/on): точный
+  `409 {"error":"manual_delivery_disabled"}` + `no-store`, storage
+  head/delete не вызваны, снимок order/delivery/ack/evidence/обоих
+  журналов не изменён; `MG-REPLAY-BUYER`/`MG-REPLAY-SELLER` — `200`
+  no-op при обоих флагах off; strict body/413; лог только
+  `{order_id,from_status,to_status,actor_role,code}` без PII/трека/тела.
+- B: `packages/shared/src/contracts/order.test.ts` — `MG-CODE-409`:
+  литерал `manual_delivery_disabled` в `OrderLifecycleErrorCodeSchema`.
+- C (plan): web pages/history/a11y, browser e2e.
 - D1/D5 (plan): reset→re-ship full e2e; API/UI ссылки.
-- D5 owner QA: обновить ссылки на API/UI-тесты после B/C, до close 08.
+- D5 owner QA: обновить ссылки на API/UI-тесты после C, до close 08.
+- Evidence кандидата: `.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/
+  03-wiring-verify.txt` — verify exit 0, api 457/457; p95/error/
+  availability остаются SLO-дизайном, runtime не измеряется.
 
 ### Инструментальные ограничения (owner exception)
 
@@ -336,6 +355,18 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
 - Manual delivery decision resolved: evidence/ack обязательны,
   delivered сразу после evidence, без 24h hold. Residual — подделка
   evidence/terms; legal review OPEN; 7-дневный dispute/return в 11.
+- Default-deny `MANUAL_DELIVERY_API_ENABLED=false`: buyer ack и новый
+  seller manual deliver закрыты до явного `true`; manual ship не
+  гейтится, поэтому при off заказ может остаться `shipped`. Включение —
+  owner/DevSecOps; legal review evidence/terms — OPEN.
+- Выключение gate не откатывает записанные факты: ack, evidence,
+  события, `shipped`/`delivered` и времена сохраняются; deny/replay не
+  меняет снимок (`MG-BUYER-409`, `MG-SELLER-409`, `MG-REPLAY-*`).
+  Сборка или бинарь без серверного gate не является допустимым
+  fallback.
+- Лог отказа — только `order_id/from_status/to_status/actor_role/code`,
+  без PII/трека/подписанного URL; отдельных runtime-метрик gate в этом
+  срезе нет.
 - Buyer confirm теперь только после CDEK `DELIVERED`; manual завершает
   продавец. Это не устраняет подделку manual-трека/ложное подтверждение.
 - CDEK delivered раньше seller ship: заказ временно `paid`; UI просит
