@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T00:00:00Z",
+  "updated_at": "2026-12-01T13:14:45Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -435,20 +435,40 @@
     {
       "id": "S5-c-b2b",
       "title": "Seller deliver/evidence/ack",
-      "status": "review",
+      "status": "changes_requested",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": null,
-      "note": "branch b2c8fce; copy APPROVE; PR/scrum/security pending"
+      "pr": 128,
+      "branch": "task/S5-c-b2b-seller-deliver",
+      "note": "draft 1e42db5; Scrum R2 и security/a11y REQUEST_CHANGES. Не мержить; выделен test-first срез S5-c-b2b-api"
+    },
+    {
+      "id": "S5-c-b2b-api",
+      "title": "C-B2b server-first safety floor",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 129,
+      "branch": "task/S5-c-b2b-api-floor",
+      "note": "merged 9f8b300; 334 additions; reviews APPROVE; B5c scope-lost долг D2 открыт"
     },
     {
       "id": "S5-checkpoint",
       "title": "Sprint 5 checkpoint docs",
-      "status": "review",
+      "status": "done",
       "owner": "SM",
       "change": "no spec change",
       "pr": 127,
-      "note": "checkpoint before model switch"
+      "note": "checkpoint влит в 5c577ee; исторический снимок"
+    },
+    {
+      "id": "S5-COUNCIL",
+      "title": "Промежуточный консилиум Sprint 5",
+      "status": "done",
+      "owner": "SM",
+      "change": "no spec change",
+      "pr": null,
+      "note": "консилиум завершён; протокол в #128; не формальная приёмка"
     }
   ]
 }

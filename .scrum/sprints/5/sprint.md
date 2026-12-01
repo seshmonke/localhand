@@ -20,8 +20,10 @@ prod risk.
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
 | S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
-| S5-c-b2b Seller deliver | 08-order-lifecycle | scrum-worker | — | review (branch b2c8fce) |
-| S5-checkpoint Checkpoint docs | No spec change | SM | #127 | review |
+| S5-c-b2b [Seller deliver](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-c-b2b/brief.md) | 08-order-lifecycle | scrum-worker | [#128](https://github.com/seshmonke/localhand/pull/128) | draft, `REQUEST_CHANGES`; [Scrum R2](../../reviews/128-c-b2b-scrum-r2.md), [security/a11y](../../reviews/128-c-b2b-security-r1.md), [verify](tasks/S5-c-b2b/evidence/resume-128.md), [rework](tasks/S5-c-b2b/brief-r2.md) |
+| S5-c-b2b-api [Серверная основа](tasks/S5-c-b2b-api/brief.md) | 08-order-lifecycle | scrum-worker | [#129](https://github.com/seshmonke/localhand/pull/129) | merged `9f8b300`; [план](tasks/S5-c-b2b-api/plan.md), [final verify](tasks/S5-c-b2b-api/evidence/06-final-verify.txt), [P3](tasks/S5-c-b2b-api/evidence/05-p3-hardening.txt), [T2 docs](tasks/S5-c-b2b-api/evidence/04-t2-docs.txt); reviews APPROVE |
+| S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged `5c577ee` |
+| S5-COUNCIL Midpoint council | No spec change | SM | #128 | [протокол](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-COUNCIL/report.md); не приёмка |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
 | S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |
 | S5-DOCS-size Size policy | No spec change | SM | #120 | merged |
