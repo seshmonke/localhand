@@ -485,6 +485,7 @@ describe("OrdersPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Ссылка на страницу повреждена" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Не удалось открыть страницу из ссылки.")).toBeInTheDocument();
     expect(calls).toEqual([undefined, "broken"]);
     await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
     expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
@@ -495,6 +496,7 @@ describe("OrdersPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Страница не существует" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("В ваших заказах такой страницы нет.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Следующая страница" })).not.toBeInTheDocument();
     await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
     expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();

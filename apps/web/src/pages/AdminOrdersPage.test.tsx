@@ -396,6 +396,7 @@ describe("AdminOrdersPage", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Страница не существует" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("В ваших заказах такой страницы нет.")).toBeInTheDocument();
     await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
 
     expect(await screen.findByRole("rowheader", { name: "42" })).toBeInTheDocument();

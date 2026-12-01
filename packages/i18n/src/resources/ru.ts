@@ -322,12 +322,10 @@ export const ru = {
   "orders.pagination.loaded_many": "Загружено {{count}} заказов",
   "orders.pagination.loaded_other": "Загружено {{count}} заказа",
   "orders.pagination.outOfRange.title": "Страница не существует",
-  "orders.pagination.outOfRange.description":
-    "В ссылке устаревшая или чужая страница. Начните с первой.",
+  "orders.pagination.outOfRange.description": "В ваших заказах такой страницы нет.",
   "orders.pagination.outOfRange.action": "На первую страницу",
   "orders.pagination.invalidCursor.title": "Ссылка на страницу повреждена",
-  "orders.pagination.invalidCursor.description":
-    "Не удалось открыть страницу из ссылки. Начните с первой.",
+  "orders.pagination.invalidCursor.description": "Не удалось открыть страницу из ссылки.",
   "orders.pagination.invalidCursor.action": "На первую страницу",
   "orders.details": "Подробнее",
   "orders.error.title": "Заказы не загрузились",
