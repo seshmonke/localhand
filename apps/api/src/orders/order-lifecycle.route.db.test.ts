@@ -174,10 +174,10 @@ async function insertBuyerAcks(
   buyer: Session,
   orderId: number,
   scopes = ["platform_role", "seller_terms", "pii_transfer"],
-  version = BUYER_POLICY.version,
-  hash = BUYER_POLICY.hash,
+  version: string = BUYER_POLICY.version,
+  hash: string = BUYER_POLICY.hash,
   returnPolicyVersion: string | null = null,
-  userId = buyer.id,
+  userId: number = buyer.id,
 ) {
   await pool().query(
     `INSERT INTO order_terms_acknowledgments
