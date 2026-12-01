@@ -7,5 +7,5 @@
   "updated_at": "2026-12-01T22:55:28Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 3 (02.12.2026): main 4d82aad (09 web #141; API #140; D4 #139; C2b #138). WIP 0. 09 implementation merged; archive 09 pending D4 browser/ D7 preview/ D8 seed10k+p95. Next engineering: 09 D4/D7/D8, Q1.2, W3, S5-8, 11 spec PR, close. 08 archive owner/legal gate. Flags off."
+  "notes": "Sprint 5, cycle 3 (02.12.2026): main 4d82aad (09 web #141; API #140; D4 #139; C2b #138). WIP 0 (нет claim/lease); S5-1a/S5-2 in_progress — umbrella/archive-гейты. 09 archive pending D4/D7/D8. Next: 09 D4/D7/D8, Q1.2, W3, S5-8, 11 spec PR, close. 08 archive owner/legal. Flags off."
 }

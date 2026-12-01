@@ -10,7 +10,8 @@
 - **Sprint 5, cycle 3**, `BUILDING`, stop false.
 - **Feature-main:** `4d82aad` (#141 web cursor). Checkpoint PR добавит
   только `.scrum`/docs; код не меняется.
-- `pnpm verify` на `4d82aad`: web 388, api 485, shared 185, strict 12/12.
+- `pnpm verify` на `4d82aad`: exit 0 — web 388, api 485, shared 185,
+  strict 12/12; [лог](sprints/5/checkpoint-verify-4d82aad.txt).
 - **WIP:** 0. Флаги lifecycle: off.
 
 ## Влито в main

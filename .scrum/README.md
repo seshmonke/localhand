@@ -16,8 +16,8 @@
 - Next gate: 09 D4/D7/D8 — browser e2e, preview smoke, seed 10k и p95
   перед архивацией 09. [Web #141](https://github.com/seshmonke/localhand/pull/141)
   влит. Флаги off.
-- WIP: 0 — [доска](board.json). Архивация 08 — owner/legal-гейт;
-  S5-1b ждёт 08.
+- WIP: 0 — нет claim/lease; S5-1a/S5-2 остаются in_progress как
+  umbrella/archive-гейты. Архивация 08 — owner/legal; S5-1b ждёт 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
@@ -25,7 +25,7 @@
 
 ## Начни здесь (5–7 ссылок)
 
-0. [CHECKPOINT](CHECKPOINT.md) — историческая передача из PR #127;
+0. [CHECKPOINT](CHECKPOINT.md) — handoff 02.12.2026;
    актуальная точка — [доска](board.json).
 
 1. [state.json](state.json) — phase, sprint, cycle, stop.
