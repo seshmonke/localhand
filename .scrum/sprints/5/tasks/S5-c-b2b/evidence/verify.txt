@@ -27,8 +27,8 @@ $ tsc -p tsconfig.build.json
 $ tsc -p tsconfig.build.json
 Scope: 5 of 6 workspace projects
 packages/i18n test$ vitest run
-packages/ui test$ vitest run --passWithNoTests
 packages/shared test$ vitest run --passWithNoTests
+packages/ui test$ vitest run --passWithNoTests
 packages/i18n test:
 packages/i18n test:  RUN  v5.1.2 <worktree>/packages/i18n
 packages/i18n test:
@@ -114,14 +114,14 @@ apps/api test: Done
 ℹ --------------------------------------------------------------------------------------------------------------------------
 ℹ end of coverage report
 $ pnpm -r build
-packages/i18n build$ tsc -p tsconfig.build.json
 packages/shared build$ tsc -p tsconfig.build.json
+packages/i18n build$ tsc -p tsconfig.build.json
 packages/ui build$ tsc --noEmit
 packages/shared build: Done
 packages/ui build: Done
 packages/i18n build: Done
-apps/api build$ tsc -p tsconfig.build.json
 apps/web build$ vite build
+apps/api build$ tsc -p tsconfig.build.json
 apps/web build: vite v8.4.0 building client environment for production...
 apps/web build: transforming...
 apps/web build: ✓ 2505 modules transformed.
