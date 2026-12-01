@@ -1,4 +1,4 @@
-# Design: пагинация списков заказов
+# Design: cursor-пагинация списков заказов
 
 ## Context
 
@@ -9,30 +9,43 @@
 - Web строит карточки по всему массиву и через `useQueries` читает
   платёжный статус по каждой карточке; при росте списка растут payload и
   число HTTP-запросов.
+- S3-4 (`docs/tasks/03-money-path.md`) требует cursor `(created_at, id)`,
+  `limit` 20, `nextCursor` и отсутствие дублей/пропусков при новых
+  вставках. Владелец 02.12.2026 подтвердил cursor и отклонил offset.
 - Существующие индексы `orders_buyer_user_id_created_at_idx` и
   `orders_shop_id_created_at_idx` покрывают фильтр и порядок по
   `created_at`; `id` работает tie-break. Миграция в 09 не входит.
-- Прецедент контракта — `catalog-discovery`: offset-пагинация,
-  `page/pageSize/total/hasMore`, сдвиг страницы при новых записях
-  признан допустимым для v1.
 - `OrderListResponseSchema` используют только `/orders/mine` и
   `/seller/orders`; checkout отвечает отдельной `CheckoutResponseSchema`.
 - v1: один Fastify-процесс + PostgreSQL 18, web и API в одном
   монорепозитории, внешних клиентов нет.
 
+## Owner decisions и trace
+
+- 02.12.2026: cursor `(createdAt, id)`, `limit` default 20 max 50,
+  ответ `orders/total/nextCursor`; offset отклонён.
+- 02.12.2026: фильтры/поиск — отдельный PBI, не 09; упоминание фильтров
+  в `08-order-lifecycle/proposal.md` заменено этим решением.
+- 02.12.2026: pagination-AC S3-4 закрывается 09 после merge/archive;
+  мобильная точка входа и badge-тест — отдельный остаток backlog, не 09.
+- S3-4 ожидал дельту `checkout-orders`; 09 закрывает AC через новую
+  capability `orders-list`, потому что `checkout-orders` занят активным
+  `08-order-lifecycle` (одна capability — один активный change на волну).
+
 ## T1 DoR
 
-- Contract/edge-тесты: query-схема (defaults, границы, coercion,
-  неизвестные параметры), response-схема (`page/pageSize/total/hasMore`),
-  стабильный порядок, out-of-range, 400/401.
+- Contract/edge-тесты: cursor-паттерн, base64url codec, `limit`
+  (default/границы/coercion/дубли), response
+  `orders/total/nextCursor`, keyset-порядок, out-of-range, 400/401.
 - Authz-тесты: покупатель видит только свои заказы, продавец — только
   заказы своего магазина; чужие заказы не входят в `orders` и `total`;
-  продавец без магазина получает пустую страницу.
-- Производительность: не больше 4 SQL на непустую страницу при любом
-  `pageSize` (1 при пустой); p95 ≤ 500 мс по DoD на seed.
+  чужой cursor не раскрывает данные; продавец без магазина получает
+  пустую страницу.
+- Производительность: не больше 4 SQL (count, страница `limit + 1`,
+  позиции, доставки); p95 ≤ 500 мс по DoD на seed.
 - TDD: AC → RED → GREEN → REFACTOR; e2e главного сценария (buyer и
-  seller), axe 320/1440. Threat model не требуется (T1), authz-тесты
-  обязательны.
+  seller), axe 320/1440. Threat model не требуется (T1), authz-тесты и
+  проверка cursor-безопасности обязательны.
 - Код — отдельным PR после review этой спеки; в spec-PR задач не
   закрываем.
 
@@ -45,87 +58,128 @@
 один активный change на волну» запрещает вторую дельту. `orders-list`
 владеет только контрактом коллекций `/orders/mine` и `/seller/orders`;
 checkout, деталь заказа, приватность и статусы остаются в
-`checkout-orders`/`order-lifecycle`. Дельта 09 не меняет существующие
-требования `checkout-orders`.
+`checkout-orders`/активном `08-order-lifecycle`. Дельта 09 не меняет
+существующие требования `checkout-orders`.
 
-### Контракт
+### Cursor-контракт
 
-Query (обе ручки, camelCase как в каталоге):
+Query (обе ручки):
 
-| Параметр   | Тип             | Default | Границы        |
-| ---------- | --------------- | ------- | -------------- |
-| `page`     | integer         | `1`     | ≥ 1, без max   |
-| `pageSize` | integer         | `20`    | 1–50 включительно |
+| Параметр | Тип             | Default | Границы                    |
+| -------- | --------------- | ------- | -------------------------- |
+| `cursor` | base64url string | нет     | 1–128 символов `[A-Za-z0-9_-]` |
+| `limit`  | integer         | `20`    | 1–50 включительно          |
 
 Ответ `200`:
 
 ```json
 {
   "orders": [],
-  "page": 1,
-  "pageSize": 20,
   "total": 0,
-  "hasMore": false
+  "nextCursor": null
 }
 ```
 
-- `orders` — только запрошенная страница, порядок
-  `created_at DESC, id DESC`.
-- `page`/`pageSize` — фактически применённые значения (эхо запроса или
-  default).
-- `total` — count с тем же authz-фильтром, что и страница.
-- `hasMore = page * pageSize < total`; для переполнения offset —
-  `false`.
-- `OrderListResponseSchema` расширяется аддитивно; `CheckoutResponseSchema`
-  и `OrderResponseSchema` не меняются.
+- `orders` — страница в порядке `created_at DESC, id DESC`.
+- `total` — count всех заказов в authz-скоупе, не остатка после cursor.
+- `nextCursor` — cursor последней строки страницы, если есть ещё строки;
+  иначе `null`. `hasMore` — производное `nextCursor != null`, поля в
+  ответе нет.
+- `limit` в ответ не эхо-ится: web сам фиксирует 20; контракт не
+  обещает номер страницы.
 
 `packages/shared`:
 
-- `ORDER_LIST_PAGE_SIZE_DEFAULT = 20`,
-  `ORDER_LIST_PAGE_SIZE_MAX = 50`.
-- `OrderListQuerySchema`:
-  `page: z.coerce.number().int().min(1).default(1)`,
-  `pageSize: z.coerce.number().int().min(1).max(ORDER_LIST_PAGE_SIZE_MAX)
-  .default(ORDER_LIST_PAGE_SIZE_DEFAULT)`.
-- `OrderListResponseSchema` с обязательными `page/pageSize/total/hasMore`.
+- `ORDER_LIST_LIMIT_DEFAULT = 20`,
+  `ORDER_LIST_LIMIT_MAX = 50`, `ORDER_LIST_CURSOR_MAX_LENGTH = 128`.
+- `OrderListCursorSchema`: `z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)`.
+- `OrderListQuerySchema`: `cursor` optional, `limit` integer 1–50 default
+  20 с coercion.
+- `OrderListResponseSchema`: `orders`, `total` nonnegative,
+  `nextCursor` cursor nullable.
+
+### Формат cursor
+
+- Payload: `utf8(`${createdAt}|${id}`)` → base64url без padding
+  (`Buffer.from(payload, "utf8").toString("base64url")`).
+- `createdAt` — UTC ISO-8601 с микросекундной точностью, ровно 6 знаков
+  после точки (`2026-12-01T12:00:00.123456Z`). Значение берётся из БД
+  через `to_char(created_at AT TIME ZONE 'UTC',
+  'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`, а не из JS `Date`: `Date` теряет
+  микросекунды, и курсор по `.123` пропустил бы строки с `.123456`.
+- Cursor непрозрачен для клиента: web не декодирует и не собирает его;
+  сервер не обещает стабильность внутреннего формата между версиями.
+- Декодер принимает только каноническую форму: длина 1–128, charset
+  base64url, повторное кодирование совпадает с входом, ровно два поля
+  `createdAt|id`, ISO-8601 UTC с 6-значными микросекундами и валидной
+  календарной датой, `id` — каноническая десятичная запись
+  положительного безопасного целого (`String(Number(id)) === id`).
+- Любое нарушение формата — 400 `invalid_request`; cursor не является
+  секретом, подписью или capability. Он кодирует только `createdAt`/`id`
+  видимой строки.
+- Подделка cursor меняет только точку старта в **своём** authz-скоупе:
+  запрос всё равно фильтруется по `buyer_user_id`/`sellers.user_id`.
+  Cursor чужого заказа не раскрывает чужие строки; он применяется как
+  граница и возвращает только заказы вызывающего.
+- Cursor удалённого/несуществующего заказа — валидная граница; если
+  старше всех строк, ответ 200 с пустым `orders`.
+- Полный cursor не логируется; в логах только `hasCursor`, `limit`,
+  `total`.
+
+### Keyset SQL
+
+```text
+scope = buyer: orders.buyer_user_id = user.id
+        seller: sellers.user_id = user.id (join shops/sellers)
+
+pageWhere = cursor
+  ? scope AND (orders.created_at < cursor.createdAt::timestamptz
+      OR (orders.created_at = cursor.createdAt::timestamptz
+          AND orders.id < cursor.id))
+  : scope
+
+rows = SELECT ..., to_char(orders.created_at AT TIME ZONE 'UTC',
+         'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_created_at
+       FROM orders JOIN shops JOIN sellers
+       WHERE pageWhere
+       ORDER BY orders.created_at DESC, orders.id DESC
+       LIMIT limit + 1
+```
+
+- `cursor.createdAt` — валидированная ISO-строка с микросекундами;
+  сравнение идёт через `::timestamptz`, чтобы не потерять точность.
+- `limit + 1` (максимум 51) нужен только для определения `nextCursor`;
+  в ответ и в загрузку связей попадают первые `limit` строк.
+- `nextCursor` кодируется из `cursor_created_at` и `id` последней строки
+  страницы, если лишняя строка есть; иначе `null`. Cursor никогда не
+  строится из строки за пределами страницы.
+- `count(*)` использует `scope` без cursor-условия.
+- `loadItemsByOrder(pageIds)` и `loadDeliveriesByOrder(pageIds)` получают
+  только id страницы; при пустой странице не вызываются.
+- Offset нет. Существующие индексы достаточны; миграции нет.
+- Новые вставки новее cursor в следующую страницу не попадают и не
+  сдвигают её: keyset-условие неизменно для уже существующих строк.
+  `total` при этом пересчитывается и может измениться; snapshot и
+  неизменный `total` не обещаются.
 
 ### Валидация и ошибки
 
-- Fastify-схема `querystring: OrderListQuerySchema`; Zod coercion
-  принимает строки из URL.
-- 400 `invalid_request`: `page < 1`, `page = 1.5`, `page = "abc"`,
-  пустое значение (`""` → 0), `pageSize < 1`, `pageSize > 50`,
-  дублирование параметра (массив → NaN). Ответ — существующий
-  `ApiErrorSchema`, `Cache-Control: no-store` уже стоит на роутере.
-- Невалидные значения не клампятся: сервер не превращает `page=0` в 1,
-  иначе клиент не увидит ошибку контракта.
-- Неизвестные query-параметры игнорируются (поведение каталога);
-  страница строится по валидным `page/pageSize`.
+- 400 `invalid_request`: `limit` < 1, > 50, float, `abc`, пустая строка,
+  дубль параметра; cursor пустой, с padding, длиннее 128, с недопустимым
+  charset, неканонический base64url, без `|`, с невалидным ISO или
+  `id <= 0`/float/unsafe.
+- Семантическая проверка cursor выполняется после декодирования в API и
+  возвращает тот же 400 `invalid_request`; Fastify-схема ловит charset и
+  `limit` до handler.
+- Невалидные значения не клампятся.
+- Неизвестные query-параметры игнорируются; страница строится по
+  валидным `cursor/limit`.
 - `onRequest: sessionGuard` выполняется до валидации: без сессии даже
-  невалидный запрос получает 401, а не 400.
-- 404 у коллекций нет: страница за диапазоном — 200 с пустым `orders`.
-  Детальные `/orders/:id` и `/seller/orders/:id` сохраняют 404, включая
-  чужой заказ.
-
-### Сервис и SQL
-
-- `loadOrderSummaryPage(where, page, pageSize)`:
-  1. `count(*)` с теми же join/where (buyer: `orders.buyer_user_id`;
-     seller: join `shops`/`sellers` и `sellers.user_id`);
-  2. `select` страницы с `orderBy(desc(createdAt), desc(id))`,
-     `limit(pageSize)`, `offset((page - 1) * pageSize)`;
-  3. `loadItemsByOrder(pageIds)` — `inArray`, только для id страницы;
-  4. `loadDeliveriesByOrder(pageIds)` — `inArray`, только для id страницы.
-- Offset проверяется через `Number.isSafeInteger(offset) && offset < total`;
-  при `offset ≥ total` (включая переполнение) шаг 2 не выполняется, шаги
-  3–4 пропускаются.
-- При пустой странице (offset ≥ total) шаг 2 не выполняется; позиции и
-  доставки не запрашиваются. Максимум 4 SQL; пустая страница — только
-  count, 1 SQL.
-- `loadOrderSummaries(where)` остаётся для checkout-replay, деталей и
-  поиска по `clientCheckoutId`; его поведение не меняется.
-- `listBuyerOrders(userId, query)` и `listSellerOrders(userId, query)`
-  возвращают `OrderListResponse`; роуты отдают его без обёртки.
+  невалидный cursor/limit получает 401, а не 400.
+- Well-formed cursor за пределами доступных строк — не ошибка: 200,
+  `orders: []`, scoped `total`, `nextCursor: null`.
+- 404 у коллекций нет; детальные `/orders/:id` и `/seller/orders/:id`
+  сохраняют 404, включая чужой заказ.
 
 ### Authz
 
@@ -133,109 +187,129 @@ Query (обе ручки, camelCase как в каталоге):
   `where sellers.user_id = session.user.id` (через shop).
 - `total` считается после authz-фильтра; иначе счётчик раскрывал бы
   чужие заказы.
-- Продавец без магазина: `200 { orders: [], page, pageSize, total: 0,
-  hasMore: false }`, без 404 и без onboarding-логики в API.
+- Cursor не привязан к пользователю: он лишь задаёт границу. Запрос с
+  чужим cursor возвращает только строки своего скоупа; это проверяется
+  тестом.
+- Продавец без магазина: `200 { orders: [], total: 0, nextCursor: null }`,
+  без 404 и без onboarding-логики в API.
 - 401 — без действующей сессии, тело `{ error: "unauthorized" }`.
 
 ### Web
 
-- Страница — URL-состояние: `/orders?page=N`, `/admin/orders?page=N`;
-  отсутствующий/невалидный/небезопасный `page` читается как 1, `page=1`
-  удаляется из URL. Смена страницы использует `setSearchParams` с копией
-  текущих параметров: остальные query-параметры сохраняются. Push, не
-  replace: кнопка «назад» браузера возвращает предыдущую страницу.
-- `pageSize` в URL не хранится; web постоянно запрашивает 20
-  (`ORDER_LIST_PAGE_SIZE_DEFAULT`) и передаёт его в API.
-- `orderKeys.mine`/`sellerKeys.orders` остаются префиксами инвалидации;
-  добавляются ключи страницы `["orders","mine",{page,pageSize}]` и
-  `["seller","orders",{page,pageSize}]`. Все фикстуры кэша получают
-  `page/pageSize/total/hasMore`.
-- `fetchMyOrders(page, pageSize)`/`fetchSellerOrders(page, pageSize)`
-  собирают `URLSearchParams`; парсер — расширенная
-  `OrderListResponseSchema`.
+- Текущий cursor — в URL: `/orders?cursor=...`,
+  `/admin/orders?cursor=...`. Cursor из URL передаётся в API без
+  декодирования; пустой `cursor` считается отсутствующим и удаляется.
+- `limit` в URL не хранится: web всегда отправляет 20
+  (`ORDER_LIST_LIMIT_DEFAULT`); при навигации `limit` удаляется из URL,
+  остальные query-параметры сохраняются.
+- Next: кнопка доступна при `nextCursor !== null`; переход ставит
+  `cursor=nextCursor`, остальные параметры сохраняются.
+- Prev: API не отдаёт previous cursor. Web ведёт историю переходов в
+  `sessionStorage` отдельно для buyer/seller:
+  `{ current: string|null, previous: (string|null)[] }`.
+  - при загрузке: если URL-cursor не совпадает с `current`, история
+    прошлых страниц сбрасывается (deep link/новая ссылка);
+  - next: `previous.push(current)`, `current = nextCursor`;
+  - prev: `current = previous.pop()`; если история пуста, prev disabled;
+  - reset/out-of-range/invalid cursor: история очищается, `cursor`
+    удаляется, остальные query-параметры сохраняются.
+  Deep link с cursor начинает без предыдущей страницы, поэтому prev
+  disabled до первого next; после next prev возвращает на страницу, с
+  которой пришли. История живёт в текущей вкладке и переживает возврат
+  из карточки, 401 и reload.
+- Карточка заказа передаёт `state={{ ordersCursor: cursor }}`; ссылка
+  «назад» в деталях ведёт на `/orders?cursor=...` (seller — на
+  `/admin/orders?cursor=...`), при отсутствии state — на первую страницу.
+- 401: `SessionExpiredState.next` = `pathname + search`, после входа
+  открывается тот же cursor; история в sessionStorage сохраняется.
 - Платёжные статусы читаются только для `orders` текущей страницы;
-  `useQueries` не получает заказы других страниц. Кэш платёжных чтений —
-  прежний (`staleTime` 15 c), ключи совпадают с деталью.
-- Prev/next: prev disabled на странице 1, next disabled при
-  `hasMore === false`; переход только по кнопкам, без ввода номера.
-  `totalPages = max(1, ceil(total / pageSize))`.
-- Out-of-range: `total > 0`, `orders.length === 0`, `page > 1` → отдельное
-  пустое состояние с действием «На первую страницу»; `total === 0` —
-  обычное пустое состояние (приоритет выше out-of-range).
+  `useQueries` не получает заказы других страниц. `limit=20` ограничивает
+  fan-out; кэш платёжных чтений — прежний (`staleTime` 15 c).
+- Навигация: prev/next кнопки, без номера страницы. Next disabled при
+  `nextCursor === null`; prev disabled при пустой истории. Навигация
+  рендерится, когда есть next или prev, и не рендерится в out-of-range.
 - Loading — `ScreenState kind="loading"` при `isPending`; error — retry
-  той же страницы, 401 — `SessionExpiredState` с `next` =
-  `pathname + search` (после входа возвращает на ту же страницу).
-- Навигация рендерится только при успешной странице с
-  `total > pageSize` и не в out-of-range. `nav aria-label`, статус
-  «Страница X из Y» в `aria-live="polite"`; после успешной смены
-  страницы фокус переходит на регион списка (`tabIndex={-1}`,
+  того же cursor (хуки списков сохраняют `retry: false`, поэтому 400 не
+  ретраится автоматически); 400 invalid cursor — отдельное состояние с
+  действием «На первую страницу» (retry не помогает); 401 — session
+  expired.
+- `aria-live` объявляет результат перехода («Загружено N заказов» или
+  «Следующая/предыдущая страница»), без номера страницы; после успешной
+  смены фокус переходит на регион списка (`tabIndex={-1}`,
   `role="region"`, доступное имя). Первичная загрузка фокус не трогает.
-- Карточка заказа передаёт `state={{ ordersPage: page }}`; ссылка
-  «назад» в деталях ведёт на `/orders?page=N` (seller — на
-  `/admin/orders?page=N`), при отсутствии state — на первую страницу.
-- i18n: новые ключи `orders.pagination.*` (label, prev, next, page, of,
-  outOfRange title/description/action); существующие ключи не
-  переименовываются; ru-значения проходят Copywriter review.
+- i18n: новые ключи `orders.pagination.*` (label, prev, next, loaded,
+  outOfRange title/description/action, invalidCursor
+  title/description/action); существующие ключи не переименовываются;
+  ru-значения проходят Copywriter review.
 
 ### Совместимость, деплой, откат
 
-- Ответ аддитивный: старый контракт `{ orders }` остаётся валидным для
-  чтения `orders`; новые клиенты требуют meta. Внешних потребителей в v1
-  нет.
-- Порядок деплоя при раздельном релизе: API → web. Старый web в коротком
-  окне покажет первые 20 заказов без навигации; новый web на старом API
-  не пройдёт parse, поэтому обратный порядок запрещён.
-- Откат: web → API (сначала web, чтобы он не ждал meta). Миграций и
-  данных нет, откат — revert.
-- `Cache-Control: no-store` и логи без PII не меняются; новые поля
-  (`page/pageSize/total`) логировать можно, телефон/комментарий — нет.
+- Ответ аддитивный к текущему `{ orders }`: добавляются `total` и
+  `nextCursor`. Новый web требует оба поля; старый web читает только
+  `orders` и в коротком окне увидит первые 20 без навигации.
+- Порядок деплоя при раздельном релизе: API → web; новый web на старом
+  API не пройдёт parse, поэтому обратный порядок запрещён.
+- Откат: web → API (сначала web, чтобы он не ждал новые поля).
+  Миграций и данных нет, откат — revert.
+- `Cache-Control: no-store` и логи без PII не меняются; cursor не
+  логируется.
 
 ### Альтернативы
 
-- Cursor/keyset: лучше для больших сдвигов, но сложнее контракт, deep
-  link и UI; объём v1 и прецедент каталога допускают offset. Сдвиг
-  страницы при новых заказах принят как ограничение v1.
-- `pageSize=100` как в каталоге: отклонено, потому что web делает запрос
+- Offset отклонён владельцем 02.12.2026 и требованием S3-4: новые
+  вставки сдвигают страницы и дают дубли/пропуски.
+- Подписанный cursor отклонён: authz-фильтр уже ограничивает данные,
+  подпись не добавляет защиты, но добавляет ключи и ротацию. Можно
+  ввести позже при злоупотреблениях.
+- История курсоров в URL отклонена: растёт длина URL и раскрывается
+  навигационная история; sessionStorage хранит её в текущей вкладке.
+- `limit=100` как в каталоге: отклонено, потому что web делает запрос
   платёжного статуса на карточку; 20 по умолчанию и 50 максимум
   ограничивают fan-out.
 - Серверный clamp невалидных значений: отклонён, ошибка контракта должна
   быть видна.
-- Пагинация внутри `OrderListResponse` через отдельный `meta`: лишний
-  уровень без пользы; поля на верхнем уровне повторяют каталог.
 
 ## Edge cases
 
-| Случай                              | Ответ/поведение                                      |
-| ----------------------------------- | ---------------------------------------------------- |
-| нет параметров                      | 200, page=1, pageSize=20                             |
-| `pageSize=50`                       | 200, ровно 50 или меньше                             |
-| `page=0`, `pageSize=51`, `abc`, `1.5` | 400 `invalid_request`                              |
-| `page=""`, `pageSize=""`            | 400 (coerce в 0)                                     |
-| дубли `?page=1&page=2`             | 400                                                  |
-| неизвестный `foo=bar`               | 200, параметр игнорируется                           |
-| страница за диапазоном              | 200, `orders: []`, фактический `total`, `hasMore: false` |
-| огромный `page` (offset overflow)   | 200, `orders: []`, без SQL с небезопасным offset     |
-| `total = 0`                         | 200, `orders: []`, `hasMore: false`                  |
-| одинаковый `createdAt`              | tie-break по `id DESC`, без дублей между страницами  |
-| новый заказ между страницами        | offset-сдвиг допустим; total пересчитан, snapshot не обещан |
-| продавец без магазина               | 200, пустая страница, без 404                        |
-| аноним + невалидный `page`          | 401 (authz раньше валидации)                         |
-| 401 на странице 2                   | login `next=/orders?page=2`, возврат на страницу    |
-| `?page=99`, total=10                | web: out-of-range, действие «На первую»              |
+| Случай                                      | Ответ/поведение                                      |
+| ------------------------------------------- | ---------------------------------------------------- |
+| нет параметров                              | 200, до 20 заказов, `total`, `nextCursor`            |
+| `limit=50`                                  | 200, до 50 заказов                                   |
+| `limit=0`, `51`, `1.5`, `abc`, `""`         | 400 `invalid_request`                                |
+| курсор пустой/битый/с padding/длинный       | 400 `invalid_request`                                |
+| cursor без `|`, плохой ISO, `id <= 0`       | 400 `invalid_request`                                |
+| дубли `cursor` или `limit`                  | 400                                                  |
+| неизвестный `foo=bar`                       | 200, параметр игнорируется                           |
+| cursor старше всех строк                    | 200, `orders: []`, scoped `total`, `nextCursor: null` |
+| cursor новее всех строк                     | 200, первые строки своего скоупа, без ошибки          |
+| cursor чужого заказа/пользователя           | 200, только свой скоуп; чужие не в `orders/total`     |
+| cursor удалённой/несуществующей строки      | валидная граница; 200, пусто или следующие строки    |
+| одинаковый `createdAt`                      | tie-break `id DESC`, без дублей между страницами     |
+| `createdAt` с микросекундами                | cursor хранит 6 знаков из БД; без пропусков внутри миллисекунды |
+| новый заказ между страницами                | нет дублей/пропусков существующих; total может расти; snapshot не обещан |
+| удаление заказа между страницами            | удалённая строка не появляется; 200                  |
+| продавец без магазина                       | 200, пустая страница, без 404                        |
+| аноним + невалидный cursor                  | 401 (authz раньше валидации)                         |
+| 401 на странице с cursor                    | login `next` с cursor, возврат на место              |
+| битый cursor в URL                          | web: invalid-cursor state, сброс на первую           |
+| cursor за пределами строк в web             | out-of-range state, сброс на первую                   |
 
 ## Perf/observability
 
-- Бюджет: 1 SQL на пустую страницу, 4 на непустую, независимо от
-  `pageSize`; count и страница используют существующие индексы.
-- p95 ≤ 500 мс (SLO DoD); payload страницы ограничен 50 `OrderSummary`.
-- Логи: route, status, duration, `page`, `pageSize`, `total`; без
-  телефона, комментария и состава заказа. Ошибки — код, без PII.
-- Метрика для PR evidence: query count из теста + e2e на 20/50 заказов.
+- Бюджет: count + страница + позиции + доставки = ≤4 SQL; пустая
+  страница — count + страница = 2, связи не запрашиваются; число
+  запросов не зависит от `limit`.
+- p95 ≤ 500 мс (SLO DoD); `limit + 1` ≤ 51; payload ограничен страницей.
+- Логи: route, status, duration, `limit`, `total`, `hasCursor`; без
+  телефона, комментария, состава и полного cursor.
+- Метрика PR evidence: query count из теста, keyset no-dup/no-skip тест,
+  e2e на 20/50 заказах.
 
 ## Ссылки
 
 - [proposal.md](proposal.md), [tasks.md](tasks.md),
   [spec](specs/orders-list/spec.md)
+- `docs/tasks/03-money-path.md` (S3-4), `docs/tasks/backlog.md`
 - `openspec/specs/checkout-orders/spec.md`,
   `openspec/specs/catalog-discovery/spec.md`
 - `docs/quality/dod.md`, `docs/quality/methodologies.md`
