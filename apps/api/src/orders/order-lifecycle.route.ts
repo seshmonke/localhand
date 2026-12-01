@@ -4,16 +4,13 @@ import {
   AcknowledgeOrderResponseSchema,
   ApiErrorSchema,
   DeliveryManualTrackSchema,
-  MANUAL_EVIDENCE_REF_MAX_LENGTH,
-  ManualEvidenceTypeSchema,
   ManualEvidenceUploadRequestSchema,
   type ManualEvidenceUploadRequest,
+  SellerDeliverBodySchema,
   OrderIdSchema,
   createOrderManualEvidenceResponseSchema,
   OrderResponseSchema,
   OrderStatusEventsResponseSchema,
-  Sha256HexSchema,
-  TERMS_VERSION_MAX_LENGTH,
   createManualEvidenceUploadResponseSchema,
 } from "@localhand/shared";
 import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
@@ -35,17 +32,6 @@ import {
 const OrderParamsSchema = z.object({ id: OrderIdSchema });
 const ShipBodySchema = z
   .object({ trackNumber: DeliveryManualTrackSchema.shape.trackNumber.optional() })
-  .strict();
-const SellerDeliverBodySchema = z
-  .object({
-    evidenceType: ManualEvidenceTypeSchema.optional(),
-    evidenceRef: z.string().trim().min(1).max(MANUAL_EVIDENCE_REF_MAX_LENGTH).optional(),
-    evidenceSha256: Sha256HexSchema.optional(),
-    sellerAcknowledged: z.boolean().optional(),
-    termsVersion: z.string().trim().min(1).max(TERMS_VERSION_MAX_LENGTH).optional(),
-    termsHash: Sha256HexSchema.optional(),
-    returnPolicyVersion: z.string().trim().min(1).max(TERMS_VERSION_MAX_LENGTH).optional(),
-  })
   .strict();
 const lifecycleResponses = {
   400: ApiErrorSchema,
@@ -76,6 +62,7 @@ const isEmptyBody = (body: unknown) => z.strictObject({}).safeParse(body ?? {}).
 export type OrderLifecycleRouteOptions = {
   evidenceStorage: EvidenceStorage | null;
   manualEvidenceFilesEnabled: boolean;
+  manualDeliveryApiEnabled: boolean;
 };
 export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOptions> = async (
   app,
@@ -201,6 +188,7 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
         input,
         options.evidenceStorage,
         options.manualEvidenceFilesEnabled,
+        options.manualDeliveryApiEnabled,
       );
       if (!result.ok) {
         return reject(request, reply, result);
@@ -220,6 +208,9 @@ export const orderLifecycleRoutes: FastifyPluginAsyncZod<OrderLifecycleRouteOpti
       },
     },
     async (request, reply) => {
+      if (!options.manualDeliveryApiEnabled) {
+        return reply.code(409).send({ error: "manual_delivery_disabled" });
+      }
       const input = parseBody(
         AcknowledgeOrderBodySchema,
         request.body,

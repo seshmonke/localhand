@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
+import { BUYER_TERMS_POLICY, SELLER_ACK_POLICY } from "@localhand/shared";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
@@ -229,6 +230,15 @@ async function scanAdminOrderState(
           await expect(delivery.getByText(/Продавец сообщил/)).toBeVisible();
           await expect(page.getByRole("region", { name: "История заказа" })).toBeVisible();
           await expect(page.getByRole("region", { name: "Отправка" })).toHaveCount(0);
+          const deliverRegion = page.getByRole("region", { name: "Подтверждение доставки" });
+          if (process.env.EXPECT_SELLER_DELIVER_UI === "1") {
+            await expect(deliverRegion).toBeVisible();
+            if (process.env.EXPECT_SELLER_FILES_UI === "1") {
+              await expect(page.getByRole("radio", { name: "Квитанция" })).toBeVisible();
+            }
+          } else {
+            await expect(deliverRegion).toHaveCount(0);
+          }
         }
         await setTheme(page, theme);
         await scan(page, `${key}-${viewport.key}-${theme}`, scans);
@@ -308,7 +318,12 @@ test("axe has no serious or critical findings on the lifecycle order page", asyn
   for (const scope of ["platform_role", "seller_terms", "pii_transfer"] as const) {
     const ack = await request.post(`/api/orders/${orderId}/acknowledge`, {
       headers: { cookie: buyer.cookie },
-      data: { scope, termsVersion: "v1", termsHash: sha, acknowledged: true },
+      data: {
+        scope,
+        termsVersion: BUYER_TERMS_POLICY.version,
+        termsHash: BUYER_TERMS_POLICY.hash,
+        acknowledged: true,
+      },
     });
     expect(ack.status(), await ack.text()).toBe(200);
   }
@@ -319,8 +334,8 @@ test("axe has no serious or critical findings on the lifecycle order page", asyn
       evidenceRef: track,
       evidenceSha256: sha,
       sellerAcknowledged: true,
-      termsVersion: "v1",
-      termsHash: sha,
+      termsVersion: SELLER_ACK_POLICY.version,
+      termsHash: SELLER_ACK_POLICY.hash,
     },
   });
   expect(deliver.status(), await deliver.text()).toBe(200);

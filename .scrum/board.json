@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T00:00:00Z",
+  "updated_at": "2026-11-30T22:16:34Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -438,17 +438,26 @@
       "status": "review",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": null,
-      "note": "branch b2c8fce; copy APPROVE; PR/scrum/security pending"
+      "pr": 128,
+      "note": "draft; независимые T2-ревью: актуальность ack, совместимость и RED"
     },
     {
       "id": "S5-checkpoint",
       "title": "Sprint 5 checkpoint docs",
-      "status": "review",
+      "status": "done",
       "owner": "SM",
       "change": "no spec change",
       "pr": 127,
-      "note": "checkpoint before model switch"
+      "note": "checkpoint влит в 5c577ee"
+    },
+    {
+      "id": "S5-COUNCIL",
+      "title": "Промежуточный консилиум Sprint 5",
+      "status": "done",
+      "owner": "SM",
+      "change": "no spec change",
+      "pr": null,
+      "note": "консилиум завершён; протокол в task folder; не формальная приёмка"
     }
   ]
 }

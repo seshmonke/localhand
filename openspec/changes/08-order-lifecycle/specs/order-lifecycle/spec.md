@@ -227,7 +227,10 @@ acknowledgments для manual delivered; без evidence статус
 - **WHEN** seller отправляет `POST /seller/orders/:id/deliver` с
   `evidenceType` (`track|receipt|photo|handover_code`), `evidenceRef`,
   `evidenceSha256`, `sellerAcknowledged=true`, `termsVersion/hash`
-- **THEN** создаются `order_manual_evidence`/seller ack, order
+  (seller ack, сверяется с `SELLER_ACK_POLICY`)
+- **THEN** buyer ack ищется только по серверной `BUYER_TERMS_POLICY`,
+  тело не задаёт buyer version/hash; создаются
+  `order_manual_evidence`/seller ack, order
   `shipped→delivered` сразу; buyer confirm недоступен
 
 #### Scenario: Manual ship без evidence

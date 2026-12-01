@@ -204,6 +204,7 @@ export const ru = {
   "order.ack.success": "Подтверждение сохранено.",
   "order.ack.error": "Не удалось сохранить. Попробуйте ещё раз.",
   "order.ack.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
+  "order.ack.manualDisabled": "Подтверждение условий временно недоступно. Попробуйте позже.",
   "order.evidence.title": "Доказательства доставки",
   "order.evidence.loading": "Загружаем доказательства доставки…",
   "order.evidence.empty":
@@ -457,6 +458,46 @@ export const ru = {
   "admin.ship.error.notPaid": "Заказ ещё не оплачен. Отметить его отправленным можно после оплаты.",
   "admin.ship.error.notInTransit": "СДЭК ещё не принял заказ. Передайте его и повторите позже.",
   "admin.ship.error.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
+  // copy_pending: C-B2b seller deliver/evidence/ack draft, not final.
+  "admin.deliver.title": "Подтверждение доставки",
+  "admin.deliver.title.cdek": "Доставка по данным СДЭК",
+  "admin.deliver.description.manual":
+    "Вы организуете доставку. Укажите, чем её подтвердить, и отметьте, что данные верны.",
+  "admin.deliver.description.cdek": "Статус доставки обновляется по данным СДЭК.",
+  "admin.deliver.description.cdek.ready":
+    "СДЭК сообщил о доставке. Подтвердите — статус заказа станет «Доставлен».",
+  "admin.deliver.evidence": "Доказательство доставки",
+  "admin.deliver.type.track": "Трек",
+  "admin.deliver.type.receipt": "Квитанция",
+  "admin.deliver.type.photo": "Фото",
+  "admin.deliver.ref.track": "Номер трека",
+  "admin.deliver.refHint": "Номер из квитанции или сообщения перевозчика.",
+  "admin.deliver.file": "Файл",
+  "admin.deliver.fileHint": "JPEG, PNG или PDF: фото посылки или квитанции, до 10 МБ.",
+  "admin.deliver.ack":
+    "Данные о доставке верны, заказ отправлен. Персональные данные покупателя использую только для этого заказа; права покупателя по Закону о защите прав потребителей обязуюсь соблюдать.",
+  "admin.deliver.termsNote": "Подтверждение продавца",
+  "admin.deliver.submit": "Подтвердить доставку",
+  "admin.deliver.pending": "Сохраняем…",
+  "admin.deliver.success": "Доставка подтверждена.",
+  "admin.deliver.error": "Не удалось подтвердить доставку. Попробуйте ещё раз.",
+  "admin.deliver.error.evidenceRequired": "Приложите доказательство доставки.",
+  "admin.deliver.error.ackRequired": "Подтвердите, что данные о доставке верны.",
+  "admin.deliver.error.buyerAckRequired":
+    "Покупатель ещё не подтвердил условия доставки. Без этого подтверждения заказ не станет «Доставлен».",
+  "admin.deliver.error.shipmentRequired": "Данные доставки не готовы. Проверьте блок «Доставка».",
+  "admin.deliver.error.notDelivered": "СДЭК ещё не сообщил о доставке.",
+  "admin.deliver.error.notShipped": "Заказ ещё не отправлен.",
+  "admin.deliver.error.filesDisabled": "Загрузка файлов недоступна. Используйте трек.",
+  "admin.deliver.error.manualDisabled":
+    "Подтверждение доставки временно недоступно. Попробуйте позже.",
+  "admin.deliver.error.invalid": "Проверьте тип доказательства, номер или файл.",
+  "admin.deliver.error.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
+  "admin.deliver.error.fileType": "Выберите JPEG, PNG или PDF.",
+  "admin.deliver.error.fileSize": "Файл больше 10 МБ. Выберите файл меньше.",
+  "admin.deliver.cdekWaiting": "Подтвердить доставку можно, когда СДЭК сообщит о доставке.",
+  "admin.deliver.manualWaiting":
+    "Доставку можно подтвердить, когда в блоке «Доставка» появятся трек и статус «Продавец сообщил об отправке».",
   "marketplace.hero.eyebrow": "Витрина локальных магазинов",
   "marketplace.hero.title": "Секонд-хенд, винтаж и\u00A0локальные бренды в\u00A0одном\u00A0месте",
   "marketplace.hero.lead":

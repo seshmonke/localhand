@@ -1,6 +1,6 @@
 # Sprint 5: MVP foundation
 
-> **Context:** `status: active` · `updated: 2026-11-30` · `owner: SM` ·
+> **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
 > `sprint: 5` · `task: S5-1a` · `change: 08-order-lifecycle, 09-orders-pagination, 10-ai-agent, 11-order-cancel-refund` ·
 > links: [plan](../../../docs/tasks/05-mvp-foundation.md) ·
 > [quality wave](../../../docs/tasks/quality-wave-1.md) ·
@@ -20,8 +20,9 @@ prod risk.
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
 | S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
-| S5-c-b2b Seller deliver | 08-order-lifecycle | scrum-worker | — | review (branch b2c8fce) |
-| S5-checkpoint Checkpoint docs | No spec change | SM | #127 | review |
+| [S5-c-b2b Seller deliver](tasks/S5-c-b2b/brief.md) | 08-order-lifecycle | scrum-worker | #128 | черновик, T2-ревью впереди |
+| [S5-COUNCIL Промежуточный консилиум](tasks/S5-COUNCIL/report.md) | No spec change | SM | — | протокол готов, приёмка впереди |
+| S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
 | S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |
 | S5-DOCS-size Size policy | No spec change | SM | #120 | merged |

@@ -7,9 +7,11 @@ import {
 } from "@localhand/shared";
 import { Button, buttonVariants } from "@localhand/ui";
 import { ArrowLeft } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { ScreenState } from "../components/ScreenState.js";
+import { AdminDeliverCard } from "../components/admin/AdminDeliverCard.js";
 import { AdminDeliveryCard } from "../components/admin/AdminDeliveryCard.js";
 import { PaymentStatusBadge } from "../components/admin/PaymentStatusBadge.js";
 import { SessionExpiredState } from "../components/admin/SessionExpiredState.js";
@@ -33,6 +35,7 @@ import {
 
 export function AdminOrderPage() {
   const { t } = useTranslation();
+  const [deliverNotice, setDeliverNotice] = useState<string | null>(null);
   const { id } = useParams();
   const orderId = Number(id);
   const isValidId = Number.isInteger(orderId) && orderId > 0;
@@ -121,6 +124,12 @@ export function AdminOrderPage() {
           />
         </Stack>
 
+        {deliverNotice === null ? null : (
+          <output aria-live="polite" className="block text-sm font-semibold">
+            {deliverNotice}
+          </output>
+        )}
+
         <Grid className="gap-y-6 lg:items-start">
           <GridColumn span={8}>
             <Card as="section" aria-labelledby="admin-order-items-title">
@@ -196,6 +205,14 @@ export function AdminOrderPage() {
                   orderId={order.id}
                   orderStatus={order.status}
                   delivery={order.delivery}
+                />
+              ) : null}
+
+              {order.status === "shipped" ? (
+                <AdminDeliverCard
+                  key={`deliver-${order.id}`}
+                  order={order}
+                  onDelivered={() => setDeliverNotice(t("admin.deliver.success"))}
                 />
               ) : null}
 

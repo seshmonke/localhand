@@ -11,6 +11,9 @@ import {
   type DeliveryQuoteRequest,
   DeliveryCityListResponseSchema,
   type DeliveryManualTrack,
+  type SellerDeliverBody,
+  createManualEvidenceUploadResponseSchema,
+  type ManualEvidenceUploadRequest,
   DeliveryPointListResponseSchema,
   DeliveryQuoteResponseSchema,
   DeliveryResponseSchema,
@@ -314,6 +317,49 @@ export function fetchSellerOrders() {
 
 export function fetchSellerOrder(id: number) {
   return requestJson(`/seller/orders/${encodeURIComponent(String(id))}`, {}, OrderResponseSchema);
+}
+
+export type SellerEvidenceFileType = "receipt" | "photo";
+export type SellerEvidenceContentType = "image/jpeg" | "image/png" | "application/pdf";
+
+export type { SellerDeliverBody };
+
+export function deliverSellerOrder(orderId: number, input?: SellerDeliverBody) {
+  return requestJson(
+    `/seller/orders/${encodeURIComponent(String(orderId))}/deliver`,
+    { method: "POST", body: input },
+    OrderResponseSchema,
+  );
+}
+
+const ManualEvidenceUploadClientResponseSchema = createManualEvidenceUploadResponseSchema(
+  import.meta.env.PROD ? "production" : "test",
+);
+
+export function createSellerManualEvidenceUpload(
+  orderId: number,
+  input: {
+    type: SellerEvidenceFileType;
+    contentType: SellerEvidenceContentType;
+    sizeBytes: number;
+  },
+) {
+  return requestJson(
+    `/seller/orders/${encodeURIComponent(String(orderId))}/manual-evidence/upload-url`,
+    { method: "POST", body: input satisfies ManualEvidenceUploadRequest },
+    ManualEvidenceUploadClientResponseSchema,
+  );
+}
+
+export async function uploadManualEvidenceFile(uploadUrl: string, file: File) {
+  const response = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  });
+  if (!response.ok) {
+    throw new ApiError(response.status, "upload_failed");
+  }
 }
 
 export function fetchSellerOrderEvents(id: number) {

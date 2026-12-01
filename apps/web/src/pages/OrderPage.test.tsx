@@ -810,6 +810,47 @@ describe("OrderPage", () => {
     expect(within(ack).getByRole("button", { name: "Подтвердить условия" })).toBeEnabled();
   });
 
+  it("shows the manual delivery gate message for a buyer ack 409", async () => {
+    const manualOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: {
+        ...deliveredDelivery,
+        provider: "manual",
+        status: "seller_reported",
+        carrier: "Почта России",
+        trackNumber: "RA123456789RU",
+      },
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: manualOrder } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+      "GET /orders/42/manual-evidence": { body: { evidence: [] } },
+      "POST /orders/42/acknowledge": {
+        status: 409,
+        body: { error: "manual_delivery_disabled" },
+      },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/orders/42"]);
+
+    const ack = await screen.findByRole("region", { name: "Условия доставки продавцом" });
+    for (const label of [
+      "Я понимаю, что доставку организует продавец. Он — сторона договора доставки, а Local Hand не перевозчик и не сторона этого договора.",
+      "Я прочитал условия продавца: срок отправки, порядок возврата и стоимость доставки.",
+      "Даю согласие на передачу продавцу имени получателя, телефона для связи и адреса доставки для выполнения заказа.",
+    ]) {
+      await browser.click(within(ack).getByLabelText(label));
+    }
+    await browser.click(within(ack).getByRole("button", { name: "Подтвердить условия" }));
+    expect(
+      await within(ack).findByText("Подтверждение условий временно недоступно. Попробуйте позже."),
+    ).toBeInTheDocument();
+  });
+
   it("shows a 409 conflict and refetches a delivery confirm", async () => {
     const shippedOrder: OrderSummary = {
       ...order,

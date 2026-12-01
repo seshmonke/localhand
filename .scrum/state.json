@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 3,
-  "updated_at": "2026-12-01T00:00:00Z",
+  "updated_at": "2026-11-30T22:16:34Z",
   "stop": false,
   "human_gate": null,
-  "notes": "CHECKPOINT 01.12.2026, model switch. main #126; C-B2b branch task/S5-c-b2b-seller-deliver@b2c8fce, copy APPROVE, PR not opened, scrum/security not run. Next: PR C-B2b -> reviews -> merge flags off -> D e2e -> archive 08 -> PR 11. Legal/DPA/S3 owner gates."
+  "notes": "Sprint 5, cycle 3: консилиум S5-COUNCIL завершён; скоуп не менялся. #128 остаётся draft. Следующий гейт — независимое T2-ревью актуальности ack, совместимости и RED; флаги остаются off."
 }
