@@ -18,4 +18,20 @@ describe("guardManualDelivery", () => {
     expect(guardManualDelivery(true, next)).toBe(sellerSentinel);
     expect(next).toHaveBeenCalledTimes(1);
   });
+
+  it("MG-BUYER-OFF denies without calling the buyer continuation", () => {
+    const next = vi.fn(() => buyerSentinel);
+    const result = guardManualDelivery(false, next);
+
+    expect.soft(result).toStrictEqual({ ok: false, code: "manual_delivery_disabled" });
+    expect.soft(next).not.toHaveBeenCalled();
+  });
+
+  it("MG-SELLER-OFF denies without calling the seller continuation", () => {
+    const next = vi.fn(() => sellerSentinel);
+    const result = guardManualDelivery(false, next);
+
+    expect.soft(result).toStrictEqual({ ok: false, code: "manual_delivery_disabled" });
+    expect.soft(next).not.toHaveBeenCalled();
+  });
 });
