@@ -3,7 +3,6 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   BASE_URL,
   cartStateFor,
-  createDeliveryOrder,
   createPublishedCatalog,
   DEFAULT_DIMENSIONS,
   findDeliveryOrigin,
@@ -11,7 +10,15 @@ import {
   loginViaApi,
   seedBrowserSession,
   uniquePhone,
+  type ApiSession,
+  type CatalogFixture,
 } from "./helpers.js";
+import { createPaidDeliveryOrder } from "./payments-helpers.js";
+import {
+  createManualLifecycleFixture,
+  deliveryProviderAvailable,
+  prepareManualDeliveryReady,
+} from "./lifecycle-helpers.js";
 
 const RUNS = 5;
 const LAB_LCP_BUDGET_MS = 2_500;
@@ -106,7 +113,7 @@ async function enableLabThrottling(page: Page): Promise<void> {
  * - loopback dev/preview stack, headless Chromium;
  * - CDP Slow 4G (150 ms RTT, 1.6 Mbps down / 750 kbps up) and 4x CPU;
  * - no real product images, only placeholder blocks;
- * - one machine and five navigations.
+ * - one machine and five navigations per page.
  *
  * The 2.5 s budget is enforced on preview (port 4173) or with PERF_ENFORCE=1;
  * the unbundled dev server is informational. These numbers are not field p75
@@ -114,22 +121,42 @@ async function enableLabThrottling(page: Page): Promise<void> {
  * real-device/Lighthouse field data (backlog P3, owner exception required to
  * close without it).
  */
-test("lab LCP smoke on catalog, checkout and order", async ({ browser, request }, testInfo) => {
+test("lab LCP smoke on catalog, checkout and lifecycle order pages", async ({
+  browser,
+  request,
+}, testInfo) => {
   test.slow();
 
-  const destination = await findDeliveryPoint(request);
-  const origin = await findDeliveryOrigin(request);
-  expect(origin.cityCode).not.toBe(destination.cityCode);
-  const catalog = await createPublishedCatalog(request, undefined, {
-    dimensions: DEFAULT_DIMENSIONS,
-    deliveryOrigin: {
-      cdekCityCode: origin.cityCode,
-      cdekCityName: origin.cityName,
-      cdekShipmentPoint: origin.pointCode,
-    },
-  });
-  const buyer = await loginViaApi(request, uniquePhone());
-  const orderId = await createDeliveryOrder(request, catalog, buyer, destination);
+  // The lifecycle pages are measured on whichever stack the lab has: with a
+  // carrier provider the paid delivery order shows the seller manual-track
+  // form; without one the manual track/ship state shows the buyer ack and
+  // seller deliver forms. Both are the changed 08 surfaces.
+  const hasDelivery = await deliveryProviderAvailable(request);
+  let catalog: CatalogFixture;
+  let buyer: ApiSession;
+  let orderId: number;
+  if (hasDelivery) {
+    const destination = await findDeliveryPoint(request);
+    const origin = await findDeliveryOrigin(request);
+    expect(origin.cityCode).not.toBe(destination.cityCode);
+    catalog = await createPublishedCatalog(request, undefined, {
+      dimensions: DEFAULT_DIMENSIONS,
+      deliveryOrigin: {
+        cdekCityCode: origin.cityCode,
+        cdekCityName: origin.cityName,
+        cdekShipmentPoint: origin.pointCode,
+      },
+    });
+    buyer = await loginViaApi(request, uniquePhone());
+    orderId = await createPaidDeliveryOrder(request, catalog, buyer);
+  } else {
+    const fixture = await createManualLifecycleFixture(request);
+    catalog = fixture.catalog;
+    buyer = fixture.buyer;
+    orderId = fixture.orderId;
+    await prepareManualDeliveryReady(request, fixture, "RA123456789RU");
+  }
+  const seller = catalog.seller;
 
   const context = await browser.newContext({
     baseURL: BASE_URL,
@@ -139,24 +166,34 @@ test("lab LCP smoke on catalog, checkout and order", async ({ browser, request }
     hasTouch: true,
     locale: "ru-RU",
   });
+  const sellerContext = await browser.newContext({
+    baseURL: BASE_URL,
+    viewport: { width: 1440, height: 900 },
+    locale: "ru-RU",
+  });
 
   try {
     await seedBrowserSession(context, buyer, cartStateFor(catalog));
+    await seedBrowserSession(sellerContext, seller, null);
     const page = await context.newPage();
+    const sellerPage = await sellerContext.newPage();
 
     // Warm up the dev server module graph before measuring, so the first run
     // reflects the page and not a cold transform of every module.
     await page.goto("/", { waitUntil: "load" });
+    await sellerPage.goto(`/admin/orders/${orderId}`, { waitUntil: "load" });
 
     // CDP Slow 4G + 4x CPU: still a lab measurement, not field p75.
     await enableLabThrottling(page);
+    await enableLabThrottling(sellerPage);
 
     const catalogLcp = await measureLcp(page, "/");
     const checkoutLcp = await measureLcp(page, "/checkout");
     const orderLcp = await measureLcp(page, `/orders/${orderId}`);
+    const adminOrderLcp = await measureLcp(sellerPage, `/admin/orders/${orderId}`);
 
     const enforceBudget = isPreviewOrForced();
-    const results = [catalogLcp, checkoutLcp, orderLcp];
+    const results = [catalogLcp, checkoutLcp, orderLcp, adminOrderLcp];
 
     const budget = {
       limit_ms: LAB_LCP_BUDGET_MS,
@@ -165,6 +202,7 @@ test("lab LCP smoke on catalog, checkout and order", async ({ browser, request }
       catalog_met: catalogLcp.labP75 < LAB_LCP_BUDGET_MS,
       checkout_met: checkoutLcp.labP75 < LAB_LCP_BUDGET_MS,
       order_met: orderLcp.labP75 < LAB_LCP_BUDGET_MS,
+      admin_order_met: adminOrderLcp.labP75 < LAB_LCP_BUDGET_MS,
       note: enforceBudget
         ? "Enforced on the built preview bundle (or PERF_ENFORCE=1): every measured page must stay under the lab budget; a regression fails the run."
         : "Information only on the unbundled dev server: exceedance is recorded as an annotation and JSON fact, not a failure. The preview gate is the reference.",
@@ -185,7 +223,7 @@ test("lab LCP smoke on catalog, checkout and order", async ({ browser, request }
       base: BASE_URL,
       budget,
       runs: RUNS,
-      viewport: "390x844 @2x mobile",
+      viewport: "390x844 @2x mobile (buyer), 1440x900 (seller admin)",
       conditions: {
         network: "CDP Slow 4G: 150 ms RTT, 1.6 Mbps down, 750 kbps up",
         cpu_throttling: "4x (CDP Emulation.setCPUThrottlingRate)",
@@ -198,6 +236,7 @@ test("lab LCP smoke on catalog, checkout and order", async ({ browser, request }
         catalog: catalogLcp,
         checkout: checkoutLcp,
         order: orderLcp,
+        admin_order: adminOrderLcp,
       },
     };
     const body = JSON.stringify(evidence, null, 2);
@@ -212,8 +251,12 @@ test("lab LCP smoke on catalog, checkout and order", async ({ browser, request }
         LAB_LCP_BUDGET_MS,
       );
       expect(orderLcp.labP75, "order lab LCP p75 (preview gate)").toBeLessThan(LAB_LCP_BUDGET_MS);
+      expect(adminOrderLcp.labP75, "admin order lab LCP p75 (preview gate)").toBeLessThan(
+        LAB_LCP_BUDGET_MS,
+      );
     }
   } finally {
     await context.close();
+    await sellerContext.close();
   }
 });
