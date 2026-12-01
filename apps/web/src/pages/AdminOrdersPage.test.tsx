@@ -9,6 +9,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installFetchMock } from "../test/mock-api.js";
+import { orderList } from "../test/order-list.js";
 import { renderApp } from "../test/render-app.js";
 import { formatOrderDate, formatOrderPhone } from "./OrdersPage.js";
 
@@ -97,7 +98,7 @@ describe("AdminOrdersPage", () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /seller/shop": { body: { shop: publishedShop } },
-      "GET /seller/orders": { body: { orders: [firstOrder, secondOrder] } },
+      "GET /seller/orders": { body: orderList([firstOrder, secondOrder]) },
       "GET /seller/orders/42/payment": { body: { payment: payment() } },
       "GET /seller/orders/43/payment": { body: { payment: null } },
     });
@@ -156,7 +157,7 @@ describe("AdminOrdersPage", () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /seller/shop": { body: { shop: publishedShop } },
-      "GET /seller/orders": { body: { orders: [firstOrder] } },
+      "GET /seller/orders": { body: orderList([firstOrder]) },
       "GET /seller/orders/42/payment": () =>
         fail ? { status: 500, body: { error: "internal_error" } } : { body: { payment: null } },
     });
@@ -178,7 +179,7 @@ describe("AdminOrdersPage", () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /seller/shop": { body: { shop: publishedShop } },
-      "GET /seller/orders": { body: { orders: [{ ...firstOrder, status: "paid" }] } },
+      "GET /seller/orders": { body: orderList([{ ...firstOrder, status: "paid" }]) },
       "GET /seller/orders/42/payment": { body: { payment: null } },
     });
 
@@ -194,17 +195,15 @@ describe("AdminOrdersPage", () => {
       "GET /auth/me": { body: { user: demoUser } },
       "GET /seller/shop": { body: { shop: publishedShop } },
       "GET /seller/orders": {
-        body: {
-          orders: [
-            { ...firstOrder, status: "shipped", shippedAt: createdAt },
-            {
-              ...secondOrder,
-              status: "delivered",
-              shippedAt: createdAt,
-              deliveredAt: createdAt,
-            },
-          ],
-        },
+        body: orderList([
+          { ...firstOrder, status: "shipped", shippedAt: createdAt },
+          {
+            ...secondOrder,
+            status: "delivered",
+            shippedAt: createdAt,
+            deliveredAt: createdAt,
+          },
+        ]),
       },
       "GET /seller/orders/42/payment": { body: { payment: null } },
       "GET /seller/orders/43/payment": { body: { payment: null } },
@@ -223,7 +222,7 @@ describe("AdminOrdersPage", () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /seller/shop": { body: { shop: publishedShop } },
-      "GET /seller/orders": { body: { orders: [firstOrder] } },
+      "GET /seller/orders": { body: orderList([firstOrder]) },
       "GET /seller/orders/42/payment": () =>
         fail ? { status: 429, body: { error: "rate_limited" } } : { body: { payment: null } },
     });
@@ -267,7 +266,7 @@ describe("AdminOrdersPage", () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /seller/shop": { body: { shop: publishedShop } },
-      "GET /seller/orders": { body: { orders: [] } },
+      "GET /seller/orders": { body: orderList([]) },
     });
 
     renderApp(["/admin/orders"]);
@@ -291,7 +290,7 @@ describe("AdminOrdersPage", () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /seller/shop": () => shopResponse,
-      "GET /seller/orders": { body: { orders: [] } },
+      "GET /seller/orders": { body: orderList([]) },
     });
 
     renderApp(["/admin/orders"]);
@@ -306,8 +305,8 @@ describe("AdminOrdersPage", () => {
   });
 
   it("shows the orders loading state after the shop is known", async () => {
-    let resolveOrders!: (value: { body: { orders: OrderSummary[] } }) => void;
-    const ordersResponse = new Promise<{ body: { orders: OrderSummary[] } }>((resolve) => {
+    let resolveOrders!: (value: { body: ReturnType<typeof orderList> }) => void;
+    const ordersResponse = new Promise<{ body: ReturnType<typeof orderList> }>((resolve) => {
       resolveOrders = resolve;
     });
     installFetchMock({
@@ -321,7 +320,7 @@ describe("AdminOrdersPage", () => {
     expect(await screen.findByText("Загружаем заказы")).toBeInTheDocument();
     expect(screen.getByText("Показываем заказы магазина, новые первыми.")).toBeInTheDocument();
 
-    resolveOrders({ body: { orders: [] } });
+    resolveOrders({ body: orderList([]) });
     expect(
       await screen.findByRole("heading", { level: 2, name: "Заказов пока нет" }),
     ).toBeInTheDocument();

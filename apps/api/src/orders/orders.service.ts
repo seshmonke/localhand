@@ -13,6 +13,7 @@ import { requireDb } from "../db/client.js";
 import { orderDeliveries, orderItems, orders, products, sellers, shops } from "../db/schema.js";
 import { deliverySettings } from "../env.js";
 import { hashProductIds, verifyQuoteToken } from "../delivery/quote-token.js";
+import { encodeOrderCursor, type OrderCursor } from "./orders.cursor.js";
 
 function matchAll(...conditions: SQL[]): SQL {
   const where = and(...conditions);
@@ -203,6 +204,68 @@ async function loadOrderSummaries(where: SQL): Promise<OrderSummary[]> {
   return rows.map((row) =>
     toOrderSummary(row, itemsByOrder.get(row.id) ?? [], deliveriesByOrder.get(row.id) ?? null),
   );
+}
+
+export type OrderListPage = {
+  orders: OrderSummary[];
+  total: number;
+  nextCursor: string | null;
+};
+
+type OrderPageRow = OrderRow & { cursorCreatedAt: string };
+
+/**
+ * One count and one keyset page (`limit + 1`) plus batch items/deliveries.
+ * The cursor is only a boundary inside `scope`; it never widens authz.
+ */
+async function loadOrderList(
+  scope: SQL,
+  cursor: OrderCursor | null,
+  limit: number,
+): Promise<OrderListPage> {
+  const db = requireDb();
+  const [countRow] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(orders)
+    .innerJoin(shops, eq(orders.shopId, shops.id))
+    .innerJoin(sellers, eq(shops.sellerId, sellers.id))
+    .where(scope);
+
+  const cursorWhere = cursor
+    ? sql`(${orders.createdAt} < ${cursor.createdAt}::timestamptz OR (${orders.createdAt} = ${cursor.createdAt}::timestamptz AND ${orders.id} < ${cursor.id}::bigint))`
+    : null;
+  const rows: OrderPageRow[] = await db
+    .select({
+      ...orderColumns,
+      cursorCreatedAt: sql<string>`to_char(${orders.createdAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
+    })
+    .from(orders)
+    .innerJoin(shops, eq(orders.shopId, shops.id))
+    .innerJoin(sellers, eq(shops.sellerId, sellers.id))
+    .where(cursorWhere ? matchAll(scope, cursorWhere) : scope)
+    .orderBy(desc(orders.createdAt), desc(orders.id))
+    .limit(limit + 1);
+
+  const pageRows = rows.slice(0, limit);
+  const last = pageRows.at(-1);
+  const nextCursor =
+    rows.length > limit && last
+      ? encodeOrderCursor({ createdAt: last.cursorCreatedAt, id: last.id })
+      : null;
+
+  const orderIds = pageRows.map((row) => row.id);
+  const [itemsByOrder, deliveriesByOrder] = await Promise.all([
+    loadItemsByOrder(orderIds),
+    loadDeliveriesByOrder(orderIds),
+  ]);
+
+  return {
+    orders: pageRows.map((row) =>
+      toOrderSummary(row, itemsByOrder.get(row.id) ?? [], deliveriesByOrder.get(row.id) ?? null),
+    ),
+    total: countRow?.total ?? 0,
+    nextCursor,
+  };
 }
 
 async function findOrdersByClientCheckoutId(
@@ -503,8 +566,12 @@ export async function checkout(user: AuthUser, input: Checkout): Promise<Checkou
   }
 }
 
-export function listBuyerOrders(userId: number): Promise<OrderSummary[]> {
-  return loadOrderSummaries(eq(orders.buyerUserId, userId));
+export function listBuyerOrders(
+  userId: number,
+  cursor: OrderCursor | null,
+  limit: number,
+): Promise<OrderListPage> {
+  return loadOrderList(eq(orders.buyerUserId, userId), cursor, limit);
 }
 
 export async function getBuyerOrder(userId: number, orderId: number): Promise<OrderSummary | null> {
@@ -514,8 +581,12 @@ export async function getBuyerOrder(userId: number, orderId: number): Promise<Or
   return order ?? null;
 }
 
-export function listSellerOrders(userId: number): Promise<OrderSummary[]> {
-  return loadOrderSummaries(eq(sellers.userId, userId));
+export function listSellerOrders(
+  userId: number,
+  cursor: OrderCursor | null,
+  limit: number,
+): Promise<OrderListPage> {
+  return loadOrderList(eq(sellers.userId, userId), cursor, limit);
 }
 
 export async function getSellerOrder(

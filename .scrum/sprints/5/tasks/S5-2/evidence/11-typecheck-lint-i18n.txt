@@ -1,0 +1,27 @@
+Date: 2026-12-01T21:48:39Z
+HEAD: a562ad9b71a1135f4a975e2a17867bf1bc3fb8ac
+
+$ pnpm typecheck
+packages/i18n typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/web typecheck$ tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit
+apps/api typecheck: Done
+apps/web typecheck: Done
+exit: 0
+
+$ pnpm lint
+$ oxlint .
+exit: 0
+
+$ pnpm format:check
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+exit: 0
+
+$ pnpm check:i18n
+$ node scripts/check-i18n.mjs
+i18n scan: 144 production files, 109 test files; 749 keys, 740 production usages
+cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 0 findings)
+exit: 0

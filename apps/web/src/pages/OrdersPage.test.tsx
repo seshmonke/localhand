@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { authKeys, orderKeys, sellerKeys } from "../lib/queries.js";
 import { installFetchMock } from "../test/mock-api.js";
+import { orderList } from "../test/order-list.js";
 import { renderApp } from "../test/render-app.js";
 import { formatOrderDate } from "./OrdersPage.js";
 
@@ -89,7 +90,7 @@ describe("OrdersPage", () => {
   it("lists buyer orders with status, shop, items, total and a detail link", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
-      "GET /orders/mine": { body: { orders: [order] } },
+      "GET /orders/mine": { body: orderList([order]) },
       "GET /orders/42/payment": { body: { payment: null } },
     });
 
@@ -125,12 +126,10 @@ describe("OrdersPage", () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /orders/mine": {
-        body: {
-          orders: [
-            { ...order, status: "paid", totalKopecks: 465_000, delivery: inTransitDelivery },
-            { ...order, id: 43, delivery: null },
-          ],
-        },
+        body: orderList([
+          { ...order, status: "paid", totalKopecks: 465_000, delivery: inTransitDelivery },
+          { ...order, id: 43, delivery: null },
+        ]),
       },
       "GET /orders/42/payment": { body: { payment: null } },
       "GET /orders/43/payment": { body: { payment: null } },
@@ -149,23 +148,21 @@ describe("OrdersPage", () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /orders/mine": {
-        body: {
-          orders: [
-            {
-              ...order,
-              status: "shipped",
-              shippedAt: createdAt,
-              delivery: inTransitDelivery,
-            },
-            {
-              ...order,
-              id: 43,
-              status: "delivered",
-              shippedAt: createdAt,
-              deliveredAt: createdAt,
-            },
-          ],
-        },
+        body: orderList([
+          {
+            ...order,
+            status: "shipped",
+            shippedAt: createdAt,
+            delivery: inTransitDelivery,
+          },
+          {
+            ...order,
+            id: 43,
+            status: "delivered",
+            shippedAt: createdAt,
+            deliveredAt: createdAt,
+          },
+        ]),
       },
       "GET /orders/42/payment": { body: { payment: null } },
       "GET /orders/43/payment": { body: { payment: null } },
@@ -187,7 +184,7 @@ describe("OrdersPage", () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /orders/mine": {
-        body: { orders: [{ ...order, status: "payment_pending", delivery: inTransitDelivery }] },
+        body: orderList([{ ...order, status: "payment_pending", delivery: inTransitDelivery }]),
       },
       "GET /orders/42/payment": { body: { payment: null } },
     });
@@ -201,7 +198,7 @@ describe("OrdersPage", () => {
   it("shows the active payment status on the order card", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
-      "GET /orders/mine": { body: { orders: [order] } },
+      "GET /orders/mine": { body: orderList([order]) },
       "GET /orders/42/payment": { body: { payment: payment() } },
     });
 
@@ -215,7 +212,7 @@ describe("OrdersPage", () => {
   it("shows a paid payment status on the order card", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
-      "GET /orders/mine": { body: { orders: [{ ...order, status: "paid" }] } },
+      "GET /orders/mine": { body: orderList([{ ...order, status: "paid" }]) },
       "GET /orders/42/payment": {
         body: {
           payment: payment({
@@ -238,7 +235,7 @@ describe("OrdersPage", () => {
     let fail = true;
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
-      "GET /orders/mine": { body: { orders: [order] } },
+      "GET /orders/mine": { body: orderList([order]) },
       "GET /orders/42/payment": () =>
         fail ? { status: 500, body: { error: "internal_error" } } : { body: { payment: null } },
     });
@@ -260,7 +257,7 @@ describe("OrdersPage", () => {
     let fail = true;
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
-      "GET /orders/mine": { body: { orders: [order] } },
+      "GET /orders/mine": { body: orderList([order]) },
       "GET /orders/42/payment": () =>
         fail ? { status: 429, body: { error: "rate_limited" } } : { body: { payment: null } },
     });
@@ -282,7 +279,7 @@ describe("OrdersPage", () => {
   it("falls back to the paid order status when no payment row exists", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
-      "GET /orders/mine": { body: { orders: [{ ...order, status: "paid" }] } },
+      "GET /orders/mine": { body: orderList([{ ...order, status: "paid" }]) },
       "GET /orders/42/payment": { body: { payment: null } },
     });
 
@@ -294,8 +291,8 @@ describe("OrdersPage", () => {
   });
 
   it("shows the loading state while buyer orders are fetched", async () => {
-    let resolveOrders!: (value: { body: { orders: OrderSummary[] } }) => void;
-    const ordersResponse = new Promise<{ body: { orders: OrderSummary[] } }>((resolve) => {
+    let resolveOrders!: (value: { body: ReturnType<typeof orderList> }) => void;
+    const ordersResponse = new Promise<{ body: ReturnType<typeof orderList> }>((resolve) => {
       resolveOrders = resolve;
     });
     installFetchMock({
@@ -308,7 +305,7 @@ describe("OrdersPage", () => {
     expect(await screen.findByText("Загружаем заказы")).toBeInTheDocument();
     expect(screen.getByText("Собираем ваши заказы.")).toBeInTheDocument();
 
-    resolveOrders({ body: { orders: [] } });
+    resolveOrders({ body: orderList([]) });
     expect(
       await screen.findByRole("heading", { level: 2, name: "Заказов пока нет" }),
     ).toBeInTheDocument();
@@ -317,7 +314,7 @@ describe("OrdersPage", () => {
   it("shows an empty state with a catalog link", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
-      "GET /orders/mine": { body: { orders: [] } },
+      "GET /orders/mine": { body: orderList([]) },
     });
 
     renderApp(["/orders"]);

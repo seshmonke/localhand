@@ -1,0 +1,15 @@
+SPLIT API PR
+Base: main fb0af19
+Code SHA: bd6e0d2db96f15927c1d67ca85aa567a3281d2b7
+Verify exit: 0 (shared 185, i18n 4, web 382, api 485)
+Strict 09: exit 0; strict all: 12/12 exit 0
+Diff-check: exit 0
+Size: 662 additions / 96 deletions (apps+packages+scripts; limit 1200)
+
+Deviation from the strict path split: apps/web test fixtures only
+(OrdersPage/AdminOrdersPage/CheckoutPage/LoginPage tests + test/order-list.ts)
+were updated so full pnpm verify is green while old web production code still
+parses the additive response. Without them the shared schema makes 20 old
+web fixtures fail. No apps/web production or i18n change is in this PR.
+
+Cross-check: pnpm --filter @localhand/web test -> 382/382.

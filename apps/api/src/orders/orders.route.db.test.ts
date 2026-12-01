@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { CheckoutResponseSchema, OrderResponseSchema } from "@localhand/shared";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_COOKIE_NAME } from "../auth/session.js";
+import { decodeOrderCursor, encodeOrderCursor } from "./orders.cursor.js";
 
 const testDatabaseUrl = process.env.DATABASE_URL_TEST;
 const describeWithDb = testDatabaseUrl ? describe : describe.skip;
@@ -221,6 +222,60 @@ function sortByProductId<T extends { productId: number | null }>(values: T[]): T
   return [...values].sort((left, right) => (left.productId ?? 0) - (right.productId ?? 0));
 }
 
+type ListPageBody = {
+  orders: Array<{ id: number }>;
+  total: number;
+  nextCursor: string | null;
+};
+
+const listIds = (page: ListPageBody) => page.orders.map((order) => order.id);
+const listAt = (second: number, fraction = "000000") =>
+  `2026-12-01T10:00:${String(second).padStart(2, "0")}.${fraction}Z`;
+const cursorFrom = (createdAt: string, id: number) => encodeOrderCursor({ createdAt, id });
+const cursorQuery = (cursor: string | null) => `cursor=${encodeURIComponent(cursor ?? "")}`;
+
+async function seedListOrder(buyer: TestUser, shopId: number, createdAt: string): Promise<number> {
+  const pool = dbClient.requirePool();
+  const order = await pool.query<{ id: number }>(
+    `INSERT INTO orders (buyer_user_id, shop_id, total_kopecks, buyer_phone, client_checkout_id, created_at)
+     VALUES ($1, $2, 100000, $3, $4, $5::timestamptz) RETURNING id`,
+    [buyer.id, shopId, buyer.phone, randomUUID(), createdAt],
+  );
+  const id = order.rows[0]?.id;
+  if (!id) throw new Error("failed to insert a test order");
+  await pool.query(
+    "INSERT INTO order_items (order_id, name, price_kopecks) VALUES ($1, 'Куртка', 100000)",
+    [id],
+  );
+  return id;
+}
+
+async function seedMany(
+  buyer: TestUser,
+  shopId: number,
+  count: number,
+  start = 0,
+): Promise<number[]> {
+  const ids: number[] = [];
+  for (let index = 0; index < count; index += 1) {
+    ids.push(await seedListOrder(buyer, shopId, listAt(start + index)));
+  }
+  return ids;
+}
+
+async function listPage(user: TestUser, url: string): Promise<ListPageBody> {
+  const response = await request(user, "GET", url);
+  expect(response.statusCode, url).toBe(200);
+  return response.json() as ListPageBody;
+}
+
+function listQueries(spy: { mock: { calls: unknown[][] } }): number {
+  return spy.mock.calls.filter(([statement]) => {
+    const text = typeof statement === "string" ? statement : (statement as { text?: string }).text;
+    return /from "(?:orders|order_items|order_deliveries)"/.test(text ?? "");
+  }).length;
+}
+
 describeWithDb("checkout and orders routes with a real database", () => {
   beforeAll(async () => {
     if (!testDatabaseUrl) {
@@ -434,7 +489,7 @@ describeWithDb("checkout and orders routes with a real database", () => {
 
     const thirdSellerOrders = await request(thirdSeller, "GET", "/seller/orders");
     expect(thirdSellerOrders.statusCode).toBe(200);
-    expect(thirdSellerOrders.json()).toEqual({ orders: [] });
+    expect(thirdSellerOrders.json()).toEqual({ orders: [], total: 0, nextCursor: null });
 
     const otherId = await checkout(buyer, [first.id]);
     expect(otherId.statusCode).toBe(201);
@@ -694,7 +749,7 @@ describeWithDb("checkout and orders routes with a real database", () => {
 
     const foreignList = await request(secondBuyer, "GET", "/orders/mine");
     expect(foreignList.statusCode).toBe(200);
-    expect(foreignList.json()).toEqual({ orders: [] });
+    expect(foreignList.json()).toEqual({ orders: [], total: 0, nextCursor: null });
 
     const foreignDetail = await request(secondBuyer, "GET", `/orders/${order.id}`);
     expect(foreignDetail.statusCode).toBe(404);
@@ -790,7 +845,7 @@ describeWithDb("checkout and orders routes with a real database", () => {
 
     const noShopList = await request(userWithoutShop, "GET", "/seller/orders");
     expect(noShopList.statusCode).toBe(200);
-    expect(noShopList.json()).toEqual({ orders: [] });
+    expect(noShopList.json()).toEqual({ orders: [], total: 0, nextCursor: null });
 
     const noShopDetail = await request(userWithoutShop, "GET", `/seller/orders/${firstOrder.id}`);
     expect(noShopDetail.statusCode).toBe(404);
@@ -905,5 +960,220 @@ describeWithDb("checkout and orders routes with a real database", () => {
       [order.id],
     );
     expect(stored.rows[0]).toEqual({ total: "4294967294", column_type: "bigint" });
+  });
+
+  it("pages buyer orders with a scoped total and limit boundaries", async () => {
+    const buyer = await createUser(1);
+    const other = await createUser(2);
+    const shop = await createShop(await createUser(3), "buyer-shop");
+    const orderIds = await seedMany(buyer, shop.id, 25);
+    await seedMany(other, shop.id, 3);
+
+    const first = await listPage(buyer, "/orders/mine");
+    expect([listIds(first), first.total, first.nextCursor === null]).toEqual([
+      orderIds.slice(5).reverse(),
+      25,
+      false,
+    ]);
+    const second = await listPage(buyer, `/orders/mine?${cursorQuery(first.nextCursor)}`);
+    expect([listIds(second), second.total, second.nextCursor]).toEqual([
+      orderIds.slice(0, 5).reverse(),
+      25,
+      null,
+    ]);
+    expect(new Set([...listIds(first), ...listIds(second)]).size).toBe(25);
+    expect(await listPage(buyer, "/orders/mine?limit=1")).toMatchObject({
+      total: 25,
+      nextCursor: expect.any(String),
+    });
+    expect(await listPage(buyer, "/orders/mine?limit=50")).toMatchObject({
+      total: 25,
+      nextCursor: null,
+    });
+    expect(await listPage(await createUser(4), "/orders/mine")).toEqual({
+      orders: [],
+      total: 0,
+      nextCursor: null,
+    });
+  });
+
+  it("pages seller orders per shop and uses nextCursor only beyond the page", async () => {
+    const seller = await createUser(1);
+    const buyer = await createUser(3);
+    const shop = await createShop(seller, "first-shop");
+    const foreignShop = await createShop(await createUser(2), "second-shop");
+    const orderIds = await seedMany(buyer, shop.id, 20);
+    expect(await listPage(seller, "/seller/orders")).toMatchObject({ total: 20, nextCursor: null });
+
+    orderIds.push(...(await seedMany(buyer, shop.id, 10, 20)));
+    const foreignId = await seedListOrder(buyer, foreignShop.id, listAt(2));
+    const over = await listPage(seller, "/seller/orders");
+    expect([listIds(over), over.total, over.nextCursor === null]).toEqual([
+      orderIds.slice(10).reverse(),
+      30,
+      false,
+    ]);
+    const second = await listPage(seller, `/seller/orders?${cursorQuery(over.nextCursor)}`);
+    expect([listIds(second), second.total, second.nextCursor]).toEqual([
+      orderIds.slice(0, 10).reverse(),
+      30,
+      null,
+    ]);
+    const scoped = await listPage(
+      seller,
+      `/seller/orders?${cursorQuery(cursorFrom(listAt(2), foreignId))}`,
+    );
+    expect([scoped.total, listIds(scoped).every((id) => orderIds.includes(id))]).toEqual([
+      30,
+      true,
+    ]);
+  });
+
+  it("keeps microseconds and id tie-break without duplicates or new rows", async () => {
+    const buyer = await createUser(1);
+    const shop = await createShop(await createUser(2), "keyset-shop");
+    const t3 = await seedListOrder(buyer, shop.id, listAt(3));
+    const early = await seedListOrder(buyer, shop.id, listAt(3, "123456"));
+    const tie = await seedListOrder(buyer, shop.id, listAt(3, "123456"));
+    const middle = await seedListOrder(buyer, shop.id, listAt(3, "123999"));
+    const newest = await seedListOrder(buyer, shop.id, listAt(3, "124000"));
+    const ordered = [
+      newest,
+      middle,
+      tie,
+      early,
+      t3,
+      ...(await seedMany(buyer, shop.id, 2, 1)).reverse(),
+    ];
+
+    const first = await listPage(buyer, "/orders/mine?limit=2");
+    expect([listIds(first), decodeOrderCursor(first.nextCursor!)]).toEqual([
+      ordered.slice(0, 2),
+      { createdAt: listAt(3, "123999"), id: middle },
+    ]);
+    const fresh = await seedListOrder(buyer, shop.id, listAt(10));
+    const second = await listPage(buyer, `/orders/mine?limit=2&${cursorQuery(first.nextCursor)}`);
+    expect([listIds(second), second.total, listIds(second).includes(fresh)]).toEqual([
+      ordered.slice(2, 4),
+      8,
+      false,
+    ]);
+    const third = await listPage(buyer, `/orders/mine?limit=2&${cursorQuery(second.nextCursor)}`);
+    const fourth = await listPage(buyer, `/orders/mine?limit=2&${cursorQuery(third.nextCursor)}`);
+    expect([listIds(third), listIds(fourth), fourth.nextCursor]).toEqual([
+      ordered.slice(4, 6),
+      ordered.slice(6),
+      null,
+    ]);
+    expect(new Set([...listIds(first), ...listIds(second), ...listIds(third)]).size).toBe(6);
+  });
+
+  it("uses foreign, deleted and out-of-range cursors only as scoped boundaries", async () => {
+    const buyer = await createUser(1);
+    const shop = await createShop(await createUser(3), "boundary-shop");
+    const orderIds = await seedMany(buyer, shop.id, 4, 1);
+    const foreignId = await seedListOrder(await createUser(2), shop.id, listAt(11));
+
+    const scoped = await listPage(
+      buyer,
+      `/orders/mine?${cursorQuery(cursorFrom(listAt(11), foreignId))}`,
+    );
+    expect([listIds(scoped), scoped.total]).toEqual([[...orderIds].reverse(), 4]);
+
+    const older = await listPage(
+      buyer,
+      `/orders/mine?${cursorQuery(cursorFrom("2020-01-01T00:00:00.000000Z", 1))}`,
+    );
+    expect([listIds(older), older.total, older.nextCursor]).toEqual([[], 4, null]);
+
+    const newer = await listPage(
+      buyer,
+      `/orders/mine?${cursorQuery(cursorFrom("2030-01-01T00:00:00.000000Z", 1))}`,
+    );
+    expect([listIds(newer), newer.total, newer.nextCursor]).toEqual([
+      [...orderIds].reverse(),
+      4,
+      null,
+    ]);
+    const deleted = await seedListOrder(buyer, shop.id, listAt(2, "500000"));
+    await dbClient.requirePool().query("DELETE FROM orders WHERE id = $1", [deleted]);
+    const boundary = await listPage(
+      buyer,
+      `/orders/mine?${cursorQuery(cursorFrom(listAt(2, "500000"), deleted))}`,
+    );
+    expect([listIds(boundary), boundary.total]).toEqual([[orderIds[1], orderIds[0]], 4]);
+  });
+
+  it("rejects invalid list limits/cursors and checks the session first", async () => {
+    const buyer = await createUser(1);
+    await createShop(await createUser(2), "validation-shop");
+    const valid = cursorFrom(listAt(0), 1);
+    const invalid = [
+      "limit=0",
+      "limit=51",
+      "limit=1.5",
+      "limit=abc",
+      "limit=10&limit=20",
+      "cursor=",
+      "cursor=abc",
+      `cursor=${encodeURIComponent(`${valid}=`)}`,
+      "cursor=a&cursor=b",
+      `cursor=${encodeURIComponent(Buffer.from("2026-12-01T12:00:00.123456Z|01").toString("base64url"))}`,
+    ];
+    for (const endpoint of ["/orders/mine", "/seller/orders"] as const) {
+      for (const queryString of invalid) {
+        const response = await request(buyer, "GET", `${endpoint}?${queryString}`);
+        expect([response.statusCode, response.json()], queryString).toEqual([
+          400,
+          { error: "invalid_request" },
+        ]);
+      }
+      expect((await request(buyer, "GET", `${endpoint}?foo=bar&limit=1`)).statusCode).toBe(200);
+    }
+    for (const url of ["/orders/mine?limit=0", "/seller/orders?limit=0"]) {
+      const response = await app.inject({ method: "GET", url });
+      expect([response.statusCode, response.json()]).toEqual([401, { error: "unauthorized" }]);
+    }
+  });
+
+  it("uses at most four SQL queries and logs list metadata without the cursor", async () => {
+    const buyer = await createUser(1);
+    const seller = await createUser(2);
+    const shop = await createShop(seller, "sql-shop");
+    await seedMany(buyer, shop.id, 2);
+    const cursor = cursorFrom(listAt(1), 2);
+    const querySpy = vi.spyOn(dbClient.requirePool(), "query");
+    const infoSpy = vi.spyOn(app.log, "info");
+    try {
+      querySpy.mockClear();
+      const single = await request(buyer, "GET", `/orders/mine?limit=1&${cursorQuery(cursor)}`);
+      expect([single.statusCode, listQueries(querySpy), single.headers["cache-control"]]).toEqual([
+        200,
+        4,
+        "no-store",
+      ]);
+      querySpy.mockClear();
+      const maximum = await request(buyer, "GET", "/orders/mine?limit=50");
+      expect([maximum.statusCode, listQueries(querySpy)]).toEqual([200, 4]);
+      querySpy.mockClear();
+      await request(
+        buyer,
+        "GET",
+        `/orders/mine?${cursorQuery(cursorFrom("2020-01-01T00:00:00.000000Z", 1))}`,
+      );
+      expect(listQueries(querySpy)).toBe(2);
+      await request(seller, "GET", "/seller/orders?limit=50");
+      const logs = infoSpy.mock.calls.filter(([, message]) => message === "order list loaded");
+      expect(logs).toEqual([
+        [{ limit: 1, total: 2, hasCursor: true }, "order list loaded"],
+        [{ limit: 50, total: 2, hasCursor: false }, "order list loaded"],
+        [{ limit: 20, total: 2, hasCursor: true }, "order list loaded"],
+        [{ limit: 50, total: 2, hasCursor: false }, "order list loaded"],
+      ]);
+      expect(JSON.stringify(logs)).not.toContain(cursor);
+    } finally {
+      querySpy.mockRestore();
+      infoSpy.mockRestore();
+    }
   });
 });

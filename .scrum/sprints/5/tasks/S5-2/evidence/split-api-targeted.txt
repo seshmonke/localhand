@@ -1,0 +1,20 @@
+SPLIT API PR — base main fb0af19
+Date: 2026-12-01T21:58:48Z
+Code SHA: bd6e0d2db96f15927c1d67ca85aa567a3281d2b7
+Branch: task/S5-2-pagination-api
+
+Command: pnpm --filter @localhand/shared test
+ Test Files  14 passed (14)
+      Tests  185 passed (185)
+   Start at  00:58:48
+   Duration  721ms (import 65%, tests 22%, transform 8%, worker 4%)
+
+exit: 0
+
+Command: DATABASE_URL_TEST=<isolated PG18 C.utf8 :55470> pnpm --filter @localhand/api exec vitest run src/orders/orders.cursor.test.ts src/orders/orders.route.db.test.ts src/orders/orders.logs.test.ts src/e2e/buyer-flow.db.test.ts
+   Duration  4.18s (tests 94%, import 5%)
+
+    Isolate  4 workers spawned · ~90ms startup each (spawn + environment, per file)
+             at least ~271ms faster with isolate: false — reuses workers across files instead of one per file
+
+exit: 0

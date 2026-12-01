@@ -349,8 +349,26 @@ export const CheckoutResponseSchema = z.object({
   orders: z.array(OrderSummarySchema),
 });
 
+export const ORDER_LIST_LIMIT_DEFAULT = 20;
+export const ORDER_LIST_LIMIT_MAX = 50;
+export const ORDER_LIST_CURSOR_MAX_LENGTH = 128;
+
+/** Opaque cursor: clients must not decode or build it. */
+export const OrderListCursorSchema = z
+  .string()
+  .regex(new RegExp(`^[A-Za-z0-9_-]{1,${ORDER_LIST_CURSOR_MAX_LENGTH}}$`), {
+    message: "cursor_format",
+  });
+
+export const OrderListQuerySchema = z.object({
+  cursor: OrderListCursorSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(ORDER_LIST_LIMIT_MAX).default(ORDER_LIST_LIMIT_DEFAULT),
+});
+
 export const OrderListResponseSchema = z.object({
   orders: z.array(OrderSummarySchema),
+  total: z.number().int().nonnegative(),
+  nextCursor: OrderListCursorSchema.nullable(),
 });
 
 export const OrderResponseSchema = z.object({
@@ -362,5 +380,6 @@ export type Checkout = z.infer<typeof CheckoutSchema>;
 export type OrderItem = z.infer<typeof OrderItemSchema>;
 export type OrderSummary = z.infer<typeof OrderSummarySchema>;
 export type CheckoutResponse = z.infer<typeof CheckoutResponseSchema>;
+export type OrderListQuery = z.infer<typeof OrderListQuerySchema>;
 export type OrderListResponse = z.infer<typeof OrderListResponseSchema>;
 export type OrderResponse = z.infer<typeof OrderResponseSchema>;

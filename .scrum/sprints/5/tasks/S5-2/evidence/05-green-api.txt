@@ -1,0 +1,12 @@
+GREEN API: cursor codec + route/detail DB tests + logs + buyer e2e on one-time PG18 C.utf8 port 55470 (datcollate/datctype=C.utf8)
+Command: DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55470/localhand_test pnpm exec vitest run src/orders/orders.cursor.test.ts src/orders/orders.route.db.test.ts src/orders/orders.logs.test.ts src/e2e/buyer-flow.db.test.ts
+Date: 2026-12-01T21:47:44Z
+ Test Files  4 passed (4)
+      Tests  30 passed (30)
+   Start at  00:47:44
+   Duration  4.56s (tests 90%, import 7%, transform 2%)
+
+    Isolate  4 workers spawned · ~118ms startup each (spawn + environment, per file)
+             at least ~355ms faster with isolate: false — reuses workers across files instead of one per file
+
+exit: 0

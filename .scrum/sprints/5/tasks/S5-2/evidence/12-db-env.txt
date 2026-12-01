@@ -1,0 +1,6 @@
+DB evidence environment
+Date: 2026-12-01T21:48:54Z
+initdb: PostgreSQL 18.6, --locale=C.utf8, port 55470 (outside 5432 and 55439-55463), socket <tmp>/s5-2-pg-sock, listen 127.0.0.1
+18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) collate=C.utf8 ctype=C.utf8
+DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55470/localhand_test
+Migrations applied by drizzle migrator in test beforeAll; one database per run, truncated between tests.

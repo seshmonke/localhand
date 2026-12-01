@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sellerKeys } from "../lib/queries.js";
 import { installFetchMock } from "../test/mock-api.js";
+import { orderList } from "../test/order-list.js";
 import { renderApp } from "../test/render-app.js";
 import { safeNext } from "./LoginPage.js";
 
@@ -155,7 +156,7 @@ describe("LoginPage", () => {
       },
       "POST /auth/request-code": { body: { ok: true } },
       "POST /auth/verify-code": { body: { user: demoUser } },
-      "GET /orders/mine": { body: { orders: [] } },
+      "GET /orders/mine": { body: orderList([]) },
     });
 
     const browser = userEvent.setup();

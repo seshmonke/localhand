@@ -1,0 +1,12 @@
+GREEN shared
+Date: 2026-12-01T21:47:44Z
+Command: pnpm --filter @localhand/shared test
+ RUN  v5.1.2 <worktree>/packages/shared
+
+
+ Test Files  14 passed (14)
+      Tests  185 passed (185)
+   Start at  00:47:44
+   Duration  830ms (import 65%, tests 23%, transform 7%, worker 4%)
+
+exit: 0

@@ -13,6 +13,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { CartProvider, useCart } from "../cart/CartContext.js";
 import { authKeys, orderKeys, sellerKeys } from "../lib/queries.js";
 import { installFetchMock, type MockRoutes } from "../test/mock-api.js";
+import { orderList } from "../test/order-list.js";
 import { renderApp } from "../test/render-app.js";
 import { CheckoutPage } from "./CheckoutPage.js";
 import { formatOrderPhone } from "./OrdersPage.js";
@@ -218,7 +219,7 @@ describe("CheckoutPage", () => {
         submittedBodies.push(body as Checkout);
         return { status: 201, body: { orders: [orderFor(jacket), orderFor(vase, 102)] } };
       },
-      "GET /orders/mine": { body: { orders: [orderFor(jacket), orderFor(vase, 102)] } },
+      "GET /orders/mine": { body: orderList([orderFor(jacket), orderFor(vase, 102)]) },
       "GET /orders/101/payment": { body: { payment: null } },
       "GET /orders/102/payment": { body: { payment: null } },
     });
@@ -274,7 +275,7 @@ describe("CheckoutPage", () => {
         submitted.push(body as Checkout);
         return { status: 201, body: { orders: [orderFor(jacket)] } };
       },
-      "GET /orders/mine": { body: { orders: [orderFor(jacket)] } },
+      "GET /orders/mine": { body: orderList([orderFor(jacket)]) },
       "GET /orders/101": { body: { order: orderFor(jacket) } },
       "GET /orders/101/payment": { body: { payment: null } },
     });
@@ -357,7 +358,7 @@ describe("CheckoutPage", () => {
     installCheckoutFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "POST /checkout": { status: 201, body: { orders: [orderFor(jacket)] } },
-      "GET /orders/mine": { body: { orders: [orderFor(jacket)] } },
+      "GET /orders/mine": { body: orderList([orderFor(jacket)]) },
       "GET /orders/101": { body: { order: orderFor(jacket) } },
       "GET /orders/101/payment": { body: { payment: null } },
     });
@@ -390,7 +391,7 @@ describe("CheckoutPage", () => {
           ? { status: 409, body: { error: "product_unavailable" } }
           : { status: 201, body: { orders: [orderFor(jacket)] } };
       },
-      "GET /orders/mine": { body: { orders: [orderFor(jacket)] } },
+      "GET /orders/mine": { body: orderList([orderFor(jacket)]) },
       "GET /orders/101": { body: { order: orderFor(jacket) } },
       "GET /orders/101/payment": { body: { payment: null } },
     });
@@ -468,7 +469,7 @@ describe("CheckoutPage", () => {
         new Promise((resolve) => {
           finishCheckout = resolve;
         }),
-      "GET /orders/mine": { body: { orders: [orderFor(jacket)] } },
+      "GET /orders/mine": { body: orderList([orderFor(jacket)]) },
       "GET /orders/101": { body: { order: orderFor(jacket) } },
       "GET /orders/101/payment": { body: { payment: null } },
     });
