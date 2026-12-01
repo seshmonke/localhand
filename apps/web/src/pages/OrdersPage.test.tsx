@@ -526,14 +526,19 @@ describe("OrdersPage", () => {
     expect([calls, currentSearch().get("cursor")]).toEqual([["p2", "p2"], "p2"]);
 
     cleanup();
+    let sessionExpired = false;
     installFetchMock({
-      "GET /auth/me": { body: { user: demoUser } },
+      "GET /auth/me": () =>
+        sessionExpired
+          ? { status: 401, body: { error: "unauthorized" } }
+          : { body: { user: demoUser } },
       "GET /orders/mine": { status: 401, body: { error: "unauthorized" } },
     });
     renderApp(["/orders?cursor=p2"]);
     expect(
       await screen.findByRole("heading", { level: 2, name: "Сессия истекла" }),
     ).toBeInTheDocument();
+    sessionExpired = true;
     await browser.click(screen.getByRole("button", { name: "Войти" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Вход" })).toBeInTheDocument();
     expect(screen.getByTestId("location")).toHaveTextContent("/login?next=%2Forders%3Fcursor%3Dp2");
