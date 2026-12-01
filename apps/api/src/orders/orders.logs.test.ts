@@ -70,14 +70,16 @@ function payloadKeys(args: string): string[] {
   );
 }
 
-function expectPayloadKeysSubsetOfCode(payload: unknown): void {
+const ALLOWED_LOG_KEYS = new Set(["code", "limit", "total", "hasCursor"]);
+
+function expectPayloadKeysSubsetOfAllowed(payload: unknown): void {
   if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
     return;
   }
 
   const keys = Object.keys(payload);
   expect(
-    keys.every((key) => key === "code"),
+    keys.every((key) => ALLOWED_LOG_KEYS.has(key)),
     `log payload keys: ${keys.join(", ")}`,
   ).toBe(true);
 }
@@ -95,20 +97,25 @@ function isAccessLogPayload(payload: unknown): boolean {
 const PII_PATTERN = /phone|comment|otp|body|buyerphone/i;
 
 describe("orders source audit", () => {
-  it("has exactly one level log call and it carries only an error code", () => {
+  it("has exactly one error log call and one list-metadata log call without cursor", () => {
     const routeCalls = logCalls(routeSource);
     const serviceCalls = logCalls(serviceSource);
 
     expect(serviceCalls).toEqual([]);
-    expect(routeCalls).toHaveLength(1);
+    expect(routeCalls.map((call) => call.method).sort()).toEqual(["error", "info"]);
 
-    const [call] = routeCalls;
-    expect(call?.method).toBe("error");
-    expect(call?.args).toMatch(
+    const errorCall = routeCalls.find((call) => call.method === "error");
+    const infoCall = routeCalls.find((call) => call.method === "info");
+    expect(errorCall?.args).toMatch(
       /^\s*\{ code: error\.code \?\? "internal_error" \}\s*,\s*"order request failed"\s*$/,
     );
-    expect(payloadKeys(call?.args ?? "")).toEqual(["code"]);
-    expect(call?.args).not.toMatch(PII_PATTERN);
+    expect(payloadKeys(errorCall?.args ?? "")).toEqual(["code"]);
+    expect(errorCall?.args).not.toMatch(PII_PATTERN);
+
+    expect(infoCall?.args).toMatch(/^\s*\{[\s\S]*\}\s*,\s*"order list loaded"\s*,?\s*$/);
+    expect(payloadKeys(infoCall?.args ?? "")).toEqual(["limit", "total", "hasCursor"]);
+    expect(infoCall?.args).not.toMatch(PII_PATTERN);
+    expect(infoCall?.args).not.toMatch(/\bcursor\b/i);
   });
 
   it("scans logger.*, log.child and every log.<level> call for PII and payload keys", () => {
@@ -116,11 +123,12 @@ describe("orders source audit", () => {
 
     for (const call of calls) {
       expect(call.args, `${call.method} args`).not.toMatch(PII_PATTERN);
+      expect(call.args, `${call.method} args`).not.toMatch(/\bcursor\b/i);
       expect(LOG_LEVELS.has(call.method) || call.method === "child").toBe(true);
 
       if (call.method !== "child") {
         for (const key of payloadKeys(call.args)) {
-          expect(key, `${call.method} payload key`).toBe("code");
+          expect(ALLOWED_LOG_KEYS.has(key), `${call.method} payload key ${key}`).toBe(true);
         }
       }
     }
@@ -339,7 +347,7 @@ describeWithDb("orders logging with a real database", () => {
     for (const [payload, message] of errorSpy.mock.calls) {
       expect(payload).toEqual({ code: expect.any(String) });
       expect(Object.keys(payload as Record<string, unknown>).length).toBeGreaterThan(0);
-      expectPayloadKeysSubsetOfCode(payload);
+      expectPayloadKeysSubsetOfAllowed(payload);
       expect(message).toBe("order request failed");
     }
 
@@ -352,7 +360,7 @@ describeWithDb("orders logging with a real database", () => {
 
     const restored = await request("GET", "/orders/mine", buyer.cookie);
     expect(restored.statusCode).toBe(200);
-    expect(restored.json()).toEqual({ orders: [] });
+    expect(restored.json()).toEqual({ orders: [], total: 0, nextCursor: null });
   });
 
   it("does not write PII to any log level on a successful checkout and order read", async () => {
@@ -420,7 +428,7 @@ describeWithDb("orders logging with a real database", () => {
     expect(logged).not.toContain(buyer.devCode);
 
     for (const [payload] of applicationCalls) {
-      expectPayloadKeysSubsetOfCode(payload);
+      expectPayloadKeysSubsetOfAllowed(payload);
     }
   });
 });

@@ -388,7 +388,7 @@ describeWithDb("buyer flow end-to-end with a real database", () => {
 
     const otherBuyerOrders = await request("GET", "/orders/mine", otherBuyer.cookie);
     expect(otherBuyerOrders.statusCode).toBe(200);
-    expect(otherBuyerOrders.json()).toEqual({ orders: [] });
+    expect(otherBuyerOrders.json()).toEqual({ orders: [], total: 0, nextCursor: null });
 
     const foreignOrder = await request("GET", `/orders/${order.id}`, otherBuyer.cookie);
     expect(foreignOrder.statusCode).toBe(404);
@@ -401,7 +401,7 @@ describeWithDb("buyer flow end-to-end with a real database", () => {
 
     const otherSellerOrders = await request("GET", "/seller/orders", otherSeller.cookie);
     expect(otherSellerOrders.statusCode).toBe(200);
-    expect(otherSellerOrders.json()).toEqual({ orders: [] });
+    expect(otherSellerOrders.json()).toEqual({ orders: [], total: 0, nextCursor: null });
 
     const foreignSellerOrder = await request(
       "GET",
@@ -416,7 +416,7 @@ describeWithDb("buyer flow end-to-end with a real database", () => {
     const noShopSeller = await login(NO_SHOP_PHONE);
     const noShopOrders = await request("GET", "/seller/orders", noShopSeller.cookie);
     expect(noShopOrders.statusCode).toBe(200);
-    expect(noShopOrders.json()).toEqual({ orders: [] });
+    expect(noShopOrders.json()).toEqual({ orders: [], total: 0, nextCursor: null });
 
     const unauthenticated = await Promise.all([
       app.inject({ method: "GET", url: "/orders/mine" }),

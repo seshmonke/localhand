@@ -483,7 +483,11 @@ describe("order lifecycle errors contract", () => {
 describe("order response contracts", () => {
   it("parses checkout, list and detail responses", () => {
     expect(CheckoutResponseSchema.parse({ orders: [summary] })).toEqual({ orders: [summary] });
-    expect(OrderListResponseSchema.parse({ orders: [] })).toEqual({ orders: [] });
+    expect(OrderListResponseSchema.parse({ orders: [], total: 0, nextCursor: null })).toEqual({
+      orders: [],
+      total: 0,
+      nextCursor: null,
+    });
     expect(OrderResponseSchema.parse({ order: summary })).toEqual({ order: summary });
   });
 

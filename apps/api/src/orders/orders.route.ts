@@ -3,22 +3,46 @@ import {
   CheckoutResponseSchema,
   CheckoutSchema,
   OrderIdSchema,
+  OrderListQuerySchema,
   OrderListResponseSchema,
   OrderResponseSchema,
+  type OrderListQuery,
 } from "@localhand/shared";
-import type { FastifyError, FastifyRequest } from "fastify";
+import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { createSessionGuard, getSessionUser } from "../auth/session-guard.js";
+import { decodeOrderCursor, type OrderCursor } from "./orders.cursor.js";
 import {
   checkout,
   getBuyerOrder,
   getSellerOrder,
   listBuyerOrders,
   listSellerOrders,
+  type OrderListPage,
 } from "./orders.service.js";
 
 const OrderParamsSchema = z.object({ id: OrderIdSchema });
+
+async function sendOrderList(
+  request: FastifyRequest<{ Querystring: OrderListQuery }>,
+  reply: FastifyReply,
+  load: (userId: number, cursor: OrderCursor | null, limit: number) => Promise<OrderListPage>,
+) {
+  const user = getSessionUser(request);
+  const { cursor: rawCursor, limit } = request.query;
+  const cursor = rawCursor === undefined ? null : decodeOrderCursor(rawCursor);
+  if (rawCursor !== undefined && cursor === null) {
+    return reply.code(400).send({ error: "invalid_request" });
+  }
+
+  const page = await load(user.id, cursor, limit);
+  request.log.info(
+    { limit: limit, total: page.total, hasCursor: rawCursor !== undefined },
+    "order list loaded",
+  );
+  return page;
+}
 
 const CHECKOUT_RATE_LIMIT = {
   max: 10,
@@ -96,17 +120,15 @@ export const ordersRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       onRequest: sessionGuard,
       schema: {
+        querystring: OrderListQuerySchema,
         response: {
           200: OrderListResponseSchema,
+          400: ApiErrorSchema,
           401: ApiErrorSchema,
         },
       },
     },
-    async (request) => {
-      const user = getSessionUser(request);
-
-      return { orders: await listBuyerOrders(user.id) };
-    },
+    async (request, reply) => sendOrderList(request, reply, listBuyerOrders),
   );
 
   app.get(
@@ -140,17 +162,15 @@ export const ordersRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       onRequest: sessionGuard,
       schema: {
+        querystring: OrderListQuerySchema,
         response: {
           200: OrderListResponseSchema,
+          400: ApiErrorSchema,
           401: ApiErrorSchema,
         },
       },
     },
-    async (request) => {
-      const user = getSessionUser(request);
-
-      return { orders: await listSellerOrders(user.id) };
-    },
+    async (request, reply) => sendOrderList(request, reply, listSellerOrders),
   );
 
   app.get(
