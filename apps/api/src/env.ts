@@ -89,6 +89,7 @@ const EnvSchema = z
     DELIVERY_ENV: z.enum(["test", "live"]).default("test"),
     DELIVERY_QUOTE_SECRET: OptionalSecretSchema,
     DELIVERY_LIVE_PII: BooleanFlagSchema,
+    MANUAL_DELIVERY_API_ENABLED: BooleanFlagSchema,
     // Private receipt/photo evidence is off until S3/AV quarantine exists.
     // track/handover_code work regardless of this flag.
     MANUAL_EVIDENCE_FILES_ENABLED: BooleanFlagSchema,
