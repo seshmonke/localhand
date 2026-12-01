@@ -2,15 +2,15 @@
 Running 8 tests using 1 worker
 
 AXE_SCAN {"label":"buyer-light-320","violations":[],"serious":0,"overflow":false}
-  ✓  1 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:94:3 › buyer order list — light 320 (1.5s)
+  ✓  1 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:94:3 › buyer order list — light 320 (1.6s)
 AXE_SCAN {"label":"seller-light-320","violations":[],"serious":0,"overflow":false}
   ✓  2 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:103:3 › seller order list — light 320 (1.5s)
 AXE_SCAN {"label":"buyer-dark-320","violations":[],"serious":0,"overflow":false}
   ✓  3 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:94:3 › buyer order list — dark 320 (1.5s)
 AXE_SCAN {"label":"seller-dark-320","violations":[],"serious":0,"overflow":false}
-  ✓  4 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:103:3 › seller order list — dark 320 (1.5s)
+  ✓  4 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:103:3 › seller order list — dark 320 (1.6s)
 AXE_SCAN {"label":"buyer-light-1440","violations":[],"serious":0,"overflow":false}
-  ✓  5 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:94:3 › buyer order list — light 1440 (1.5s)
+  ✓  5 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:94:3 › buyer order list — light 1440 (1.6s)
 AXE_SCAN {"label":"seller-light-1440","violations":[],"serious":0,"overflow":false}
   ✓  6 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:103:3 › seller order list — light 1440 (1.6s)
 AXE_SCAN {"label":"buyer-dark-1440","violations":[],"serious":0,"overflow":false}
@@ -18,4 +18,4 @@ AXE_SCAN {"label":"buyer-dark-1440","violations":[],"serious":0,"overflow":false
 AXE_SCAN {"label":"seller-dark-1440","violations":[],"serious":0,"overflow":false}
   ✓  8 [chromium] › e2e/axe-ad-hoc-s5-2.spec.ts:103:3 › seller order list — dark 1440 (1.5s)
 
-  8 passed (12.7s)
+  8 passed (13.1s)
