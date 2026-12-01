@@ -39,9 +39,8 @@ Sprint 5 · Backend/QA · 2026-12-01 · конфигурация, чистый g
   08-order-lifecycle --strict` и `--all --strict` — 11/11; `git diff
   --check` — exit 0. Code+tests от `5c577ee`: 293 additions.
   [Verify](evidence/03-wiring-verify.txt).
-- Осталось: независимое ревью и проверка оркестратора, merge train;
-  Task 2 (replay-инварианты, T2, runbook/SLO) не начинался. Push, merge,
-  PR и изменения #128 не выполнялись. [Передача](handoff.md).
+- Историческая запись до merge #129; актуальный статус — в конце отчёта.
+  Task 2 (replay-инварианты, T2, runbook/SLO) не начинался. [Передача](handoff.md).
 
 ## P3 hardening после ревью 129 (2026-12-01)
 
@@ -74,8 +73,7 @@ AC, P2 TDD и P3 hardening; закрыто ниже на итоговом head
   typecheck exit 0, полный `pnpm verify` exit 0 (api 459/459, shared
   172/172, web 339/339), strict 08/all 11/11, `git diff --check` exit 0,
   code+tests от `5c577ee` — 334 additions. [Evidence](evidence/05-p3-hardening.txt).
-- **Финальный статус:** re-review merge candidate `c92206f` — Scrum и
-  security **APPROVE**; T2-доки приняты; final verify
-  [06](evidence/06-final-verify.txt) — exit 0. `MG-SELLER-SCOPE-LOST` —
-  B5c, owner QA, срок D2/close 08. Осталось: push/PR/merge train.
-  Push, merge, PR, state/board/spec на момент отчёта не менялись.
+- **Финальный статус:** merge candidate `a0f7607`/code `c92206f` — Scrum и
+  security **APPROVE**; PR #129 squash-merged `9f8b300`; post-merge
+  verify [07](evidence/07-postmerge-verify.txt) — exit 0. `MG-SELLER-SCOPE-LOST` —
+  B5c, owner QA, срок D2/close 08; Task 2/UI — далее по плану.

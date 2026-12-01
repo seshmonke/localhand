@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 3,
-  "updated_at": "2026-12-01T00:00:00Z",
+  "updated_at": "2026-12-01T13:58:38Z",
   "stop": false,
   "human_gate": null,
-  "notes": "CHECKPOINT 01.12.2026, model switch. main #126; C-B2b branch task/S5-c-b2b-seller-deliver@b2c8fce, copy APPROVE, PR not opened, scrum/security not run. Next: PR C-B2b -> reviews -> merge flags off -> D e2e -> archive 08 -> PR 11. Legal/DPA/S3 owner gates."
+  "notes": "Sprint 5, cycle 3: S5-c-b2b-api merged #129 -> 9f8b300; серверный default-deny в main, флаги off. Post-merge verify 0. WIP 0. Следующий пункт исходного плана — 08 Task 2/C UI и D e2e, затем 09/Q1.1. Остаток 08: B5c scope-lost (D2), Task 2 re-ack/ротация; #128 draft вне merge train."
 }

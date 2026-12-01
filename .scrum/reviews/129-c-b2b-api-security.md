@@ -2,6 +2,10 @@
 
 **Read-back.** Ветка `task/S5-c-b2b-api-floor`; pinned HEAD `983b408fb39e399eae47ee9b09f3b6d725de4f33`, merge base `5c577ee2956d24bd71df307ab245040bdba46ec3`; область — серверный Task 1 (`apps/api/src/{env,app}.ts`, `orders/order-lifecycle.{route,service,manual-gate}.ts`, route DB tests, `packages/shared/src/contracts/order{,.test}.ts`, OpenSpec 08); выход — этот файл. На старте worktree clean, 15 files/568+104, code+tests 293/51. Ревью не автор; код/ветки/PR не менялись. Во время ревью ветка получила docs-only `a0b951d` (+127/−8: threat model + runbook); код `983b408` не изменён.
 
+## Post-delta · 3c04ef4 (docs-only)
+
+**APPROVE 3c04ef4, docs-only, код = c92206f.** Delta `a0f7607..3c04ef4` — только 5 evidence files: 106/106 strip trailing whitespace + актуализация 04 note; `apps/packages` не менялся; `git diff --check c92206f..HEAD` — exit 0; SHA, команды, exit 0, 459/172/339, 31/31 и size 334/51 сохранены; code+tests от base 334/51. Дефект trailing whitespace из a0f7607 закрыт.
+
 ## Финальный re-review · c92206f (≤8 строк)
 
 1. **APPROVE для merge candidate c92206f**: P0/P1/P2 нет; активной уязвимости и новых security-регрессий нет.

@@ -1,7 +1,7 @@
 # Карта спринта
 
-> **Context:** `status: active` · `updated: 2026-11-30` · `owner: SM` ·
-> `sprint: 5` · `task: S5-1a` · `change: 08-order-lifecycle` ·
+> **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
+> `sprint: 5` · `task: S5-c-b2b-api` · `change: 08-order-lifecycle` ·
 > links: [state](state.json) · [board](board.json) ·
 > [sprint](sprints/5/sprint.md) · [INDEX](../docs/tasks/INDEX.md) ·
 > [DoD](../docs/quality/dod.md)
@@ -13,12 +13,11 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.1/Q1.2; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: C-B2b seller deliver/evidence/ack PR → scrum/security → merge
-  (flags off) → D e2e → archive 08 → PR 11. Copy APPROVE (`b2c8fce`).
-- WIP: 1 (S5-c-b2b seller deliver, branch `task/S5-c-b2b-seller-deliver@b2c8fce`);
-  S5-1b waiting 08 archive.
-- Active tasks: S5-1a (08 code), S5-c-b2b (seller deliver), S5-1b (11 spec),
-  S5-6 (legal kickoff).
+- Next gate: S5-c-b2b-api merged `9f8b300`; post-merge verify 0.
+  Следующий пункт исходного плана — 08 Task 2/C UI и D e2e. [#128](https://github.com/seshmonke/localhand/pull/128)
+  остаётся черновиком, вне merge train. Флаги off.
+- WIP: 0. Следующий срез — 08 Task 2/C UI по плану;
+  [S5-c-b2b-api](sprints/5/tasks/S5-c-b2b-api/brief.md) merged. S5-1b ждёт архивации 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
@@ -26,7 +25,8 @@
 
 ## Начни здесь (5–7 ссылок)
 
-0. [CHECKPOINT](CHECKPOINT.md) — где остановились и как продолжить.
+0. [CHECKPOINT](CHECKPOINT.md) — историческая передача из PR #127;
+   актуальная точка — [доска](board.json) и PR выше.
 
 1. [state.json](state.json) — phase, sprint, cycle, stop.
 2. [board.json](board.json) — задачи, owner, PR, статус.
