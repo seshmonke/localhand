@@ -1,0 +1,3 @@
+# 142 · S5-checkpoint · APPROVE — head 65c83b9 · base 4d82aad · T0 docs, reviewer not author.
+Verified delta: README CHECKPOINT handoff/WIP umbrella; board S5-2 owner; lease_released c2b/d4/S5-2; post-merge verify 4d82aad exit 0 (web 388, api 485, shared 185, strict 12/12). BUILDING/cycle 3; #138–#141 merged; 09 archive pending D4/D7/D8; 08 owner/legal; Q1.2/W3/S5-8/11/close; filters separate PBI; no code/absolute paths.
+Residual P3 only: backdated lease events appended after 22:49 merge (`<removed-lease>`); state/board `updated_at` not bumped; 09 tasks/proposal still plan/unchecked until archive. P0/P1/P2: 0; merge acceptable.
