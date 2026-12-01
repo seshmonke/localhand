@@ -1,28 +1,29 @@
 # Report: S5-1a C2a — seller manual deliver: track + seller ack (test-first)
 
-> **Context:** `status: partial (copy review pending)` · `updated: 2026-12-01` · `owner: scrum-worker` ·
+> **Context:** `status: review-approved` · `updated: 2026-12-01` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-c2a` · `change: 08-order-lifecycle` ·
 > `tier: T2-путь, UI only` · `branch: task/S5-1a-c2a-manual` ·
-> `base: 9661b70` · `code head: ec61403` ·
+> `base: 9661b70` · `head: a9dd1f5` ·
 > links: [brief](brief.md) · [handoff](handoff.md) · [evidence](evidence/) ·
 > [spec](../../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md)
 
 ## Итог для координатора (≤ 10 строк)
 
-- Статус: **partial** — код/тесты/axe готовы; non-author Copywriter review
-  новых draft-строк ещё не запускался (оркестратор).
+- Статус: **review-approved** — код/тесты/axe и copy/scrum/security
+  APPROVE; merge с флагом off.
 - Сделано: manual deliver UI на `/admin/orders/:id` за флагом: read-only
   трек, sha256 Web Crypto, seller ack, POST с evidence/terms из
   `SELLER_ACK_POLICY`, success refetch/read-only/focus, 400/409/429.
 - Коммиты: `ca88101` RED → `7159cac` GREEN → `ec61403` copy.
 - Evidence: [evidence/](evidence/) — RED/GREEN 12→0, web 363/363,
   axe 12 scans/0 violations, verify, size 536/26 code+tests.
-- Copy: draft, legal OPEN; slop/motif exit 0; P3 C1 применены 1:1;
-  review request — `evidence/copy-review-request.md`.
-- Debts: permanent browser e2e manual-перехода — D4 (ad-hoc axe spec
-  сохранён); флаг off до legal + D4; manual server gate — отдельный env.
+- Copy: [APPROVE](.scrum/reviews/135-c2a-copy.md), P1/P2 нет; draft, legal OPEN;
+  P3-формулировки — C2b/D4.
+- Debts: permanent browser e2e/axe и manual a11y keyboard/focus — D4;
+  copy ackHint/ready и ackRequired split, ackTitle test — C2b;
+  sha256/evidence caveat — legal/threat model; флаг off до legal+D4.
 - Doc change: `No doc change: host docs unchanged; task artifacts in .scrum.`
-- Блокеры: Copywriter review не-автора (оркестратор); legal OPEN.
+- Блокеры: legal OPEN; включение флага только после legal + D4.
 
 ## AC и evidence
 
@@ -37,7 +38,7 @@
 | 400/409/429 по коду; 409 `acknowledgment_required` про buyer ack, без ложного успеха | 6 кодов, сообщения, refetch 409/429, success notice отсутствует | pass | `evidence/green-targeted.txt` |
 | Flag off: нет секции/запросов; ship C-B2a не меняется | flag-off manual test, full web suite | pass | `evidence/green-targeted.txt`, `evidence/green-web.txt` |
 | a11y: fieldset/labels/hints, aria-live, focus; axe 320/1440 light/dark on/off | jsdom + ad-hoc Playwright: 12 scans, 0 violations | pass | `evidence/axe-run.txt`, `evidence/axe-summary.txt`, `evidence/axe-ad-hoc.spec.ts` |
-| Copy: новые строки draft; slop/motif; review не-автора; legal OPEN | slop/motif exit 0; review request готов | partial | `evidence/slop.txt`, `evidence/motif.txt`, `evidence/copy-review-request.md` |
+| Copy: новые строки draft; slop/motif; review не-автора; legal OPEN | APPROVE, P1/P2 нет; P3 в C2b | pass | `.scrum/reviews/135-c2a-copy.md`, `evidence/slop.txt`, `evidence/motif.txt` |
 | Existing tests не ослаблены; CDEK C1 не сломан | web 363/363, targeted 109/109 | pass | `evidence/green-web.txt` |
 
 ## TDD / ATDD
@@ -93,17 +94,16 @@
 
 ## Handoff
 
-- Что осталось: Copywriter review не-автора новых draft-строк; D4 —
-  permanent browser e2e реального manual deliver перехода; включать
-  флаг только после legal + D4.
+- Что осталось: C2b (copy P3, ackTitle test, files), D4 (permanent e2e/axe,
+  manual keyboard/focus); флаг только после legal + D4.
 - Грабли: manual `seller_reported` без трека не даёт UI-секцию (сервер
   всё равно 409); sha256 — от строки трека, сервер хранит digest как
   evidence; manual server gate `MANUAL_DELIVERY_API_ENABLED` — отдельный
   env, UI-флаг его не заменяет.
-- Открытые треды: `#task-S5-1a-c2a` (copy review), `#spec` не требуется.
-- Следующий шаг: Copywriter review → merge train (ревью не-автора) → D4.
+- Открытые треды: `#task-S5-1a-c2a` (PR/merge), `#spec` не требуется.
+- Следующий шаг: merge train → C2b/D4.
 
 ## Блокеры
 
-- Copywriter non-author review: запускает оркестратор после worker.
 - Legal OPEN: seller terms/ack — synthetic draft, не оферта.
+- Включение флага — только после legal + D4; UI-флаг не заменяет server gate.
