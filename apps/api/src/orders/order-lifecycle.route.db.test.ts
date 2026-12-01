@@ -970,14 +970,7 @@ describeWithDb("order lifecycle API core", () => {
     const deliverManual = (body?: unknown) =>
       call(seller, "POST", `/seller/orders/${orderId}/deliver`, body, withoutFiles);
     await insertBuyerAcks(buyer, orderId, ["platform_role", "seller_terms"]);
-    const body = {
-      evidenceType: "track",
-      evidenceRef: "TRACK-1",
-      evidenceSha256: sha,
-      sellerAcknowledged: true,
-      termsVersion: "v1",
-      termsHash: sha,
-    };
+    const body = sellerDeliverBody();
     const noEvidence = await deliverManual();
     expect(noEvidence.statusCode).toBe(409);
     expect(noEvidence.json()).toEqual({ error: "manual_evidence_required" });
@@ -1057,6 +1050,180 @@ describeWithDb("order lifecycle API core", () => {
     expect(replay.statusCode).toBe(200);
     expect(await count("order_status_events", orderId)).toBe(1);
     expect(await count("order_manual_evidence", orderId)).toBe(1);
+  });
+  it("SELLER-POLICY accepts the current seller pair and stores it with the transition", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup(
+      "shipped",
+      manualDelivery("seller_reported"),
+    );
+    await insertBuyerAcks(buyer, orderId);
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const response = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody(),
+      enabled,
+    );
+    expect(response.statusCode).toBe(200);
+    expect(response.json().order.status).toBe("delivered");
+    const sellerAck = await pool().query<{
+      terms_version: string;
+      terms_hash: string;
+      return_policy_version: string | null;
+    }>(
+      `SELECT terms_version, terms_hash, return_policy_version
+         FROM order_terms_acknowledgments
+        WHERE order_id = $1 AND party = 'seller'`,
+      [orderId],
+    );
+    expect(sellerAck.rows).toEqual([
+      {
+        terms_version: SELLER_POLICY.version,
+        terms_hash: SELLER_POLICY.hash,
+        return_policy_version: null,
+      },
+    ]);
+    expect(await count("order_manual_evidence", orderId)).toBe(1);
+    expect(await count("order_status_events", orderId)).toBe(1);
+  });
+  it("SELLER-POLICY-STALE rejects another seller pair after evidence without writes", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup(
+      "shipped",
+      manualDelivery("seller_reported"),
+    );
+    await insertBuyerAcks(buyer, orderId);
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const cases = [
+      { termsVersion: LEGACY_SELLER_POLICY.version },
+      { termsHash: LEGACY_SELLER_POLICY.hash },
+      { termsVersion: BUYER_POLICY.version, termsHash: BUYER_POLICY.hash },
+    ];
+    for (const overrides of cases) {
+      const response = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        sellerDeliverBody(overrides),
+        enabled,
+      );
+      expect(response.statusCode, JSON.stringify(overrides)).toBe(409);
+      expect(response.json(), JSON.stringify(overrides)).toEqual({
+        error: "acknowledgment_required",
+      });
+      expect(await lifecycleSnapshot(orderId), JSON.stringify(overrides)).toStrictEqual(before);
+    }
+    expect(await count("order_terms_acknowledgments", orderId, "AND party = 'seller'")).toBe(0);
+  });
+  it("SELLER-BUYER-ACK looks up the server buyer policy for the three required scopes", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup(
+      "shipped",
+      manualDelivery("seller_reported"),
+    );
+    await insertBuyerAcks(
+      buyer,
+      orderId,
+      ["platform_role", "seller_terms", "pii_transfer"],
+      LEGACY_BUYER_POLICY.version,
+      LEGACY_BUYER_POLICY.hash,
+    );
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const response = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody(),
+      enabled,
+    );
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: "acknowledgment_required" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+  });
+  it("SELLER-POLICY-ORDER keeps state, evidence and seller ack ahead of policy", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup(
+      "shipped",
+      manualDelivery("seller_reported"),
+    );
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const deliver = (payload?: unknown) =>
+      call(seller, "POST", `/seller/orders/${orderId}/deliver`, payload, enabled);
+    const noEvidence = await deliver({
+      sellerAcknowledged: true,
+      termsVersion: LEGACY_SELLER_POLICY.version,
+      termsHash: LEGACY_SELLER_POLICY.hash,
+    });
+    expect(noEvidence.statusCode).toBe(409);
+    expect(noEvidence.json()).toEqual({ error: "manual_evidence_required" });
+    const noSellerAck = await deliver(sellerDeliverBody({ sellerAcknowledged: false }));
+    expect(noSellerAck.statusCode).toBe(409);
+    expect(noSellerAck.json()).toEqual({ error: "acknowledgment_required" });
+    const staleSeller = await deliver(
+      sellerDeliverBody({ termsVersion: LEGACY_SELLER_POLICY.version }),
+    );
+    expect(staleSeller.statusCode).toBe(409);
+    expect(staleSeller.json()).toEqual({ error: "acknowledgment_required" });
+    const missingBuyerAck = await deliver(sellerDeliverBody());
+    expect(missingBuyerAck.statusCode).toBe(409);
+    expect(missingBuyerAck.json()).toEqual({ error: "acknowledgment_required" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    await insertBuyerAcks(buyer, orderId);
+    const delivered = await deliver(sellerDeliverBody());
+    expect(delivered.statusCode).toBe(200);
+    expect(delivered.json().order.status).toBe("delivered");
+  });
+  it("SELLER-POLICY-REPLAY keeps an already delivered order as a no-op before policy", async () => {
+    const { seller, orderId } = await setup("delivered", manualDelivery("delivered"));
+    const before = await lifecycleSnapshot(orderId);
+    for (const payload of [
+      undefined,
+      sellerDeliverBody({
+        termsVersion: LEGACY_SELLER_POLICY.version,
+        termsHash: LEGACY_SELLER_POLICY.hash,
+      }),
+    ]) {
+      const response = await call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        payload,
+      );
+      expect(response.statusCode).toBe(200);
+      expect(response.json().order.status).toBe("delivered");
+      expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    }
+  });
+  it("SELLER-DTO rejects buyerTerms fields on the wire", async () => {
+    const { seller, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const before = await lifecycleSnapshot(orderId);
+    for (const extra of [
+      { buyerTermsVersion: BUYER_POLICY.version },
+      { buyerTermsHash: BUYER_POLICY.hash },
+      { buyerTermsVersion: BUYER_POLICY.version, buyerTermsHash: BUYER_POLICY.hash },
+      { buyerAcknowledged: true },
+    ]) {
+      const response = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+        ...sellerDeliverBody(),
+        ...extra,
+      });
+      expect(response.statusCode, JSON.stringify(extra)).toBe(400);
+      expect(response.json(), JSON.stringify(extra)).toEqual({ error: "invalid_request" });
+      expect(await lifecycleSnapshot(orderId), JSON.stringify(extra)).toStrictEqual(before);
+    }
   });
   it("serves upload-url only when files are enabled and returns a private key", async () => {
     const { seller, buyer, orderId } = await setup("paid", manualDelivery());

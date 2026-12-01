@@ -1,0 +1,99 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (39 tests | 4 failed | 29 skipped) 1628ms
+   ❯ order lifecycle API core (39)
+     × requires evidence and ack for manual seller deliver in one transaction 138ms
+     × SELLER-POLICY accepts the current seller pair and stores it with the transition 64ms
+     × SELLER-POLICY-STALE rejects another seller pair after evidence without writes 105ms
+     × SELLER-POLICY-ORDER keeps state, evidence and seller ack ahead of policy 90ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > requires evidence and ack for manual seller deliver in one transaction
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1042:34
+    1040|     }
+    1041|     const delivered = await deliverManual(body);
+    1042|     expect(delivered.statusCode).toBe(200);
+       |                                  ^
+    1043|     expect(delivered.json().order.status).toBe("delivered");
+    1044|     expect((await deliveryRow(orderId))?.status).toBe("delivered");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > SELLER-POLICY accepts the current seller pair and stores it with the transition
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1071:33
+    1069|       enabled,
+    1070|     );
+    1071|     expect(response.statusCode).toBe(200);
+       |                                 ^
+    1072|     expect(response.json().order.status).toBe("delivered");
+    1073|     const sellerAck = await pool().query<{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > SELLER-POLICY-STALE rejects another seller pair after evidence without writes
+AssertionError: {"termsVersion":"2026-11-30-draft","termsHash":"020817b9e5c196fdcb36965af0577b9a5c8e9fb0d3e8e6182179240e485c7bd8"}: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1117:62
+    1115|         enabled,
+    1116|       );
+    1117|       expect(response.statusCode, JSON.stringify(overrides)).toBe(409);
+       |                                                              ^
+    1118|       expect(response.json(), JSON.stringify(overrides)).toEqual({
+    1119|         error: "acknowledgment_required",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > SELLER-POLICY-ORDER keeps state, evidence and seller ack ahead of policy
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1186:34
+    1184|     await insertBuyerAcks(buyer, orderId);
+    1185|     const delivered = await deliver(sellerDeliverBody());
+    1186|     expect(delivered.statusCode).toBe(200);
+       |                                  ^
+    1187|     expect(delivered.json().order.status).toBe("delivered");
+    1188|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 6 passed | 29 skipped (39)
+   Start at  17:05:38
+   Duration  1.85s (tests 94%, import 5%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+EXIT:1
