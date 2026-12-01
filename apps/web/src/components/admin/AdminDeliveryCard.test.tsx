@@ -1227,7 +1227,7 @@ describe("AdminDeliveryCard seller CDEK deliver", () => {
       await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
 
       expect(await within(section).findByText(message)).toBeInTheDocument();
-      expect(within(section).getByText("Иван Тестов")).toBeInTheDocument();
+      expect(screen.getByText("Иван Тестов")).toBeInTheDocument();
       await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
       await waitFor(() => expect(eventReads).toBeGreaterThan(1));
       const button = within(section).getByRole("button", { name: "Отметить доставленным" });

@@ -332,6 +332,14 @@ export function shipSellerOrder(orderId: number, trackNumber?: string) {
   );
 }
 
+export function deliverSellerOrder(orderId: number) {
+  return requestJson(
+    `/seller/orders/${encodeURIComponent(String(orderId))}/deliver`,
+    { method: "POST" },
+    OrderResponseSchema,
+  );
+}
+
 export function fetchSellerPaymentAccount() {
   return requestJson("/seller/payments/account", {}, SellerPaymentAccountResponseSchema);
 }
