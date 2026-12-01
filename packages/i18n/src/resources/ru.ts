@@ -482,9 +482,9 @@ export const ru = {
     "Приложите файл: без него отметить заказ доставленным нельзя.",
   "admin.deliver.manual.file.type": "Нужен JPEG, PNG или PDF.",
   "admin.deliver.manual.file.empty": "Файл пустой. Выберите другой.",
-  "admin.deliver.manual.file.size": "Файл больше 10 МБ. Выберите другой.",
+  "admin.deliver.manual.file.size": "Больше 10 МБ. Выберите другой.",
   "admin.deliver.manual.file.uploading": "Загружаем файл…",
-  "admin.deliver.manual.error.upload": "Не удалось загрузить файл. Попробуйте ещё раз.",
+  "admin.deliver.manual.error.upload": "Загрузка не удалась. Попробуйте ещё раз.",
   "admin.deliver.manual.error.filesDisabled":
     "Загрузка чека или фото сейчас недоступна. Выберите трек.",
   "admin.deliver.success": "Заказ отмечен доставленным.",

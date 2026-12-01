@@ -1676,12 +1676,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
 
   it.each([
     ["text/html", "notes.html", undefined, "Нужен JPEG, PNG или PDF."],
-    [
-      "image/png",
-      "big.png",
-      MANUAL_EVIDENCE_FILE_MAX_BYTES + 1,
-      "Файл больше 10 МБ. Выберите другой.",
-    ],
+    ["image/png", "big.png", MANUAL_EVIDENCE_FILE_MAX_BYTES + 1, "Больше 10 МБ. Выберите другой."],
   ] as const)("rejects an invalid %s file before upload", async (type, name, size, message) => {
     const { fetchMock, section } = await renderFiles();
     const browser = userEvent.setup();
@@ -1800,7 +1795,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
   });
 
   it.each([
-    ["invalid_request", 400, "Не удалось загрузить файл. Попробуйте ещё раз."],
+    ["invalid_request", 400, "Загрузка не удалась. Попробуйте ещё раз."],
     [
       "manual_evidence_files_disabled",
       409,
@@ -1840,7 +1835,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
   );
 
   it.each([
-    [400, "Не удалось загрузить файл. Попробуйте ещё раз."],
+    [400, "Загрузка не удалась. Попробуйте ещё раз."],
     [429, "Слишком много попыток. Подождите минуту и повторите."],
   ] as const)("maps a %i signed-url upload error and keeps the file", async (status, message) => {
     let puts = 0;
