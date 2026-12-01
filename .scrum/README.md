@@ -1,7 +1,7 @@
 # Карта спринта
 
-> **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
-> `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
+> **Context:** `status: active` · `updated: 2026-12-02` · `owner: SM` ·
+> `sprint: 5` · `change: 09-orders-pagination` ·
 > links: [state](state.json) · [board](board.json) ·
 > [sprint](sprints/5/sprint.md) · [INDEX](../docs/tasks/INDEX.md) ·
 > [DoD](../docs/quality/dod.md)
@@ -13,10 +13,11 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: S5-1a C2b files (receipt/photo) и D4 e2e; C2a merged `95049ac`. [#128](https://github.com/seshmonke/localhand/pull/128)
-  остаётся черновиком, вне merge train. Флаги off.
-- WIP: 0. C2a merged `95049ac`; следующий — C2b files/D4.
-  S5-1b ждёт архивации 08.
+- Next gate: 09 D4/D7/D8 — browser e2e, preview smoke, seed 10k и p95
+  перед архивацией 09. [Web #141](https://github.com/seshmonke/localhand/pull/141)
+  влит. Флаги off.
+- WIP: 0 — [доска](board.json). Архивация 08 — owner/legal-гейт;
+  S5-1b ждёт 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
@@ -25,7 +26,7 @@
 ## Начни здесь (5–7 ссылок)
 
 0. [CHECKPOINT](CHECKPOINT.md) — историческая передача из PR #127;
-   актуальная точка — [доска](board.json) и PR выше.
+   актуальная точка — [доска](board.json).
 
 1. [state.json](state.json) — phase, sprint, cycle, stop.
 2. [board.json](board.json) — задачи, owner, PR, статус.

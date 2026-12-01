@@ -1,96 +1,72 @@
-# CHECKPOINT — Sprint 5 / 01.12.2026
+# CHECKPOINT — Sprint 5 / 02.12.2026
 
-> Исторический снимок из PR #127. Не повторяйте шаг открытия PR:
-> актуальная точка восстановления — [карта](README.md) и
-> [черновик #128](https://github.com/seshmonke/localhand/pull/128).
-
-> **Причина:** смена модели/сессии (ChatGPT). Точка безопасная: открытых PR нет,
-> `main` зелёный, незавершённая работа лежит в запушенной ветке.
+> **Причина:** длинная сессия, передача в новую сессию. Точка — merge train
+> после #141. `main` зелёный, флаги off, незавершённая работа — только
+> запланированные проверки/закрытие.
 > **Owner:** SM/оркестратор.
 
 ## Состояние
 
 - **Sprint 5, cycle 3**, `BUILDING`, stop false.
-- **main:** `5755672` (#126 C-B2a seller ship). `pnpm verify` с тестовой БД — 0:
-  web 339, API 442, shared 171, OpenSpec 11/11, baseline 0.
-- **Open PR:** нет.
-- **08 tasks:** 23/42.
+- **Feature-main:** `4d82aad` (#141 web cursor). Checkpoint PR добавит
+  только `.scrum`/docs; код не меняется.
+- `pnpm verify` на `4d82aad`: web 388, api 485, shared 185, strict 12/12.
+- **WIP:** 0. Флаги lifecycle: off.
 
 ## Влито в main
 
-- 08 spec #112; A1 #116; A2 #119; B1 #121; B2 #122; C-A #123; C-B1 #124; C-B2a #126.
-- Research completion/seller terms #125; size policy #120; AI plan #110; Sprint 5 plan #113.
-- C-B1 buyer confirm/ack — **за флагами** `VITE_* = false`; legal draft.
+- 08: #112 spec, #116/#119/#121/#122 foundation, #123 read path, #124 buyer
+  actions, #126 seller ship, #129 server default-deny, #131 policies/exact
+  replay, #133 C1 CDEK UI, #135 C2a manual track/ack, #138 C2b files UI,
+  #139 D4 browser e2e/a11y.
+- 09: #137 cursor spec, #140 API+shared, #141 web cursor navigation.
+- Closes/checkpoints: #127, #130, #132, #134, #136.
+- TDD enforcement Q1.1 deferred после целей S5 (owner 01.12.2026).
 
-## В работе (ветка, не PR)
+## Осталось инженерно
 
-- **C-B2b seller deliver/evidence/ack:** `task/S5-c-b2b-seller-deliver` @
-  **`b2c8fce`** (запушена). Worktree: `<worktree>`.
-- Сделано: manual deliver seller_reported+evidence+seller ack, CDEK deliver,
-  evidence upload (files flag), отдельные buyer/seller ack version/hash
-  (API split), handover скрыт до PBI, copy применён (P3 follow-ups), axe.
-- Флаги default false: `VITE_SELLER_DELIVER_ACTIONS_ENABLED`,
-  `VITE_MANUAL_EVIDENCE_FILES_ENABLED`; ship C-B2a активен.
-- **Copy:** APPROVE (copy only) на `b2c8fce`; `copy-review.md` в ветке;
-  legal OPEN (памятка/срок, lawyer).
-- **Незавершено:** PR C-B2b не открыт; scrum/security ревью не запускались.
-- Размер 911 additions (≤1200); web 354; API 442; API/shared/spec 08 изменены ship-blocker fix (buyer/seller ack versions), change 11 не тронут.
+1. **09 D4/D7/D8:** browser e2e пагинации (buyer/seller 20+), preview
+   smoke, seed 10k/p95; затем `openspec archive 09-orders-pagination` и
+   strict validate. Оценка 2–4 ч.
+2. **S5-4 / Q1.2:** contract-тесты web↔API, CI gate; ~1 ч.
+3. **S5-7 / W3:** тексты публичных/процессных docs, Copywriter/slop/motif;
+   1–2 ч.
+4. **S5-8:** deflake CheckoutPage replay, i18n scanner limits, migration
+   `57P01` flake; 1–2 ч.
+5. **S5-1b / 11:** spec готов; PR/merge **после архивации 08**.
+6. **Close Sprint 5:** verify, trace, retro, state CLOSED; после
+   инженерных пунктов.
 
-## Следующие шаги
+## Долги / residual
 
-1. Copy C-B2b уже APPROVE (copy only); `copy-review.md` в ветке.
-2. Открыть PR C-B2b из `b2c8fce`; в PR `Text:` на copy-review.md.
-3. Scrum + security/a11y ревью (T2 из-за API buyer/seller ack split).
-4. Merge за флагами; track updates.
-5. **D:** D1 property/invariant, D2 DB concurrency/authz, D3 API/DB e2e,
-   D4 browser e2e (сюда defer buyer/seller actions), D5 threat links,
-   D6 ADR 0008 + runbook rollback + archive 08, D7 smoke/verify.
-6. Archive 08 только после A7/A7a (runbook/retention) и legal owner gate;
-   затем PR 11 (cancel/refund).
-7. Остаток спринта: S5-2 pagination, S5-3 Q1.1, S5-4 Q1.2, S5-6 legal,
-   S5-7 W3, S5-8 hardening.
+- 08 archive: A7/A7a retention/erasure, юрист, owner approval — внешний
+  гейт. 08 не Done до этого.
+- C2b: retention/orphan-retry server PBI (A7a), files flag off.
+- 09: focus reset invalid/out-of-range P3; typography exceptions 320@200%
+  и PBI-10 reflow; access-log raw cursor — accepted non-PII.
+- D4: CDEK carrier-delivered browser e2e residual (fake provider); IDOR/
+  cancel — API/authz tests; duplicate React key `OrderPage.tsx` — PBI.
+- S5-8: migration `57P01` flake; CheckoutPage/i18n scanner debt.
+- #128 — draft, вне merge train.
+- Live S3/AV, лимиты/ключи, deploy, admin RBAC, DPA Selectel — owner.
 
-## Консилиум после Sprint 5
+## Worktrees / branches
 
-- Research: `.scrum/sprints/5/tasks/S5-RESEARCH-entities/research.md`
-  (completion, direct payout, seller terms, 15 вопросов юристу).
-- Agenda/PBI: `.scrum/sprints/5/tasks/S5-RESEARCH-entities/brief.md`,
-  `docs/tasks/backlog.md` P1.
-- Owner direction: seller terms — типовые/обязательные, Local Hand не сторона
-  купли-продажи; buyer confirm, возможно, не нужен (CDEK DELIVERED + окно
-  спора/автозакрытие); research рекомендует 14 дней + «Проблема с заказом».
-  Решение — консилиум/ADR, не код сейчас.
-- Product/variant/SKU, order-line snapshot, sizes — agenda совета.
-
-## App / demo
-
-- Web `http://localhost:5173`, API `http://localhost:3000` — запущены detached
-  (`nohup setsid pnpm dev`), логи `<tmp>/dev.log`.
-- Локально `apps/web/.env.local` включает buyer/seller flags для демо; в
-  production default false. **Перед `pnpm verify`** временно убрать
-  `.env.local` (иначе тесты flags-off падают), затем вернуть.
-- Демо: заказ **#663** (shipped + CDEK delivered); демо-телефон — в локальной
-  БД/`orders`, dev-код показывается на экране (в репозиторий не коммитить).
-
-## Блокеры/owner gates
-
-- Legal: ToS/ПДн/retention/erasure (A7/A7a), seller terms/ack, памятка/срок.
-- DPA Selectel/live AI; S3 live smoke/AV; live-ключи/деплой; admin RBAC.
+- Основной checkout: `<repo>` (после checkpoint — актуальный main).
+- Merged и не нужны для продолжения: `s5-1a-c2b-files`,
+  `s5-1a-d4-e2e`, `s5-2-pagination-code`, `<tmp-worktree>/s5-2-api`.
+- История: `task/S5-2-pagination` (full), `task/S5-2-pagination-spec`.
+- Новые задачи — от актуального main; worktree на задачу.
 
 ## Как продолжить
 
 ```bash
 cd <repo>
-git fetch origin
-gh pr list --state open
-git worktree list   # найти существующий worktree ветки
-# если worktree есть:
-cd <existing-worktree>
-# если нет:
-git worktree add <worktree> origin/task/S5-c-b2b-seller-deliver
-cd <worktree>
-pnpm verify   # с DATABASE_URL_TEST; без apps/web/.env.local
+git fetch origin && git status -sb
+pnpm verify   # с изолированной PostgreSQL 18 C.utf8
+openspec list
 ```
 
-Карта входа: `.scrum/README.md` → `state.json` → `board.json` →
-`sprints/5/sprint.md`.
+Начать с **09 D4/D7/D8** (или Q1.2/W3/S5-8 при свободном WIP 1–2).
+Перед работой прочитать `.scrum/README.md` → state/board → sprint → этот
+checkpoint. Архив 08/09 и публикации — только после гейтов.

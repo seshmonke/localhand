@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T15:42:35Z",
+  "updated_at": "2026-12-01T22:55:28Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -75,7 +75,7 @@
       "owner": "scrum-worker",
       "change": "09-orders-pagination",
       "pr": null,
-      "note": "Deferred to Sprint 5 by owner 28.11.2026"
+      "note": "Pagination covered by 09 cursor (owner 02.12.2026); mobile entry remains backlog"
     },
     {
       "id": "S4-1",
@@ -304,16 +304,16 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 126,
-      "note": "B1/B2/C-A/C-B1/C-B2a + #129 + #131 + C1 #133 merged; C2/D e2e pending"
+      "note": "B1/B2/C-A/C-B1/C-B2a + #129/#131 + C1/C2a/C2b + D4 merged; archive 08 waits legal/owner"
     },
     {
       "id": "S5-2",
       "title": "Orders pagination 09",
-      "status": "pending",
-      "owner": "scrum-worker",
+      "status": "in_progress",
+      "owner": "Architect",
       "change": "09-orders-pagination",
-      "pr": null,
-      "note": "T1"
+      "pr": 141,
+      "note": "09 API #140 + web #141 merged; archive pending D4/D7/D8; filters separate PBI"
     },
     {
       "id": "S5-3",
@@ -488,7 +488,7 @@
       "change": "08-order-lifecycle",
       "pr": 133,
       "branch": "task/S5-1a-c1-cdek-ui",
-      "note": "merged 286a066; flag off; D4 e2e/axe debt; 401/keyboard/copy P3 -> C2"
+      "note": "merged 286a066; flag off; 401/keyboard/copy P3 -> C2; D4 #139 done"
     },
     {
       "id": "S5-1a-c2a",
@@ -498,7 +498,27 @@
       "change": "08-order-lifecycle",
       "pr": 135,
       "branch": "task/S5-1a-c2a-manual",
-      "note": "merged 95049ac; flag off; D4 e2e/a11y and C2b copy P3 debts"
+      "note": "merged 95049ac; flag off; D4 #139 done; copy P3 -> C2b"
+    },
+    {
+      "id": "S5-1a-c2b",
+      "title": "Receipt/photo evidence UI",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 138,
+      "branch": "task/S5-1a-c2b-files",
+      "note": "merged fb0af19; files flag off; retention/orphan server PBI; D4 #139 done"
+    },
+    {
+      "id": "S5-1a-d4",
+      "title": "Browser e2e/a11y manual deliver",
+      "status": "done",
+      "owner": "QA+Frontend",
+      "change": "08-order-lifecycle",
+      "pr": 139,
+      "branch": "task/S5-1a-d4-e2e",
+      "note": "merged eb2c36f; 28 axe scans; LCP 576/740/924/672; CDEK carrier/IDOR residual"
     }
   ]
 }
