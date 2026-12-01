@@ -65,8 +65,8 @@ Push/merge не выполнялись. state/board/events и .scrum не мен
 track-only, Task 2 (re-ack/ротация), tasks.md чекбоксы, openspec/specs.
 Runtime/прод/внешние сети не использовались.
 
-Примечание: evidence лежит в основном checkout (этот файл) и в commit
-ветки не входит; файл не является частью docs-only diff.
+Примечание: evidence опубликован в ветке задачи (начиная с a0f7607);
+до этого коммита он жил только в основном checkout.
 
 --- P3 runbook fix · security review 129 · 2026-12-01T13:36:54Z ---
 Источник: .scrum/reviews/129-c-b2b-api-security.md, P3 «runbook:
