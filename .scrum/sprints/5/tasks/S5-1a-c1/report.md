@@ -1,9 +1,9 @@
 # Report: S5-1a C1 — seller CDEK deliver UI (test-first)
 
-> **Context:** `status: review-approved` · `updated: 2026-12-01` · `owner: scrum-worker` ·
+> **Context:** `status: merged` · `updated: 2026-12-01` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
 > `tier: T2-путь, UI only` · `branch: task/S5-1a-c1-cdek-ui` ·
-> `base: 91a8424` · `head: 8106fd3` ·
+> `base: 91a8424` · `head: 286a066` ·
 > links: [brief](brief.md) · [handoff](handoff.md) · [evidence](evidence/) ·
 > [spec](../../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md)
 
@@ -21,7 +21,7 @@
 - Debts: 401 `deliverError`/sessionExpired и keyboard-тесты — C2;
   permanent browser e2e/axe — D4 (owner QA, close 08); флаг off до legal+D4.
 - Doc change: `No doc change: host docs unchanged; task artifacts in .scrum.`
-- PR: не создавался (по брифу: локальные commits, без push/merge).
+- PR [#133](https://github.com/seshmonke/localhand/pull/133) merged `286a066`.
 
 ## AC и evidence
 

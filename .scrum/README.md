@@ -1,7 +1,7 @@
 # Карта спринта
 
 > **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
-> `sprint: 5` · `task: S5-1a-task2` · `change: 08-order-lifecycle` ·
+> `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
 > links: [state](state.json) · [board](board.json) ·
 > [sprint](sprints/5/sprint.md) · [INDEX](../docs/tasks/INDEX.md) ·
 > [DoD](../docs/quality/dod.md)
@@ -13,10 +13,10 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: S5-1a Task 2 merged `d9787b4`, post-merge verify 0.
-  Следующий пункт плана — 08 C UI/D e2e, затем 09 и 11/legal. [#128](https://github.com/seshmonke/localhand/pull/128)
+- Next gate: S5-1a C2 manual evidence/ack UI, flag off; затем D4 e2e.
+  C1 merged `286a066`. [#128](https://github.com/seshmonke/localhand/pull/128)
   остаётся черновиком, вне merge train. Флаги off.
-- WIP: 0. S5-1a Task 2 merged `d9787b4`; следующий — 08 C UI/D e2e.
+- WIP: 0. C1 merged `286a066`; следующий — C2 manual evidence/ack.
   S5-1b ждёт архивации 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.
