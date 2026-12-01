@@ -1,7 +1,7 @@
 # Карта спринта
 
 > **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
-> `sprint: 5` · `task: S5-c-b2b-api` · `change: 08-order-lifecycle` ·
+> `sprint: 5` · `task: S5-1a-task2` · `change: 08-order-lifecycle` ·
 > links: [state](state.json) · [board](board.json) ·
 > [sprint](sprints/5/sprint.md) · [INDEX](../docs/tasks/INDEX.md) ·
 > [DoD](../docs/quality/dod.md)
@@ -11,7 +11,7 @@
 - Phase: BUILDING
 - Sprint: 5 · cycle 3
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
-  pagination, Q1.1/Q1.2; AI agent discovery (research/council/ADR/
+  pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
 - Next gate: post-merge verify `main` `d9787b4` и следующий пункт
   плана — 08 C UI/D e2e, затем 09 и 11/legal. [#128](https://github.com/seshmonke/localhand/pull/128)
