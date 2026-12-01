@@ -35,8 +35,8 @@
 - Re-review `3c04ef4` пройден; T2-доки приняты security; merge #129
   выполнен `9f8b300`; B5c scope-lost — долг D2; далее Task 2/UI.
 
-- Координатору: локальная ветка `task/S5-c-b2b-api-floor`; актуальный
-  итоговый head — `9edfa1ae335f8ec0922bc8441560b320ccdf3643` (P3 выше);
+- Координатору (историческая запись до merge; актуальное — выше): локальная
+  ветка `task/S5-c-b2b-api-floor`; head на момент P3 — `9edfa1a`;
   история wiring GREEN — `983b408fb39e399eae47ee9b09f3b6d725de4f33`
   поверх wire RED `cc565794ed2b793353452c530dfbe4188b899c4b`.
   [Отчёт](report.md) · [Wire GREEN](evidence/03-wire-green.txt) ·
@@ -51,7 +51,7 @@
   guard 5/5; shared contract 44/44; полный `pnpm verify` — exit 0
   (api 457, shared 172, web 339); strict OpenSpec 11/11; `git diff
   --check` — exit 0. Code+tests от `5c577ee` — 293 additions.
-- Осталось: независимая проверка/ревью оркестратора и merge train;
-  Task 2 (replay-инварианты, T2, runbook/SLO) отдельным брифом.
+- Историческая запись: независимая проверка/ревью и merge train на тот
+  момент; #129 merged `9f8b300`; Task 2 — далее по плану.
   Реальная конфигурация/флаги, Web/UI и #128 не менялись.
 - Push, merge и PR не выполнялись.

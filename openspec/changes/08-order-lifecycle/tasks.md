@@ -113,12 +113,14 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [x] B4 `GET /orders/:id/events` и `GET /seller/orders/:id/events`:
       scoped authz, ascending, max 50, только
       `fromStatus/toStatus/actorRole/occurredAt`.
-- [ ] B4a `POST /orders/:id/acknowledge` buyer: 3 required scopes
+- [x] B4a `POST /orders/:id/acknowledge` buyer: 3 required scopes
       (`platform_role|seller_terms|pii_transfer`), `return_policy`
       optional; `POST /seller/orders/:id/manual-evidence/upload-url`;
       `GET .../manual-evidence` buyer/own seller; private S3 signed URL
       TTL, 404 foreign, no storage_key/hash/actor in DTO; retention/PII
-      tests.
+      tests. Buyer policy/replay/legacy/rotation —
+      [S5-1a-task2/16](../../../.scrum/sprints/5/tasks/S5-1a-task2/evidence/16-summary.md);
+      upload/read — B2 (#122).
 - [x] B4b `seller_reported`: manual ship без evidence → delivery
       `seller_reported`; delivered только после evidence+ack; paid
       auto-deliver → 409 `order_not_shipped`; 429 не меняет state (UI

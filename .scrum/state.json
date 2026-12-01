@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 3,
-  "updated_at": "2026-12-01T13:58:38Z",
+  "updated_at": "2026-12-01T14:37:11Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 3: S5-c-b2b-api merged #129 -> 9f8b300; серверный default-deny в main, флаги off. Post-merge verify 0. WIP 0. Следующий пункт исходного плана — 08 Task 2/C UI и D e2e, затем 09/Q1.1. Остаток 08: B5c scope-lost (D2), Task 2 re-ack/ротация; #128 draft вне merge train."
+  "notes": "Sprint 5, cycle 3: main d9787b4 (#131 Task 2). Post-merge verify 19 exit 0. WIP 0. B4a closed; Task 2 P3 debts in report; S5-8 flake. Следующий пункт плана — 08 C UI/D e2e, затем 09 и 11/legal. TDD enforcement deferred after S5 goals. Флаги off."
 }
