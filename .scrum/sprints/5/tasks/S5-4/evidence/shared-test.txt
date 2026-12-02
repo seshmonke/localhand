@@ -10,4 +10,3 @@ $ vitest run --passWithNoTests
 
     Isolate  15 workers spawned · ~247ms startup each (spawn + environment, per file)
              at least ~283ms faster with isolate: false — reuses workers across files instead of one per file
-

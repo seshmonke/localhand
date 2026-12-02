@@ -81,3 +81,10 @@ literal-карта из 31 top-level response/error-поверхности, то
 
 - Ревью не-автора, PR, полный `pnpm verify`, merge — вне owns этой задачи.
 - Блокеров нет.
+
+## Orchestrator addendum (02.12.2026)
+
+- `pnpm verify` на `edebf30` + evidence: exit 0 — shared **218**, web
+  **399**, API **492**, strict **12/12**
+  ([evidence](evidence/orchestrator-verify.txt)).
+- Full verify включает новый `contract-surface.test.ts` в `pnpm test`/CI.

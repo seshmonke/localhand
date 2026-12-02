@@ -7,4 +7,3 @@ $ vitest run --passWithNoTests src/contracts/contract-surface.test.ts
       Tests  32 passed (32)
    Start at  16:31:23
    Duration  314ms (import 66%, transform 20%, tests 8%, worker 6%)
-

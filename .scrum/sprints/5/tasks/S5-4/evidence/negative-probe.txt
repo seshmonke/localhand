@@ -12,7 +12,7 @@ index 4859f6f..63d728a 100644
    hasMore: z.boolean(),
 +  probe: z.string().optional(),
  });
- 
+
  export type CatalogSort = z.infer<typeof CatalogSortSchema>;
 
 $ pnpm --filter @localhand/shared test src/contracts/contract-surface.test.ts
