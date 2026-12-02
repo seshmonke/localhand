@@ -121,8 +121,8 @@
   навигации/заголовка (не просто увеличенный timeout), 20 полных
   web-suite подряд + CI зелёные, без ослабления проверок. Сделано в
   S5-8: location → loaded order list → sync heading; 20/20 web suite,
-  evidence в `.scrum/sprints/5/tasks/S5-8/`. Источник: CI main
-  28.11.2026. Спринт: — (S5-8).
+  PR #150 verify pass. Evidence в `.scrum/sprints/5/tasks/S5-8/`.
+  Источник: CI main 28.11.2026. Спринт: — (S5-8).
 
 - [ ] P1. TDD-first audit/repro delivery shipment: retrospective RED 3.1
   (owner exception до Q1.1/Sprint 5); восстановить RED до кода на
@@ -427,3 +427,8 @@
   `I18nTrans`) не даёт warning; policy сейчас только для имени
   `Trans`. Owner: Architect/QA; срок: 09.12.2026; спринт: —.
   Источник: S5-8 scanner policy.
+
+- [ ] P3. i18n scanner: покрыть тестом self-closing `<Trans i18nKey="…" />`
+  и, желательно, `<I18n.Trans>`; ветка кода есть, coverage строк 187-188
+  неполный. Owner: QA; срок: 09.12.2026; спринт: —.
+  Источник: review S5-8.

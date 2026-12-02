@@ -1,6 +1,6 @@
 # Handoff: S5-8 — hardening debt
 
-> **Context:** `status: active` · `updated: 2026-12-02` · `owner: QA` ·
+> **Context:** `status: done` · `updated: 2026-12-02` · `owner: QA` ·
 > `sprint: 5` · `task: S5-8` · `change: No spec change: tests/hardening` ·
 > [brief](brief.md)
 
@@ -33,8 +33,8 @@ unhandled `57P01` на cleanup. Поведение продукта не мен�
 
 ## Передача координатору
 
-- Статус: done, все AC закрыты; ветка `task/S5-8-hardening`, локальный
-  commit (без push/PR/merge).
+- Статус: done, все AC закрыты; branch `task/S5-8-hardening`,
+  PR [#150](https://github.com/seshmonke/localhand/pull/150).
 - AC-1: replay-тест ждёт location + загруженный заказ, затем
   синхронный heading; полный web-suite 20/20 PASS (399 tests × 20),
   assertions прежние. CI RED — run 46131945941; механизм воспроизведён
