@@ -12,8 +12,9 @@
 - **Готово, review-only.** W3-скоуп прочитан на 100%: 54 файла,
   7 648 строк; 216 markdown-ссылок проверено.
 - Ветка `task/S5-7-w3-review`, base `8ef19e4`, claim `0baf219`.
-- Публичные тексты, код, state/board/README, OpenSpec и `ru.ts` не
-  менялись. Изменены только review-артефакты.
+- Публичные тексты, код, OpenSpec и `ru.ts` не менялись. Изменены
+  review-артефакты и process/state: `text-review.md`, W3-строка
+  `copy-decisions.md`, board/sprint/README, verify evidence.
 
 ## 2. Что сделано
 
@@ -88,9 +89,9 @@ docs — ложные, как зафиксировано аудитом 102. Tri
 - **P1** — решение owner/legal; до него текст не менять.
 - **P2/P3** — host-владельцы применяют отдельными PR; в этом PR правок
   нет.
-- **SM:** обновить board/sprint/INDEX/`.scrum/README` (S5-7 → reviewed),
-  `copy-decisions.md:71` W3-строку — после merge.
-- **Оркестратор:** full `pnpm verify` + `openspec validate --all --strict`;
-  AC-106 в `text-review.md` остаётся открытым до прогона.
+- **SM:** board/sprint/README, W3-строка `copy-decisions.md` и
+  `text-review.md` обновлены; after merge — фактический статус.
+- **Оркестратор:** full `pnpm verify` + `openspec validate --all --strict`
+  — exit 0, strict 12/12; AC-106 закрыт; exact-head CI — на PR #151.
 - **Copywriter:** запись W3 в `docs/design/motifs.md` после правок
   host-владельцев (или фиксация, что образов нет).
