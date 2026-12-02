@@ -29,7 +29,7 @@
 
 ## Tier, owns и evidence
 
-T1, точечное выполнение [B/D tasks](../../../../../openspec/changes/09-orders-pagination/tasks.md)
+T1, точечное выполнение [B/D tasks](../../../../../openspec/changes/archive/2026-12-02-09-orders-pagination/tasks.md)
 в существующем change. `owns:` access serializer и его тесты,
 `apps/api/src/orders/orders.{service,route.db.test,logs.test}.ts`, свои
 `report.md`, `handoff.md`, `evidence/`. Ни `openspec/specs/`, ни

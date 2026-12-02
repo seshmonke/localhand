@@ -70,3 +70,7 @@ Ruling: D9 проверяет точные верхнеуровневые пол
 Ruling: D8 — наблюдение перенесено в отдельный PBI по `tasks.md`, не
 исключение из DoD. Измерения на 10 000 из 11 000 не характеризуют другие
 распределения; не форсируем план и не архивируем `09` на основании p95.
+
+- [x] 09 archived 2026-12-02 as `2026-12-02-09-orders-pagination`;
+      [orders-list spec](../../../../../openspec/specs/orders-list/spec.md)
+      created; strict 12/12 — [archive evidence](evidence/archive-09.txt).

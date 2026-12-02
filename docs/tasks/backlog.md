@@ -245,13 +245,11 @@
 - [ ] Довести мобильные тач-зоны шапки до 44×44 (cart/menu), focus после
   remove и перенос длинного h1 ProductPage. Критерий: 44×44 и no
   overflow на 320. Источник: P3 ревью S2-2. Спринт: — (S2-4).
-- [ ] Добавить пагинацию в `GET /orders/mine` и `GET /seller/orders`:
+- [x] Добавить пагинацию в `GET /orders/mine` и `GET /seller/orders`:
   курсор по `(created_at, id)`, `limit` по умолчанию 20, `nextCursor` в
-  ответе. Критерий: список ограничен страницей, следующий запрос с
-  курсором не дублирует и не пропускает заказы при новых вставках;
-  контракт и DB-тесты обновлены. Источник: P2 ревью S2-3a. Спринт: —
-  (следующий change).
-- [ ] Добавить пагинацию orders (`/orders/mine`, `/seller/orders`) с cursor (created_at,id), limit, nextCursor. Критерий: список ограничен, UI листает. Источник: P2 ревью S2-3a. Спринт: — (следующий change).
+  ответе. Сделано в 09, archived 02.12.2026; [spec orders-list](../../openspec/specs/orders-list/spec.md).
+  Источник: P2 ревью S2-3a.
+- [x] Добавить пагинацию orders (`/orders/mine`, `/seller/orders`) с cursor (created_at,id), limit, nextCursor. Сделано в 09, archived 02.12.2026; [spec orders-list](../../openspec/specs/orders-list/spec.md). Источник: P2 ревью S2-3a.
 - [ ] Добавить метрики checkout/409/429 без PII. Критерий: метрики в логах/системе, без телефона/комментария. Источник: P3 ревью S2-3a; `Cache-Control: no-store` на PII-ответах заказов уже сделан в S2-4. Спринт: —.
 - [ ] Починить test-helper `countAdvisoryWaiters` для signed bigint hash; добавить CI fail-fast для orders DB suite. Критерий: тест с отрицательным hash, skip не молчит. Источник: P3 ревью S2-3a. Спринт: — (S2-4).
 
@@ -400,3 +398,9 @@
   заголовке; при необходимости сбрасывать после blur. Owner: Frontend;
   срок: 09.12.2026; спринт: —.
   Источник: повторное code review S5-2-fixes-web.
+
+- [ ] P2. Остаток S3-4: мобильная точка входа продавца в header на <lg
+  и badge корзины по content-box. Критерий: вход доступен на 320, badge
+  не переполняется; после изменения — повторный axe 0 serious/critical.
+  Owner: Frontend (Designer — UX); срок: 09.12.2026; спринт: —.
+  Источник: S3-4; 09 DoR residual. Axe текущих страниц уже закрыт D5.

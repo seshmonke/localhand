@@ -31,8 +31,8 @@
 ## Tier, контракты и owns
 
 T1, active `09-orders-pagination`, только D4/D5/D7/D8.
-Контракт и AC — [tasks](../../../../../openspec/changes/09-orders-pagination/tasks.md)
-и [дельта](../../../../../openspec/changes/09-orders-pagination/specs/orders-list/spec.md).
+Контракт и AC — [tasks](../../../../../openspec/changes/archive/2026-12-02-09-orders-pagination/tasks.md)
+и [дельта](../../../../../openspec/changes/archive/2026-12-02-09-orders-pagination/specs/orders-list/spec.md).
 Не переделывать shared/API/web runtime, authz, lifecycle, i18n,
 миграции, OpenSpec, CI, зависимости и чужие тесты. В безопасном
 локальном контуре — только вымышленные данные, dev SMS, флаги off.

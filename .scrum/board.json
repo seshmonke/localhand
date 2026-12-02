@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T12:01:27Z",
+  "updated_at": "2026-12-02T12:13:08Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -309,11 +309,11 @@
     {
       "id": "S5-2",
       "title": "Orders pagination 09",
-      "status": "in_progress",
+      "status": "done",
       "owner": "scrum-worker",
       "change": "09-orders-pagination",
       "pr": 141,
-      "note": "09 API #140 + web #141 merged; archive 09 waits fixes-api/web and D5; D8 plan failure PBI-09-plan; filters separate PBI"
+      "note": "09 archived 2026-12-02 as 2026-12-02-09-orders-pagination; spec orders-list; D8 plan PBI-09-plan; filters PBI; browser 20-to-20 P3"
     },
     {
       "id": "S5-2-gates",
@@ -323,7 +323,7 @@
       "change": "09-orders-pagination",
       "pr": 143,
       "branch": "task/S5-2-pagination-gates",
-      "note": "PR #143 merged 0c1b691; #144 state closeout f0aebc9; post-merge verify 0. D4/D7 complete; D5 partial, D8 plan PBI-09-plan"
+      "note": "PR #143 merged 0c1b691; #144 state f0aebc9; D4/D7 complete; D5 fixed in #146; D8 plan PBI-09-plan"
     },
     {
       "id": "S5-2-fixes-api",
@@ -338,12 +338,12 @@
     {
       "id": "S5-2-fixes-web",
       "title": "Orders pagination: a11y live/focus and trail",
-      "status": "in_progress",
+      "status": "done",
       "owner": "Frontend",
       "change": "09-orders-pagination",
-      "pr": null,
+      "pr": 146,
       "branch": "task/S5-2-fixes-web",
-      "note": "Fix round 1 dc530b3; axe/re-review pending; browser 20-to-20 optional QA P3"
+      "note": "PR #146 merged 5c03639; post-merge verify 0; axe 8/8 0 serious; a11y APPROVE; browser 20-to-20 P3"
     },
     {
       "id": "S5-3",

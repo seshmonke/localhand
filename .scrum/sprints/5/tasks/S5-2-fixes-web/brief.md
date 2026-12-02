@@ -4,7 +4,7 @@
 > `sprint: 5` · `task: S5-2-fixes-web` · `change: 09-orders-pagination` ·
 > [sprint](../../sprint.md) · [review](../S5-2-gates/evidence/pre-archive-review.md)
 
-Это исправления по принятым [C/D tasks](../../../../../openspec/changes/09-orders-pagination/tasks.md),
+Это исправления по принятым [C/D tasks](../../../../../openspec/changes/archive/2026-12-02-09-orders-pagination/tasks.md),
 не новая навигация. После merge #143 новые browser-тесты лежат в
 `apps/web/e2e/orders-pagination*.ts` и запускаются только выделенным
 runner. `owns:` на них не распространяется; менять их можно лишь
