@@ -30,7 +30,7 @@
 
 ## Tier, контракты и owns
 
-T1, active `09-orders-pagination`, только D4/D5/D7/D8.
+T1, `09-orders-pagination` (archived 02.12.2026), только D4/D5/D7/D8.
 Контракт и AC — [tasks](../../../../../openspec/changes/archive/2026-12-02-09-orders-pagination/tasks.md)
 и [дельта](../../../../../openspec/changes/archive/2026-12-02-09-orders-pagination/specs/orders-list/spec.md).
 Не переделывать shared/API/web runtime, authz, lifecycle, i18n,

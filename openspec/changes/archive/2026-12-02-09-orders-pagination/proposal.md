@@ -1,6 +1,6 @@
 # Proposal: cursor-пагинация списков заказов
 
-> **Status: active** · `task: S5-2` · `change: 09-orders-pagination` ·
+> **Status: archived** · `task: S5-2` · `change: 09-orders-pagination` ·
 > `tier: T1` · links: [sprint plan](../../../../docs/tasks/05-mvp-foundation.md) ·
 > [design](design.md) · [spec](specs/orders-list/spec.md) ·
 > [tasks](tasks.md).
