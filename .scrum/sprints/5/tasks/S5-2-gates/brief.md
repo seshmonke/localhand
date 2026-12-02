@@ -1,6 +1,6 @@
 # Brief: S5-2-gates — проверка пагинации перед архивом
 
-> **Context:** `status: active` · `updated: 2026-12-02` · `owner: QA` ·
+> **Context:** `status: done` · `updated: 2026-12-02` · `owner: QA` ·
 > `sprint: 5` · `task: S5-2-gates` · `change: 09-orders-pagination` ·
 > [sprint](../../sprint.md) · [parent](../S5-2/brief.md)
 

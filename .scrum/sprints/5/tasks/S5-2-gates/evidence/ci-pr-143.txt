@@ -1,0 +1,6 @@
+$ gh run view 46867918348 --json headSha,status,conclusion,url
+{"conclusion":"success","headSha":"6f0086c0ea7e8fe3b810057f04538e9956c8f2e1","status":"completed","url":"https://github.com/seshmonke/localhand/actions/runs/46867918348"}
+exit=0
+$ gh pr checks 143 --json name,state,workflow,link
+[{"link":"https://github.com/seshmonke/localhand/actions/runs/46867918348/job/143414266649","name":"verify","state":"SUCCESS","workflow":"CI"},{"link":"https://github.com/seshmonke/localhand/actions/runs/46867922943/job/143414103757","name":"review-gate","state":"SUCCESS","workflow":"Review gate"}]
+exit=0

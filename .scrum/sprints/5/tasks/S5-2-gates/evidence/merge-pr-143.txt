@@ -1,0 +1,7 @@
+$ gh pr merge 143 --squash --match-head-commit 6f0086c0ea7e8fe3b810057f04538e9956c8f2e1
+exit=0 (non-author Integration Captain)
+
+$ gh pr view 143 --json number,state,mergeCommit,url
+{"mergeCommit":{"oid":"0c1b69110a6ecfb5f366f496fcf2ecf9fca1f38b"},"number":143,"state":"MERGED","url":"https://github.com/seshmonke/localhand/pull/143"}
+exit=0
+origin/main=0c1b69110a6ecfb5f366f496fcf2ecf9fca1f38b
