@@ -1,0 +1,11 @@
+DB evidence for S5-2-fixes-api
+Date: 2026-12-02T11:21:57Z
+pg_ctl: server is running (PID: 31130)
+/usr/lib/postgresql/18/bin/postgres "-D" "<tmp>/s5-2-fixes-pg/pg" "-h" "127.0.0.1" "-p" "55471" "-c" "unix_socket_directories=<tmp>/s5-2-fixes-pg"
+PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+localhand_fixes_test
+frozenpunk
+55471
+DATABASE_URL_TEST=postgres://frozenpunk@127.0.0.1:55471/localhand_fixes_test
+Cluster: local only 127.0.0.1:55471, socket <tmp>/s5-2-fixes-pg; not 5432.
+Data: synthetic users/orders seeded by the DB tests; tables truncated between tests; no .env file used.

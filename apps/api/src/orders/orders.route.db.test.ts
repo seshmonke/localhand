@@ -11,10 +11,12 @@ const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url)
 
 type AppModule = typeof import("../app.js");
 type DbClientModule = typeof import("../db/client.js");
+type ServiceModule = typeof import("./orders.service.js");
 
 let appModule!: AppModule;
 let app!: ReturnType<AppModule["buildApp"]>;
 let dbClient!: DbClientModule;
+let serviceModule!: ServiceModule;
 
 function phone(...parts: string[]): string {
   return parts.join("");
@@ -223,7 +225,7 @@ function sortByProductId<T extends { productId: number | null }>(values: T[]): T
 }
 
 type ListPageBody = {
-  orders: Array<{ id: number }>;
+  orders: OrderBody[];
   total: number;
   nextCursor: string | null;
 };
@@ -269,11 +271,25 @@ async function listPage(user: TestUser, url: string): Promise<ListPageBody> {
   return response.json() as ListPageBody;
 }
 
+function queryText(statement: unknown): string {
+  return typeof statement === "string" ? statement : ((statement as { text?: string }).text ?? "");
+}
+
 function listQueries(spy: { mock: { calls: unknown[][] } }): number {
-  return spy.mock.calls.filter(([statement]) => {
-    const text = typeof statement === "string" ? statement : (statement as { text?: string }).text;
-    return /from "(?:orders|order_items|order_deliveries)"/.test(text ?? "");
-  }).length;
+  return spy.mock.calls.filter(([statement]) =>
+    /from "(?:orders|order_items|order_deliveries)"/.test(queryText(statement)),
+  ).length;
+}
+
+function authQueries(spy: { mock: { calls: unknown[][] } }): number {
+  return spy.mock.calls.filter(([statement]) => /from "users"/.test(queryText(statement))).length;
+}
+
+function listQueryCall(
+  spy: { mock: { calls: unknown[][] } },
+  table: string,
+): unknown[] | undefined {
+  return spy.mock.calls.find(([statement]) => queryText(statement).includes(`from "${table}"`));
 }
 
 describeWithDb("checkout and orders routes with a real database", () => {
@@ -288,6 +304,7 @@ describeWithDb("checkout and orders routes with a real database", () => {
     await migrate(dbClient.requireDb(), { migrationsFolder });
 
     appModule = await import("../app.js");
+    serviceModule = await import("./orders.service.js");
     app = appModule.buildApp();
     await app.ready();
   });
@@ -1136,44 +1153,158 @@ describeWithDb("checkout and orders routes with a real database", () => {
     }
   });
 
-  it("uses at most four SQL queries and logs list metadata without the cursor", async () => {
-    const buyer = await createUser(1);
-    const seller = await createUser(2);
+  it("counts list SQL honestly for limit=1, limit=50 and an empty page", async () => {
+    const seller = await createUser(1);
+    const buyer = await createUser(2);
+    const empty = await createUser(3);
     const shop = await createShop(seller, "sql-shop");
-    await seedMany(buyer, shop.id, 2);
-    const cursor = cursorFrom(listAt(1), 2);
+    const orderIds = await seedMany(buyer, shop.id, 50);
+    const newest = orderIds.at(-1);
+    if (newest === undefined) {
+      throw new Error("expected seeded orders");
+    }
+
     const querySpy = vi.spyOn(dbClient.requirePool(), "query");
+    const itemsSpy = vi.spyOn(serviceModule.orderRelationsLoader, "loadItems");
+    const deliveriesSpy = vi.spyOn(serviceModule.orderRelationsLoader, "loadDeliveries");
     const infoSpy = vi.spyOn(app.log, "info");
+    const resetSpies = () => {
+      querySpy.mockClear();
+      itemsSpy.mockClear();
+      deliveriesSpy.mockClear();
+    };
+
     try {
-      querySpy.mockClear();
-      const single = await request(buyer, "GET", `/orders/mine?limit=1&${cursorQuery(cursor)}`);
-      expect([single.statusCode, listQueries(querySpy), single.headers["cache-control"]]).toEqual([
-        200,
-        4,
-        "no-store",
+      resetSpies();
+      const single = await request(buyer, "GET", "/orders/mine?limit=1");
+      expect(single.statusCode).toBe(200);
+      const singlePage = single.json() as ListPageBody;
+      expect([listIds(singlePage), singlePage.total, singlePage.nextCursor !== null]).toEqual([
+        [newest],
+        50,
+        true,
       ]);
-      querySpy.mockClear();
+      expect([listQueries(querySpy), authQueries(querySpy)]).toEqual([4, 1]);
+      expect([itemsSpy.mock.calls, deliveriesSpy.mock.calls]).toEqual([[[[newest]]], [[[newest]]]]);
+      expect(listQueryCall(querySpy, "order_items")?.[1]).toEqual([newest]);
+      expect(single.headers["cache-control"]).toBe("no-store");
+
+      resetSpies();
       const maximum = await request(buyer, "GET", "/orders/mine?limit=50");
-      expect([maximum.statusCode, listQueries(querySpy)]).toEqual([200, 4]);
-      querySpy.mockClear();
-      await request(
-        buyer,
-        "GET",
-        `/orders/mine?${cursorQuery(cursorFrom("2020-01-01T00:00:00.000000Z", 1))}`,
-      );
-      expect(listQueries(querySpy)).toBe(2);
-      await request(seller, "GET", "/seller/orders?limit=50");
+      expect(maximum.statusCode).toBe(200);
+      const maximumPage = maximum.json() as ListPageBody;
+      const maximumIds = listIds(maximumPage);
+      expect([maximumIds.length, maximumPage.total, maximumPage.nextCursor]).toEqual([
+        50,
+        50,
+        null,
+      ]);
+      expect(maximumIds).toEqual([...orderIds].reverse());
+      expect([listQueries(querySpy), authQueries(querySpy)]).toEqual([4, 1]);
+      expect([itemsSpy.mock.calls, deliveriesSpy.mock.calls]).toEqual([
+        [[maximumIds]],
+        [[maximumIds]],
+      ]);
+      expect(listQueryCall(querySpy, "order_items")?.[1]).toEqual(maximumIds);
+      expect(maximum.headers["cache-control"]).toBe("no-store");
+      expect(maximumPage.orders[0]).toEqual(singlePage.orders[0]);
+
+      resetSpies();
+      const emptyPage = await request(empty, "GET", "/orders/mine?limit=50");
+      expect(emptyPage.statusCode).toBe(200);
+      expect(emptyPage.json()).toEqual({ orders: [], total: 0, nextCursor: null });
+      expect([listQueries(querySpy), authQueries(querySpy)]).toEqual([2, 1]);
+      expect([itemsSpy.mock.calls, deliveriesSpy.mock.calls]).toEqual([[], []]);
+
+      const sellerOk = await request(seller, "GET", "/seller/orders?limit=1");
+      expect([sellerOk.statusCode, sellerOk.headers["cache-control"]]).toEqual([200, "no-store"]);
+      for (const [user, endpoint] of [
+        [buyer, "/orders/mine"],
+        [seller, "/seller/orders"],
+      ] as const) {
+        const invalid = await request(user, "GET", `${endpoint}?cursor=not-a-cursor`);
+        expect([invalid.statusCode, invalid.headers["cache-control"]]).toEqual([400, "no-store"]);
+        const unauthorized = await app.inject({
+          method: "GET",
+          url: `${endpoint}?cursor=not-a-cursor`,
+        });
+        expect([unauthorized.statusCode, unauthorized.headers["cache-control"]]).toEqual([
+          401,
+          "no-store",
+        ]);
+      }
+
       const logs = infoSpy.mock.calls.filter(([, message]) => message === "order list loaded");
       expect(logs).toEqual([
-        [{ limit: 1, total: 2, hasCursor: true }, "order list loaded"],
-        [{ limit: 50, total: 2, hasCursor: false }, "order list loaded"],
-        [{ limit: 20, total: 2, hasCursor: true }, "order list loaded"],
-        [{ limit: 50, total: 2, hasCursor: false }, "order list loaded"],
+        [{ limit: 1, total: 50, hasCursor: false }, "order list loaded"],
+        [{ limit: 50, total: 50, hasCursor: false }, "order list loaded"],
+        [{ limit: 50, total: 0, hasCursor: false }, "order list loaded"],
+        [{ limit: 1, total: 50, hasCursor: false }, "order list loaded"],
       ]);
-      expect(JSON.stringify(logs)).not.toContain(cursor);
+      expect(JSON.stringify(logs)).not.toContain("not-a-cursor");
     } finally {
       querySpy.mockRestore();
+      itemsSpy.mockRestore();
+      deliveriesSpy.mockRestore();
       infoSpy.mockRestore();
+    }
+  });
+
+  it("walks a createdAt tie across page boundaries and repeats page 1 without cursor", async () => {
+    const seller = await createUser(1);
+    const buyer = await createUser(2);
+    const otherBuyer = await createUser(3);
+    const shop = await createShop(seller, "tie-shop");
+    const foreignShop = await createShop(await createUser(4), "foreign-tie-shop");
+
+    const newest = await seedListOrder(buyer, shop.id, listAt(20));
+    const otherOrder = await seedListOrder(otherBuyer, shop.id, listAt(15));
+    const tieLow = await seedListOrder(buyer, shop.id, listAt(10, "500000"));
+    const tieMiddle = await seedListOrder(buyer, shop.id, listAt(10, "500000"));
+    const tieHigh = await seedListOrder(buyer, shop.id, listAt(10, "500000"));
+    const oldest = await seedListOrder(buyer, shop.id, listAt(5));
+    await seedListOrder(otherBuyer, foreignShop.id, listAt(25));
+
+    const roles = [
+      {
+        user: buyer,
+        endpoint: "/orders/mine",
+        total: 5,
+        expected: [newest, tieHigh, tieMiddle, tieLow, oldest],
+      },
+      {
+        user: seller,
+        endpoint: "/seller/orders",
+        total: 6,
+        expected: [newest, otherOrder, tieHigh, tieMiddle, tieLow, oldest],
+      },
+    ];
+
+    for (const role of roles) {
+      const first = await listPage(role.user, `${role.endpoint}?limit=2`);
+      expect([listIds(first), first.total]).toEqual([role.expected.slice(0, 2), role.total]);
+      expect(first.nextCursor).not.toBeNull();
+
+      const second = await listPage(
+        role.user,
+        `${role.endpoint}?limit=2&${cursorQuery(first.nextCursor)}`,
+      );
+      expect([listIds(second), second.total]).toEqual([role.expected.slice(2, 4), role.total]);
+
+      const third = await listPage(
+        role.user,
+        `${role.endpoint}?limit=2&${cursorQuery(second.nextCursor)}`,
+      );
+      expect([listIds(third), third.total]).toEqual([role.expected.slice(4), role.total]);
+      expect(third.nextCursor).toBeNull();
+
+      const seen = [...listIds(first), ...listIds(second), ...listIds(third)];
+      expect(seen).toEqual(role.expected);
+      expect(new Set(seen).size).toBe(role.total);
+
+      // 1 → 2 (cursor) → repeat of the same no-cursor request.
+      const firstAgain = await listPage(role.user, `${role.endpoint}?limit=2`);
+      expect(firstAgain).toEqual(first);
     }
   });
 });
