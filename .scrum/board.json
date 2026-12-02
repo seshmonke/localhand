@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T10:46:05Z",
+  "updated_at": "2026-12-02T10:49:37Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -318,12 +318,12 @@
     {
       "id": "S5-2-gates",
       "title": "Orders pagination: browser, preview and seed gates",
-      "status": "in_review",
+      "status": "changes_requested",
       "owner": "QA",
       "change": "09-orders-pagination",
       "pr": null,
       "branch": "task/S5-2-pagination-gates",
-      "note": "QA returned 09257a5; D6 pass, browser/preview pass, D8 HTTP pass/index plan fail (PBI-09-plan); independent review pending"
+      "note": "QA 09257a5: independent review requests partial D5 evidence and isolated opt-in browser runner. D8 plan failure: PBI-09-plan"
     },
     {
       "id": "S5-3",

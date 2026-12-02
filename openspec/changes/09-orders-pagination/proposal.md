@@ -64,9 +64,10 @@ S3-4 (`docs/tasks/03-money-path.md`) требует cursor-пагинацию
   cursor-схема, константы лимита, `OrderListResponseSchema` с
   `orders/total/nextCursor`; `CheckoutResponseSchema` и
   `OrderResponseSchema` не меняются.
-- Миграции нет: keyset использует существующие индексы
+- Миграции нет: для keyset доступны существующие индексы
   `orders_buyer_user_id_created_at_idx` и
-  `orders_shop_id_created_at_idx`, `id` — tie-break.
+  `orders_shop_id_created_at_idx`, `id` — tie-break. Выбор плана
+  зависит от распределения заказов.
 
 ## Capabilities
 
@@ -99,9 +100,10 @@ S3-4 (`docs/tasks/03-money-path.md`) требует cursor-пагинацию
 - PII: новых полей нет; телефон и комментарий уже в `OrderSummary`;
   ответы остаются `Cache-Control: no-store`, логи без PII и без полного
   cursor.
-- Миграция и ADR не нужны: keyset повторяет требование S3-4, объём v1
-  позволяет обойтись существующими индексами. Trade-off — в
-  [design.md](design.md).
+- Миграция и новый ADR не входят в `09`. Замер D8 укладывается в
+  HTTP-бюджет, но планировщик не во всех случаях выбирает индексы;
+  дальнейшая проверка — PBI-09-plan в `docs/tasks/backlog.md`.
+  Trade-off — в [design.md](design.md).
 
 ## Non-goals
 
@@ -118,8 +120,8 @@ S3-4 (`docs/tasks/03-money-path.md`) требует cursor-пагинацию
   отдельный остаток backlog.
 - Изменение authz, статусов, lifecycle, отмен/возвратов (`11`),
   админского глобального списка, экспорта и уведомлений.
-- Новая миграция или индексы: ключевой набор `(created_at DESC, id DESC)`
-  покрывается существующими индексами; `id` — tie-break в `ORDER BY`.
+- Новая миграция или индексы: `created_at` есть в текущих индексах,
+  а `id` — tie-break в `ORDER BY`, не гарантия индексного плана.
 
 ## Success metric
 

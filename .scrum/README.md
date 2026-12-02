@@ -13,8 +13,8 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: независимое ревью
-  [browser/preview/perf](sprints/5/tasks/S5-2-gates/report.md), затем
+- Next gate: исправления по
+  [ревью browser/preview](reviews/05-S5-2-gates.md), затем
   [исправления до архива](sprints/5/tasks/S5-2-gates/progress.md).
   Продовые флаги off.
 - WIP: 1 — [S5-2-gates](sprints/5/tasks/S5-2-gates/brief.md).
