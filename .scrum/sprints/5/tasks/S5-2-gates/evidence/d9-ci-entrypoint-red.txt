@@ -1,0 +1,118 @@
+D9 CI-entrypoint negative probe; HEAD=6083e84 + exact-shape test + temporary hasMore mutant
+CI verify step: .github/workflows/ci.yml, line 57. No DB needed: contract fails in shared before API tests.
+
+diff --git a/packages/shared/src/contracts/order.ts b/packages/shared/src/contracts/order.ts
+index 2f34c4a..ea5a2a8 100644
+--- a/packages/shared/src/contracts/order.ts
++++ b/packages/shared/src/contracts/order.ts
+@@ -369,6 +369,7 @@ export const OrderListResponseSchema = z.object({
+   orders: z.array(OrderSummarySchema),
+   total: z.number().int().nonnegative(),
+   nextCursor: OrderListCursorSchema.nullable(),
++  hasMore: z.boolean().optional(),
+ });
+
+ export const OrderResponseSchema = z.object({
+
+$ pnpm verify
+$ pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:public && pnpm check:i18n && pnpm test && pnpm build && pnpm openspec:validate
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r typecheck
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+packages/i18n typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
+packages/ui typecheck$ tsc --noEmit
+packages/ui typecheck: Done
+packages/shared typecheck: Done
+packages/i18n typecheck: Done
+apps/web typecheck$ tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit
+apps/api typecheck$ tsc --noEmit
+apps/api typecheck: Done
+apps/web typecheck: Done
+$ oxlint .
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+$ node scripts/check-public-repo.mjs
+Public repo check: 1550 tracked files, no secrets/PII patterns found
+$ node scripts/check-i18n.mjs
+i18n scan: 144 production files, 110 test files; 762 keys, 753 production usages
+cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 0 findings)
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r test && node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-include=scripts/check-i18n.mjs scripts/check-i18n.test.mjs
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+Scope: 5 of 6 workspace projects
+packages/i18n test$ vitest run
+packages/shared test$ vitest run --passWithNoTests
+packages/ui test$ vitest run --passWithNoTests
+packages/shared test:
+packages/shared test:  RUN  v5.1.2 <probe-worktree>/packages/shared
+packages/shared test:
+packages/ui test:
+packages/i18n test:
+packages/i18n test:  RUN  v5.1.2 <probe-worktree>/packages/i18n
+packages/i18n test:
+packages/ui test:  RUN  v5.1.2 <probe-worktree>/packages/ui
+packages/ui test:
+packages/ui test: No test files found, exiting with code 0
+packages/ui test:
+packages/ui test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+packages/ui test: exclude:  **/node_modules/**, **/.git/**
+packages/ui test:
+packages/ui test: Done
+packages/i18n test:
+packages/i18n test:  Test Files  1 passed (1)
+packages/i18n test:       Tests  4 passed (4)
+packages/i18n test:    Start at  13:33:45
+packages/i18n test:    Duration  502ms (import 57%, transform 23%, tests 12%, worker 7%, environment 1%)
+packages/i18n test:
+packages/i18n test: Done
+packages/shared test:  ❯ src/contracts/order-list.test.ts (4 tests | 1 failed) 45ms
+packages/shared test:    ❯ order list contract (4)
+packages/shared test:      × declares exactly the public list fields, including no optional additions 18ms
+packages/shared test:
+packages/shared test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+packages/shared test:
+packages/shared test:  FAIL  src/contracts/order-list.test.ts > order list contract > declares exactly the public list fields, including no optional additions
+packages/shared test: AssertionError: expected [ 'hasMore', 'nextCursor', …(2) ] to deeply equal [ 'nextCursor', 'orders', 'total' ]
+packages/shared test:
+packages/shared test: - Expected
+packages/shared test: + Received
+packages/shared test:
+packages/shared test:   [
+packages/shared test: +   "hasMore",
+packages/shared test:     "nextCursor",
+packages/shared test:     "orders",
+packages/shared test:     "total",
+packages/shared test:   ]
+packages/shared test:
+packages/shared test:  ❯ src/contracts/order-list.test.ts:71:63
+packages/shared test:      69|
+packages/shared test:      70|   it("declares exactly the public list fields, including no optional a…
+packages/shared test:      71|     expect(Object.keys(OrderListResponseSchema.shape).sort()).toEqual([
+packages/shared test:        |                                                               ^
+packages/shared test:      72|       "nextCursor",
+packages/shared test:      73|       "orders",
+packages/shared test:
+packages/shared test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+packages/shared test:
+packages/shared test:
+packages/shared test:  Test Files  1 failed | 13 passed (14)
+packages/shared test:       Tests  1 failed | 185 passed (186)
+packages/shared test:    Start at  13:33:45
+packages/shared test:    Duration  1.78s (import 69%, tests 20%, transform 8%, worker 4%)
+packages/shared test:
+packages/shared test:     Isolate  14 workers spawned · ~372ms startup each (spawn + environment, per file)
+packages/shared test:              at least ~372ms faster with isolate: false — reuses workers across files instead of one per file
+packages/shared test:
+packages/shared test: Failed
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <probe-worktree>/packages/shared
+
+[ELIFECYCLE] Test failed. See above for more details.
+[ELIFECYCLE] Command failed with exit code 1.
+
+exit=1

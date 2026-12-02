@@ -1,0 +1,163 @@
+Additional behavioral probes for B1; written after implementation, not historical TDD. Only test fixture and additional assertions differ.
+Setup attempt: both trees failed import of unbuilt @localhand/i18n (exit 1, all cases skipped); this is not RED. Re-run builds shared+i18n before tests.
+Previous HEAD position was 6083e84 docs(scrum): checkpoint Sprint 5 at 4d82aad (#142)
+HEAD is now at c41cc2e test(orders): red for cursor pagination contract
+diff --git a/apps/api/src/orders/orders.pagination.db.test.ts b/apps/api/src/orders/orders.pagination.db.test.ts
+index 33c02ad..16d8dfa 100644
+--- a/apps/api/src/orders/orders.pagination.db.test.ts
++++ b/apps/api/src/orders/orders.pagination.db.test.ts
+@@ -2,7 +2,16 @@ import { randomUUID } from "node:crypto";
+ import { fileURLToPath } from "node:url";
+ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+ import { SESSION_COOKIE_NAME } from "../auth/session.js";
+-import { decodeOrderCursor, encodeOrderCursor } from "./orders.cursor.js";
++
++// Test-only fixture so the HTTP assertions run on the historical RED tree.
++function encodeOrderCursor({ createdAt, id }: { createdAt: string; id: number }): string {
++  return Buffer.from(`${createdAt}|${id}`, "utf8").toString("base64url");
++}
++
++function decodeOrderCursor(raw: string): { createdAt: string | undefined; id: number } {
++  const [createdAt, id] = Buffer.from(raw, "base64url").toString("utf8").split("|");
++  return { createdAt, id: Number(id) };
++}
+
+ const testDatabaseUrl = process.env.DATABASE_URL_TEST;
+ const describeWithDb = testDatabaseUrl ? describe : describe.skip;
+@@ -141,6 +150,35 @@ describeWithDb("order list cursor pagination", () => {
+       );
+   });
+
++  it.each(["buyer", "seller"] as const)("B1 replay next page: %s", async (role) => {
++    const seller = await createShop(1, "b1-replay-shop");
++    const buyer = await createUser(2);
++    const older = await seedOrder(buyer, seller.shopId, at(1));
++    const newer = await seedOrder(buyer, seller.shopId, at(2));
++    const endpoint = role === "buyer" ? "/orders/mine" : "/seller/orders";
++    const user = role === "buyer" ? buyer : seller.user;
++    const response = await list(user, `${endpoint}?cursor=${cursorFrom(at(2), newer)}`);
++    expect(response.orders.map(({ id }) => id)).toEqual([older]);
++    expect(response.total).toBe(2);
++    expect(response.nextCursor).toBeNull();
++  });
++
++  it("B1 replay seller 400 with a session", async () => {
++    const seller = await createShop(1, "b1-invalid-shop");
++    const response = await request(seller.user, "/seller/orders?limit=0");
++    expect(response.statusCode).toBe(400);
++    expect(response.json()).toEqual({ error: "invalid_request" });
++  });
++
++  it.each(["/orders/mine", "/seller/orders"])(
++    "B1 replay guard precedes validation: %s",
++    async (endpoint) => {
++      const response = await request(null, `${endpoint}?limit=0&cursor=`);
++      expect(response.statusCode).toBe(401);
++      expect(response.json()).toEqual({ error: "unauthorized" });
++    },
++  );
++
+   it("pages buyer orders newest-first with a scoped total and no duplicates", async () => {
+     const buyer = await createUser(1);
+     const otherBuyer = await createUser(2);
+waiting for server to start.... done
+server started
+
+HEAD=c41cc2e
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+$ pnpm --filter @localhand/api exec vitest run src/orders/orders.pagination.db.test.ts -t "B1 replay"
+
+ RUN  v5.1.2 <probe-worktree>/apps/api
+
+ ❯ src/orders/orders.pagination.db.test.ts (14 tests | 3 failed | 9 skipped) 1405ms
+   ❯ order list cursor pagination (14)
+     × B1 replay next page: buyer 69ms
+     × B1 replay next page: seller 33ms
+     × B1 replay seller 400 with a session 24ms
+     ✓ B1 replay guard precedes validation: /orders/mine 12ms
+     ✓ B1 replay guard precedes validation: /seller/orders 12ms
+     ↓ pages buyer orders newest-first with a scoped total and no duplicates
+     ↓ sets nextCursor only when a row beyond the page exists
+     ↓ pages seller orders per shop and returns an empty page without a shop
+     ↓ keeps microsecond createdAt and id tie-break across pages
+     ↓ does not duplicate or skip existing orders when a new order appears between pages
+     ↓ uses foreign, deleted and out-of-range cursors only as scoped boundaries
+     ↓ rejects invalid limit and cursor with 400 and checks the session first
+     ↓ issues at most four SQL queries per page and two for an empty page
+     ↓ logs list metadata without the cursor and keeps no-store
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/orders.pagination.db.test.ts > order list cursor pagination > B1 replay next page: buyer
+ FAIL  src/orders/orders.pagination.db.test.ts > order list cursor pagination > B1 replay next page: seller
+AssertionError: expected [ 2, 1 ] to deeply equal [ 1 ]
+
+- Expected
++ Received
+
+  [
++   2,
+    1,
+  ]
+
+ ❯ src/orders/orders.pagination.db.test.ts:161:49
+    159|     const user = role === "buyer" ? buyer : seller.user;
+    160|     const response = await list(user, `${endpoint}?cursor=${cursorFrom…
+    161|     expect(response.orders.map(({ id }) => id)).toEqual([older]);
+       |                                                 ^
+    162|     expect(response.total).toBe(2);
+    163|     expect(response.nextCursor).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/orders/orders.pagination.db.test.ts > order list cursor pagination > B1 replay seller 400 with a session
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ src/orders/orders.pagination.db.test.ts:169:33
+    167|     const seller = await createShop(1, "b1-invalid-shop");
+    168|     const response = await request(seller.user, "/seller/orders?limit=…
+    169|     expect(response.statusCode).toBe(400);
+       |                                 ^
+    170|     expect(response.json()).toEqual({ error: "invalid_request" });
+    171|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed | 9 skipped (14)
+   Start at  13:52:21
+   Duration  1.56s (tests 98%, import 1%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <probe-worktree>/apps/api
+
+Predecessor exit=1
+Previous HEAD position was c41cc2e test(orders): red for cursor pagination contract
+HEAD is now at 17dcf47 feat(api): add cursor pagination for order lists
+
+HEAD=17dcf47
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+$ pnpm --filter @localhand/api exec vitest run src/orders/orders.pagination.db.test.ts -t "B1 replay"
+
+ RUN  v5.1.2 <probe-worktree>/apps/api
+
+ ✓ src/orders/orders.pagination.db.test.ts (14 tests | 9 skipped) 1042ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 9 skipped (14)
+   Start at  13:52:23
+   Duration  1.17s (tests 97%, import 2%, transform 1%)
+
+Implementation exit=0

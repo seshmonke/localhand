@@ -83,6 +83,35 @@ CDEK carrier `delivered` по-прежнему нельзя провести ч�
 по HTTP: остаётся UI-only stub карточки в `delivery-flow.spec.ts` плюс
 API e2e `delivery.e2e.db.test.ts`. Это не подменяется browser-тестом.
 
+## Пагинация заказов (09)
+
+`orders-pagination.spec.ts` создаёт через checkout настоящего API 25
+синтетических заказов в скоупе каждой роли. Проверяет первую, следующую
+и предыдущую страницы, возврат из карточки, deep link в новом
+браузерном контексте, пустой список и retry с тем же cursor. Подменён
+только первый GET списка в тесте ошибки (500); повтор идёт в настоящий
+API. Axe сканирует обе страницы списка обеих ролей на 320 и 1440 px,
+проверяются overflow, клавиатура, фокус и live announcement на
+переходах 20↔5. Переход между двумя страницами по 20 не покрыт:
+[отдельная задача](../../../.scrum/sprints/5/tasks/S5-2-fixes-web/brief.md).
+
+Оба спека исключены из общего `pnpm test:e2e`. Из корня Linux-worktree
+с PostgreSQL 18 и установленным Chromium Playwright запускайте только
+через opt-in:
+
+```bash
+node .scrum/sprints/5/tasks/S5-2-gates/evidence/pagination-browser.mjs
+```
+
+Runner выполняет `pnpm build` и `pnpm preview`, сам создаёт свежий
+PostgreSQL по приватному Unix-сокету и запускает API с dev SMS без
+платежей, доставки и S3. Прямой вызов opt-in конфига без подтверждения
+управляемого стека отклоняется до HTTP; указать сторонний URL/БД
+нельзя. `orders-pagination-preview.spec.ts` измеряет lab p75 по профилю
+ниже для двух cursor URL со строгим порогом < 2500 мс. Это локальный
+lab, не field и не внешний деплой. [Воспроизведение и отдельный
+HTTP/EXPLAIN-прогон D8](../../../.scrum/sprints/5/tasks/S5-2-gates/evidence/reproduce.md).
+
 ## CI и границы гейта
 
 **Browser e2e не входит в CI и не запускается из `pnpm verify`.** В CI

@@ -1,0 +1,26 @@
+workspace_head=443da6f877f4f854043a3097c1e23c5de421d4c2
+
+$ pnpm --filter @localhand/web typecheck:e2e
+$ tsc -p tsconfig.e2e.json --noEmit
+exit=0
+
+$ pnpm exec oxlint apps/web/e2e/orders-pagination-helpers.ts apps/web/e2e/orders-pagination-preview.spec.ts apps/web/e2e/orders-pagination.spec.ts .scrum/sprints/5/tasks/S5-2-gates/evidence/pagination-perf.mjs .scrum/sprints/5/tasks/S5-2-gates/evidence/preview.config.mjs
+exit=0
+
+$ pnpm exec prettier --check apps/web/e2e/README.md apps/web/e2e/orders-pagination-helpers.ts apps/web/e2e/orders-pagination-preview.spec.ts apps/web/e2e/orders-pagination.spec.ts
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+$ pnpm exec prettier --check --ignore-path /dev/null .scrum/sprints/5/tasks/S5-2-gates/evidence/pagination-perf.mjs .scrum/sprints/5/tasks/S5-2-gates/evidence/preview.config.mjs .scrum/sprints/5/tasks/S5-2-gates/evidence/reproduce.md .scrum/sprints/5/tasks/S5-2-gates/report.md .scrum/sprints/5/tasks/S5-2-gates/handoff.md
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+$ pnpm check:public
+$ node scripts/check-public-repo.mjs
+Public repo check: 1575 tracked files, no secrets/PII patterns found
+exit=0
+
+$ git diff --cached --check
+exit=0

@@ -9,7 +9,8 @@ base main `6dc802b` (spec merged). Реализация по `tasks.md`/`design.
 - API: `GET /orders/mine`, `GET /seller/orders` — opaque cursor
   base64url(createdAt|id с UTC-микросекундами), `limit` 20/50, ответ
   `orders/total/nextCursor`, keyset `createdAt DESC,id DESC`, `limit+1`;
-  malformed/foreign cursor/limit → 400; 401 до валидации; scoped total;
+  malformed cursor/limit → 400; корректный foreign cursor — граница
+  в своём скоупе; 401 до валидации; scoped total;
   well-formed out-of-range → 200 пустой; ≤4 SQL, пустая — 2; no migration.
 - Shared: query/response схемы, contract-тесты.
 - Web: `OrdersPage`/`AdminOrdersPage` cursor URL, история prev/next,

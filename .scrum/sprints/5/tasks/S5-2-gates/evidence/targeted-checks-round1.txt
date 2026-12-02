@@ -1,0 +1,26 @@
+workspace_head=911d225714e965a5a8a673e428dffb16205beab6; round-1 worktree QA changes
+
+$ pnpm --filter @localhand/web typecheck:e2e
+$ tsc -p tsconfig.e2e.json --noEmit
+exit=0
+
+$ pnpm exec oxlint apps/web/e2e/orders-pagination-helpers.ts apps/web/e2e/orders-pagination-preview.spec.ts apps/web/e2e/orders-pagination-safety.ts apps/web/playwright.config.ts apps/web/playwright.orders-pagination.config.ts .scrum/sprints/5/tasks/S5-2-gates/evidence/pagination-browser.mjs .scrum/sprints/5/tasks/S5-2-gates/evidence/pagination-refusal-probe.mjs
+exit=0
+
+$ pnpm exec prettier --check apps/web/e2e/README.md apps/web/e2e/orders-pagination-helpers.ts apps/web/e2e/orders-pagination-preview.spec.ts apps/web/e2e/orders-pagination-safety.ts apps/web/playwright.config.ts apps/web/playwright.orders-pagination.config.ts
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+$ pnpm exec prettier --check --ignore-path /dev/null .scrum/sprints/5/tasks/S5-2-gates/report.md .scrum/sprints/5/tasks/S5-2-gates/handoff.md .scrum/sprints/5/tasks/S5-2-gates/evidence/reproduce.md .scrum/sprints/5/tasks/S5-2-gates/evidence/pagination-browser.mjs .scrum/sprints/5/tasks/S5-2-gates/evidence/pagination-refusal-probe.mjs .scrum/sprints/5/tasks/S5-2-gates/evidence/browser-metrics-round1.json
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+$ pnpm check:public
+$ node scripts/check-public-repo.mjs
+Public repo check: 1588 tracked files, no secrets/PII patterns found
+exit=0
+
+$ git diff --cached --check
+exit=0

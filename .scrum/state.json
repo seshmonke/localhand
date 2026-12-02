@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 3,
-  "updated_at": "2026-12-01T22:55:28Z",
+  "updated_at": "2026-12-02T11:04:01Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 3 (02.12.2026): main 4d82aad (09 web #141; API #140; D4 #139; C2b #138). WIP 0 (нет claim/lease); S5-1a/S5-2 in_progress — umbrella/archive-гейты. 09 archive pending D4/D7/D8. Next: 09 D4/D7/D8, Q1.2, W3, S5-8, 11 spec PR, close. 08 archive owner/legal. Flags off."
+  "notes": "Sprint 5, cycle 3. WIP 1: S5-2-gates test/evidence PR #143 awaiting CI/merge train. D4/D7 complete; D5 partial, D8 plan failure PBI-09-plan. 09 not archived. 08 archive owner/legal. Flags off."
 }

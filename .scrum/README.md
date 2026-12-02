@@ -13,11 +13,13 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: 09 D4/D7/D8 — browser e2e, preview smoke, seed 10k и p95
-  перед архивацией 09. [Web #141](https://github.com/seshmonke/localhand/pull/141)
-  влит. Флаги off.
-- WIP: 0 — нет claim/lease; S5-1a/S5-2 остаются in_progress как
-  umbrella/archive-гейты. Архивация 08 — owner/legal; S5-1b ждёт 08.
+- Next gate: CI и merge train для
+  [browser/preview PR #143](https://github.com/seshmonke/localhand/pull/143), затем
+  [исправления до архива](sprints/5/tasks/S5-2-gates/progress.md).
+  Продовые флаги off.
+- WIP: 1 — [S5-2-gates](sprints/5/tasks/S5-2-gates/brief.md).
+  S5-1a/S5-2 — umbrella/archive-гейты.
+  Архивация 08 — owner/legal; S5-1b ждёт 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
@@ -32,7 +34,7 @@
 2. [board.json](board.json) — задачи, owner, PR, статус.
 3. [sprint.md](sprints/5/sprint.md) — Goal, PBI, trace, гейты.
 4. [Sprint 5 plan](../docs/tasks/05-mvp-foundation.md) — PBI, cycles, gates.
-5. [08-order-lifecycle](../openspec/changes/08-order-lifecycle/) — spec/design/tasks.
+5. [09-orders-pagination](../openspec/changes/09-orders-pagination/) — текущий гейт.
 6. [ADR 0007](../docs/stack/adr/0007-ai-agent.md) — AI agent.
 
 ## Вопрос → файл
