@@ -55,3 +55,50 @@ prettier, web build, check:public, check:i18n — exit 0. Evidence:
 не считается.
 
 **Блокеры:** нет.
+
+## Fix round 1 read-back (до правки)
+
+**Понял.** Правим замечания ревью на той же ветке: (P2) вернуть видимый
+focus outline региону списка в обеих ролях и не менять e2e; (P3) при
+out-of-range/empty после Next/reset не оставлять фокус на body —
+сфокусировать существующий заголовок состояния и покрыть
+`activeElement`; (P3) `clearOrderListTrail` при throw `removeItem` делает
+best-effort `setItem` пустого trail; (P3) усилить RTL: deep-link initial
+focus для обеих ролей, проверка `aria-live="polite"` у live regions,
+seller out-of-range только через Next→gone; (P3) repo-wide C11 — три
+тест-файла вне прежнего `owns:` перевести на
+`orderKeys.mineList(null, ORDER_LIST_LIMIT_DEFAULT)` и
+`{orders,total,nextCursor}` без изменения поведения тестов.
+
+**Делаю.** RED на наблюдаемые дефекты, минимальный GREEN в
+`OrdersPage`/`AdminOrdersPage`, `components/orders`, `lib/order-list-navigation*`
+и перечисленных тестах; targeted RTL, typecheck, oxlint, prettier,
+evidence в task folder.
+
+**Не трогаю.** e2e runner/спеки (`apps/web/e2e/*`), API/shared/OpenSpec-
+спеки/state/board/events/CI/deps, чужие папки; не мержу и не пушу.
+Axe сам не запускаю — opt-in runner после коммита у оркестратора.
+Новые i18n-ключи не добавляю.
+
+## Fix round 1 — итог
+
+**Статус:** DONE_WITH_CONCERNS. Коммит `dc530b3` (`fix(web): restore order
+list focus visibility and reset focus`).
+
+**Сделано:** (P2) снят `focus-visible:outline-none` с региона списка —
+действует глобальный focus outline; (P3) out-of-range/empty после Next/reset
+фокусируют существующий заголовок `ScreenState` (`tabIndex=-1`,
+`focusOrderListStateHeading`), добавлены `toHaveFocus()`; (P3)
+`clearOrderListTrail` делает best-effort `setItem` пустого trail при throw
+`removeItem`; (P3) deep-link initial focus buyer/seller, проверка
+`aria-live="polite"`, seller out-of-range через Next→gone; (P3) C11 —
+`CheckoutPage.test.tsx`, `AdminShopPage.test.tsx`,
+`SessionExpiredState.test.tsx` на точных keys и полном контракте.
+
+**Проверки:** RED fix1 4 failed (`evidence/red-fix1.txt`), GREEN targeted
+80/80 (`evidence/green-fix1.txt`), полный web 399/399
+(`evidence/web-tests-fix1.txt`), typecheck/oxlint/prettier/build/
+check:public/check:i18n — exit 0. Детали: [report](report.md).
+
+**Осталось:** axe/opt-in browser прогон и ручная проверка видимого focus
+indicator; browser 20→20 — follow-up QA. Push/PR/merge не выполнялись.

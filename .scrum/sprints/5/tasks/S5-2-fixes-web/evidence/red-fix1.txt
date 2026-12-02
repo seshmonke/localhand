@@ -1,0 +1,917 @@
+
+ RUN  v5.1.2 <worktree>/apps/web
+
+ ❯ src/lib/order-list-navigation.test.ts (6 tests | 1 failed) 50ms
+   ❯ order cursor trail with working storage (3)
+     × best-effort clears stale storage when removeItem throws 17ms
+ ❯ src/pages/OrdersPage.test.tsx (21 tests | 2 failed) 4838ms
+   ❯ OrdersPage (21)
+     × resets out-of-range to the first page with focus and no zero announcement 268ms
+     × focuses the empty state heading after resetting an invalid cursor 143ms
+ ❯ src/pages/AdminOrdersPage.test.tsx (25 tests | 1 failed) 5219ms
+   ❯ AdminOrdersPage (14)
+     × walks seller cursor pages, resets out-of-range and returns from the card 278ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/order-list-navigation.test.ts > order cursor trail with working storage > best-effort clears stale storage when removeItem throws
+AssertionError: expected { current: 'b', previous: [ 'a' ] } to deeply equal { current: null, previous: [] }
+
+- Expected
++ Received
+
+  {
+-   "current": null,
+-   "previous": [],
++   "current": "b",
++   "previous": [
++     "a",
++   ],
+  }
+
+ ❯ src/lib/order-list-navigation.test.ts:136:84
+    134|     }
+    135|
+    136|     expect(JSON.parse(sessionStorage.getItem(orderListTrailStorageKey(…
+       |                                                                                    ^
+    137|       current: null,
+    138|       previous: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/pages/AdminOrdersPage.test.tsx > AdminOrdersPage > walks seller cursor pages, resets out-of-range and returns from the card
+Error: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<h2
+  class="mt-3 break-words font-display text-2xl uppercase sm:text-3xl"
+>
+  Страница не существует
+</h2>[39m
+Received element with focus:
+  [31m<body>
+  <div>
+    <div
+      class="flex min-h-dvh flex-col bg-paper text-ink"
+    >
+      <div
+        class="min-h-dvh bg-paper text-ink lg:grid lg:grid-cols-[260px_minmax(0,1fr)]"
+      >
+        <a
+          class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border-[3px] focus:border-ink focus:bg-paper focus:px-4 focus:py-4 focus:font-mono focus:text-xs focus:uppercase focus:tracking-wide"
+          href="#admin-main"
+        >
+          К содержимому
+        </a>
+        <aside
+          class="border-b-[3px] border-ink bg-paper lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r-[3px]"
+        >
+          <div
+            class="flex items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-6 lg:py-6"
+          >
+            <a
+              class="flex min-h-11 flex-col justify-center"
+              data-discover="true"
+              href="/"
+            >
+              <span
+                class="font-display text-lg font-extrabold uppercase leading-none tracking-tight"
+              >
+                Local Hand
+              </span>
+              <span
+                class="mt-2 font-mono text-[9px] uppercase tracking-[0.22em] text-accent-green-text"
+              >
+                Кабинет продавца
+              </span>
+            </a>
+            <button
+              class="inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] px-3 text-sm h-11"
+              tabindex="0"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-log-out size-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m16 17 5-5-5-5"
+                />
+                <path
+                  d="M21 12H9"
+                />
+                <path
+                  d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                />
+              </svg>
+              Выйти
+            </button>
+          </div>
+          <nav
+            aria-label="Разделы кабинета"
+            class="flex flex-wrap gap-2 px-4 pb-4 sm:px-6 lg:flex-col lg:flex-nowrap lg:px-6 lg:pb-0"
+          >
+            <a
+              class="inline-flex min-h-11 shrink-0 items-center gap-2 border-[3px] px-3 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors border-transparent hover:border-ink hover:bg-paper"
+              data-discover="true"
+              href="/admin/shop"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-store size-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"
+                />
+                <path
+                  d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"
+                />
+                <path
+                  d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"
+                />
+              </svg>
+              Магазин
+            </a>
+            <a
+              class="inline-flex min-h-11 shrink-0 items-center gap-2 border-[3px] px-3 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors border-transparent hover:border-ink hover:bg-paper"
+              data-discover="true"
+              href="/admin/products"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-package size-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"
+                />
+                <path
+                  d="M12 22V12"
+                />
+                <polyline
+                  points="3.29 7 12 12 20.71 7"
+                />
+                <path
+                  d="m7.5 4.27 9 5.15"
+                />
+              </svg>
+              Товары
+            </a>
+            <a
+              aria-current="page"
+              class="inline-flex min-h-11 shrink-0 items-center gap-2 border-[3px] px-3 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors border-ink bg-ink text-paper"
+              data-discover="true"
+              href="/admin/orders"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-clipboard-list size-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="4"
+                  rx="1"
+                  ry="1"
+                  width="8"
+                  x="8"
+                  y="2"
+                />
+                <path
+                  d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
+                />
+                <path
+                  d="M12 11h4"
+                />
+                <path
+                  d="M12 16h4"
+                />
+                <path
+                  d="M8 11h.01"
+                />
+                <path
+                  d="M8 16h.01"
+                />
+              </svg>
+              Заказы
+            </a>
+          </nav>
+          <div
+            class="mt-auto hidden border-t-[3px] border-ink px-6 py-6 lg:block"
+          >
+            <p
+              class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink/60"
+            >
+              Вы вошли как
+            </p>
+            <p
+              class="mt-2 font-mono text-xs"
+            >
+              <phone>
+            </p>
+          </div>
+        </aside>
+        <div
+          class="flex min-h-dvh flex-col"
+        >
+          <main
+            class="flex-1 py-6 focus-visible:outline-none lg:py-10"
+            id="admin-main"
+            tabindex="-1"
+          >
+            <div
+              class="mx-auto flex min-h-full w-full flex-col px-4 sm:px-6 lg:px-10 max-w-admin"
+              data-page-shell=""
+            >
+              <div
+                class="flex flex-col gap-6"
+              >
+                <header
+                  class="border-b-[3px] border-ink pb-6"
+                >
+                  <p
+                    class="font-mono text-[10px] uppercase tracking-[0.24em] text-accent-red-text"
+                  >
+                    Кабинет продавца
+                  </p>
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-4 mt-2"
+                  >
+                    <h1 … />
+                  </div>
+                  <div
+                    class="mt-4 max-w-2xl text-pretty text-sm leading-relaxed"
+                  >
+                    Заказы покупателей вашего магазина, новые первыми. Статус оплаты показан отдельно от статуса заказа.
+                  </div>
+                </header>
+                <output
+                  aria-live="polite"
+                  class="block text-sm font-semibold sr-only"
+                  data-order-list-live=""
+                />
+                <output
+                  aria-live="polite"
+                  class="block text-sm font-semibold sr-only"
+                  data-order-list-live=""
+                />
+                <div>
+                  <div
+                    class="border-[3px] border-ink bg-paper p-6 sm:p-8"
+                  >
+                    <p … />
+                    <h2 … />
+                    <p … />
+                    <div … />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+    <output
+      aria-atomic="true"
+      aria-live="polite"
+      class="sr-only"
+    />
+    <div
+      data-testid="location"
+      hidden=""
+    >
+      /admin/orders?tab=all&cursor=gone
+    </div>
+  </div>
+</body>[39m
+ ❯ src/pages/AdminOrdersPage.test.tsx:487:31
+    485|       name: "Страница не\u00A0существует",
+    486|     });
+    487|     expect(outOfRangeHeading).toHaveFocus();
+       |                               ^
+    488|     expect(screen.getByText("В ваших заказах такой страницы нет.")).to…
+    489|     expect(screen.queryByText("Загружено 0 заказов")).not.toBeInTheDoc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/pages/OrdersPage.test.tsx > OrdersPage > resets out-of-range to the first page with focus and no zero announcement
+Error: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<h2
+  class="mt-3 break-words font-display text-2xl uppercase sm:text-3xl"
+>
+  Страница не существует
+</h2>[39m
+Received element with focus:
+  [31m<body>
+  <div>
+    <div
+      class="flex min-h-dvh flex-col bg-paper text-ink"
+    >
+      <header
+        class="sticky top-0 z-40 border-b-[3px] border-ink bg-paper"
+      >
+        <div
+          class="mx-auto flex w-full px-4 sm:px-6 lg:px-10 max-w-page min-h-16 flex-row flex-wrap items-center justify-between gap-4 sm:min-h-20"
+          data-page-shell=""
+        >
+          <a
+            class="inline-flex min-h-11 shrink-0 items-center font-display text-lg font-extrabold uppercase leading-none tracking-tight sm:text-xl"
+            data-discover="true"
+            href="/"
+          >
+            Local Hand
+          </a>
+          <nav
+            class="hidden flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"
+            data-header-nav=""
+          >
+            <a
+              class="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"
+              data-discover="true"
+              href="/"
+            >
+              Каталог
+            </a>
+            <a
+              class="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"
+              href="/#how"
+            >
+              Как это работает
+            </a>
+            <a
+              class="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"
+              href="/#sellers"
+            >
+              Продавцам
+            </a>
+          </nav>
+          <div
+            class="flex shrink-0 items-center gap-2"
+          >
+            <button
+              aria-label="Поиск"
+              class="hidden size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper sm:inline-flex"
+              data-header-control=""
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-search size-5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m21 21-4.34-4.34"
+                />
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="8"
+                />
+              </svg>
+            </button>
+            <span
+              class="hidden shrink-0 lg:inline-flex"
+            >
+              <a
+                class="inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-10 px-3 text-sm h-11"
+                data-discover="true"
+                data-header-control=""
+                data-header-cta=""
+                href="/login"
+              >
+                Открыть магазин
+              </a>
+            </span>
+            <a
+              aria-label="Корзина"
+              class="relative inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper"
+              data-discover="true"
+              data-header-control=""
+              href="/cart"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-bag size-5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M16 10a4 4 0 0 1-8 0"
+                />
+                <path
+                  d="M3.103 6.034h17.794"
+                />
+                <path
+                  d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"
+                />
+              </svg>
+            </a>
+            <button
+              aria-label="Меню"
+              class="inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper md:hidden"
+              data-header-control=""
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-menu size-5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M4 5h16"
+                />
+                <path
+                  d="M4 12h16"
+                />
+                <path
+                  d="M4 19h16"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main
+        class="flex-1"
+        id="main"
+      >
+        <div
+          class="mx-auto flex min-h-full w-full flex-col px-4 sm:px-6 lg:px-10 max-w-page py-10 sm:py-12"
+          data-page-shell=""
+        >
+          <div
+            class="flex flex-col gap-6"
+          >
+            <header
+              class="border-b-[3px] border-ink pb-6"
+            >
+              <p
+                class="font-mono text-[10px] uppercase tracking-[0.24em] text-accent-red-text"
+              >
+                Local Hand
+              </p>
+              <div
+                class="flex flex-wrap items-center justify-between gap-4 mt-2"
+              >
+                <h1
+                  class="font-display uppercase leading-none text-4xl sm:text-5xl"
+                >
+                  Мои заказы
+                </h1>
+              </div>
+              <div
+                class="mt-4 max-w-2xl text-pretty text-sm leading-relaxed"
+              >
+                Заказы, оформленные с вашего номера. Статус оплаты — в каждом заказе.
+              </div>
+            </header>
+            <output
+              aria-live="polite"
+              class="block text-sm font-semibold sr-only"
+              data-order-list-live=""
+            />
+            <output
+              aria-live="polite"
+              class="block text-sm font-semibold sr-only"
+              data-order-list-live=""
+            />
+            <div>
+              <div
+                class="border-[3px] border-ink bg-paper p-6 sm:p-8"
+              >
+                <p
+                  class="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-orange-text"
+                >
+                  Пусто
+                </p>
+                <h2
+                  class="mt-3 break-words font-display text-2xl uppercase sm:text-3xl"
+                >
+                  Страница не существует
+                </h2>
+                <p
+                  class="mt-3 max-w-xl text-sm leading-relaxed"
+                >
+                  В ваших заказах такой страницы нет.
+                </p>
+                <div
+                  class="mt-5"
+                >
+                  <button
+                    class="inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-ink text-paper hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-12 px-5"
+                    tabindex="0"
+                    type="button"
+                  >
+                    На первую страницу
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer
+        class="border-t-[3px] border-ink bg-paper"
+      >
+        <div
+          class="mx-auto flex min-h-full w-full px-4 sm:px-6 lg:px-10 max-w-page flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between"
+          data-page-shell=""
+        >
+          <p
+            class="font-display text-lg font-extrabold uppercase"
+          >
+            Local Hand
+          </p>
+          <p
+            class="font-mono text-[10px] uppercase tracking-wide"
+          >
+            Секонд-хенд · Винтаж · Локальные бренды
+          </p>
+          <p
+            class="font-mono text-[10px] uppercase tracking-wide"
+          >
+            © 2026
+          </p>
+        </div>
+      </footer>
+    </div>
+    <output
+      aria-atomic="true"
+      aria-live="polite"
+      class="sr-only"
+    />
+    <div
+      data-testid="location"
+      hidden=""
+    >
+      /orders?cursor=gone
+    </div>
+  </div>
+</body>[39m
+ ❯ src/pages/OrdersPage.test.tsx:563:31
+    561|       name: "Страница не\u00A0существует",
+    562|     });
+    563|     expect(outOfRangeHeading).toHaveFocus();
+       |                               ^
+    564|     expect(screen.queryByText("Загружено 0 заказов")).not.toBeInTheDoc…
+    565|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/pages/OrdersPage.test.tsx > OrdersPage > focuses the empty state heading after resetting an invalid cursor
+Error: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<h2
+  class="mt-3 break-words font-display text-2xl uppercase sm:text-3xl"
+>
+  Заказов пока нет
+</h2>[39m
+Received element with focus:
+  [31m<body>
+  <div>
+    <div
+      class="flex min-h-dvh flex-col bg-paper text-ink"
+    >
+      <header
+        class="sticky top-0 z-40 border-b-[3px] border-ink bg-paper"
+      >
+        <div
+          class="mx-auto flex w-full px-4 sm:px-6 lg:px-10 max-w-page min-h-16 flex-row flex-wrap items-center justify-between gap-4 sm:min-h-20"
+          data-page-shell=""
+        >
+          <a
+            class="inline-flex min-h-11 shrink-0 items-center font-display text-lg font-extrabold uppercase leading-none tracking-tight sm:text-xl"
+            data-discover="true"
+            href="/"
+          >
+            Local Hand
+          </a>
+          <nav
+            class="hidden flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"
+            data-header-nav=""
+          >
+            <a
+              class="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"
+              data-discover="true"
+              href="/"
+            >
+              Каталог
+            </a>
+            <a
+              class="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"
+              href="/#how"
+            >
+              Как это работает
+            </a>
+            <a
+              class="inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"
+              href="/#sellers"
+            >
+              Продавцам
+            </a>
+          </nav>
+          <div
+            class="flex shrink-0 items-center gap-2"
+          >
+            <button
+              aria-label="Поиск"
+              class="hidden size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper sm:inline-flex"
+              data-header-control=""
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-search size-5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m21 21-4.34-4.34"
+                />
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="8"
+                />
+              </svg>
+            </button>
+            <span
+              class="hidden shrink-0 lg:inline-flex"
+            >
+              <a
+                class="inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-10 px-3 text-sm h-11"
+                data-discover="true"
+                data-header-control=""
+                data-header-cta=""
+                href="/login"
+              >
+                Открыть магазин
+              </a>
+            </span>
+            <a
+              aria-label="Корзина"
+              class="relative inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper"
+              data-discover="true"
+              data-header-control=""
+              href="/cart"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-shopping-bag size-5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M16 10a4 4 0 0 1-8 0"
+                />
+                <path
+                  d="M3.103 6.034h17.794"
+                />
+                <path
+                  d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"
+                />
+              </svg>
+            </a>
+            <button
+              aria-label="Меню"
+              class="inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper md:hidden"
+              data-header-control=""
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-menu size-5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M4 5h16"
+                />
+                <path
+                  d="M4 12h16"
+                />
+                <path
+                  d="M4 19h16"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main
+        class="flex-1"
+        id="main"
+      >
+        <div
+          class="mx-auto flex min-h-full w-full flex-col px-4 sm:px-6 lg:px-10 max-w-page py-10 sm:py-12"
+          data-page-shell=""
+        >
+          <div
+            class="flex flex-col gap-6"
+          >
+            <header
+              class="border-b-[3px] border-ink pb-6"
+            >
+              <p
+                class="font-mono text-[10px] uppercase tracking-[0.24em] text-accent-red-text"
+              >
+                Local Hand
+              </p>
+              <div
+                class="flex flex-wrap items-center justify-between gap-4 mt-2"
+              >
+                <h1
+                  class="font-display uppercase leading-none text-4xl sm:text-5xl"
+                >
+                  Мои заказы
+                </h1>
+              </div>
+              <div
+                class="mt-4 max-w-2xl text-pretty text-sm leading-relaxed"
+              >
+                Заказы, оформленные с вашего номера. Статус оплаты — в каждом заказе.
+              </div>
+            </header>
+            <output
+              aria-live="polite"
+              class="block text-sm font-semibold sr-only"
+              data-order-list-live=""
+            />
+            <output
+              aria-live="polite"
+              class="block text-sm font-semibold sr-only"
+              data-order-list-live=""
+            />
+            <div>
+              <div
+                class="border-[3px] border-ink bg-paper p-6 sm:p-8"
+              >
+                <p
+                  class="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-orange-text"
+                >
+                  Пусто
+                </p>
+                <h2
+                  class="mt-3 break-words font-display text-2xl uppercase sm:text-3xl"
+                >
+                  Заказов пока нет
+                </h2>
+                <p
+                  class="mt-3 max-w-xl text-sm leading-relaxed"
+                >
+                  Добавьте товары в корзину и оформите первый заказ — он появится здесь.
+                </p>
+                <div
+                  class="mt-5"
+                >
+                  <a
+                    class="inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-12 px-5"
+                    data-discover="true"
+                    href="/"
+                  >
+                    Перейти в каталог
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer
+        class="border-t-[3px] border-ink bg-paper"
+      >
+        <div
+          class="mx-auto flex min-h-full w-full px-4 sm:px-6 lg:px-10 max-w-page flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between"
+          data-page-shell=""
+        >
+          <p
+            class="font-display text-lg font-extrabold uppercase"
+          >
+            Local Hand
+          </p>
+          <p
+            class="font-mono text-[10px] uppercase tracking-wide"
+          >
+            Секонд-хенд · Винтаж · Локальные бренды
+          </p>
+          <p
+            class="font-mono text-[10px] uppercase tracking-wide"
+          >
+            © 2026
+          </p>
+        </div>
+      </footer>
+    </div>
+    <output
+      aria-atomic="true"
+      aria-live="polite"
+      class="sr-only"
+    />
+    <div
+      data-testid="location"
+      hidden=""
+    >
+      /orders
+    </div>
+  </div>
+</body>[39m
+ ❯ src/pages/OrdersPage.test.tsx:592:7
+    590|     expect(
+    591|       await screen.findByRole("heading", { level: 2, name: "Заказов по…
+    592|     ).toHaveFocus();
+       |       ^
+    593|     expect(screen.queryByText("Загружено 0 заказов")).not.toBeInTheDoc…
+    594|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 3 passed (6)
+      Tests  4 failed | 76 passed (80)
+   Start at  14:56:52
+   Duration  11.08s (tests 59%, import 17%, environment 15%, transform 6%, setup 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/web
+

@@ -1,11 +1,11 @@
 # Отчёт: S5-2-fixes-web
 
-**DONE_WITH_CONCERNS.** Код и RTL-проверки для C6/C7, reset и C4 готовы;
-D3 возврат из карточки и seller Prev покрыты RTL. Осталось браузерное
-доказательство 20→20 и repo-wide хвост C11 вне `owns:`.
+**DONE_WITH_CONCERNS.** Код и RTL-проверки для C6/C7, reset, C4, C11 и D3
+готовы; fix round 1 закрыл focus outline, фокус reset/empty-состояний,
+best-effort очистку storage и пробелы RTL. Осталось axe/opt-in browser
+20→20 и ручная проверка видимого focus indicator — за оркестратором/QA.
 
-- Коммит кода и тестов: `c59770b` (`fix(web): announce equal-size order pages
-  and keep cursor trail`), база `0c1b691`.
+- Коммиты: `c59770b` + `dc530b3` (fix round 1), база `0c1b691`.
 - Ветка: `task/S5-2-fixes-web`. Push/PR/merge не выполнялись.
 
 ## Что исправлено
@@ -55,6 +55,31 @@ D3 возврат из карточки и seller Prev покрыты RTL. Ос�
 - Seller RTL: next → Prev → next → карточка → «К заказам» → Prev;
   проверены URL cursor, строки 42/43 и фокус региона после reset.
 
+## Fix round 1 (`dc530b3`, по ревью)
+
+- **P2 focus outline.** Убран `focus-visible:outline-none` с региона списка
+  в `OrdersPage.tsx` и `AdminOrdersPage.tsx`; действует глобальный
+  `:focus-visible` outline (`index.css:77–79`). RTL это не проверяет:
+  видимый indicator нужно подтвердить manual/browser, axe — отдельным
+  opt-in прогоном оркестратора. e2e-файлы не менялись.
+- **P3 reset/empty focus.** После out-of-range/empty при Next или reset
+  заголовок существующего `ScreenState` становится программно
+  фокусируемым (`tabIndex=-1`) и получает фокус через
+  `focusOrderListStateHeading`; новые ключи не нужны. Покрыто
+  `toHaveFocus()` для out-of-range и reset-to-empty.
+- **P3 storage clear.** `clearOrderListTrail` при throw `removeItem`
+  делает best-effort `setItem` пустого trail; если и запись запрещена,
+  in-tab пустой trail остаётся источником истины. Есть unit-тест с
+  `removeItem` throw и рабочим `setItem`.
+- **P3 RTL gaps.** Deep-link initial focus (`body`) проверен у buyer и
+  seller; у live regions проверены `aria-live="polite"`; seller
+  out-of-range теперь достигается через Next→gone, а не стартует с
+  `?cursor=gone`.
+- **P3 C11 repo-wide.** `CheckoutPage.test.tsx`, `AdminShopPage.test.tsx`,
+  `SessionExpiredState.test.tsx` переведены на
+  `orderKeys.mineList(null, ORDER_LIST_LIMIT_DEFAULT)` и полный контракт
+  `{orders,total,nextCursor}`; поведение тестов не менялось.
+
 ## TDD evidence
 
 - RED (helper C4 + страницы), exit 1, 7 failed:
@@ -68,6 +93,12 @@ D3 возврат из карточки и seller Prev покрыты RTL. Ос�
 - GREEN targeted, exit 0, 49 passed: `evidence/green-targeted.txt`.
 - Полный web suite, exit 0, 396 passed:
   `evidence/web-tests.txt`.
+- Fix round 1 RED, exit 1, 4 failed (`evidence/red-fix1.txt`):
+  stale storage после `removeItem` throw, фокус не уходил на заголовок
+  out-of-range, reset-to-empty оставлял фокус на body; seller
+  out-of-range теперь идёт через Next.
+- Fix round 1 GREEN, exit 0, 80 passed (`evidence/green-fix1.txt`);
+  полный web suite — 399 passed (`evidence/web-tests-fix1.txt`).
 
 ## Проверки
 
@@ -80,8 +111,12 @@ D3 возврат из карточки и seller Prev покрыты RTL. Ос�
 | `oxlint` по изменённым файлам | exit 0 | `evidence/oxlint.txt` |
 | `prettier --check` по изменённым файлам | exit 0 | `evidence/prettier.txt` |
 | `pnpm --filter @localhand/web build` | exit 0 | `evidence/web-build.txt` |
-| `pnpm check:public` | exit 0 | вывод в сессии: 1593 tracked files, no secrets/PII |
+| `pnpm check:public` | exit 0 | 1604 tracked files, no secrets/PII |
 | `pnpm check:i18n` | exit 0 | 0 findings, без новых ключей |
+| fix round 1 targeted `vitest run` (6 файлов) | exit 0, 80 passed | `evidence/green-fix1.txt` |
+| fix round 1 полный web suite | exit 0, 399 passed | `evidence/web-tests-fix1.txt` |
+| fix round 1 `typecheck` / `oxlint` / `prettier` | exit 0 | `evidence/typecheck-fix1.txt`, `oxlint-fix1.txt`, `prettier-fix1.txt` |
+| `pnpm --filter @localhand/web build` (fix round 1) | exit 0 | `evidence/web-build-fix1.txt` |
 | `git diff --check` | exit 0 | — |
 
 Browser/e2e/axe не запускались по границам задачи; `pnpm test:e2e` не
@@ -97,19 +132,16 @@ review.
 
 ## Что осталось / concerns
 
-1. **Browser 20→20.** Текущий opt-in фикстур даёт 25 заказов на роль,
-   поэтому e2e проверяет 20↔5. Точный follow-up для QA: расширить
-   `createPaginationFixtures` (`apps/web/e2e/orders-pagination-helpers.ts`)
-   до ≥45 заказов на роль или добавить отдельный opt-in spec и на двух
-   соседних 20-страницах обеих ролей проверить фокус региона и изменение
-   live DOM (текст может остаться «Загружено 20 заказов»). Файлы
+1. **Browser 20→20 и axe.** Текущий opt-in фикстур даёт 25 заказов на
+   роль, поэтому e2e проверяет 20↔5. После `dc530b3` оркестратор
+   прогоняет существующий `orders-pagination.spec.ts` (обе роли,
+   320/1440, first+second); для 20→20 нужно расширить фикстуры до ≥45
+   заказов или добавить отдельный opt-in spec. Файлы
    `apps/web/e2e/orders-pagination*.ts`, runner и общий `pnpm test:e2e`
    этим исполнителем не менялись.
-2. **Repo-wide C11.** Вне `owns:` остались легаси-фикстуры
-   `orderKeys.mine`/`sellerKeys.orders` с формой `{ orders }`:
-   `CheckoutPage.test.tsx:502`, `AdminShopPage.test.tsx:198`,
-   `SessionExpiredState.test.tsx:31`. Если C11 читать на весь web, нужен
-   отдельный владелец; файлы этой задачи переведены на точные keys и
-   `{orders,total,nextCursor}`.
+2. **Видимый focus indicator.** RTL подтверждает, что регион/заголовок
+   получает фокус, но не рисует browser outline. Нужна ручная проверка
+   клавиатурой или browser-скриншот после opt-in прогона; за axe это
+   доказательство не выдаётся.
 3. Live region доказывается RTL-переключением двух постоянных регионов;
    axe и скриншоты этого не доказывают и в отчёте таковыми не названы.
