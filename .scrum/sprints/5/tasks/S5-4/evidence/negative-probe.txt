@@ -1,0 +1,81 @@
+S5-4 negative probe; base=7a4a1027bd7367669a7a33079fb6edc9b592e1af
+Mutant: temporary optional probe field in CatalogResponseSchema (not committed).
+
+$ git diff -- packages/shared/src/contracts/catalog.ts
+diff --git a/packages/shared/src/contracts/catalog.ts b/packages/shared/src/contracts/catalog.ts
+index 4859f6f..63d728a 100644
+--- a/packages/shared/src/contracts/catalog.ts
++++ b/packages/shared/src/contracts/catalog.ts
+@@ -29,6 +29,7 @@ export const CatalogResponseSchema = z.object({
+   pageSize: z.number().int().min(1).max(100),
+   total: z.number().int().nonnegative(),
+   hasMore: z.boolean(),
++  probe: z.string().optional(),
+ });
+ 
+ export type CatalogSort = z.infer<typeof CatalogSortSchema>;
+
+$ pnpm --filter @localhand/shared test src/contracts/contract-surface.test.ts
+$ vitest run --passWithNoTests src/contracts/contract-surface.test.ts
+
+ RUN  v5.1.2 <worktree>/packages/shared
+
+ ❯ src/contracts/contract-surface.test.ts (32 tests | 1 failed) 19ms
+   ❯ shared contract surface (32)
+     × CatalogResponseSchema declares exactly the public top-level fields 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/contracts/contract-surface.test.ts > shared contract surface > CatalogResponseSchema declares exactly the public top-level fields
+AssertionError: expected [ 'hasMore', 'page', 'pageSize', …(3) ] to deeply equal [ 'hasMore', 'page', 'pageSize', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "hasMore",
+    "page",
+    "pageSize",
++   "probe",
+    "products",
+    "total",
+  ]
+
+ ❯ src/contracts/contract-surface.test.ts:67:57
+     65|     "%s declares exactly the public top-level fields",
+     66|     (name, fields) => {
+     67|       expect(Object.keys(getSchema(name).shape).sort()).toEqual(fields…
+       |                                                         ^
+     68|     },
+     69|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 31 passed (32)
+   Start at  16:31:32
+   Duration  341ms (import 53%, transform 35%, tests 10%, worker 2%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <worktree>/packages/shared
+
+exit=1 (expected 1)
+
+$ git diff --exit-code -- packages/shared/src/contracts/catalog.ts
+exit=0 (expected 0, mutation reverted)
+
+$ pnpm --filter @localhand/shared test src/contracts/contract-surface.test.ts
+$ vitest run --passWithNoTests src/contracts/contract-surface.test.ts
+
+ RUN  v5.1.2 <worktree>/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  32 passed (32)
+   Start at  16:31:32
+   Duration  303ms (import 67%, transform 24%, tests 6%, worker 3%)
+
+exit=0 (expected 0)

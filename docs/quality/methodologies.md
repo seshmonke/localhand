@@ -114,6 +114,13 @@ AC из OpenSpec переводятся в исполняемые Given/When/The
 
 - Артефакт: shared-схемы, contract-тесты web↔API.
 - Гейт: изменение контракта без contract-теста не мержится.
+- Гейт Q1.2 (S5-4): `packages/shared/src/contracts/contract-surface.test.ts`
+  фиксирует literal-карту top-level полей всех экспортированных объектных
+  `*ResponseSchema`/`*ErrorSchema` и response-payload (`ApiErrorSchema`,
+  `ProductDetailSchema`, `ShopPageSchema`); coverage-guard валит тест на
+  новый экспорт без записи в карту. Граница — top-level поля
+  response/error, не рекурсивный snapshot вложенных объектов; request-схемы
+  и enum-значения проверяются отдельными contract-тестами.
 
 ### 4. Property-based + mutation testing
 
