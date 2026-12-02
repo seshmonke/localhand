@@ -115,3 +115,9 @@ branches, build, openspec 12/12 strict. Локальная PostgreSQL 18.6,
   «disables the submit button while checkout is pending» тоже ждёт
   `findByRole("heading", "Заказ №101")` без последующего matcher;
   отдельного падения нет, но паттерн тот же. Не менялось.
+
+## Orchestrator addendum (02.12.2026)
+
+- `pnpm verify` на `15b5134` + isolated PostgreSQL 18: exit 0 — shared
+  **218**, web **399**, API **492**, i18n 4, scanner 11/11, strict
+  **12/12** ([evidence](evidence/orchestrator-verify.txt)).

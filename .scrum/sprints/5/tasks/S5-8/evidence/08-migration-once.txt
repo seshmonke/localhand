@@ -6,4 +6,3 @@
       Tests  1 passed (1)
    Start at  16:56:10
    Duration  2.88s (import 60%, tests 32%, transform 7%)
-

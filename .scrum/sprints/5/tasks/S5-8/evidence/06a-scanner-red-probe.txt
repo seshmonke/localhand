@@ -24,13 +24,13 @@ test at scripts/check-i18n.test.mjs:132:1
 ✖ type-only string literals are not runtime copy (58.964645ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
     [
   +   'string:Заголовок типа',
       'string:Текст в значении',
   +   'string:Тип статуса'
     ]
-  
+
       at TestContext.<anonymous> (file://<repo>/scripts/check-i18n.test.mjs:133:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
@@ -49,9 +49,9 @@ test at scripts/check-i18n.test.mjs:132:1
 test at scripts/check-i18n.test.mjs:138:1
 ✖ Trans i18nKey counts as usage; missing static key warns (64.994264ms)
   AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
-  
+
     assert.ok(!result.deadKeys.some(({ key }) => key === "probe.trans" || key === "probe.alias"))
-  
+
       at TestContext.<anonymous> (file://<repo>/scripts/check-i18n.test.mjs:159:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)

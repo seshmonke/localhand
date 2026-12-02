@@ -114,13 +114,15 @@
   Источник: design review владельца 27.11.2026. Сделано: PR #35,
   merge `5d91cc5`.
 
-- [ ] P1. Дефлейк `CheckoutPage` replay-навигации: тест «clears only the
+- [x] P1. Дефлейк `CheckoutPage` replay-навигации: тест «clears only the
   products returned by the checkout replay» упал в CI на main (#63,
   run 46131945941) по таймауту `findByRole`, локально 15/15 и 8 полных
   web-suite зелёные; rerun прошёл. Критерий: детерминированное ожидание
   навигации/заголовка (не просто увеличенный timeout), 20 полных
-  web-suite подряд + CI зелёные, без ослабления проверок. Источник:
-  CI main 28.11.2026. Спринт: — (Sprint 5).
+  web-suite подряд + CI зелёные, без ослабления проверок. Сделано в
+  S5-8: location → loaded order list → sync heading; 20/20 web suite,
+  evidence в `.scrum/sprints/5/tasks/S5-8/`. Источник: CI main
+  28.11.2026. Спринт: — (S5-8).
 
 - [ ] P1. TDD-first audit/repro delivery shipment: retrospective RED 3.1
   (owner exception до Q1.1/Sprint 5); восстановить RED до кода на
@@ -414,3 +416,14 @@
   optional или смена типа вложенного поля валит CI. Owner:
   Backend+Frontend; срок: 10.12.2026; спринт: —. Источник: ревью S5-4;
   quality-wave Q1.2.
+
+- [ ] P3. `CheckoutPage` test «disables the submit button while checkout
+  is pending» ждёт тот же sr-only `h1`, что и replay; отдельного
+  падения нет, но паттерн тот же. Детерминированное ожидание.
+  Owner: Frontend/QA; срок: 09.12.2026; спринт: —.
+  Источник: S5-8 report.
+
+- [ ] P3. i18n scanner: alias без static `i18nKey` (например,
+  `I18nTrans`) не даёт warning; policy сейчас только для имени
+  `Trans`. Owner: Architect/QA; срок: 09.12.2026; спринт: —.
+  Источник: S5-8 scanner policy.

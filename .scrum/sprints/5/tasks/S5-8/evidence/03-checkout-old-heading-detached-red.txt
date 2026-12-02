@@ -26,4 +26,3 @@ Error: [2mexpect([22m[31melement[39m[2m).toBeInTheDocument()[22m
       Tests  1 failed | 11 skipped (12)
    Start at  16:54:23
    Duration  1.92s (environment 28%, tests 28%, import 25%, transform 12%, setup 7%)
-
