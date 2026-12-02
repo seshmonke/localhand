@@ -1,0 +1,45 @@
+SLOP: docs/concept/product.md
+42:  уникальность и осознанное потребление.
+148:  только в своём магазине; админ — в рамках платформы. Агент
+SLOP: docs/design/layout-system.md
+119:- Навигация появляется с `md`, меню — до `md`.
+SLOP: docs/design/ui-registry.md
+17:- Дубли типов между источниками — осознанны: разные реализации под
+SLOP: docs/quality/ai-agent-eval.md
+3:План оценки AI-помощника Local Hand. Документ обязателен для change
+PUNCT: docs/quality/ai-agent-eval.md: восклицательный знак
+SLOP: docs/quality/ai-agent-threat-model.md
+3:Документ фиксирует модель угроз AI-помощника Local Hand. Раздел
+SLOP: docs/quality/methodologies.md
+8:Документ фиксирует не «идеальный процесс», а минимальный набор практик,
+36:- Тест должен падать **без** реализации, а не просто существовать.
+107:  допуске. Нижняя граница не является минимумом: меньший PR всегда
+241:артефактом в PR/ADR. T0 (docs/copy) не является исключением и не требует
+SLOP: docs/quality/threat-model.md
+389:  Сборка или бинарь без серверного gate не является допустимым
+SLOP: docs/quality/audits/README.md
+6:## Когда появляется отчёт
+SLOP: docs/quality/postmortems/01-log-redaction-encoded-path.md
+21:- Cursor списков не является секретом; утечка ограничена
+SLOP: docs/stack/llm.md
+34:является партнёрской с зарубежным бэкендом.
+SLOP: docs/stack/adr/0001-stack.md
+40:  типы, oxlint — правила и React/a11y. Это осознанный выбор в пользу
+SLOP: docs/stack/adr/0002-phone-auth.md
+144:  при рестарте. До масштабирования API — один инстанс.
+PUNCT: docs/stack/adr/0002-phone-auth.md: восклицательный знак
+SLOP: docs/stack/adr/0003-orders.md
+50:- Уникальность `(buyer_user_id, client_checkout_id, shop_id)` — страховка
+61:  `items` — 1–50 уникальных `productId`, `comment` — trim, до 500
+74:  созданный набор заказов, даже если `items` в повторе другие: ключ
+78:  который берётся первым действием транзакции; уникальный индекс —
+SLOP: docs/stack/adr/0004-payments.md
+20:  advisory lock и уникальные индексы; reconcile — периодический проход в
+SLOP: docs/stack/runbooks/delivery-manual-confirm.md
+121:- Сборка или бинарь без gate не является допустимым fallback: такой
+125:  подтверждением владельца; данный флаг её не запускает. См. design 08,
+SLOP: docs/tasks/INDEX.md
+7:Цели, в рамках которых планировщик собирает следующий спринт. Пишет и
+PUNCT: docs/tasks/INDEX.md: восклицательный знак
+SLOP: docs/tasks/backlog.md
+122:  навигации/заголовка (не просто увеличенный timeout), 20 полных

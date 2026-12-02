@@ -7,11 +7,12 @@
 
 # Text review wave
 
-Статус: **W1 и W2 закрыты; W3 — Sprint 5.** W1 — PR #83, W2 — PR #99;
+Статус: **W1 и W2 закрыты; W3 — reviewed 02.12.2026.** W1 — PR #83, W2 — PR #99;
 сквозной аудит 102 (29.11.2026) — 657 ключей, вердикт CHANGES: P1 1 / P2 9 / P3 29 / PBI 7;
-решения — в [copy-decisions.md](../design/copy-decisions.md). W3 не
-начат: ждёт Sprint 5. Owner: SM (процесс/волны); voice reviewer:
-Copywriter. Дата: 29.11.2026.
+решения — в [copy-decisions.md](../design/copy-decisions.md). W3 — review-only:
+54 файла / 7 648 строк, 0 P0 / 1 P1 / 10 P2 / 13 P3; P1 — owner/legal;
+artifact — [S5-7-w3](../../.scrum/reviews/S5-7-w3.md). Owner: SM (процесс/волны);
+voice reviewer: Copywriter. Дата: 29.11.2026; W3 — 02.12.2026.
 Источник: решение владельца «добавить ревью всех текстов» + роль
 Copywriter и анти-слоп в `scrum-crew` v0.6.0
 (`.opencode/skills/scrum-crew/references/copywriting.md`).
@@ -23,7 +24,7 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
 | W1 — checkout, оплата, доставка, статусы, ошибки | CLOSED 28.11.2026                                | PR #83, [review 83](../../.scrum/reviews/83-text-review-w1.md)                                                                                           |
 | W2 — витрина, заказы, админка, auth              | CLOSED 29.11.2026                                | PR #99, [buyer review](../../.scrum/sprints/4/tasks/S4-3e/buyer-copy-review.md), [admin review](../../.scrum/sprints/4/tasks/S4-3e/admin-copy-review.md) |
 | Аудит 102 — все 657 ключей, meta/SMS             | CHANGES 29.11.2026 — 1 P1 / 9 P2 / 29 P3 / 7 PBI | [audit 102](../../.scrum/reviews/102-full-copy-audit.md)                                                                                                 |
-| W3 — публичные и процессные docs                 | SPRINT 5                                         | план — Sprint 5; артефакт появится в W3                                                                                                                  |
+| W3 — публичные и процессные docs                 | REVIEWED 02.12.2026 — 0 P0 / 1 P1 / 10 P2 / 13 P3 | [review S5-7](../../.scrum/reviews/S5-7-w3.md), [evidence](../../.scrum/sprints/5/tasks/S5-7/evidence/)                                                  |
 
 ## Цель
 
@@ -96,14 +97,16 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
 - [x] W1: checkout/оплата/доставка/статусы/ошибки — 100% просмотрено,
       slop-check 0 на изменённых, ложных обещаний 0.
 - [x] W2: витрина/карточка/корзина/заказы/админка/auth — 100%.
-- [ ] W3: публичные и процессные docs — 100%, архивы не переписаны.
+- [x] W3: публичные и процессные docs — 100%, архивы не переписаны;
+      review 02.12.2026 — [S5-7-w3](../../.scrum/reviews/S5-7-w3.md).
 - [x] PR-шаблон и DoD содержат text gate; Copywriter review не-автора.
 - [x] Канон создан: `copywriting.md`, `content.md`, `copy-decisions.md`;
       связаны из `docs/design/README.md` и `AGENTS.md`.
 - [x] Гейт действует: `slop-check` + `motif-check`;
       `No text change: <причина>` допустим.
 - [x] PR TEXT-102-DOCS: `pnpm verify` 0, `openspec validate --all --strict` 9/9.
-- [ ] W3: `pnpm verify` + `openspec validate --all --strict` на W3.
+- [ ] W3: `pnpm verify` + `openspec validate --all --strict` на W3 —
+      полный прогон оркестратора; review-проверки — в artifact.
 
 ## Роли
 
@@ -140,4 +143,7 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
 - PR по волнам с `slop-check` + `motif-check` и ссылками на ревью.
 - Канон: `docs/design/copywriting.md`, `content.md`, `copy-decisions.md`;
   PR-шаблон, DoD, `AGENTS.md`.
+- W3 review 02.12.2026: [artifact](../../.scrum/reviews/S5-7-w3.md),
+  [inventory/evidence](../../.scrum/sprints/5/tasks/S5-7/evidence/);
+  P1 — owner/legal, P2/P3 — host-владельцы.
 - Итоговый отчёт: метрики, остатки, owner — W3, Sprint 5.
