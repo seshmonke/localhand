@@ -371,9 +371,14 @@ describe("CheckoutPage", () => {
     await screen.findByRole("option", { name: "Санкт-Петербург" });
     await browser.click(screen.getByRole("button", { name: "Оформить заказ" }));
 
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Заказ №101" }),
-    ).toBeInTheDocument();
+    // The order route also renders an sr-only h1 with the same accessible
+    // name while the order request is pending. Waiting on that heading alone
+    // can return a transient node that React removes once the order loads
+    // (the CI failure mode). Wait for the navigation and the loaded order
+    // content first, then assert the final heading.
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/orders/101"));
+    expect(await screen.findByRole("list", { name: "Состав заказа №101" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Заказ №101" })).toBeInTheDocument();
     expect(screen.getByTestId("location")).toHaveTextContent("/orders/101");
     expect(readStored().items.map((item) => item.productId)).toEqual([2]);
   });

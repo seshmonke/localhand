@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T13:42:00Z",
+  "updated_at": "2026-12-02T13:58:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -412,11 +412,12 @@
     {
       "id": "S5-8",
       "title": "Hardening: deflake CheckoutPage + i18n scanner limits",
-      "status": "pending",
-      "owner": "QA+Architect",
-      "change": null,
-      "pr": null,
-      "note": "Sprint 4 retro actions + migration db test admin-termination flake (P3, owner QA); T1"
+      "status": "done",
+      "owner": "QA (Architect consultant)",
+      "change": "No spec change",
+      "pr": 150,
+      "note": "CheckoutPage replay, i18n scanner policy, migration 57P01 cleanup; 20/20 web+migration; verify 0",
+      "branch": "task/S5-8-hardening"
     },
     {
       "id": "S5-DOCS-size",

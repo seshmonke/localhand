@@ -19,10 +19,36 @@ function assertTestDatabase(connectionString: string): void {
   }
 }
 
-let admin: Pool;
-let databaseName: string;
+let admin: Pool | undefined;
+let databaseName: string | undefined;
 let databaseUrl: string;
-let tempMigrations: string;
+let tempMigrations: string | undefined;
+
+const DATABASE_CLOSE_TIMEOUT_MS = 10_000;
+
+/**
+ * pg-pool resolves end() before the server has closed the client sockets, so
+ * an immediate terminate/DROP can race a disconnecting client and surface an
+ * unhandled 57P01. Wait for the observable state (no backends for this test
+ * database) before dropping it.
+ */
+async function waitForNoDatabaseConnections(pool: Pool, name: string): Promise<void> {
+  const deadline = Date.now() + DATABASE_CLOSE_TIMEOUT_MS;
+  for (;;) {
+    const result = await pool.query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM pg_stat_activity WHERE datname = $1",
+      [name],
+    );
+    const count = result.rows[0]?.count ?? 0;
+    if (count === 0) {
+      return;
+    }
+    if (Date.now() >= deadline) {
+      throw new Error(`database ${name} still has ${count} open connection(s) after pool.end()`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
 
 async function applyPendingLifecycleMigration(pool: Pool): Promise<string> {
   const files = await readdir(migrationsFolder);
@@ -95,18 +121,25 @@ describeWithDb("order lifecycle migration 0007 on PG18", () => {
     if (!testDatabaseUrl) {
       return;
     }
-    await admin.query(
-      "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()",
-      [databaseName],
-    );
-    await admin.query(`DROP DATABASE IF EXISTS "${databaseName}"`);
-    await admin.end();
-    if (tempMigrations) {
-      await rm(tempMigrations, { recursive: true, force: true });
+    try {
+      if (admin && databaseName) {
+        await waitForNoDatabaseConnections(admin, databaseName);
+        await admin.query(`DROP DATABASE IF EXISTS "${databaseName}"`);
+      }
+    } finally {
+      if (admin) {
+        await admin.end();
+      }
+      if (tempMigrations) {
+        await rm(tempMigrations, { recursive: true, force: true });
+      }
     }
   });
 
   it("keeps existing orders and adds lifecycle columns, values, events and checks", async () => {
+    if (!tempMigrations) {
+      throw new Error("migration fixture is not initialized");
+    }
     const pool = new Pool({ connectionString: databaseUrl });
     try {
       await migrate(drizzle(pool), { migrationsFolder: tempMigrations });

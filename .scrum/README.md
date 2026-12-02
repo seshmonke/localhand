@@ -13,9 +13,9 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: W3, S5-8; `11` — после архивации `08`. Q1.2 top-level gate
-  merged ([S5-4](sprints/5/tasks/S5-4/brief.md)); Q1.2b nested/optionality
-  — P2 backlog. 09 archived 02.12.2026,
+- Next gate: W3 text review; `11` — после архивации `08`. S5-8 done;
+  Q1.2 top-level gate merged; Q1.2b nested/optionality — P2 backlog.
+  09 archived 02.12.2026,
   [orders-list](../openspec/specs/orders-list/spec.md). Продовые флаги off.
 - WIP: 0 — S5-1a — umbrella/archive-гейт.
   Архивация 08 — owner/legal; S5-1b ждёт 08.

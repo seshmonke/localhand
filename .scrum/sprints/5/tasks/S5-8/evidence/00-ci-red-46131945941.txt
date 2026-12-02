@@ -1,0 +1,12 @@
+apps/web test:      × clears only the products returned by the checkout replay 60ms
+apps/web test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+apps/web test:  FAIL  src/pages/CheckoutPage.test.tsx > CheckoutPage > clears only the products returned by the checkout replay
+apps/web test: Error: expect(element).toBeInTheDocument()
+apps/web test: element could not be found in the document
+apps/web test:  ❯ src/pages/CheckoutPage.test.tsx:370:7
+apps/web test:     368|     expect(
+apps/web test:     369|       await screen.findByRole("heading", { level: 1, name: "Заказ №101…
+apps/web test:     370|     ).toBeInTheDocument();
+apps/web test:     371|     expect(screen.getByTestId("location")).toHaveTextContent("/orders/…
+apps/web test:     372|     expect(readStored().items.map((item) => item.productId)).toEqual([…
+apps/web test: ::error file=<repo>/apps/web/src/pages/CheckoutPage.test.tsx,title=src/pages/CheckoutPage.test.tsx > CheckoutPage > clears only the products returned by the checkout replay,line=370,column=7::Error: expect(element).toBeInTheDocument()%0A%0Aelement could not be found in the document%0A ❯ src/pages/CheckoutPage.test.tsx:370:7%0A%0A
