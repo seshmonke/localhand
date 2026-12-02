@@ -79,13 +79,20 @@ export function writeOrderListTrail(scope: OrderListScope, trail: OrderListTrail
 }
 
 export function clearOrderListTrail(scope: OrderListScope): void {
-  memoryTrails.set(scope, emptyTrail());
+  const cleared = emptyTrail();
+  memoryTrails.set(scope, cleared);
   try {
     window.sessionStorage.removeItem(orderListTrailStorageKey(scope));
     failedStorageWrites.delete(scope);
   } catch {
-    // Without reliable storage the empty in-tab trail is the source of truth.
+    // Without reliable removal, overwrite stale storage where possible.
     failedStorageWrites.add(scope);
+    try {
+      window.sessionStorage.setItem(orderListTrailStorageKey(scope), JSON.stringify(cleared));
+      failedStorageWrites.delete(scope);
+    } catch {
+      // Both operations are denied: the empty in-tab trail stays authoritative.
+    }
   }
 }
 

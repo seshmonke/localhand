@@ -1,3 +1,4 @@
+import { ORDER_LIST_LIMIT_DEFAULT } from "@localhand/shared";
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -195,7 +196,11 @@ describe("AdminShopPage", () => {
     const { client } = renderApp(["/admin/shop"]);
 
     await screen.findByRole("heading", { level: 1, name: "Ваш магазин" });
-    client.setQueryData(orderKeys.mine, { orders: [{ id: 42 }] });
+    client.setQueryData(orderKeys.mineList(null, ORDER_LIST_LIMIT_DEFAULT), {
+      orders: [{ id: 42 }],
+      total: 1,
+      nextCursor: null,
+    });
     client.setQueryData(orderKeys.detail(42), { order: { id: 42 } });
 
     await browser.click(screen.getByRole("button", { name: "Выйти" }));

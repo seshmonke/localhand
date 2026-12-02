@@ -16,6 +16,7 @@ import {
   useOrderListAnnouncement,
 } from "../components/orders/OrderListAnnouncement.js";
 import { DeliveryListLine } from "../components/orders/DeliverySummaryCard.js";
+import { focusOrderListStateHeading } from "../components/orders/focusOrderListStateHeading.js";
 import { OrderListPagination } from "../components/orders/OrderListPagination.js";
 import { OrderListResetState } from "../components/orders/OrderListResetState.js";
 import { orderStatusLabel } from "../components/orders/order-status.js";
@@ -112,6 +113,7 @@ export function OrdersPage() {
   const outOfRange =
     ordersQuery.isSuccess && total > 0 && orders.length === 0 && nav.cursor !== null;
   const listRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef<HTMLDivElement>(null);
   const focusAfterNavigation = useRef(false);
   const { announcement, announce } = useOrderListAnnouncement(
     checkoutDone ? t("orders.announcer.checkoutDone") : "",
@@ -124,6 +126,7 @@ export function OrdersPage() {
     focusAfterNavigation.current = false;
     if (outOfRange || orders.length === 0) {
       announce("");
+      focusOrderListStateHeading(stateRef.current);
       return;
     }
     announce(t("orders.pagination.loaded", { count: orders.length }));
@@ -159,7 +162,7 @@ export function OrdersPage() {
 
         <OrderListLiveRegion announcement={announcement} />
 
-        <div>
+        <div ref={stateRef}>
           {ordersQuery.isPending ? (
             <ScreenState
               kind="loading"
@@ -195,12 +198,7 @@ export function OrdersPage() {
 
           {ordersQuery.isSuccess && orders.length > 0 ? (
             <>
-              <section
-                ref={listRef}
-                aria-label={t("orders.pagination.label")}
-                tabIndex={-1}
-                className="focus-visible:outline-none"
-              >
+              <section ref={listRef} aria-label={t("orders.pagination.label")} tabIndex={-1}>
                 <OrdersList orders={orders} ordersCursor={nav.cursor} />
               </section>
               {nextCursor !== null || nav.prevAvailable ? (

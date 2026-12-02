@@ -96,10 +96,12 @@ function paymentRoutes(orders: OrderSummary[]) {
   );
 }
 
+function liveRegions(): HTMLOutputElement[] {
+  return Array.from(document.querySelectorAll<HTMLOutputElement>("output[data-order-list-live]"));
+}
+
 function liveRegionTexts(): string[] {
-  return Array.from(document.querySelectorAll("output[data-order-list-live]")).map(
-    (element) => element.textContent ?? "",
-  );
+  return liveRegions().map((element) => element.textContent ?? "");
 }
 
 afterEach(() => {
@@ -518,6 +520,10 @@ describe("OrdersPage", () => {
 
     expect(await screen.findByRole("article", { name: "Заказ №100" })).toBeInTheDocument();
     expect(document.body).toHaveFocus();
+    expect(liveRegions()).toHaveLength(2);
+    expect(liveRegions().every((region) => region.getAttribute("aria-live") === "polite")).toBe(
+      true,
+    );
     expect(liveRegionTexts()).toEqual(["", ""]);
 
     await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
@@ -550,9 +556,11 @@ describe("OrdersPage", () => {
     expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
 
     await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
-    expect(
-      await screen.findByRole("heading", { level: 2, name: "Страница не\u00A0существует" }),
-    ).toBeInTheDocument();
+    const outOfRangeHeading = await screen.findByRole("heading", {
+      level: 2,
+      name: "Страница не\u00A0существует",
+    });
+    expect(outOfRangeHeading).toHaveFocus();
     expect(screen.queryByText("Загружено 0 заказов")).not.toBeInTheDocument();
 
     await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
@@ -561,6 +569,28 @@ describe("OrdersPage", () => {
       expect(screen.getByRole("region", { name: "Страницы заказов" })).toHaveFocus(),
     );
     await waitFor(() => expect(liveRegionTexts()).toContain("Загружено 2 заказа"));
+  });
+
+  it("focuses the empty state heading after resetting an invalid cursor", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": ({ query }) =>
+        query.cursor === "broken"
+          ? { status: 400, body: { error: "invalid_request" } }
+          : { body: orderList([], { total: 0 }) },
+    });
+
+    const browser = userEvent.setup();
+    renderApp(["/orders?cursor=broken"]);
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Ссылка на\u00A0страницу повреждена" }),
+    ).toBeInTheDocument();
+
+    await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Заказов пока нет" }),
+    ).toHaveFocus();
+    expect(screen.queryByText("Загружено 0 заказов")).not.toBeInTheDocument();
   });
 
   it("keeps a deep-link cursor on the card back link and resets bad cursors", async () => {
@@ -574,6 +604,7 @@ describe("OrdersPage", () => {
     const browser = userEvent.setup();
     renderApp(["/orders?cursor=deep"]);
     expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+    expect(document.body).toHaveFocus();
     expect(screen.getByRole("button", { name: "Предыдущая страница" })).toBeDisabled();
     await browser.click(screen.getByRole("link", { name: "Подробнее" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Заказ №42" })).toBeInTheDocument();

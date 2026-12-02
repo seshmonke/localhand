@@ -98,10 +98,12 @@ function paymentRoutes(orders: OrderSummary[]) {
   );
 }
 
+function liveRegions(): HTMLOutputElement[] {
+  return Array.from(document.querySelectorAll<HTMLOutputElement>("output[data-order-list-live]"));
+}
+
 function liveRegionTexts(): string[] {
-  return Array.from(document.querySelectorAll("output[data-order-list-live]")).map(
-    (element) => element.textContent ?? "",
-  );
+  return liveRegions().map((element) => element.textContent ?? "");
 }
 
 afterEach(() => {
@@ -411,6 +413,10 @@ describe("AdminOrdersPage", () => {
 
     expect(await screen.findByRole("rowheader", { name: "100" })).toBeInTheDocument();
     expect(document.body).toHaveFocus();
+    expect(liveRegions()).toHaveLength(2);
+    expect(liveRegions().every((region) => region.getAttribute("aria-live") === "polite")).toBe(
+      true,
+    );
     expect(liveRegionTexts()).toEqual(["", ""]);
 
     await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
@@ -428,8 +434,26 @@ describe("AdminOrdersPage", () => {
     await waitFor(() => expect(liveRegionTexts()).toEqual(["Загружено 20 заказов", ""]));
   });
 
+  it("does not move focus on a seller deep link", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/shop": { body: { shop: publishedShop } },
+      "GET /seller/orders": {
+        body: orderList([firstOrder], { total: 2, nextCursor: "seller-next" }),
+      },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+    });
+
+    renderApp(["/admin/orders?cursor=seller-deep"]);
+
+    expect(await screen.findByRole("rowheader", { name: "42" })).toBeInTheDocument();
+    expect(document.body).toHaveFocus();
+    expect(liveRegionTexts()).toEqual(["", ""]);
+  });
+
   it("walks seller cursor pages, resets out-of-range and returns from the card", async () => {
     const calls: Array<Record<string, string>> = [];
+    let firstPageLoads = 0;
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /seller/shop": { body: { shop: publishedShop } },
@@ -437,10 +461,13 @@ describe("AdminOrdersPage", () => {
         calls.push(query);
         if (query.cursor === "gone") return { body: orderList([], { total: 2 }) };
         if (query.cursor === "seller-next") return { body: orderList([secondOrder], { total: 2 }) };
-        if (query.cursor === "seller-deep") {
-          return { body: orderList([firstOrder], { total: 2, nextCursor: "seller-next" }) };
-        }
-        return { body: orderList([firstOrder], { total: 2, nextCursor: "seller-next" }) };
+        firstPageLoads += 1;
+        return {
+          body: orderList([firstOrder], {
+            total: 2,
+            nextCursor: firstPageLoads === 1 ? "gone" : "seller-next",
+          }),
+        };
       },
       "GET /seller/orders/42/payment": { body: { payment: null } },
       "GET /seller/orders/43/payment": { body: { payment: null } },
@@ -448,10 +475,16 @@ describe("AdminOrdersPage", () => {
     });
 
     const browser = userEvent.setup();
-    renderApp(["/admin/orders?tab=all&cursor=gone"]);
-    expect(
-      await screen.findByRole("heading", { level: 2, name: "Страница не\u00A0существует" }),
-    ).toBeInTheDocument();
+    renderApp(["/admin/orders?tab=all"]);
+    expect(await screen.findByRole("rowheader", { name: "42" })).toBeInTheDocument();
+    expect(document.body).toHaveFocus();
+
+    await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
+    const outOfRangeHeading = await screen.findByRole("heading", {
+      level: 2,
+      name: "Страница не\u00A0существует",
+    });
+    expect(outOfRangeHeading).toHaveFocus();
     expect(screen.getByText("В ваших заказах такой страницы нет.")).toBeInTheDocument();
     expect(screen.queryByText("Загружено 0 заказов")).not.toBeInTheDocument();
     await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
@@ -463,6 +496,7 @@ describe("AdminOrdersPage", () => {
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Страницы заказов" })).toHaveFocus(),
     );
+    await waitFor(() => expect(firstPageLoads).toBe(2));
     await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
     expect(await screen.findByRole("rowheader", { name: "43" })).toBeInTheDocument();
     expect(screen.getByTestId("location")).toHaveTextContent(

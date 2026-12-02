@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { pluralizeItems } from "../cart/item-count.js";
+import { focusOrderListStateHeading } from "../components/orders/focusOrderListStateHeading.js";
 import {
   OrderListLiveRegion,
   useOrderListAnnouncement,
@@ -60,6 +61,7 @@ export function AdminOrdersPage() {
     return { kind: "ready", payment: query.data?.payment ?? null };
   });
   const listRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef<HTMLDivElement>(null);
   const focusAfterNavigation = useRef(false);
   const { announcement, announce } = useOrderListAnnouncement();
 
@@ -70,6 +72,7 @@ export function AdminOrdersPage() {
     focusAfterNavigation.current = false;
     if (outOfRange || orders.length === 0) {
       announce("");
+      focusOrderListStateHeading(stateRef.current);
       return;
     }
     announce(t("orders.pagination.loaded", { count: orders.length }));
@@ -108,7 +111,7 @@ export function AdminOrdersPage() {
 
         <OrderListLiveRegion announcement={announcement} />
 
-        <div>
+        <div ref={stateRef}>
           {shopQuery.isPending ? (
             <ScreenState
               kind="loading"
@@ -174,12 +177,7 @@ export function AdminOrdersPage() {
 
               {ordersQuery.isSuccess && orders.length > 0 ? (
                 <>
-                  <section
-                    ref={listRef}
-                    aria-label={t("orders.pagination.label")}
-                    tabIndex={-1}
-                    className="focus-visible:outline-none"
-                  >
+                  <section ref={listRef} aria-label={t("orders.pagination.label")} tabIndex={-1}>
                     <OrdersTable orders={orders} reads={paymentReads} ordersCursor={nav.cursor} />
                     <OrdersCards orders={orders} reads={paymentReads} ordersCursor={nav.cursor} />
                   </section>

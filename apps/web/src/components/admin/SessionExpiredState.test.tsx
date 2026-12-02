@@ -1,3 +1,4 @@
+import { ORDER_LIST_LIMIT_DEFAULT } from "@localhand/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -28,7 +29,11 @@ describe("SessionExpiredState", () => {
     client.setQueryData(authKeys.me, { user: demoUser });
     client.setQueryData(sellerKeys.shop, { shop: null });
     client.setQueryData(sellerKeys.products, { products: [] });
-    client.setQueryData(orderKeys.mine, { orders: [] });
+    client.setQueryData(orderKeys.mineList(null, ORDER_LIST_LIMIT_DEFAULT), {
+      orders: [],
+      total: 0,
+      nextCursor: null,
+    });
     client.setQueryData(orderKeys.detail(1), { order: null });
 
     const browser = userEvent.setup();

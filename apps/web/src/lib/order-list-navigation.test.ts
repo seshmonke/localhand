@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearOrderListTrail,
   nextOrderListTrail,
+  orderListTrailStorageKey,
   previousOrderListTrail,
   syncOrderListTrail,
   writeOrderListTrail,
@@ -118,5 +119,24 @@ describe("order cursor trail with working storage", () => {
 
     expect(syncOrderListTrail("buyer", null)).toEqual({ current: null, previous: [] });
     expect(previousOrderListTrail("buyer")).toBeNull();
+  });
+
+  it("best-effort clears stale storage when removeItem throws", () => {
+    syncOrderListTrail("buyer", "a");
+    nextOrderListTrail("buyer", "a", "b");
+    const removeItem = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    try {
+      clearOrderListTrail("buyer");
+    } finally {
+      removeItem.mockRestore();
+    }
+
+    expect(JSON.parse(sessionStorage.getItem(orderListTrailStorageKey("buyer"))!)).toEqual({
+      current: null,
+      previous: [],
+    });
+    expect(syncOrderListTrail("buyer", null)).toEqual({ current: null, previous: [] });
   });
 });
