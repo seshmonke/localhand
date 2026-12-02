@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 3,
-  "updated_at": "2026-12-02T10:38:25Z",
+  "updated_at": "2026-12-02T10:46:05Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 3: resumed at main 6083e84 (#142). WIP 1: S5-2-gates. D9 verified; 09 archive has REQUEST_CHANGES from pre-archive review. 08 archive owner/legal. Flags off."
+  "notes": "Sprint 5, cycle 3. WIP 1: S5-2-gates in review. D9 approved; QA browser/preview passed; D8 HTTP passed, index-plan check failed (PBI-09-plan). 09 archive remains open. 08 archive owner/legal. Flags off."
 }

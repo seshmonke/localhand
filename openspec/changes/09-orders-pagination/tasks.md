@@ -126,7 +126,7 @@ E выпуск.
       back-from-card, пустое состояние, ошибка с retry.
 - [ ] D5 Axe 320/1440 на обеих страницах: 0 serious/critical; клавиатура,
       фокус, доступное имя навигации, отсутствие overflow.
-- [ ] D6 `pnpm verify` (typecheck, lint, format, test, build,
+- [x] D6 `pnpm verify` (typecheck, lint, format, test, build,
       `openspec validate --all --strict`) — вывод и exit code в
       evidence.
 - [ ] D7 Preview smoke: `/orders?cursor=...` и

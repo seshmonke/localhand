@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T10:27:00Z",
+  "updated_at": "2026-12-02T10:46:05Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -318,12 +318,12 @@
     {
       "id": "S5-2-gates",
       "title": "Orders pagination: browser, preview and seed gates",
-      "status": "in_progress",
+      "status": "in_review",
       "owner": "QA",
       "change": "09-orders-pagination",
       "pr": null,
       "branch": "task/S5-2-pagination-gates",
-      "note": "Verification slice of S5-2; no expansion of sprint scope"
+      "note": "QA returned 09257a5; D6 pass, browser/preview pass, D8 HTTP pass/index plan fail (PBI-09-plan); independent review pending"
     },
     {
       "id": "S5-3",

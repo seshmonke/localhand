@@ -13,11 +13,10 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: [09 D4–D9](../openspec/changes/09-orders-pagination/tasks.md#d-проверки):
-  browser e2e/a11y, preview smoke, seed 10k/p95, `verify` и contract gate.
-  Архив ждёт также [разбор разрывов](sprints/5/tasks/S5-2-gates/evidence/pre-archive-review.md).
-  [Web #141](https://github.com/seshmonke/localhand/pull/141) влит.
-  Флаги off.
+- Next gate: независимое ревью
+  [browser/preview/perf](sprints/5/tasks/S5-2-gates/report.md), затем
+  [исправления до архива](sprints/5/tasks/S5-2-gates/progress.md).
+  Продовые флаги off.
 - WIP: 1 — [S5-2-gates](sprints/5/tasks/S5-2-gates/brief.md).
   S5-1a/S5-2 — umbrella/archive-гейты.
   Архивация 08 — owner/legal; S5-1b ждёт 08.
