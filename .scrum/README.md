@@ -26,8 +26,8 @@
 
 ## Начни здесь (5–7 ссылок)
 
-0. [CHECKPOINT](CHECKPOINT.md) — handoff 02.12.2026;
-   актуальная точка — [доска](board.json).
+0. [CHECKPOINT](CHECKPOINT.md) — исторический handoff 02.12.2026,
+   `superseded`; актуальная точка — [доска](board.json).
 
 1. [state.json](state.json) — phase, sprint, cycle, stop.
 2. [board.json](board.json) — задачи, owner, PR, статус.

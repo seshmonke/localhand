@@ -313,7 +313,7 @@
       "owner": "scrum-worker",
       "change": "09-orders-pagination",
       "pr": 141,
-      "note": "09 API #140 + web #141 merged; archive pending D4/D7/D8; filters separate PBI"
+      "note": "09 API #140 + web #141 merged; archive 09 waits fixes-api/web and D5; D8 plan failure PBI-09-plan; filters separate PBI"
     },
     {
       "id": "S5-2-gates",

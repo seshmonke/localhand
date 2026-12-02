@@ -27,7 +27,7 @@ Base: `6083e84`; существующий PBI S5-2, а не новый сост�
 - [x] D6: [`pnpm verify`](evidence/d6-orchestrator-verify-round1.txt)
       на `602b867`, exit 0.
 - [ ] Сверить остальные чекбоксы по AC.
-- [ ] Ревью не-автора и merge train для evidence-ветки.
+- [x] Ревью не-автора и merge train для evidence-ветки.
 - [ ] Verify change и отдельный archive PR только при выполненном DoD.
 
 ### Сверка влитой реализации
