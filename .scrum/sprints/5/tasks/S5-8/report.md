@@ -18,7 +18,7 @@ cleanup без `57P01`. Production web/API, схемы, миграции, CI, Op
 | AC | Статус | Evidence |
 |---|---|---|
 | AC-1 `CheckoutPage` replay: детерминированное ожидание, 20 web-suite, assertions не ослаблены | done | [00](evidence/00-ci-red-46131945941.txt), [01](evidence/01-checkout-red-probe.txt), [03](evidence/03-checkout-old-heading-detached-red.txt), [04](evidence/04-checkout-file-green.txt), [05](evidence/05-web-suite-20x.txt) |
-| AC-2 i18n scanner: `<Trans>`, dynamic `t`, type-only; тесты; `check:i18n` 0 | done | [06](evidence/06-scanner-tests.txt), [07](evidence/07-check-i18n.txt) |
+| AC-2 i18n scanner: `<Trans>`, dynamic `t`, type-only; тесты; `check:i18n` 0 | done | [06a](evidence/06a-scanner-red-probe.txt), [06](evidence/06-scanner-tests.txt), [07](evidence/07-check-i18n.txt) |
 | AC-3 migration `57P01`: детерминированный cleanup; 20× без `57P01` | done | [08](evidence/08-migration-once.txt), [09](evidence/09-migration-20x.txt) |
 | AC-4 `pnpm verify` 0; scanner tests; no production/weakening/deps | done | [10](evidence/10-verify.txt) |
 | AC-5 policy/evidence обновлены | done | `docs/tasks/04-i18n.md`, report/handoff/evidence |
@@ -69,7 +69,9 @@ RED (00). Локально old-wait с искусственной задержк
 policy). Тесты добавлены в `scripts/check-i18n.test.mjs`: dynamic
 warning, `<Trans>`/alias/static/dynamic key, type-only; фикстура
 `scripts/fixtures/i18n/type-only.tsx`. Scanner tests 11/11 (06),
-`pnpm check:i18n` exit 0, baseline 0 (07).
+`pnpm check:i18n` exit 0, baseline 0 (07). RED probe (06a): временное
+отключение type-only skip и `transKey` даёт 9/11, exit 1; revert
+(`git diff --exit-code` = 0) → 11/11, exit 0.
 
 ## AC-3. Migration 57P01
 

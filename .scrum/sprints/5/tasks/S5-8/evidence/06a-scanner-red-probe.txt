@@ -1,0 +1,91 @@
+✔ scanner catches fixture kinds and ignores comments/clean source (134.697066ms)
+✔ fails closed when a project config is missing (2.757669ms)
+✔ scans packages/ui and packages/i18n outside the catalog (64.473943ms)
+✔ allowlist matches file+kind+text and index strips only html-text (124.871061ms)
+✔ new violation and count growth fail the gate (138.626166ms)
+✔ baseline init/update is idempotent, prunes, and refuses to mask (368.98686ms)
+✔ missing and dead keys fail the gate (119.091008ms)
+✖ type-only string literals are not runtime copy (58.964645ms)
+✖ Trans i18nKey counts as usage; missing static key warns (64.994264ms)
+✔ dynamic t keys remain a visible warning (196.125267ms)
+✔ allowlist requires texts+kinds (0.48494ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1411.675212
+
+✖ failing tests:
+
+test at scripts/check-i18n.test.mjs:132:1
+✖ type-only string literals are not runtime copy (58.964645ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'string:Заголовок типа',
+      'string:Текст в значении',
+  +   'string:Тип статуса'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/check-i18n.test.mjs:133:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'string:Заголовок типа', 'string:Текст в значении', 'string:Тип статуса' ],
+    expected: [ 'string:Текст в значении' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/check-i18n.test.mjs:138:1
+✖ Trans i18nKey counts as usage; missing static key warns (64.994264ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!result.deadKeys.some(({ key }) => key === "probe.trans" || key === "probe.alias"))
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/check-i18n.test.mjs:159:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+RED_EXIT=1
+REVERT_DIFF_EXIT=0
+=== GREEN after revert ===
+✔ scanner catches fixture kinds and ignores comments/clean source (137.740536ms)
+✔ fails closed when a project config is missing (2.464173ms)
+✔ scans packages/ui and packages/i18n outside the catalog (79.115177ms)
+✔ allowlist matches file+kind+text and index strips only html-text (147.317854ms)
+✔ new violation and count growth fail the gate (171.365221ms)
+✔ baseline init/update is idempotent, prunes, and refuses to mask (464.262781ms)
+✔ missing and dead keys fail the gate (132.47794ms)
+✔ type-only string literals are not runtime copy (52.721452ms)
+✔ Trans i18nKey counts as usage; missing static key warns (186.931945ms)
+✔ dynamic t keys remain a visible warning (180.449296ms)
+✔ allowlist requires texts+kinds (0.341629ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1685.222729
+GREEN_EXIT=0

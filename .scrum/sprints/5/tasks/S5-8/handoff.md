@@ -41,7 +41,10 @@ unhandled `57P01` на cleanup. Поведение продукта не мен�
   probe'ом (detached sr-only h1).
 - AC-2: scanner — `<Trans i18nKey>` usage, warning для `<Trans>` без
   static key и dynamic `t`, type-only не runtime; policy в
-  `docs/tasks/04-i18n.md`; tests 11/11; `check:i18n` exit 0.
+  `docs/tasks/04-i18n.md`; tests 11/11; `check:i18n` exit 0. RED probe
+  [06a](evidence/06a-scanner-red-probe.txt): временное отключение
+  type-only skip и `transKey` → 9/11, exit 1; после revert diff 0 →
+  11/11.
 - AC-3: cleanup ждёт `pg_stat_activity = 0` после `pool.end()` до DROP;
   migration DB test 20/20 PASS, `57P01` — 0.
 - Verify: `DATABASE_URL_TEST=… pnpm verify` exit 0; web 399, API 492,
