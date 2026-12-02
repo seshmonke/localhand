@@ -247,9 +247,9 @@
   overflow на 320. Источник: P3 ревью S2-2. Спринт: — (S2-4).
 - [x] Добавить пагинацию в `GET /orders/mine` и `GET /seller/orders`:
   курсор по `(created_at, id)`, `limit` по умолчанию 20, `nextCursor` в
-  ответе. Сделано в 09, archived 02.12.2026; spec `orders-list`.
+  ответе. Сделано в 09, archived 02.12.2026; [spec orders-list](../../openspec/specs/orders-list/spec.md).
   Источник: P2 ревью S2-3a.
-- [x] Добавить пагинацию orders (`/orders/mine`, `/seller/orders`) с cursor (created_at,id), limit, nextCursor. Сделано в 09, archived 02.12.2026; spec `orders-list`. Источник: P2 ревью S2-3a.
+- [x] Добавить пагинацию orders (`/orders/mine`, `/seller/orders`) с cursor (created_at,id), limit, nextCursor. Сделано в 09, archived 02.12.2026; [spec orders-list](../../openspec/specs/orders-list/spec.md). Источник: P2 ревью S2-3a.
 - [ ] Добавить метрики checkout/409/429 без PII. Критерий: метрики в логах/системе, без телефона/комментария. Источник: P3 ревью S2-3a; `Cache-Control: no-store` на PII-ответах заказов уже сделан в S2-4. Спринт: —.
 - [ ] Починить test-helper `countAdvisoryWaiters` для signed bigint hash; добавить CI fail-fast для orders DB suite. Критерий: тест с отрицательным hash, skip не молчит. Источник: P3 ревью S2-3a. Спринт: — (S2-4).
 
