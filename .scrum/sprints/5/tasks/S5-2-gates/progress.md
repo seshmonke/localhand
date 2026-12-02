@@ -17,7 +17,7 @@ Base: `6083e84`; существующий PBI S5-2, а не новый сост�
 - [ ] D8: seed 10k, p95, EXPLAIN; report + evidence.
 - [x] D9: [CI-вход с мутацией](evidence/d9-ci-entrypoint-red.txt) —
       exit 1 по контрактному assertion; [без мутации](evidence/d9-baseline-verify.txt) —
-      exit 0. Runtime diff отсутствует.
+      exit 0. Runtime diff отсутствует; [ревью APPROVE](evidence/d9-review.md).
 - [ ] D6: `verify` интегрированной ветки и сверка чекбоксов по AC.
 - [ ] Ревью не-автора и merge train для evidence-ветки.
 - [ ] Verify change и отдельный archive PR только при выполненном DoD.
@@ -30,8 +30,8 @@ Base: `6083e84`; существующий PBI S5-2, а не новый сост�
       exit 1 по HTTP assertions → `17dcf47` exit 0, 3/3 выбранных теста.
       В обоих случаях подменён только отсутствовавший импорт fixture
       codec. Это воспроизведение, не исходный RED; B1 ждёт сверки.
-- [ ] Отдельный RED/GREEN для access-log обеих коллекций и проверок DB.
-- [ ] Отдельный RED/GREEN для keyboard/focus/live и cursor trail.
+- [ ] [Серверный RED/GREEN](../S5-2-fixes-api/brief.md): access-log и проверки DB.
+- [ ] [Клиентский RED/GREEN](../S5-2-fixes-web/brief.md): keyboard/focus/live и cursor trail.
 - [ ] Повторный verify-change по AC и evidence, затем отдельный архив.
 
 Ruling: D9 проверяет точные верхнеуровневые поля общей схемы списка,
