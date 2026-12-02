@@ -40,7 +40,7 @@ and legal kickoff without prod risk.
 | [S5-4 Q1.2 Contract tests](tasks/S5-4/brief.md) | No spec change | Backend (Frontend consultant) | [#149](https://github.com/seshmonke/localhand/pull/149) | top-level contract surface gate merged; Q1.2b nested/optionality P2 |
 | S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect (roles consultants) | #110 | merged |
 | S5-6 Legal kickoff | No spec change | SM (Legal consultant) | — | pending |
-| S5-7 Text review W3 | No spec change | Copywriter | — | pending |
+| [S5-7 Text review W3](tasks/S5-7/brief.md) | No spec change | Copywriter | — | in_progress: public/process docs review-only |
 | [S5-8 Hardening debt](tasks/S5-8/brief.md) | No spec change | QA (Architect consultant) | [#150](https://github.com/seshmonke/localhand/pull/150) | merged: CheckoutPage replay, i18n scanner policy, 57P01; 20/20 web+migration; verify 0 |
 
 Tier: S5-1a T2, S5-1b T2, S5-2 T1, S5-3 T0, S5-4 T1, S5-5 T0, S5-6 T0, S5-7 T0, S5-8 T1.

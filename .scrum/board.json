@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T13:58:00Z",
+  "updated_at": "2026-12-02T14:24:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -385,11 +385,12 @@
     {
       "id": "S5-7",
       "title": "Text review W3",
-      "status": "pending",
+      "status": "in_progress",
       "owner": "Copywriter",
-      "change": null,
+      "change": "No spec change",
       "pr": null,
-      "note": "public/process docs"
+      "note": "W3 public/process docs review; review-only, findings",
+      "branch": "task/S5-7-w3-review"
     },
     {
       "id": "S5-1b",
