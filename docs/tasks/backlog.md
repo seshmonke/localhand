@@ -116,8 +116,9 @@
 
 - [x] P1. Дефлейк `CheckoutPage` replay-навигации: тест «clears only the
   products returned by the checkout replay» упал в CI на main (#63,
-  run 46131945941) по таймауту `findByRole`, локально 15/15 и 8 полных
-  web-suite зелёные; rerun прошёл. Критерий: детерминированное ожидание
+  run 46131945941): `findByRole` поймал transient sr-only `h1`, после
+  загрузки узел detached; локально 15/15 и 8 полных web-suite зелёные;
+  rerun прошёл. Критерий: детерминированное ожидание
   навигации/заголовка (не просто увеличенный timeout), 20 полных
   web-suite подряд + CI зелёные, без ослабления проверок. Сделано в
   S5-8: location → loaded order list → sync heading; 20/20 web suite,
