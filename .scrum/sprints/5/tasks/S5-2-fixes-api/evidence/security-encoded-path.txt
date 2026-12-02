@@ -1,0 +1,13 @@
+Security reproduction; synthetic secrets only; no network/DB.
+HEAD=127b2e8 (code 0cfdec4), built dist.
+
+$ node --input-type=module  # from apps/api
+import Fastify from "fastify";
+import { paymentRequestSerializer } from "./dist/payments/log-redaction.js";
+# Fastify logger with serializers.req = paymentRequestSerializer
+# GET handlers: /seller/payments/callback, /orders/mine
+
+/seller/payments/callback?code=oauth-secret-code&state=oauth-secret-state status 200 leak false
+/seller/payments/%63allback?code=oauth-secret-code&state=oauth-secret-state status 200 leak true
+/orders/mine?limit=20&cursor=secret-cursor-value status 200 leak false
+/orders/%6Dine?limit=20&cursor=secret-cursor-value status 200 leak true

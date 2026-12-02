@@ -112,3 +112,12 @@ browser/perf оркестратора; web/CI не менялись.
 Diff: `5 files changed, 328 insertions(+), 41 deletions(-)` —
 [commit.txt](commit.txt). Мутации из отрицательных проб в коммит не
 входят.
+
+## Security-ревью (encoded path)
+
+P1/P2: percent-encoded path обходил `paymentRequestSerializer`;
+[исходное воспроизведение](security-encoded-path.txt). Исправлено в
+`0111268`: [fix evidence](security-encoded-path-fix.md),
+[orchestrator probe](security-encoded-path-orchestrator.txt). Повторное
+security-ревью — APPROVE, P1/P2 ADDRESSED. API PR можно мержить после
+CI; остальные P3 — в бэклоге.
