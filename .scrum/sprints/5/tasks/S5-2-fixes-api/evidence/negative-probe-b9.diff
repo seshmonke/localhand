@@ -1,0 +1,11 @@
+--- <tmp>/orders.service.ts.bak2	2026-12-02 14:20:09.562306694 +0300
++++ apps/api/src/orders/orders.service.ts	2026-12-02 14:20:09.580681871 +0300
+@@ -263,7 +263,7 @@
+       ? encodeOrderCursor({ createdAt: last.cursorCreatedAt, id: last.id })
+       : null;
+ 
+-  const orderIds = pageRows.map((row) => row.id);
++  const orderIds = rows.map((row) => row.id);
+   let itemsByOrder = new Map<number, OrderItem[]>();
+   let deliveriesByOrder = new Map<number, DeliverySnapshot>();
+   if (orderIds.length > 0) {

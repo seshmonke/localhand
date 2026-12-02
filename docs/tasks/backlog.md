@@ -335,3 +335,41 @@
   прерывание не оставляет процессов своего стенда и не останавливает
   чужие. Owner: QA; срок: 09.12.2026; спринт: —.
   Источник: [повторное ревью S5-2-gates](../../.scrum/reviews/05-S5-2-gates-round1.md).
+
+- [ ] P3. Access-log тест списков: фильтровать строки по конкретному
+  `req.url`/`res.statusCode`, а не проверять route/status/duration по
+  всему потоку. Критерий: потеря метаданных одной коллекции валит тест.
+  Owner: Backend; срок: 09.12.2026; спринт: —.
+  Источник: ревью S5-2-fixes-api.
+
+- [ ] P3. B4: закрыть риск обхода spy прямого вызова локального loader
+  на пустой странице. Критерий: тест наблюдает контракт сервиса, а не
+  только seam. Owner: Backend; срок: 09.12.2026; спринт: —.
+  Источник: ревью S5-2-fixes-api.
+
+- [ ] P3. B9: вернуть счётчик SQL для cursor-страницы, не только первой
+  и пустой. Критерий: `limit=1&cursor=...` — фиксированное число SQL.
+  Owner: QA; срок: 09.12.2026; спринт: —.
+  Источник: ревью S5-2-fixes-api.
+
+- [ ] P3. B10: нормализовать pathname перед redaction (trailing slash,
+  proxy-префикс) или явно принять 404-случай. Критерий: query с cursor
+  не попадает в access-log для известной ручки в любой форме.
+  Owner: Backend/Security; срок: 09.12.2026; спринт: —.
+  Источник: ревью S5-2-fixes-api.
+
+- [ ] P3. Log redaction: не отключать serializer при custom logger в
+  production; добавить безопасный serializer или явный запрет. Критерий:
+  production transport не может молча снять redaction. Owner:
+  Backend/Security; срок: 09.12.2026; спринт: —.
+  Источник: security-ревью S5-2-fixes-api.
+
+- [ ] P3. no-store: покрыть 500 и schema-validation 400 (`limit=0`)
+  обеих коллекций, не только 200/семантический 400/401. Owner: QA;
+  срок: 09.12.2026; спринт: —.
+  Источник: security-ревью S5-2-fixes-api.
+
+- [ ] P3. Rate limit на `/orders/mine` и `/seller/orders`
+  (pre-existing): оценить бюджет count/keyset и добавить лимит, если
+  нужен. Owner: Backend/Security; срок: 09.12.2026; спринт: —.
+  Источник: security-ревью S5-2-fixes-api.

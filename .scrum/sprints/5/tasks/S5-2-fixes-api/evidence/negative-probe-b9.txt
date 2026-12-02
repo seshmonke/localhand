@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/orders.route.db.test.ts (22 tests | 1 failed | 21 skipped) 905ms
+   ❯ checkout and orders routes with a real database (22)
+     × counts list SQL honestly for limit=1, limit=50 and an empty page 99ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/orders.route.db.test.ts > checkout and orders routes with a real database > counts list SQL honestly for limit=1, limit=50 and an empty page
+AssertionError: expected [ [ [ [ 58, 57 ] ] ], …(1) ] to deeply equal [ [ [ [ 58 ] ] ], [ [ [ 58 ] ] ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      [
+        [
+          58,
++         57,
+        ],
+      ],
+    ],
+    [
+      [
+        [
+          58,
++         57,
+        ],
+      ],
+    ],
+  ]
+
+ ❯ src/orders/orders.route.db.test.ts:1185:63
+    1183|       ]);
+    1184|       expect([listQueries(querySpy), authQueries(querySpy)]).toEqual([…
+    1185|       expect([itemsSpy.mock.calls, deliveriesSpy.mock.calls]).toEqual([
+       |                                                               ^
+    1186|         [[[newest]]],
+    1187|         [[[newest]]],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  14:20:09
+   Duration  1.13s (tests 89%, import 8%, transform 3%)
+
