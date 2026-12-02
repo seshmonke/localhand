@@ -420,25 +420,41 @@ describeWithDb("orders logging with a real database", () => {
       );
       expect(sellerSecond.statusCode).toBe(200);
 
-      for (const [cookie, endpoint] of [
-        [buyer.cookie, "/orders/mine"],
-        [seller.cookie, "/seller/orders"],
+      const buyerEncoded = await get(
+        `/orders/%6Dine?limit=1&cursor=${encodeURIComponent(buyerCursor)}`,
+        buyer.cookie,
+      );
+      expect(buyerEncoded.statusCode).toBe(200);
+
+      const sellerEncoded = await get(
+        `/seller/%6Frders?limit=1&cursor=${encodeURIComponent(sellerCursor)}`,
+        seller.cookie,
+      );
+      expect(sellerEncoded.statusCode).toBe(200);
+
+      for (const [cookie, endpoints] of [
+        [buyer.cookie, ["/orders/mine", "/orders/%6Dine"]],
+        [seller.cookie, ["/seller/orders", "/seller/%6Frders"]],
       ] as const) {
-        const invalid = await get(`${endpoint}?cursor=broken-cursor-value`, cookie);
-        expect(invalid.statusCode).toBe(400);
+        for (const endpoint of endpoints) {
+          const invalid = await get(`${endpoint}?cursor=broken-cursor-value`, cookie);
+          expect(invalid.statusCode).toBe(400);
+        }
       }
 
       try {
         await dbClient.requirePool().query("ALTER TABLE orders RENAME TO orders_e2e_broken");
-        for (const [cookie, endpoint, cursor] of [
-          [buyer.cookie, "/orders/mine", buyerCursor],
-          [seller.cookie, "/seller/orders", sellerCursor],
+        for (const [cookie, endpoints, cursor] of [
+          [buyer.cookie, ["/orders/mine", "/orders/%6Dine"], buyerCursor],
+          [seller.cookie, ["/seller/orders", "/seller/%6Frders"], sellerCursor],
         ] as const) {
-          const failed = await get(
-            `${endpoint}?limit=1&cursor=${encodeURIComponent(cursor)}`,
-            cookie,
-          );
-          expect(failed.statusCode).toBe(500);
+          for (const endpoint of endpoints) {
+            const failed = await get(
+              `${endpoint}?limit=1&cursor=${encodeURIComponent(cursor)}`,
+              cookie,
+            );
+            expect(failed.statusCode).toBe(500);
+          }
         }
       } finally {
         await dbClient.requirePool().query("ALTER TABLE orders_e2e_broken RENAME TO orders");
@@ -479,6 +495,8 @@ describeWithDb("orders logging with a real database", () => {
       { limit: 1, total: 2, hasCursor: false },
       { limit: 1, total: 2, hasCursor: true },
       { limit: 1, total: 2, hasCursor: false },
+      { limit: 1, total: 2, hasCursor: true },
+      { limit: 1, total: 2, hasCursor: true },
       { limit: 1, total: 2, hasCursor: true },
     ]);
   });

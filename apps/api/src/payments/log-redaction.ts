@@ -18,20 +18,36 @@ type RequestLike = {
 };
 
 /**
+ * Fastify matches percent-encoded static paths after decoding them, so the
+ * serializer must compare the same decoded form. Malformed escapes are left
+ * as-is instead of failing the log call.
+ */
+function normalizePathname(pathname: string): string {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+}
+
+/**
  * Fastify's access log receives the raw `req` object, including `req.url`.
  * The OAuth callback URL contains the one-time `code` and signed `state`;
  * logging it would put both secrets into the log stream. The order-list
  * endpoints carry the opaque cursor in the query string. Strip the query for
- * these paths and keep the original URL for every other route.
+ * these paths, including their percent-encoded forms, and keep the original
+ * URL for every other route.
  */
 export function paymentRequestSerializer(request: unknown) {
   const value = (request ?? {}) as RequestLike;
   const rawUrl = value.url ?? "";
   const [pathname = rawUrl] = rawUrl.split("?");
-  const stripQuery = pathname === PAYMENTS_CALLBACK_PATH || ORDER_LIST_PATHS.has(pathname);
+  const normalizedPathname = normalizePathname(pathname);
+  const stripQuery =
+    normalizedPathname === PAYMENTS_CALLBACK_PATH || ORDER_LIST_PATHS.has(normalizedPathname);
   return {
     method: value.method,
-    url: stripQuery ? pathname : rawUrl,
+    url: stripQuery ? normalizedPathname : rawUrl,
     host: value.host,
     remoteAddress: value.ip,
   };
