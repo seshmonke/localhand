@@ -37,7 +37,7 @@ and legal kickoff without prod risk.
 | [S5-2-fixes-api](tasks/S5-2-fixes-api/brief.md) | 09-orders-pagination | Backend | [#145](https://github.com/seshmonke/localhand/pull/145) | merged `dccb3ff`; [post-merge verify](tasks/S5-2-fixes-api/evidence/post-merge-verify-dccb3ff.txt) · P1 log redaction fixed |
 | [S5-2-fixes-web](tasks/S5-2-fixes-web/brief.md) | 09-orders-pagination | Frontend | [#146](https://github.com/seshmonke/localhand/pull/146) | merged `5c03639`; axe 8/8 0 serious; [post-merge verify](tasks/S5-2-fixes-web/evidence/post-merge-verify-5c03639.txt) · [review](../../reviews/S5-2-fixes-web.md) |
 | S5-3 Q1.1 TDD/ATDD | No spec change | QA (SM consultant) | — | deferred: после текущих целей 08/09/11/legal (owner 01.12.2026) |
-| [S5-4 Q1.2 Contract tests](tasks/S5-4/brief.md) | No spec change | Backend (Frontend consultant) | — | in_progress: contract surface gate |
+| [S5-4 Q1.2 Contract tests](tasks/S5-4/brief.md) | No spec change | Backend (Frontend consultant) | [#149](https://github.com/seshmonke/localhand/pull/149) | top-level contract surface gate merged; Q1.2b nested/optionality P2 |
 | S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect (roles consultants) | #110 | merged |
 | S5-6 Legal kickoff | No spec change | SM (Legal consultant) | — | pending |
 | S5-7 Text review W3 | No spec change | Copywriter | — | pending |

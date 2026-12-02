@@ -21,7 +21,8 @@ SLO/RUM обязательными для критических путей. Н�
 - [ ] Q1.1–Q1.6: каждый PBI имеет свой AC, evidence и owner; T2-гейты
       становятся блокирующими после merge Q1.0–Q1.6.
 - [ ] Contract-тесты web↔API на shared-схемах: изменение контракта без
-      теста валит CI.
+      теста валит CI. S5-4 merged top-level gate; Q1.2b nested/optionality/
+      consumer-provider pending.
 - [ ] Property-based тесты для денег/идемпотентности/статусов.
 - [ ] Q1.3: mutation T2 ≥ 70% changed становится pre-merge гейтом
       после merge Q1.0–Q1.6; до этого — nightly-отчёт и owner-исключение.

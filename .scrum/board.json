@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T13:30:03Z",
+  "updated_at": "2026-12-02T13:42:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -357,11 +357,11 @@
     {
       "id": "S5-4",
       "title": "Q1.2 contract tests",
-      "status": "in_progress",
+      "status": "done",
       "owner": "Backend (Frontend consultant)",
       "change": "No spec change",
-      "pr": null,
-      "note": "Q1.2 contract surface gate; test-only; negative probe pending",
+      "pr": 149,
+      "note": "Top-level contract surface gate; 31 schema cases, 29 coverage; Q1.2b nested/optionality P2 pending",
       "branch": "task/S5-4-contract-surface"
     },
     {

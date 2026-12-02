@@ -1,6 +1,6 @@
 # Handoff: S5-4 — contract surface gate (Q1.2)
 
-> status: active · owner: Backend · branch: task/S5-4-contract-surface ·
+> status: done · owner: Backend · branch: task/S5-4-contract-surface ·
 > base: ee34a93 · claim: 7a4a102
 
 ## Read-back (до правок, 2026-12-02)
@@ -41,3 +41,8 @@
 - **Передача:** ревью не-автора, PR, полный `pnpm verify` и merge — у
   оркестратора; полный verify здесь не запускался.
 - **Блокеры:** нет. Детали и ссылки — [report.md](report.md).
+
+## Orchestrator note (02.12.2026)
+
+- `pnpm verify` evidence at `edebf30`; final `ba7cc05` is docs-only
+  (orchestrator verify record, P3 wording). Full verify exit 0.
