@@ -22,3 +22,5 @@ Fix `afedee4`: все семь findings закрыты. Бэклог: оба pag
 lease снят с событием; axe отделён от mobile. `openspec validate --all
 --strict` — 12/12. Новых битых ссылок/кода/миграций нет. Остались
 неблокирующие nit, закрыты в этом же PR.
+
+**Merged:** `eadc83e` (02.12.2026); post-merge `pnpm verify` — exit 0.
