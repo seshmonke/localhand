@@ -1,0 +1,67 @@
+Independent browser/axe/preview replay; HEAD=09257a5; clean synthetic PG18; loopback only
+waiting for server to start.... done
+server started
+
+$ pnpm db:migrate # local PG18 only
+$ pnpm --filter @localhand/api db:migrate
+$ tsx src/db/migrate.ts
+
+$ pnpm build # lifecycle flags false
+$ pnpm -r build
+packages/shared build$ tsc -p tsconfig.build.json
+packages/i18n build$ tsc -p tsconfig.build.json
+packages/ui build$ tsc --noEmit
+packages/shared build: Done
+packages/ui build: Done
+packages/i18n build: Done
+apps/api build$ tsc -p tsconfig.build.json
+apps/web build$ vite build
+apps/web build: vite v8.4.0 building client environment for production...
+apps/web build: transforming...
+apps/web build: ✓ 2508 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                                                   1.19 kB │ gzip:   0.53 kB
+apps/web build: dist/assets/martian-mono-cyrillic-wght-normal-B84CD5C_.woff2     10.56 kB
+apps/web build: dist/assets/martian-mono-latin-ext-wght-normal-DlL6xMw5.woff2    15.90 kB
+apps/web build: dist/assets/golos-text-cyrillic-ext-wght-normal-hICkpzq7.woff2   17.50 kB
+apps/web build: dist/assets/golos-text-latin-ext-wght-normal-B-I5lbAQ.woff2      19.18 kB
+apps/web build: dist/assets/golos-text-cyrillic-wght-normal-mKek_fSS.woff2       22.03 kB
+apps/web build: dist/assets/martian-mono-latin-wght-normal-5W32yIyr.woff2        23.55 kB
+apps/web build: dist/assets/golos-text-latin-wght-normal-BS5oQT7X.woff2          37.91 kB
+apps/web build: dist/assets/index-Dnyvi3jF.css                                   42.83 kB │ gzip:  11.46 kB
+apps/web build: dist/assets/index-DiYqTU50.js                                   754.37 kB │ gzip: 205.66 kB
+apps/web build:
+apps/web build: [plugin builtin:vite-reporter]
+apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
+apps/web build: - Using dynamic import() to code-split the application
+apps/web build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/web build: ✓ built in 633ms
+apps/web build: Done
+apps/api build: Done
+curl: (7) Failed to connect to 127.0.0.1 port 44173 after 0 ms: Could not connect to server
+dev SMS confirmed
+
+$ PLAYWRIGHT_BASE_URL=http://127.0.0.1:44173 PERF_ENFORCE=1 pnpm --filter @localhand/web test:e2e e2e/orders-pagination --reporter=list
+$ playwright test e2e/orders-pagination --reporter=list
+
+Running 11 tests using 1 worker
+
+(node:16212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes (20.4s)
+  ✓   2 [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link (2.8s)
+  ✓   3 [chromium] › e2e/orders-pagination.spec.ts:99:3 › buyer: empty scope has no pagination (399ms)
+  ✓   4 [chromium] › e2e/orders-pagination.spec.ts:107:3 › buyer: retry sends the identical cursor URL to the real API (543ms)
+  ✓   5 [chromium] › e2e/orders-pagination.spec.ts:146:5 › buyer: axe and no horizontal overflow at 320px (2.8s)
+  ✓   6 [chromium] › e2e/orders-pagination.spec.ts:146:5 › buyer: axe and no horizontal overflow at 1440px (2.5s)
+  ✓   7 [chromium] › e2e/orders-pagination.spec.ts:32:3 › seller: first, next, card back, previous and fresh deep link (1.9s)
+  ✓   8 [chromium] › e2e/orders-pagination.spec.ts:99:3 › seller: empty scope has no pagination (410ms)
+  ✓   9 [chromium] › e2e/orders-pagination.spec.ts:107:3 › seller: retry sends the identical cursor URL to the real API (589ms)
+  ✓  10 [chromium] › e2e/orders-pagination.spec.ts:146:5 › seller: axe and no horizontal overflow at 320px (2.1s)
+  ✓  11 [chromium] › e2e/orders-pagination.spec.ts:146:5 › seller: axe and no horizontal overflow at 1440px (2.0s)
+
+  11 passed (38.2s)
+
+exit=0
