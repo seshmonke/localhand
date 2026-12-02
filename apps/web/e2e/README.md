@@ -91,22 +91,26 @@ API e2e `delivery.e2e.db.test.ts`. Это не подменяется browser-т
 браузерном контексте, пустой список и retry с тем же cursor. Подменён
 только первый GET списка в тесте ошибки (500); повтор идёт в настоящий
 API. Axe сканирует обе страницы списка обеих ролей на 320 и 1440 px,
-проверяются overflow, клавиатура, фокус и live announcement.
+проверяются overflow, клавиатура, фокус и live announcement на
+переходах 20↔5. Переход между двумя страницами по 20 не покрыт:
+[отдельная задача](../../../.scrum/sprints/5/tasks/S5-2-fixes-web/brief.md).
 
-Запускайте на отдельном локальном API/БД с dev SMS, без платёжного
-провайдера; доставка выключена или настроена на `fake` в test-режиме.
-Для D7 соберите `pnpm build`, запустите `pnpm preview` и задайте его URL:
+Оба спека исключены из общего `pnpm test:e2e`. Из корня Linux-worktree
+с PostgreSQL 18 и установленным Chromium Playwright запускайте только
+через opt-in:
 
 ```bash
-PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
-  pnpm --filter @localhand/web test:e2e e2e/orders-pagination
+node .scrum/sprints/5/tasks/S5-2-gates/evidence/pagination-browser.mjs
 ```
 
-`orders-pagination-preview.spec.ts` меряет lab p75 по профилю ниже для двух
-cursor URL. На нестандартном порту preview добавьте `PERF_ENFORCE=1`
-(строгий порог < 2500 мс). Это локальный lab, не field и не внешний
-деплой. Отдельный HTTP/EXPLAIN-прогон D8, без браузера:
-[инструкция и harness](../../../.scrum/sprints/5/tasks/S5-2-gates/evidence/reproduce.md).
+Runner выполняет `pnpm build` и `pnpm preview`, сам создаёт свежий
+PostgreSQL по приватному Unix-сокету и запускает API с dev SMS без
+платежей, доставки и S3. Прямой вызов opt-in конфига без подтверждения
+управляемого стека отклоняется до HTTP; указать сторонний URL/БД
+нельзя. `orders-pagination-preview.spec.ts` измеряет lab p75 по профилю
+ниже для двух cursor URL со строгим порогом < 2500 мс. Это локальный
+lab, не field и не внешний деплой. [Воспроизведение и отдельный
+HTTP/EXPLAIN-прогон D8](../../../.scrum/sprints/5/tasks/S5-2-gates/evidence/reproduce.md).
 
 ## CI и границы гейта
 

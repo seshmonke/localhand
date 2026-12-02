@@ -1,0 +1,136 @@
+{
+  "axe": [
+    {
+      "role": "buyer",
+      "width": 320,
+      "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
+      "first": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "engine": {
+          "name": "axe-core",
+          "version": "4.14.1"
+        },
+        "violations": []
+      },
+      "second": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "engine": {
+          "name": "axe-core",
+          "version": "4.14.1"
+        },
+        "violations": []
+      }
+    },
+    {
+      "role": "buyer",
+      "width": 1440,
+      "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
+      "first": {
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "engine": {
+          "name": "axe-core",
+          "version": "4.14.1"
+        },
+        "violations": []
+      },
+      "second": {
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "engine": {
+          "name": "axe-core",
+          "version": "4.14.1"
+        },
+        "violations": []
+      }
+    },
+    {
+      "role": "seller",
+      "width": 320,
+      "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
+      "first": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "engine": {
+          "name": "axe-core",
+          "version": "4.14.1"
+        },
+        "violations": []
+      },
+      "second": {
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "engine": {
+          "name": "axe-core",
+          "version": "4.14.1"
+        },
+        "violations": []
+      }
+    },
+    {
+      "role": "seller",
+      "width": 1440,
+      "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
+      "first": {
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "engine": {
+          "name": "axe-core",
+          "version": "4.14.1"
+        },
+        "violations": []
+      },
+      "second": {
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "engine": {
+          "name": "axe-core",
+          "version": "4.14.1"
+        },
+        "violations": []
+      }
+    }
+  ],
+  "lcp": {
+    "kind": "local preview lab; not field or external deployment",
+    "base": "http://127.0.0.1:33495",
+    "browser": "headless Chromium 159.0.8154.6",
+    "profile": {
+      "offline": false,
+      "latency": 150,
+      "downloadThroughput": 209715,
+      "uploadThroughput": 96000,
+      "connectionType": "cellular4g",
+      "cpuRate": 4,
+      "images": "placeholders"
+    },
+    "budget": {
+      "enforced": true,
+      "limitMs": 2500
+    },
+    "results": [
+      {
+        "role": "buyer",
+        "url": "/orders?cursor=MjAyNi0xMi0wMlQxMDo1ODoyMC43OTgwMDdafDY",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "runs": [724, 644, 656, 684, 784],
+        "p75": 724
+      },
+      {
+        "role": "seller",
+        "url": "/admin/orders?cursor=MjAyNi0xMi0wMlQxMDo1ODoyMC44NjIyMzdafDE2",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "runs": [724, 824, 676, 656, 932],
+        "p75": 824
+      }
+    ]
+  }
+}

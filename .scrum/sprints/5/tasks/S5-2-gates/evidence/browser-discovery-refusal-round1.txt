@@ -1,0 +1,87 @@
+$ pnpm --filter @localhand/web test:e2e --list
+$ playwright test --list
+Listing tests:
+  [chromium] › a11y.spec.ts:77:1 › axe has no serious or critical findings on buyer pages in light and dark
+  [chromium] › a11y.spec.ts:243:1 › axe has no serious or critical findings on the lifecycle order page
+  [chromium] › buyer-flow.spec.ts:25:1 › buyer and seller see the same order end-to-end
+  [chromium] › delivery-a11y.spec.ts:75:1 › axe has no serious or critical findings on delivery pages
+  [chromium] › delivery-flow.spec.ts:47:1 › buyer checks out to a PVZ, seller creates a shipment, webhook replay is idempotent
+  [chromium] › delivery-flow.spec.ts:237:1 › manual fallback keeps a quoted order and shows the track to buyer and seller
+  [chromium] › layout.spec.ts:583:1 › layout holds at 320/768/1440 across storefront and admin
+  [chromium] › layout.spec.ts:834:1 › layout guides overlay renders 12 columns in dev
+  [chromium] › layout.spec.ts:883:1 › axe has no serious or critical findings on admin pages
+  [chromium] › lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — light 320
+  [chromium] › lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — dark 320
+  [chromium] › lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — light 1440
+  [chromium] › lifecycle-a11y.spec.ts:94:7 › lifecycle admin page flags off › admin order without deliver actions — dark 1440
+  [chromium] › lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 320
+  [chromium] › lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 320
+  [chromium] › lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — light 1440
+  [chromium] › lifecycle-a11y.spec.ts:120:7 › lifecycle admin page flags on › manual deliver form waiting/ready/pending/error — dark 1440
+  [chromium] › lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — light 320
+  [chromium] › lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — dark 320
+  [chromium] › lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — light 1440
+  [chromium] › lifecycle-a11y.spec.ts:170:7 › lifecycle admin files on › receipt evidence selected — dark 1440
+  [chromium] › lifecycle-flow.spec.ts:44:3 › manual delivery lifecycle (flags on) › seller track + ship, buyer BUYER ack, seller ack -> delivered read-only
+  [chromium] › lifecycle-flow.spec.ts:222:3 › manual delivery lifecycle (flags on) › buyer ack missing returns 409, no false success, retry after ack
+  [chromium] › lifecycle-flow.spec.ts:263:3 › manual delivery lifecycle (flags on) › rate limited deliver shows 429, keeps the order shipped
+  [chromium] › lifecycle-flow.spec.ts:291:3 › manual delivery lifecycle (flags on) › session expired on deliver leaves the order shipped and offers login
+  [chromium] › lifecycle-flow.spec.ts:323:3 › manual delivery lifecycle (flags on) › session expired on buyer ack shows the inline error, no success
+  [chromium] › lifecycle-flow.spec.ts:358:3 › manual delivery lifecycle (flags on) › files on shows the file input and the mock upload path, without S3
+  [chromium] › orders-states-typography.spec.ts:171:7 › invalid 320 light
+  [chromium] › orders-states-typography.spec.ts:183:7 › invalid 320 light text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › invalid 320 dark
+  [chromium] › orders-states-typography.spec.ts:183:7 › invalid 320 dark text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › invalid 768 light
+  [chromium] › orders-states-typography.spec.ts:183:7 › invalid 768 light text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › invalid 768 dark
+  [chromium] › orders-states-typography.spec.ts:183:7 › invalid 768 dark text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › invalid 1024 light
+  [chromium] › orders-states-typography.spec.ts:183:7 › invalid 1024 light text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › invalid 1024 dark
+  [chromium] › orders-states-typography.spec.ts:183:7 › invalid 1024 dark text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › invalid 1440 light
+  [chromium] › orders-states-typography.spec.ts:183:7 › invalid 1440 light text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › invalid 1440 dark
+  [chromium] › orders-states-typography.spec.ts:183:7 › invalid 1440 dark text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › outOfRange 320 light
+  [chromium] › orders-states-typography.spec.ts:183:7 › outOfRange 320 light text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › outOfRange 320 dark
+  [chromium] › orders-states-typography.spec.ts:183:7 › outOfRange 320 dark text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › outOfRange 768 light
+  [chromium] › orders-states-typography.spec.ts:183:7 › outOfRange 768 light text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › outOfRange 768 dark
+  [chromium] › orders-states-typography.spec.ts:183:7 › outOfRange 768 dark text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › outOfRange 1024 light
+  [chromium] › orders-states-typography.spec.ts:183:7 › outOfRange 1024 light text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › outOfRange 1024 dark
+  [chromium] › orders-states-typography.spec.ts:183:7 › outOfRange 1024 dark text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › outOfRange 1440 light
+  [chromium] › orders-states-typography.spec.ts:183:7 › outOfRange 1440 light text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:171:7 › outOfRange 1440 dark
+  [chromium] › orders-states-typography.spec.ts:183:7 › outOfRange 1440 dark text-zoom-200
+  [chromium] › orders-states-typography.spec.ts:208:5 › invalid page-zoom-200 720 light
+  [chromium] › orders-states-typography.spec.ts:208:5 › invalid page-zoom-200 720 dark
+  [chromium] › orders-states-typography.spec.ts:208:5 › invalid page-zoom-200 640 light
+  [chromium] › orders-states-typography.spec.ts:208:5 › invalid page-zoom-200 640 dark
+  [chromium] › orders-states-typography.spec.ts:208:5 › outOfRange page-zoom-200 720 light
+  [chromium] › orders-states-typography.spec.ts:208:5 › outOfRange page-zoom-200 720 dark
+  [chromium] › orders-states-typography.spec.ts:208:5 › outOfRange page-zoom-200 640 light
+  [chromium] › orders-states-typography.spec.ts:208:5 › outOfRange page-zoom-200 640 dark
+  [chromium] › payments-a11y.spec.ts:63:1 › axe has no serious or critical findings on payment pages
+  [chromium] › payments-flow.spec.ts:29:1 › seller connects fake payments, buyer pays, seller sees paid
+  [chromium] › payments-flow.spec.ts:123:1 › a 409 payment_in_progress refetches the active payment instead of duplicating it
+  [chromium] › payments-flow.spec.ts:161:1 › manual_review is a payment state, not an order status, for buyer and seller
+  [chromium] › perf.spec.ts:124:1 › lab LCP smoke on catalog, checkout and lifecycle order pages
+Total: 72 tests in 11 files
+list exit=0
+pagination absent: true
+discovery assertion exit=0
+$ node <task evidence>/pagination-refusal-probe.mjs
+$ pnpm --filter @localhand/web exec playwright test --config playwright.orders-pagination.config.ts (missing marker; PLAYWRIGHT_BASE_URL=unmanaged loopback)
+Error: Pagination safety preflight refused: use the managed pagination-browser.mjs runner
+exit=1 {"tcp":0,"http":0,"post":0}
+$ pnpm --filter @localhand/web exec playwright test --config playwright.orders-pagination.config.ts (env marker without managed socket; PLAYWRIGHT_BASE_URL=unmanaged loopback)
+Error: Pagination safety preflight refused: use the managed pagination-browser.mjs runner
+exit=1 {"tcp":0,"http":0,"post":0}
+probe exit=0

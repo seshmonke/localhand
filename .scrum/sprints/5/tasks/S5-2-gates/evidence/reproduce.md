@@ -1,73 +1,65 @@
 # Воспроизведение S5-2-gates
 
-Команды из корня изолированного worktree без `.env`, с установленными
-зависимостями и Chromium Playwright. Порты ниже выделены под прогон;
-не используйте чужие процессы или БД. Никаких внешних провайдеров.
+Все команды — из корня Linux-worktree с установленными зависимостями,
+Node/pnpm, PostgreSQL 18 (`pg_config` в PATH) и Chromium Playwright.
+Worktree не должен содержать `.env` для API или production build web.
 
-## PostgreSQL 18 и сборка
+## Browser, axe и preview: отдельный opt-in
 
 ```bash
 evidence=.scrum/sprints/5/tasks/S5-2-gates/evidence
-runtime=node_modules/.s5-2-gates
-pgbin=/usr/lib/postgresql/18/bin
+node "$evidence/pagination-browser.mjs"
+```
+
+Runner собирает `pnpm build` с флагами off, делает свежую БД через приватный
+Unix-сокет PostgreSQL без TCP и выполняет миграции. Перед запуском
+Playwright проверяет, что БД принадлежит этому кластеру, `users/orders`
+пусты, dev SMS включён, платежи, доставка и S3 выключены. Fastify и
+`pnpm preview` занимают собственные loopback-порты; URL/БД чужого стенда
+передать нельзя. Preflight конфигурации и сидера подтверждает URL через
+закрытый Unix-сокет живого родительского runner; запросов к маршрутам
+доставки нет. По завершении runner останавливает свой стек и удаляет БД.
+
+Ожидается 11/11, включая 8 axe-сканов и 5 LCP-замеров на роль
+(p75 < 2500 мс, CDP Slow 4G, CPU ×4). D5 остаётся частичным:
+20↔5 проверено, живое объявление на 20→20 не закрыто.
+JSON Playwright с axe/LCP attachments — в
+`apps/web/test-results/orders-pagination-report.json`. Не коммитьте
+полный JSON, traces и сырые API-логи: они могут содержать сессии.
+
+### Проверки запрета общего и неконтролируемого запуска
+
+```bash
+pnpm --filter @localhand/web test:e2e --list
+node "$evidence/pagination-refusal-probe.mjs"
+```
+
+В обычном списке отсутствуют `orders-pagination*.spec.ts`. Проба
+подставляет неуправляемый loopback-стенд, чей health утверждает dev
+SMS, и запускает выделенный Playwright-конфиг без маркера и с
+поддельными переменными без сокета. Оба дочерних прогона должны дать
+exit 1 до TCP/HTTP/POST; exit 0 самой пробы означает, что отказ
+подтверждён. Исторический прогон на бандле `b8cbf2d` сохранён в
+[browser-predecessor.txt](browser-predecessor.txt); подключение
+стороннего preview текущим runner не поддерживается.
+
+## D8 — отдельно, browser/preview и verify остановлены
+
+D8 остаётся отдельным прежним замером. Ниже пример со свежим локальным
+кластером; используйте свободный порт, не подключайтесь к чужой БД.
+
+```bash
+evidence=.scrum/sprints/5/tasks/S5-2-gates/evidence
+runtime=node_modules/.s5-2-gates-perf
+pgbin="$(pg_config --bindir)"
 install -d -m 700 "$runtime"
 export PGHOST=127.0.0.1 PGPORT=55472 PGUSER="$(id -un)"
 "$pgbin/initdb" -D "$runtime/pg" -A trust --no-locale --encoding=UTF8
 "$pgbin/pg_ctl" -D "$runtime/pg" -l "$runtime/pg.log" \
   -o '-h 127.0.0.1 -p 55472 -c unix_socket_directories=' -w start
-"$pgbin/createdb" pagination_browser
 "$pgbin/createdb" pagination_perf
-browser_db="postgresql://$PGUSER@$PGHOST:$PGPORT/pagination_browser"
 perf_db="postgresql://$PGUSER@$PGHOST:$PGPORT/pagination_perf"
-VITE_BUYER_CONFIRM_DELIVERED_ENABLED=false VITE_MANUAL_DELIVERY_ACK_ENABLED=false \
-VITE_SELLER_DELIVER_ACTIONS_ENABLED=false VITE_MANUAL_EVIDENCE_FILES_ENABLED=false \
-  pnpm build
-env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test DATABASE_URL="$browser_db" pnpm db:migrate
-```
-
-## Browser, axe, preview
-
-Запустите в отдельных терминалах; переменные из блока выше задайте
-в каждом терминале, где они используются:
-
-```bash
-env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test SMS_PROVIDER=dev \
-  WEB_ORIGIN=http://127.0.0.1:44173 DATABASE_URL="$browser_db" \
-  JWT_SECRET="$(openssl rand -hex 32)" OTP_SECRET="$(openssl rand -hex 32)" \
-  node --input-type=module -e '
-    const { buildApp } = await import("./apps/api/dist/app.js");
-    await buildApp().listen({ host: "127.0.0.1", port: 33092 });
-  '
-```
-
-```bash
-pnpm preview --config "$PWD/$evidence/preview.config.mjs"
-```
-
-```bash
-curl -fsS http://127.0.0.1:44173/api/health
-PLAYWRIGHT_BASE_URL=http://127.0.0.1:44173 PERF_ENFORCE=1 \
-PLAYWRIGHT_JSON_OUTPUT_NAME="$PWD/$runtime/browser.json" \
-  pnpm --filter @localhand/web test:e2e e2e/orders-pagination --reporter=list,json
-```
-
-JSON-репорт содержит axe и LCP attachments. Не коммитьте полный
-Playwright JSON, traces или сырые API-логи: они могут содержать сессии.
-При немедленном повторе после ошибки дождитесь окна dev OTP (до минуты)
-или перезапустите свой локальный API, не меняя правила rate limit.
-
-Для проверки предшественника распакуйте `git archive b8cbf2d` в
-`$runtime/previous`, выполните там
-`pnpm install --offline --frozen-lockfile --ignore-scripts` и `pnpm build`.
-Отдавайте старый бандл через `pnpm preview --port 44174 --config "$config"`
-из `$runtime/previous` (`config` — путь к тому же preview-конфигу).
-API оставьте прежним. Из корня рабочей копии запустите
-`PLAYWRIGHT_BASE_URL=http://127.0.0.1:44174 pnpm --filter @localhand/web test:e2e e2e/orders-pagination.spec.ts --grep 'first, next'`.
-Ожидается exit 1 по отсутствию именованной навигации у обеих ролей.
-
-## D8 — отдельно, browser/preview и verify остановлены
-
-```bash
+pnpm build
 env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test DATABASE_URL="$perf_db" pnpm db:migrate
 env -i PATH="$PATH" HOME="$HOME" DATABASE_URL="$perf_db" \
   node "$evidence/pagination-perf.mjs"

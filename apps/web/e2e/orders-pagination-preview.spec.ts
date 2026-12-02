@@ -40,8 +40,6 @@ test("lab LCP and real orders on both cursor preview routes", async ({
   request,
 }, testInfo) => {
   test.slow();
-  // Match perf.spec.ts: enforce the gate on preview, not on dev's module graph.
-  const enforced = new URL(BASE_URL).port === "4173" || process.env.PERF_ENFORCE === "1";
   const fixtures = await createPaginationFixtures(request);
   const results = [];
 
@@ -92,7 +90,7 @@ test("lab LCP and real orders on both cursor preview routes", async ({
         base: BASE_URL,
         browser: `headless Chromium ${browser.version()}`,
         profile: { ...NETWORK, cpuRate: CPU_RATE, images: "placeholders" },
-        budget: { enforced, limitMs: BUDGET_MS },
+        budget: { enforced: true, limitMs: BUDGET_MS },
         results,
       },
       null,
@@ -107,6 +105,6 @@ test("lab LCP and real orders on both cursor preview routes", async ({
         `${role} LCP entries`,
       )
       .toBe(true);
-    if (enforced) expect.soft(p75, `${role} preview lab p75`).toBeLessThan(BUDGET_MS);
+    expect.soft(p75, `${role} preview lab p75`).toBeLessThan(BUDGET_MS);
   }
 });

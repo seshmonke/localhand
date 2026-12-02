@@ -4,15 +4,11 @@ import { CheckoutResponseSchema, OrderListResponseSchema } from "@localhand/shar
 import {
   BASE_URL,
   createPublishedCatalog,
-  DEFAULT_DIMENSIONS,
-  DEFAULT_RECIPIENT_NAME,
-  findDeliveryOrigin,
-  findDeliveryPoint,
   loginViaApi,
   requireDevSmsProvider,
   type ApiSession,
 } from "./helpers.js";
-import { deliveryProviderAvailable } from "./lifecycle-helpers.js";
+import { requirePaginationStand } from "./orders-pagination-safety.js";
 
 export const ROLES = {
   buyer: { list: "/orders", api: "/api/orders/mine", detail: /^Подробнее$/ },
@@ -36,60 +32,32 @@ export type PaginationFixture = {
 export async function createPaginationFixtures(
   request: APIRequestContext,
 ): Promise<Record<OrderRole, PaginationFixture>> {
-  expect(new URL(BASE_URL).hostname, "use a dedicated loopback test stack").toMatch(
-    /^(localhost|127\.0\.0\.1)$/,
-  );
+  await requirePaginationStand(BASE_URL);
   await requireDevSmsProvider(request);
-  const withDelivery = await deliveryProviderAvailable(request);
-  const destination = withDelivery ? await findDeliveryPoint(request) : null;
-  const origin = withDelivery ? await findDeliveryOrigin(request) : null;
-  const options = origin
-    ? {
-        dimensions: DEFAULT_DIMENSIONS,
-        deliveryOrigin: {
-          cdekCityCode: origin.cityCode,
-          cdekCityName: origin.cityName,
-          cdekShipmentPoint: origin.pointCode,
-        },
-      }
-    : {};
-
   const catalogs = [];
   for (const name of ["E2E Куртка", "E2E Шарф", "E2E Шапка"]) {
-    catalogs.push(await createPublishedCatalog(request, [name], options));
+    catalogs.push(await createPublishedCatalog(request, [name]));
   }
   const primary = catalogs[0]!;
-  const emptyShop = await createPublishedCatalog(request, [], options);
+  const emptyShop = await createPublishedCatalog(request, []);
   const buyer = await loginViaApi(request);
   const otherBuyers = [await loginViaApi(request), await loginViaApi(request)];
 
-  async function checkoutData(productIds: number[]) {
-    const items = productIds.map((productId) => ({ productId }));
-    if (!destination) return { items };
-    const { cityCode, pointCode } = destination;
-    const quote = await request.post("/api/delivery/quote", {
-      data: { items, cityCode, pointCode },
-    });
-    expect(quote.status(), "fixture delivery quote").toBe(200);
-    const { quoteToken } = (await quote.json()) as { quoteToken: string };
-    return {
-      items,
-      delivery: { cityCode, pointCode, quoteToken, recipientName: DEFAULT_RECIPIENT_NAME },
-    };
-  }
-
-  const allShops = await checkoutData(catalogs.map((catalog) => catalog.products[0]!.id));
-  const oneShop = await checkoutData([primary.products[0]!.id]);
+  const allShops = catalogs.map((catalog) => catalog.products[0]!.id);
+  const oneShop = [primary.products[0]!.id];
   const ids = { buyer: [] as number[], seller: [] as number[] };
 
-  async function checkout(session: ApiSession, data: typeof allShops) {
+  async function checkout(session: ApiSession, productIds: number[]) {
     const response = await request.post("/api/checkout", {
       headers: { cookie: session.cookie },
-      data: { ...data, clientCheckoutId: randomUUID() },
+      data: {
+        items: productIds.map((productId) => ({ productId })),
+        clientCheckoutId: randomUUID(),
+      },
     });
     expect(response.status(), "fixture checkout").toBe(201);
     const { orders } = CheckoutResponseSchema.parse(await response.json());
-    expect(orders).toHaveLength(data.items.length);
+    expect(orders).toHaveLength(productIds.length);
     for (const order of orders) {
       if (session === buyer) ids.buyer.push(order.id);
       if (order.shop.slug === primary.shop.slug) ids.seller.push(order.id);
