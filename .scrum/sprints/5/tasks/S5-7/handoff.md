@@ -46,7 +46,9 @@ owner/Copywriter council.
 - Evidence: [report](report.md), [review](../../../../reviews/S5-7-w3.md),
   `evidence/` (inventory, slop, motif, links, prettier, check:public).
 - Проверки: links — 0 actionable; prettier — 0; `pnpm check:public` — 0;
-  full `pnpm verify` — оркестратор.
-- Дальше: оркестратор — full verify/openspec; SM — board/sprint/INDEX;
+  full `pnpm verify` — exit 0, strict 12/12; AC-106 закрыт.
+- Дальше: exact-head CI и merge; после merge — sprint review/retro;
   host-владельцы — P2/P3 отдельными PR; P1 — owner/legal.
-- Блокер: P1 LLM data claim (owner/legal), публичный текст не менялся.
+- P1 LLM data claim: owner decision B+C — docs — требования, не
+  смягчаем; live AI/PII и публичный AI/claims блокируются до письменного
+  DPA/legal; публичный текст не менялся.

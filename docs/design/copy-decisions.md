@@ -1,6 +1,6 @@
 # Журнал текстовых решений
 
-> **Context:** `status: active` · `updated: 2026-11-30` · `owner: Copywriter` ·
+> **Context:** `status: active` · `updated: 2026-12-02` · `owner: Copywriter` ·
 > `tier: T0` · `change: No spec change: voice/glossary` ·
 > links: [copywriting](copywriting.md) · [typography](typography.md) ·
 > [content](content.md) · [motifs](motifs.md) ·

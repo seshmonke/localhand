@@ -1,4 +1,4 @@
-> **Context:** `status: active` · `updated: 2026-11-29` · `owner: SM` ·
+> **Context:** `status: active` · `updated: 2026-12-02` · `owner: SM` ·
 > `sprint: — (W3 — Sprint 5)` · `task: TEXT-102-DOCS` · `change: No spec change: process/voice` ·
 > links: [INDEX](INDEX.md) · [copywriting](../design/copywriting.md) ·
 > [content](../design/content.md) · [decisions](../design/copy-decisions.md) ·

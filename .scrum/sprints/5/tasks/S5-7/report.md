@@ -70,7 +70,7 @@ HTML-комментарии INDEX.
 | Motif baseline | `motif-check.sh` по 54 файлам | 1 (baseline) | [motif](evidence/motif-baseline.txt) |
 | Prettier | `pnpm exec prettier --check` по review-файлам | 0 | [prettier](evidence/prettier-final.txt) |
 | Public repo | `pnpm check:public` | 0 | [check-public](evidence/check-public.txt) |
-| Full verify | `pnpm verify` | — | оркестратор, не этот PR |
+| Full verify | `pnpm verify` | 0 | [orchestrator verify](evidence/orchestrator-verify.txt) |
 
 Slop/motif exit 1 — ожидаемый baseline: 17 файлов/25 строк slop (из них
 часть — технические омонимы и PUNCT по `!=`/`!==`/HTML-комментарию);
@@ -82,11 +82,15 @@ docs — ложные, как зафиксировано аудитом 102. Tri
 - `.scrum/reviews/S5-7-w3.md` — новый review artifact.
 - `docs/tasks/text-review.md` — только W3 status/evidence.
 - `.scrum/sprints/5/tasks/S5-7/report.md`, `handoff.md`, `evidence/`.
-- Публичные тексты/код/state/board/OpenSpec/`ru.ts` — 0 изменений.
+- Публичные тексты/код/OpenSpec/`ru.ts` — 0 изменений; process/state
+  (`text-review`, W3-строка `copy-decisions`, board/sprint/README,
+  verify evidence) — SM.
 
 ## 6. Осталось / блокеры
 
-- **P1** — решение owner/legal; до него текст не менять.
+- **P1** — owner/legal B+C: docs — требования, не смягчаем; live AI/PII
+  и публичный AI/claims блокируются до письменного DPA/legal; текст не
+  менялся.
 - **P2/P3** — host-владельцы применяют отдельными PR; в этом PR правок
   нет.
 - **SM:** board/sprint/README, W3-строка `copy-decisions.md` и

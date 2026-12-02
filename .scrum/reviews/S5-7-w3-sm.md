@@ -1,9 +1,11 @@
 # SM/PO review — S5-7 W3
 
-> PR [#151](https://github.com/seshmonke/localhand/pull/151) · head
-> `4102ea7` · reviewer not author · 02.12.2026.
+> PR [#151](https://github.com/seshmonke/localhand/pull/151) · head:
+> docs-only fixes · reviewer not author · 02.12.2026.
 
-**Вердикт: APPROVE.** Блокеров нет.
+**Первый проход: REQUEST_CHANGES.** Два process-дефекта: review-артефакт
+противоречил B+C (предлагал смягчение текста) и W3 P1/P2 лежали под
+`## P3`. Исправлено docs-only; re-review — после push.
 
 - Inventory 54/54 файла, 7 648 строк; 216 ссылок, actionable broken 0
   (INDEX placeholder в HTML-комментарии — W3-P3-13).
