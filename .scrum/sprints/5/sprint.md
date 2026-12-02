@@ -41,7 +41,7 @@ and legal kickoff without prod risk.
 | S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect (roles consultants) | #110 | merged |
 | S5-6 Legal kickoff | No spec change | SM (Legal consultant) | — | pending |
 | S5-7 Text review W3 | No spec change | Copywriter | — | pending |
-| S5-8 Hardening debt | No spec change | QA (Architect consultant) | — | pending |
+| [S5-8 Hardening debt](tasks/S5-8/brief.md) | No spec change | QA (Architect consultant) | — | in_progress: CheckoutPage/i18n scanner/57P01 |
 
 Tier: S5-1a T2, S5-1b T2, S5-2 T1, S5-3 T0, S5-4 T1, S5-5 T0, S5-6 T0, S5-7 T0, S5-8 T1.
 

@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 4,
-  "updated_at": "2026-12-02T13:42:00Z",
+  "updated_at": "2026-12-02T13:50:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 4. S5-4 top-level contract surface gate done; Q1.2b nested/optionality P2 in backlog. WIP 0. Next: W3, S5-8; 11 waits 08; 08 owner/legal. 09 archived. Flags off."
+  "notes": "Sprint 5, cycle 4. S5-8 hardening in progress (CheckoutPage replay, i18n scanner policy, migration 57P01); WIP 1. Q1.2 top-level gate done; Q1.2b P2 backlog. 09 archived. Next: S5-8, W3; 11 waits 08; 08 owner/legal. Flags off."
 }
