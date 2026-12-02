@@ -132,6 +132,15 @@
   в task-workspace; иначе исключение становится P1-долгом. Источник:
   close review #80, owner 28.11.2026. Спринт: — (Sprint 5).
 
+- [ ] P1. **W3-P1-1 / AI LLM data claims:** официальные docs
+  (`docs/stack/llm.md:15,21`, `docs/concept/product.md:196-199`) —
+  требования; не смягчать. До live AI/PII и публичного AI/claims нужен
+  письменный DPA/подтверждение РФ/no-training/zero-retention и
+  legal-решение; продукт подтягиваем под docs. Owner: Legal + Architect;
+  срок: до live AI/public launch; спринт: —.
+  Источник: [review S5-7-w3](../../.scrum/reviews/S5-7-w3.md) §5;
+  owner decision 02.12.2026 (B+C).
+
 ## P2
 
 - [x] P2. **PBI-9 (аудит 102)** — сделано #106: 1024 100% — 48 px / 8 из 12 /
@@ -260,6 +269,12 @@
   существующим provider seam, contract/B2B, тарифы; после стабильного
   СДЭК. Критерий: quote/create/track на Ozon в тестовом контуре, без
   изменения orders/UI. Источник: S3-2 task 4.2/product.md. Спринт: —.
+
+- [ ] P2. W3 text findings §6 (10): clichés/future-claims, H1 после
+  #106, аудит 102 после #103, CDEK status, postmortems, английский
+  runbook, P2 в P3-разделе backlog, «чекаут/checkout». Owner: host-
+  владельцы per review (PO/Designer/Copywriter/Architect/Backend/SM);
+  срок: 09.12.2026; спринт: —. Источник: [review](../../.scrum/reviews/S5-7-w3.md) §6.
 
 ## P3
 
@@ -433,3 +448,8 @@
   и, желательно, `<I18n.Trans>`; ветка кода есть, coverage строк 187-188
   неполный. Owner: QA; срок: 09.12.2026; спринт: —.
   Источник: review S5-8.
+
+- [ ] P3. W3 polish §7 (13): verify-состав, «6 доков», штампы, ПII,
+  W2/W3, дубль пагинации, CDEK snapshot, agent-eval.yml, placeholder.
+  Owner: host-владельцы per review; срок: 09.12.2026; спринт: —.
+  Источник: [review](../../.scrum/reviews/S5-7-w3.md) §7.

@@ -1,6 +1,6 @@
 # Журнал текстовых решений
 
-> **Context:** `status: active` · `updated: 2026-11-30` · `owner: Copywriter` ·
+> **Context:** `status: active` · `updated: 2026-12-02` · `owner: Copywriter` ·
 > `tier: T0` · `change: No spec change: voice/glossary` ·
 > links: [copywriting](copywriting.md) · [typography](typography.md) ·
 > [content](content.md) · [motifs](motifs.md) ·
@@ -68,7 +68,7 @@ legal/trust принят владельцем. В T1 строка не меня�
 | P2/P3 применяются отдельным T0-copy PR: по строке с evidence, парные ключи вместе, тесты 1:1                                                                                                     | Аудит 102 §P2–P3; риск сломать W2                             | Copywriter + Frontend | `pending`  |
 | OG-набор (`og:image`, `og:url`, `og:site_name`, `og:locale`, `twitter:card`, canonical) — отдельная frontend-задача                                                                              | Аудит 102 P2.9; это не текст, а поверхность                   | Frontend/Design       | `pending`  |
 | Срок кода в SMS (5 минут) не добавлен: текущие 58 символов / 1 сегмент, с добавлением срока — 77 / 1 сегмент; опция на решение owner                                                             | Аудит 102 §Meta и SMS                                         | Copywriter            | `pending`  |
-| W3 (публичные и процессные docs) — Sprint 5; архивы и старые спринты не переписываются                                                                                                           | [Text review](../tasks/text-review.md)                        | SM                    | `pending`  |
+| W3 (публичные и процессные docs) — reviewed 02.12.2026; 54 файла/7 648 строк; P1 owner/legal B+C: docs — требования, live AI/PII и публичный AI/claims блокируются до DPA/legal, текст не смягчаем; P2/P3 — host-владельцы | [S5-7-w3](../../.scrum/reviews/S5-7-w3.md)                    | SM                    | `reviewed` |
 | Канон разделён: система — `copywriting.md`, голос и термины — `content.md`, решения — этот журнал; пересечения — только ссылки                                                                   | T0 docs, один факт — один файл                                | Copywriter            | `applied`  |
 | `motif-check` для `copywriting.md`: MOTIF «форм» — «формальность»/«формат», REPEAT — доменные слова; канон не один текст. Site copy — без исключения                                             | Прогон TEXT-102-DOCS; site copy — без исключения              | Copywriter            | `applied`  |
 | `slop-check` идёт по 6 докам (exit 0); `motif-check` — диагностика site copy, на доках REPEAT доменных слов и MOTIF «форм» — ложные; memo/audit — source review, не site copy и в гейт не входят | Прогон TEXT-102-DOCS; source-артефакты цитируют чёрный список | Copywriter            | `applied`  |
