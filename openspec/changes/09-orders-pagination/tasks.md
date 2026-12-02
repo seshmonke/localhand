@@ -139,7 +139,7 @@ E выпуск.
 
 ## E. Выпуск
 
-- [ ] E1 Зафиксировать порядок деплоя API→web и отката web→API в PR и
+- [x] E1 Зафиксировать порядок деплоя API→web и отката web→API в PR и
       заметке выпуска.
 - [ ] E2 PR: RED/GREEN evidence по каждому AC, query count, keyset
       no-dup/no-skip, axe, verify, preview; размер в допуске 1000 ± 200.

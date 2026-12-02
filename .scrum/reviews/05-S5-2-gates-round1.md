@@ -1,7 +1,8 @@
 # Повторное ревью: S5-2-gates
 
 **APPROVE для test/evidence PR** · `09257a5..602b867` · 02.12.2026.
-[Первый раунд](05-S5-2-gates.md). Вердикт по архиву не меняется.
+[PR #143](https://github.com/seshmonke/localhand/pull/143) ·
+[первый раунд](05-S5-2-gates.md). Вердикт по архиву не меняется.
 
 1. D5 явно указан как **PARTIAL** в [отчёте](../sprints/5/tasks/S5-2-gates/report.md)
    и [передаче](../sprints/5/tasks/S5-2-gates/handoff.md). 20↔5

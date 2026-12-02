@@ -7,5 +7,5 @@
   "updated_at": "2026-12-02T11:04:01Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 3. WIP 1: S5-2-gates approved for test/evidence PR; verification at 602b867 passed. D4/D7 complete; D5 partial, D8 plan failure PBI-09-plan. 09 not archived. 08 archive owner/legal. Flags off."
+  "notes": "Sprint 5, cycle 3. WIP 1: S5-2-gates test/evidence PR #143 awaiting CI/merge train. D4/D7 complete; D5 partial, D8 plan failure PBI-09-plan. 09 not archived. 08 archive owner/legal. Flags off."
 }

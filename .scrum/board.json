@@ -321,7 +321,7 @@
       "status": "approved",
       "owner": "QA",
       "change": "09-orders-pagination",
-      "pr": null,
+      "pr": 143,
       "branch": "task/S5-2-pagination-gates",
       "note": "QA round 1 602b867 approved; integrated verify and independent opt-in passed. D5 partial, D8 plan failure PBI-09-plan"
     },
