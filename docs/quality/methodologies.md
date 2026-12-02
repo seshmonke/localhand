@@ -119,9 +119,10 @@ AC из OpenSpec переводятся в исполняемые Given/When/The
   `*ResponseSchema`/`*ErrorSchema` и вручную добавленных response-payload
   (`ApiErrorSchema`, `ProductDetailSchema`, `ShopPageSchema`);
   coverage-guard валит тест на новый именованный экспорт без записи в
-  карту. Response-payload без суффикса и не-объектные response-схемы
-  требуют ручного добавления/отдельного манифеста. Граница — top-level
-  поля response/error, не рекурсивный snapshot; вложенные поля,
+  карту. Literal-карта проверяет имена полей, не типы/optionality.
+  Response-payload без суффикса и не-объектные response-схемы требуют
+  ручного добавления/отдельного манифеста. Граница — top-level поля
+  response/error, не рекурсивный snapshot; вложенные поля,
   optionality/типы и consumer/provider-поток — Q1.2b. Request-схемы и
   enum-значения проверяются отдельными contract-тестами.
 

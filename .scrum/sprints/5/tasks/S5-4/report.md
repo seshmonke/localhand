@@ -28,9 +28,8 @@ literal-карта из 31 top-level response/error-поверхности, то
 
 - **GREEN baseline:** `pnpm --filter @localhand/shared test src/contracts/contract-surface.test.ts` — 32/32, exit 0.
 - **RED (mutant, не коммитится):** временное `probe: z.string().optional()` в
-  `CatalogResponseSchema`; `CatalogResponseSchema` case падает с
-  `expected [ 'hasMore', 'page', 'pageSize', 'probe', 'products', 'total' ] to
-  deeply equal [ 'hasMore', 'page', 'pageSize', 'products', 'total' ]`
+  `CatalogResponseSchema`; `CatalogResponseSchema` case падает: Vitest
+  `received` содержит `probe`, `expected` — без него
   (`contract-surface.test.ts:67`); 1 failed | 31 passed, exit 1.
 - **REVERT:** `git diff --exit-code -- packages/shared/src/contracts/catalog.ts` — exit 0.
 - **GREEN after revert:** 32/32, exit 0.
