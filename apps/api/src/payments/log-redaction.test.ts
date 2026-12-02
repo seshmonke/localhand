@@ -20,13 +20,66 @@ describe("payment request log serializer", () => {
     expect(JSON.stringify(serialized)).not.toContain("secret-state");
   });
 
-  it("keeps the query for other routes", () => {
+  it("strips the cursor query from both order-list endpoints", () => {
+    for (const pathname of ["/orders/mine", "/seller/orders"]) {
+      const serialized = paymentRequestSerializer({
+        method: "GET",
+        url: `${pathname}?limit=20&cursor=secret-cursor-value`,
+        host: "api.example.com",
+        ip: "127.0.0.1",
+      });
+
+      expect(serialized.url).toBe(pathname);
+      expect(JSON.stringify(serialized)).not.toContain("secret-cursor-value");
+    }
+  });
+
+  it("strips the OAuth query from a percent-encoded callback path", () => {
     const serialized = paymentRequestSerializer({
       method: "GET",
-      url: "/orders?page=2",
+      url: "/seller/payments/%63allback?code=secret-code&state=secret-state",
+      host: "api.example.com",
+      ip: "127.0.0.1",
     });
 
-    expect(serialized.url).toBe("/orders?page=2");
+    expect(serialized.url).toBe(PAYMENTS_CALLBACK_PATH);
+    expect(JSON.stringify(serialized)).not.toContain("secret-code");
+    expect(JSON.stringify(serialized)).not.toContain("secret-state");
+  });
+
+  it("strips the cursor query from percent-encoded list paths", () => {
+    for (const [encodedPathname, pathname] of [
+      ["/orders/%6Dine", "/orders/mine"],
+      ["/seller/%6Frders", "/seller/orders"],
+    ] as const) {
+      const serialized = paymentRequestSerializer({
+        method: "GET",
+        url: `${encodedPathname}?limit=20&cursor=secret-cursor-value`,
+        host: "api.example.com",
+        ip: "127.0.0.1",
+      });
+
+      expect(serialized.url).toBe(pathname);
+      expect(JSON.stringify(serialized)).not.toContain("secret-cursor-value");
+    }
+  });
+
+  it("falls back to the raw URL when the path has malformed percent-encoding", () => {
+    const serialized = paymentRequestSerializer({
+      method: "GET",
+      url: "/orders/%E0%A4%A?cursor=secret-cursor-value",
+    });
+
+    expect(serialized.url).toBe("/orders/%E0%A4%A?cursor=secret-cursor-value");
+  });
+
+  it("keeps the query for unrelated routes", () => {
+    const serialized = paymentRequestSerializer({
+      method: "GET",
+      url: "/orders/42?tab=delivery",
+    });
+
+    expect(serialized.url).toBe("/orders/42?tab=delivery");
   });
 
   it("installs the safe serializer outside tests and stays silent in tests", () => {
@@ -73,5 +126,18 @@ describe("callback access log", () => {
     expect(output).toContain(PAYMENTS_CALLBACK_PATH);
     expect(output).not.toContain("super-secret-code");
     expect(output).not.toContain("super-secret-state");
+  });
+
+  it("redacts the OAuth query on a percent-encoded callback path", async () => {
+    const response = await app.inject({
+      method: "GET",
+      url: "/seller/payments/%63allback?code=encoded-secret-code&state=encoded-secret-state",
+    });
+    expect(response.statusCode).toBe(401);
+
+    const output = lines.join("");
+    expect(output).toContain(PAYMENTS_CALLBACK_PATH);
+    expect(output).not.toContain("encoded-secret-code");
+    expect(output).not.toContain("encoded-secret-state");
   });
 });

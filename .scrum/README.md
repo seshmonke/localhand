@@ -13,11 +13,10 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: CI и merge train для
-  [browser/preview PR #143](https://github.com/seshmonke/localhand/pull/143), затем
-  [исправления до архива](sprints/5/tasks/S5-2-gates/progress.md).
+- Next gate: серверные и web-исправления до архива `09` —
+  [план](sprints/5/tasks/S5-2-gates/progress.md).
   Продовые флаги off.
-- WIP: 1 — [S5-2-gates](sprints/5/tasks/S5-2-gates/brief.md).
+- WIP: 1 — [S5-2-fixes-api](sprints/5/tasks/S5-2-fixes-api/brief.md).
   S5-1a/S5-2 — umbrella/archive-гейты.
   Архивация 08 — owner/legal; S5-1b ждёт 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
@@ -27,8 +26,8 @@
 
 ## Начни здесь (5–7 ссылок)
 
-0. [CHECKPOINT](CHECKPOINT.md) — handoff 02.12.2026;
-   актуальная точка — [доска](board.json).
+0. [CHECKPOINT](CHECKPOINT.md) — исторический handoff 02.12.2026,
+   `superseded`; актуальная точка — [доска](board.json).
 
 1. [state.json](state.json) — phase, sprint, cycle, stop.
 2. [board.json](board.json) — задачи, owner, PR, статус.

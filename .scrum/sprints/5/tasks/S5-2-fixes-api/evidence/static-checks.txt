@@ -1,0 +1,11 @@
+== date ==
+2026-12-02T11:20:38Z
+== pnpm --filter @localhand/api typecheck ==
+$ tsc --noEmit
+typecheck exit=0
+== prettier --check ==
+Checking formatting...
+All matched files use Prettier code style!
+prettier exit=0
+== oxlint ==
+oxlint exit=0

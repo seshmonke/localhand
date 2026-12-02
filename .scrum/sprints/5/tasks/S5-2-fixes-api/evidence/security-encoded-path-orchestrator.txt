@@ -1,0 +1,8 @@
+Independent orchestrator probe; HEAD=2013eff; built dist; synthetic secrets; in-memory Fastify.
+/seller/payments/callback?code=oauth-secret-code&state=oauth-secret-state status 200 leak false
+/seller/payments/%63allback?code=oauth-secret-code&state=oauth-secret-state status 200 leak false
+/orders/mine?limit=20&cursor=secret-cursor-value status 200 leak false
+/orders/%6Dine?limit=20&cursor=secret-cursor-value status 200 leak false
+/seller/orders?limit=20&cursor=secret-cursor-value status 200 leak false
+/seller/%6Frders?limit=20&cursor=secret-cursor-value status 200 leak false
+exit=0

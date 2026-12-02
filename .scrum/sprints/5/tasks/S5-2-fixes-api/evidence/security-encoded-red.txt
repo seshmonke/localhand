@@ -1,0 +1,170 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/orders.logs.test.ts (6 tests | 1 failed) 1168ms
+   ❯ orders logging with a real database (3)
+     × keeps list cursors out of the production access log on success and error 148ms
+ ❯ src/payments/log-redaction.test.ts (9 tests | 3 failed) 62ms
+   ❯ payment request log serializer (7)
+     × strips the OAuth query from a percent-encoded callback path 6ms
+     × strips the cursor query from percent-encoded list paths 1ms
+   ❯ callback access log (2)
+     × redacts the OAuth query on a percent-encoded callback path 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/orders.logs.test.ts > orders logging with a real database > keeps list cursors out of the production access log on success and error
+AssertionError: expected '{"level":30,"time":1796211278498,"pid…' not to contain 'MjAyNi0xMi0wMlQxMTozNDozOC40NzE2MDBaf…'
+
+- Expected
++ Received
+
+- MjAyNi0xMi0wMlQxMTozNDozOC40NzE2MDBafDI
++ {"level":30,"time":1796211278498,"pid":39688,"hostname":"frozenpunk","reqId":"req-1","req":{"method":"GET","url":"/orders/mine","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278508,"pid":39688,"hostname":"frozenpunk","reqId":"req-1","limit":1,"total":2,"hasCursor":false,"msg":"order list loaded"}
++
++ {"level":30,"time":1796211278509,"pid":39688,"hostname":"frozenpunk","reqId":"req-1","res":{"statusCode":200},"responseTime":10.379556999999977,"msg":"request completed"}
++
++ {"level":30,"time":1796211278509,"pid":39688,"hostname":"frozenpunk","reqId":"req-2","req":{"method":"GET","url":"/orders/mine","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278515,"pid":39688,"hostname":"frozenpunk","reqId":"req-2","limit":1,"total":2,"hasCursor":true,"msg":"order list loaded"}
++
++ {"level":30,"time":1796211278516,"pid":39688,"hostname":"frozenpunk","reqId":"req-2","res":{"statusCode":200},"responseTime":6.442768999999998,"msg":"request completed"}
++
++ {"level":30,"time":1796211278516,"pid":39688,"hostname":"frozenpunk","reqId":"req-3","req":{"method":"GET","url":"/seller/orders","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278520,"pid":39688,"hostname":"frozenpunk","reqId":"req-3","limit":1,"total":2,"hasCursor":false,"msg":"order list loaded"}
++
++ {"level":30,"time":1796211278521,"pid":39688,"hostname":"frozenpunk","reqId":"req-3","res":{"statusCode":200},"responseTime":4.947640000000092,"msg":"request completed"}
++
++ {"level":30,"time":1796211278521,"pid":39688,"hostname":"frozenpunk","reqId":"req-4","req":{"method":"GET","url":"/seller/orders","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278525,"pid":39688,"hostname":"frozenpunk","reqId":"req-4","limit":1,"total":2,"hasCursor":true,"msg":"order list loaded"}
++
++ {"level":30,"time":1796211278525,"pid":39688,"hostname":"frozenpunk","reqId":"req-4","res":{"statusCode":200},"responseTime":3.889605000000074,"msg":"request completed"}
++
++ {"level":30,"time":1796211278526,"pid":39688,"hostname":"frozenpunk","reqId":"req-5","req":{"method":"GET","url":"/orders/%6Dine?limit=1&cursor=MjAyNi0xMi0wMlQxMTozNDozOC40NzE2MDBafDI","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278531,"pid":39688,"hostname":"frozenpunk","reqId":"req-5","limit":1,"total":2,"hasCursor":true,"msg":"order list loaded"}
++
++ {"level":30,"time":1796211278532,"pid":39688,"hostname":"frozenpunk","reqId":"req-5","res":{"statusCode":200},"responseTime":5.835567999999967,"msg":"request completed"}
++
++ {"level":30,"time":1796211278532,"pid":39688,"hostname":"frozenpunk","reqId":"req-6","req":{"method":"GET","url":"/seller/%6Frders?limit=1&cursor=MjAyNi0xMi0wMlQxMTozNDozOC40NzE2MDBafDI","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278536,"pid":39688,"hostname":"frozenpunk","reqId":"req-6","limit":1,"total":2,"hasCursor":true,"msg":"order list loaded"}
++
++ {"level":30,"time":1796211278536,"pid":39688,"hostname":"frozenpunk","reqId":"req-6","res":{"statusCode":200},"responseTime":4.652421000000004,"msg":"request completed"}
++
++ {"level":30,"time":1796211278537,"pid":39688,"hostname":"frozenpunk","reqId":"req-7","req":{"method":"GET","url":"/orders/mine","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278539,"pid":39688,"hostname":"frozenpunk","reqId":"req-7","res":{"statusCode":400},"responseTime":1.95384399999989,"msg":"request completed"}
++
++ {"level":30,"time":1796211278539,"pid":39688,"hostname":"frozenpunk","reqId":"req-8","req":{"method":"GET","url":"/orders/%6Dine?cursor=broken-cursor-value","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278540,"pid":39688,"hostname":"frozenpunk","reqId":"req-8","res":{"statusCode":400},"responseTime":1.0211470000001555,"msg":"request completed"}
++
++ {"level":30,"time":1796211278541,"pid":39688,"hostname":"frozenpunk","reqId":"req-9","req":{"method":"GET","url":"/seller/orders","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278541,"pid":39688,"hostname":"frozenpunk","reqId":"req-9","res":{"statusCode":400},"responseTime":0.8663910000000214,"msg":"request completed"}
++
++ {"level":30,"time":1796211278542,"pid":39688,"hostname":"frozenpunk","reqId":"req-a","req":{"method":"GET","url":"/seller/%6Frders?cursor=broken-cursor-value","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":30,"time":1796211278543,"pid":39688,"hostname":"frozenpunk","reqId":"req-a","res":{"statusCode":400},"responseTime":0.934545000000071,"msg":"request completed"}
++
++ {"level":30,"time":1796211278543,"pid":39688,"hostname":"frozenpunk","reqId":"req-b","req":{"method":"GET","url":"/orders/mine","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":50,"time":1796211278545,"pid":39688,"hostname":"frozenpunk","reqId":"req-b","code":"internal_error","msg":"order request failed"}
++
++ {"level":30,"time":1796211278546,"pid":39688,"hostname":"frozenpunk","reqId":"req-b","res":{"statusCode":500},"responseTime":2.0978900000000067,"msg":"request completed"}
++
++ {"level":30,"time":1796211278546,"pid":39688,"hostname":"frozenpunk","reqId":"req-c","req":{"method":"GET","url":"/orders/%6Dine?limit=1&cursor=MjAyNi0xMi0wMlQxMTozNDozOC40NzE2MDBafDI","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":50,"time":1796211278548,"pid":39688,"hostname":"frozenpunk","reqId":"req-c","code":"internal_error","msg":"order request failed"}
++
++ {"level":30,"time":1796211278548,"pid":39688,"hostname":"frozenpunk","reqId":"req-c","res":{"statusCode":500},"responseTime":2.5035969999998997,"msg":"request completed"}
++
++ {"level":30,"time":1796211278549,"pid":39688,"hostname":"frozenpunk","reqId":"req-d","req":{"method":"GET","url":"/seller/orders","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":50,"time":1796211278553,"pid":39688,"hostname":"frozenpunk","reqId":"req-d","code":"internal_error","msg":"order request failed"}
++
++ {"level":30,"time":1796211278554,"pid":39688,"hostname":"frozenpunk","reqId":"req-d","res":{"statusCode":500},"responseTime":5.094196999999895,"msg":"request completed"}
++
++ {"level":30,"time":1796211278554,"pid":39688,"hostname":"frozenpunk","reqId":"req-e","req":{"method":"GET","url":"/seller/%6Frders?limit=1&cursor=MjAyNi0xMi0wMlQxMTozNDozOC40NzE2MDBafDI","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++
++ {"level":50,"time":1796211278559,"pid":39688,"hostname":"frozenpunk","reqId":"req-e","code":"internal_error","msg":"order request failed"}
++
++ {"level":30,"time":1796211278560,"pid":39688,"hostname":"frozenpunk","reqId":"req-e","res":{"statusCode":500},"responseTime":5.79118799999992,"msg":"request completed"}
++
+
+ ❯ src/orders/orders.logs.test.ts:478:24
+    476|
+    477|     // Neither a valid cursor nor a malformed one reaches the log stre…
+    478|     expect(output).not.toContain(buyerCursor);
+       |                        ^
+    479|     expect(output).not.toContain(sellerCursor);
+    480|     expect(output).not.toContain("broken-cursor-value");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/payments/log-redaction.test.ts > payment request log serializer > strips the OAuth query from a percent-encoded callback path
+AssertionError: expected '/seller/payments/%63allback?code=secr…' to be '/seller/payments/callback' // Object.is equality
+
+Expected: "/seller/payments/callback"
+Received: "/seller/payments/%63allback?code=secret-code&state=secret-state"
+
+ ❯ src/payments/log-redaction.test.ts:45:28
+     43|     });
+     44|
+     45|     expect(serialized.url).toBe(PAYMENTS_CALLBACK_PATH);
+       |                            ^
+     46|     expect(JSON.stringify(serialized)).not.toContain("secret-code");
+     47|     expect(JSON.stringify(serialized)).not.toContain("secret-state");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/payments/log-redaction.test.ts > payment request log serializer > strips the cursor query from percent-encoded list paths
+AssertionError: expected '/orders/%6Dine?limit=20&cursor=secret…' to be '/orders/mine' // Object.is equality
+
+Expected: "/orders/mine"
+Received: "/orders/%6Dine?limit=20&cursor=secret-cursor-value"
+
+ ❯ src/payments/log-redaction.test.ts:62:30
+     60|       });
+     61|
+     62|       expect(serialized.url).toBe(pathname);
+       |                              ^
+     63|       expect(JSON.stringify(serialized)).not.toContain("secret-cursor-…
+     64|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/payments/log-redaction.test.ts > callback access log > redacts the OAuth query on a percent-encoded callback path
+AssertionError: expected '{"level":30,"time":1796211279522,"pid…' not to contain 'encoded-secret-code'
+
+- Expected
++ Received
+
+- encoded-secret-code
++ {"level":30,"time":1796211279522,"pid":39710,"hostname":"frozenpunk","reqId":"req-1","req":{"method":"GET","url":"/seller/payments/callback","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++ {"level":30,"time":1796211279527,"pid":39710,"hostname":"frozenpunk","reqId":"req-1","res":{"statusCode":401},"responseTime":5.470590000000016,"msg":"request completed"}
++ {"level":30,"time":1796211279528,"pid":39710,"hostname":"frozenpunk","reqId":"req-2","req":{"method":"GET","url":"/seller/payments/%63allback?code=encoded-secret-code&state=encoded-secret-state","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
++ {"level":30,"time":1796211279529,"pid":39710,"hostname":"frozenpunk","reqId":"req-2","res":{"statusCode":401},"responseTime":0.4223539999999275,"msg":"request completed"}
++
+
+ ❯ src/payments/log-redaction.test.ts:140:24
+    138|     const output = lines.join("");
+    139|     expect(output).toContain(PAYMENTS_CALLBACK_PATH);
+    140|     expect(output).not.toContain("encoded-secret-code");
+       |                        ^
+    141|     expect(output).not.toContain("encoded-secret-state");
+    142|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 11 passed (15)
+   Start at  14:34:37
+   Duration  2.25s (tests 61%, import 36%, transform 3%)
+

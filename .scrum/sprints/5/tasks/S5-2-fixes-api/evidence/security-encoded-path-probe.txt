@@ -1,0 +1,10 @@
+Synthetic routing/redaction probe; no DB, no network; synthetic secrets only.
+Working tree = fix round 1 on top of 127b2e8 (code 0cfdec4).
+$ pnpm --filter @localhand/api exec tsx ../../.scrum/sprints/5/tasks/S5-2-fixes-api/evidence/security-encoded-path-probe.mjs
+/seller/payments/callback status 200 leak false
+/seller/payments/%63allback status 200 leak false
+/orders/mine status 200 leak false
+/orders/%6Dine status 200 leak false
+/seller/orders status 200 leak false
+/seller/%6Frders status 200 leak false
+probe exit=0

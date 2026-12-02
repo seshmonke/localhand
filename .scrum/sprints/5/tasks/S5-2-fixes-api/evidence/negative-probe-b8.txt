@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/orders.route.db.test.ts (22 tests | 1 failed | 21 skipped) 838ms
+   ❯ checkout and orders routes with a real database (22)
+     × walks a createdAt tie across page boundaries and repeats page 1 without cursor 82ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/orders.route.db.test.ts > checkout and orders routes with a real database > walks a createdAt tie across page boundaries and repeats page 1 without cursor
+AssertionError: expected [ [ 7 ], 5 ] to deeply equal [ [ 5, 4 ], 5 ]
+
+- Expected
++ Received
+
+  [
+    [
+-     5,
+-     4,
++     7,
+    ],
+    5,
+  ]
+
+ ❯ src/orders/orders.route.db.test.ts:1288:47
+    1286|         `${role.endpoint}?limit=2&${cursorQuery(first.nextCursor)}`,
+    1287|       );
+    1288|       expect([listIds(second), second.total]).toEqual([role.expected.s…
+       |                                               ^
+    1289|
+    1290|       const third = await listPage(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  14:20:03
+   Duration  1.07s (tests 88%, import 9%, transform 3%)
+

@@ -1,0 +1,390 @@
+Orchestrator verify S5-2-fixes-api; HEAD=127b2e8383aefd2a19b9be893d0487870976f46f; isolated PostgreSQL 18 C.utf8
+waiting for server to start.... done
+server started
+
+$ pnpm verify # DATABASE_URL_TEST: isolated loopback DB
+$ pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:public && pnpm check:i18n && pnpm test && pnpm build && pnpm openspec:validate
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r typecheck
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+packages/i18n typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
+packages/ui typecheck$ tsc --noEmit
+packages/ui typecheck: Done
+packages/shared typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/web typecheck$ tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit
+apps/api typecheck: Done
+apps/web typecheck: Done
+$ oxlint .
+Found 0 warnings and 0 errors.
+Finished in 250ms on 299 files with 165 rules using 8 threads.
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+$ node scripts/check-public-repo.mjs
+Public repo check: 1606 tracked files, no secrets/PII patterns found
+$ node scripts/check-i18n.mjs
+i18n scan: 144 production files, 110 test files; 762 keys, 753 production usages
+cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 0 findings)
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r test && node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-include=scripts/check-i18n.mjs scripts/check-i18n.test.mjs
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+Scope: 5 of 6 workspace projects
+packages/i18n test$ vitest run
+packages/shared test$ vitest run --passWithNoTests
+packages/ui test$ vitest run --passWithNoTests
+packages/shared test:
+packages/shared test:  RUN  v5.1.2 <worktree>/packages/shared
+packages/shared test:
+packages/ui test:
+packages/ui test:  RUN  v5.1.2 <worktree>/packages/ui
+packages/ui test:
+packages/i18n test:
+packages/i18n test:  RUN  v5.1.2 <worktree>/packages/i18n
+packages/i18n test:
+packages/ui test: No test files found, exiting with code 0
+packages/ui test:
+packages/ui test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+packages/ui test: exclude:  **/node_modules/**, **/.git/**
+packages/ui test:
+packages/ui test: Done
+packages/i18n test:  ✓ src/i18n.test.ts (4 tests) 15ms
+packages/i18n test:
+packages/i18n test:  Test Files  1 passed (1)
+packages/i18n test:       Tests  4 passed (4)
+packages/i18n test:    Start at  14:23:56
+packages/i18n test:    Duration  315ms (import 62%, tests 17%, transform 13%, worker 8%)
+packages/i18n test:
+packages/i18n test: Done
+packages/shared test:  ✓ src/domain/money.property.test.ts (2 tests) 46ms
+packages/shared test:  ✓ src/terms-policy.test.ts (7 tests) 104ms
+packages/shared test:  ✓ src/contracts/product-admin.test.ts (17 tests) 46ms
+packages/shared test:  ✓ src/contracts/delivery.test.ts (18 tests) 85ms
+packages/shared test:  ✓ src/contracts/payments.test.ts (27 tests) 52ms
+packages/shared test:  ✓ src/contracts/order.test.ts (47 tests) 103ms
+packages/shared test:  ✓ src/contracts/payments.property.test.ts (6 tests) 159ms
+packages/shared test:  ✓ src/domain/money.test.ts (3 tests) 33ms
+packages/shared test:  ✓ src/contracts/catalog.test.ts (22 tests) 26ms
+packages/shared test:  ✓ src/contracts/seller.test.ts (10 tests) 26ms
+packages/shared test:  ✓ src/contracts/order-list.test.ts (4 tests) 19ms
+packages/shared test:  ✓ src/contracts/cart.test.ts (15 tests) 20ms
+packages/shared test:  ✓ src/contracts/auth.test.ts (5 tests) 9ms
+packages/shared test:  ✓ src/contracts/health.test.ts (3 tests) 9ms
+packages/shared test:
+packages/shared test:  Test Files  14 passed (14)
+packages/shared test:       Tests  186 passed (186)
+packages/shared test:    Start at  14:23:56
+packages/shared test:    Duration  1.09s (import 62%, tests 23%, transform 11%, worker 4%)
+packages/shared test:
+packages/shared test: Done
+apps/api test$ vitest run
+apps/web test$ vitest run
+apps/api test:
+apps/api test:  RUN  v5.1.2 <worktree>/apps/api
+apps/api test:
+apps/web test:
+apps/web test:  RUN  v5.1.2 <worktree>/apps/web
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > shows shipped status, seller-managed delivery and order history read-only
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > shows shipped status, seller-managed delivery and order history read-only
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > hides the manual ack when its flag is off and keeps evidence read-only
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > reads manual evidence with an https-only preview and no storage key
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > reads manual evidence with an https-only preview and no storage key
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > shows evidence loading/error and retries
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > shows evidence loading/error and retries
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > shows the manual hint and submits the three buyer acknowledgments
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > shows the manual hint and submits the three buyer acknowledgments
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > keeps the buyer ack form after a rate limit and allows retry
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test: stderr | src/pages/OrderPage.test.tsx > OrderPage > keeps the buyer ack form after a rate limit and allows retry
+apps/web test: Encountered two children with the same key, `42`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:
+apps/web test:  ✓ src/pages/CheckoutPage.test.tsx (11 tests) 2682ms
+apps/web test:    ✓ CheckoutPage (11)
+apps/web test:      ✓ sends an unauthenticated buyer to login with next=/checkout 404ms
+apps/web test:      ✓ shows shop groups, submits items with a stable id and clears the ordered cart 631ms
+apps/web test:      ✓ adds the delivery quote to the total and sends the signed token 439ms
+apps/web test:  ✓ src/pages/LoginPage.test.tsx (13 tests) 2661ms
+apps/web test:    ✓ LoginPage (11)
+apps/web test:      ✓ logs in with a phone code from the API and opens the admin 1015ms
+apps/web test:      ✓ shows a clear message when the code is rejected with 401 336ms
+apps/web test:      ✓ returns to buyer orders after login when next points to /orders 335ms
+apps/web test:  ✓ src/pages/AdminOrdersPage.test.tsx (23 tests) 3019ms
+apps/web test:    ✓ AdminOrdersPage (12)
+apps/web test:      ✓ lists shop orders in a desktop table and mobile cards 754ms
+apps/web test:  ✓ src/pages/AdminProductFormPage.test.tsx (15 tests) 4384ms
+apps/web test:    ✓ AdminProductNewPage (7)
+apps/web test:      ✓ creates a draft, converts rubles with a comma to kopecks and omits empty description 1080ms
+apps/web test:      ✓ accepts a dot price and trims a non-empty description 432ms
+apps/web test:      ✓ sends weight and dimensions as integer grams and centimeters 371ms
+apps/web test:      ✓ rejects zero, fractional and too large dimensions with field errors 311ms
+apps/web test:    ✓ AdminProductEditPage (8)
+apps/web test:      ✓ PATCHes only changed fields and updates the cached list 551ms
+apps/web test:      ✓ locks status actions until unsaved edits are saved 326ms
+apps/web test:  ✓ src/pages/OrderPage.test.tsx (39 tests) 4669ms
+apps/web test:    ✓ OrderPage (39)
+apps/web test:      ✓ shows the buyer order with items, total, phone, comment and created date 567ms
+apps/web test:      ✓ offers a manual re-check after 60 seconds of polling 315ms
+apps/web test: stderr | src/pages/MarketplacePage.test.tsx > MarketplacePage storefront copy > renders the hero, categories, steps and seller sections
+apps/web test: The tag <search> is unrecognized in this browser. If you meant to render a React component, start its name with an uppercase letter.
+apps/web test:
+apps/web test:  ✓ src/pages/AdminShopPage.test.tsx (15 tests) 6571ms
+apps/web test:    ✓ admin guard (1)
+apps/web test:      ✓ redirects an unauthenticated visitor from /admin/shop to /login 345ms
+apps/web test:    ✓ AdminShopPage (14)
+apps/web test:      ✓ maps a duplicate slug conflict to a field message 688ms
+apps/web test:      ✓ locks publish until unsaved changes are saved 338ms
+apps/web test:      ✓ shows the saved shipping city and PVZ and saves a new origin 664ms
+apps/web test:      ✓ requires a PVZ and reports a save error 736ms
+apps/web test:      ✓ shows an empty city result and a rate-limit error with retry 1090ms
+apps/web test:      ✓ shows PVZ loading, maps delivery_unavailable and retries 727ms
+apps/web test:      ✓ shows live city status and a generic city error with retry 529ms
+apps/web test:      ✓ shows an empty PVZ status 515ms
+apps/web test:  ✓ src/pages/DevPaymentsPages.test.tsx (6 tests) 1204ms
+apps/web test:    ✓ DevPaymentsConnectPage (3)
+apps/web test:      ✓ confirms the fake OAuth code through the callback and returns to the shop 645ms
+apps/web test:    ✓ DevPaymentCompletePage (3)
+apps/web test:      ✓ completes the fake payment, sends the real webhook and returns to the order 393ms
+apps/api test:  ✓ src/payments/payments.flow.db.test.ts (34 tests) 10412ms
+apps/api test:    ✓ payments flow API (34)
+apps/api test:      ✓ connects and reconnects a seller account with versions, masked id and state checks 304ms
+apps/api test:      ✓ creates, completes and confirms a payment with idempotent replay and namespaced reads 670ms
+apps/api test:      ✓ marks a 4xx attempt failed, retries the same key and allows a new key 326ms
+apps/api test:      ✓ marks the account error and quarantines after three unauthorized reconcile attempts 384ms
+apps/api test:      ✓ returns 502 on a webhook provider error and quarantines currency/order/status mismatches 363ms
+apps/web test:  ✓ src/pages/MarketplacePage.test.tsx (12 tests) 1821ms
+apps/web test:    ✓ MarketplacePage storefront copy (2)
+apps/web test:      ✓ renders the hero, categories, steps and seller sections 418ms
+apps/web test:    ✓ MarketplacePage catalog discovery (10)
+apps/web test:      ✓ submits a trimmed search query and resets the page to the first one 320ms
+apps/web test:  ✓ src/pages/OrdersPage.test.tsx (17 tests) 2223ms
+apps/web test:    ✓ OrdersPage (17)
+apps/web test:      ✓ lists buyer orders with status, shop, items, total and a detail link 446ms
+apps/web test:      ✓ keeps a deep-link cursor on the card back link and resets bad cursors 359ms
+apps/web test:  ✓ src/pages/CartPage.test.tsx (7 tests) 778ms
+apps/web test:  ✓ src/components/admin/SellerPaymentsCard.test.tsx (7 tests) 1130ms
+apps/web test:    ✓ SellerPaymentsCard (7)
+apps/web test:      ✓ starts the provider connection from the empty state 496ms
+apps/web test:  ✓ src/components/ProductCard.test.tsx (4 tests) 423ms
+apps/web test:  ✓ src/components/admin/AdminDeliveryCard.test.tsx (106 tests) 9494ms
+apps/web test:    ✓ AdminDeliveryCard (65)
+apps/web test:      ✓ shows seller_reported read-only after shipment with the order history 500ms
+apps/web test:      ✓ reports a network error when saving a manual track 365ms
+apps/web test:      ✓ saves a manual carrier and track for a quoted delivery 310ms
+apps/web test:      ✓ handles a conflict when saving the manual track 343ms
+apps/web test:      ✓ handles a provider error when saving the manual track 314ms
+apps/web test:      ✓ does not send a manual track twice while the request is pending 342ms
+apps/web test:    ✓ AdminDeliveryCard seller manual deliver files (19)
+apps/web test:      ✓ freezes evidence controls while pending and keeps the form consistent after an error 311ms
+apps/web test:  ✓ src/pages/AdminProductsPage.test.tsx (9 tests) 1016ms
+apps/web test:    ✓ AdminProductsPage (9)
+apps/web test:      ✓ lists own products with every status in a captioned table 437ms
+apps/web test: stderr | src/cart/CartFlow.test.tsx > cart flow > adds from a catalog card, keeps the add idempotent and opens the cart from the header
+apps/web test: The tag <search> is unrecognized in this browser. If you meant to render a React component, start its name with an uppercase letter.
+apps/web test:
+apps/web test:  ✓ src/pages/ProductPage.test.tsx (5 tests) 694ms
+apps/web test:  ✓ src/cart/CartContext.test.tsx (6 tests) 502ms
+apps/web test: stderr | src/App.test.tsx > App > renders the marketplace goal and catalog from the API
+apps/web test: The tag <search> is unrecognized in this browser. If you meant to render a React component, start its name with an uppercase letter.
+apps/web test:
+apps/web test:  ✓ src/cart/CartFlow.test.tsx (1 test) 675ms
+apps/web test:    ✓ cart flow (1)
+apps/web test:      ✓ adds from a catalog card, keeps the add idempotent and opens the cart from the header 673ms
+apps/web test:  ✓ src/App.test.tsx (3 tests) 666ms
+apps/web test:    ✓ App (3)
+apps/web test:      ✓ renders the marketplace goal and catalog from the API 507ms
+apps/web test:  ✓ src/components/orders/DeliverySummaryCard.test.tsx (7 tests) 295ms
+apps/web test:  ✓ src/pages/ShopPage.test.tsx (4 tests) 559ms
+apps/web test:  ✓ src/components/admin/AdminGuard.test.tsx (1 test) 424ms
+apps/web test:    ✓ AdminGuard (1)
+apps/web test:      ✓ shows the guard error and retries the session check 422ms
+apps/web test:  ✓ src/components/ScreenState.test.tsx (4 tests) 196ms
+apps/web test:  ✓ src/components/admin/SessionExpiredState.test.tsx (2 tests) 297ms
+apps/web test:  ✓ src/components/admin/payment-read.test.tsx (5 tests) 227ms
+apps/web test:  ✓ src/components/admin/ProductFormFields.test.tsx (2 tests) 162ms
+apps/web test:  ✓ src/components/admin/ProductStatusBadge.test.tsx (2 tests) 70ms
+apps/web test:  ✓ src/pages/NotFoundPage.test.tsx (1 test) 241ms
+apps/web test:  ✓ src/components/admin/PaymentStatusBadge.test.tsx (5 tests) 102ms
+apps/web test:  ✓ src/cart/cart-storage.test.ts (13 tests) 22ms
+apps/web test:  ✓ src/lib/api.test.ts (6 tests) 29ms
+apps/web test:  ✓ src/pages/OrderPage.property.test.ts (4 tests) 41ms
+apps/web test:  ✓ src/cart/cart-state.test.ts (10 tests) 13ms
+apps/web test:  ✓ src/components/admin/product-form.test.ts (4 tests) 15ms
+apps/web test:  ✓ src/lib/order-list-navigation.test.ts (1 test) 10ms
+apps/web test:  ✓ src/components/admin/product-errors.test.ts (3 tests) 15ms
+apps/web test:  ✓ src/lib/features.test.ts (3 tests) 11ms
+apps/web test:  ✓ src/components/orders/order-status.test.ts (2 tests) 10ms
+apps/api test:  ✓ src/orders/order-lifecycle.route.db.test.ts (43 tests) 8482ms
+apps/api test:    ✓ order lifecycle API core (43)
+apps/api test:      ✓ rejects manual ship without a track, from unpaid states and with a client status 305ms
+apps/api test:      ✓ rate limits by user after auth, keeps state and never caches 1204ms
+apps/web test:  ✓ src/cart/item-count.test.ts (9 tests) 9ms
+apps/web test:  ✓ src/i18n.test.ts (1 test) 5ms
+apps/web test:
+apps/web test:  Test Files  39 passed (39)
+apps/web test:       Tests  388 passed (388)
+apps/web test:    Start at  14:23:58
+apps/web test:    Duration  19.72s (tests 37%, environment 34%, import 18%, setup 8%, transform 2%)
+apps/web test:
+apps/web test: Environment  jsdom was created 39 times · 42.48s total, 34% of tracked time
+apps/web test:              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+apps/web test:              learn more: https://vitest.dev/guide/improving-performance#test-environments
+apps/web test:
+apps/web test: Done
+apps/api test:  ✓ src/storefront/storefront.route.db.test.ts (23 tests) 1275ms
+apps/api test:  ✓ src/orders/orders.route.db.test.ts (22 tests) 2381ms
+apps/api test:  ✓ src/seller-product/seller-product.route.db.test.ts (20 tests) 1726ms
+apps/api test:  ✓ src/delivery/shipment.db.test.ts (16 tests) 1669ms
+apps/api test:  ✓ src/seller-shop/seller-shop.route.db.test.ts (15 tests) 1115ms
+apps/api test:  ✓ src/e2e/buyer-flow.db.test.ts (2 tests) 1061ms
+apps/api test:  ✓ src/delivery/delivery.e2e.db.test.ts (5 tests) 1095ms
+apps/api test:  ✓ src/orders/orders.logs.test.ts (6 tests) 1031ms
+apps/api test:  ✓ src/delivery/delivery.quote.db.test.ts (7 tests) 1031ms
+apps/api test:  ✓ src/orders/orders.delivery.db.test.ts (5 tests) 1004ms
+apps/api test:  ✓ src/e2e/seller-flow.db.test.ts (3 tests) 1003ms
+apps/api test:  ✓ src/delivery/shipment.manual.db.test.ts (2 tests) 732ms
+apps/api test:  ✓ src/delivery/delivery.reconcile.db.test.ts (5 tests) 841ms
+apps/api test:  ✓ src/payments/payments.schema.db.test.ts (8 tests) 719ms
+apps/api test:  ✓ src/auth/auth.service.db.test.ts (6 tests) 625ms
+apps/api test:  ✓ src/delivery/delivery.reconcile.edge.db.test.ts (4 tests) 595ms
+apps/api test:  ✓ src/db/schema.delivery.db.test.ts (5 tests) 505ms
+apps/api test:  ✓ src/orders/order-lifecycle.audit.db.test.ts (3 tests) 445ms
+apps/api test:  ✓ src/orders/order-lifecycle.migration.db.test.ts (1 test) 2665ms
+apps/api test:  ✓ src/auth/auth.route.test.ts (19 tests) 158ms
+apps/api test:  ✓ src/app.test.ts (7 tests) 146ms
+apps/api test:  ✓ src/payments/payments.dev-routes.test.ts (4 tests) 125ms
+apps/api test:  ✓ src/auth/session-guard.test.ts (6 tests) 56ms
+apps/api test:  ✓ src/storefront/storefront.test.ts (14 tests) 89ms
+apps/api test:  ✓ src/payments/log-redaction.test.ts (5 tests) 57ms
+apps/api test:  ✓ src/env.test.ts (52 tests) 47ms
+apps/api test:  ✓ src/delivery/delivery.reconcile.scheduler.test.ts (3 tests) 60ms
+apps/api test:  ✓ src/delivery/delivery.property.test.ts (5 tests) 50ms
+apps/api test:  ✓ src/delivery/cdek-provider.test.ts (11 tests) 45ms
+apps/api test:  ✓ src/auth/sms/sms-provider.test.ts (6 tests) 41ms
+apps/api test:  ✓ src/orders/manual-evidence.storage.test.ts (1 test) 34ms
+apps/api test:  ✓ src/delivery/quote-token.test.ts (7 tests) 22ms
+apps/api test:  ✓ src/orders/order-lifecycle.state.property.test.ts (2 tests) 28ms
+apps/api test:  ✓ src/orders/order-lifecycle.manual-gate.test.ts (6 tests) 27ms
+apps/api test:  ✓ src/delivery/delivery.log-redaction.test.ts (14 tests) 16ms
+apps/api test:  ✓ src/payments/token-crypto.test.ts (20 tests) 13ms
+apps/api test:  ✓ src/orders/order-lifecycle.state.test.ts (9 tests) 10ms
+apps/api test:  ✓ src/payments/fake-provider.test.ts (17 tests) 13ms
+apps/api test:  ✓ src/payments/payments.transitions.property.test.ts (4 tests) 12ms
+apps/api test:  ✓ src/orders/manual-evidence.files.test.ts (5 tests) 6ms
+apps/api test:  ✓ src/payments/payments.wiring.test.ts (4 tests) 9ms
+apps/api test:  ✓ src/orders/orders.cursor.test.ts (2 tests) 8ms
+apps/api test:  ✓ src/auth/otp.test.ts (8 tests) 10ms
+apps/api test:  ✓ src/delivery/packaging.test.ts (4 tests) 5ms
+apps/api test:  ✓ src/payments/state.test.ts (6 tests) 8ms
+apps/api test:  ✓ src/delivery/rate-limiter.test.ts (3 tests) 5ms
+apps/api test:  ✓ src/auth/session.test.ts (3 tests) 5ms
+apps/api test:  ✓ src/delivery/fake-provider.test.ts (3 tests) 5ms
+apps/api test:  ✓ src/delivery/provider-factory.test.ts (1 test) 7ms
+apps/api test:  ✓ src/delivery/status.test.ts (2 tests) 4ms
+apps/api test:
+apps/api test:  Test Files  52 passed (52)
+apps/api test:       Tests  488 passed (488)
+apps/api test:    Start at  14:23:58
+apps/api test:    Duration  56.53s (tests 82%, import 17%, transform 1%)
+apps/api test:
+apps/api test:     Isolate  52 workers spawned · ~103ms startup each (spawn + environment, per file)
+apps/api test:              at least ~5.26s faster with isolate: false — reuses workers across files instead of one per file
+apps/api test:
+apps/api test: Done
+✔ scanner catches fixture kinds and ignores comments/clean source (117.869406ms)
+✔ fails closed when a project config is missing (3.82131ms)
+✔ scans packages/ui and packages/i18n outside the catalog (64.576426ms)
+✔ allowlist matches file+kind+text and index strips only html-text (129.205504ms)
+✔ new violation and count growth fail the gate (128.227729ms)
+✔ baseline init/update is idempotent, prunes, and refuses to mask (357.131837ms)
+✔ missing and dead keys fail the gate (112.724618ms)
+✔ allowlist requires texts+kinds (0.379163ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1052.477113
+ℹ start of coverage report
+ℹ --------------------------------------------------------------------------------------------------------------------------
+ℹ file            | line % | branch % | funcs % | uncovered lines
+ℹ --------------------------------------------------------------------------------------------------------------------------
+ℹ scripts         |        |          |         |
+ℹ  check-i18n.mjs |  93.54 |    84.02 |   84.38 | 83-84 101-104 128-131 163 236-237 272-274 281-284 378-379 405-407 417-418
+ℹ --------------------------------------------------------------------------------------------------------------------------
+ℹ all files       |  93.54 |    84.02 |   84.38 |
+ℹ --------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report
+$ pnpm -r build
+packages/shared build$ tsc -p tsconfig.build.json
+packages/i18n build$ tsc -p tsconfig.build.json
+packages/ui build$ tsc --noEmit
+packages/shared build: Done
+packages/ui build: Done
+packages/i18n build: Done
+apps/api build$ tsc -p tsconfig.build.json
+apps/web build$ vite build
+apps/web build: vite v8.4.0 building client environment for production...
+apps/web build: transforming...
+apps/web build: ✓ 2508 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                                                   1.19 kB │ gzip:   0.53 kB
+apps/web build: dist/assets/martian-mono-cyrillic-wght-normal-B84CD5C_.woff2     10.56 kB
+apps/web build: dist/assets/martian-mono-latin-ext-wght-normal-DlL6xMw5.woff2    15.90 kB
+apps/web build: dist/assets/golos-text-cyrillic-ext-wght-normal-hICkpzq7.woff2   17.50 kB
+apps/web build: dist/assets/golos-text-latin-ext-wght-normal-B-I5lbAQ.woff2      19.18 kB
+apps/web build: dist/assets/golos-text-cyrillic-wght-normal-mKek_fSS.woff2       22.03 kB
+apps/web build: dist/assets/martian-mono-latin-wght-normal-5W32yIyr.woff2        23.55 kB
+apps/web build: dist/assets/golos-text-latin-wght-normal-BS5oQT7X.woff2          37.91 kB
+apps/web build: dist/assets/index-Dnyvi3jF.css                                   42.83 kB │ gzip:  11.46 kB
+apps/web build: dist/assets/index-CHzQwwbS.js                                   754.37 kB │ gzip: 205.66 kB
+apps/web build:
+apps/web build: [plugin builtin:vite-reporter]
+apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
+apps/web build: - Using dynamic import() to code-split the application
+apps/web build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/web build: ✓ built in 1.15s
+apps/web build: Done
+apps/api build: Done
+$ openspec validate --all --strict
+✓ change/08-order-lifecycle
+✓ change/09-orders-pagination
+✓ change/10-ai-agent
+✓ spec/cart
+✓ spec/catalog-discovery
+✓ spec/checkout-orders
+✓ spec/delivery
+✓ spec/payments
+✓ spec/phone-auth
+✓ spec/product-management
+✓ spec/seller-shop
+✓ spec/storefront
+Totals: 12 passed, 0 failed (12 items)
+
+exit=0

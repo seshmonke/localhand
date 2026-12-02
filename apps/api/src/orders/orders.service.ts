@@ -169,6 +169,16 @@ async function loadDeliveriesByOrder(orderIds: number[]): Promise<Map<number, De
   return deliveriesByOrder;
 }
 
+/**
+ * Relation loaders are reached through this object so DB tests can assert the
+ * list contract: an empty page performs no relation work, and a non-empty page
+ * loads relations only for the ids that are actually returned.
+ */
+export const orderRelationsLoader = {
+  loadItems: loadItemsByOrder,
+  loadDeliveries: loadDeliveriesByOrder,
+};
+
 function toOrderSummary(
   row: OrderRow,
   items: OrderItem[],
@@ -254,10 +264,14 @@ async function loadOrderList(
       : null;
 
   const orderIds = pageRows.map((row) => row.id);
-  const [itemsByOrder, deliveriesByOrder] = await Promise.all([
-    loadItemsByOrder(orderIds),
-    loadDeliveriesByOrder(orderIds),
-  ]);
+  let itemsByOrder = new Map<number, OrderItem[]>();
+  let deliveriesByOrder = new Map<number, DeliverySnapshot>();
+  if (orderIds.length > 0) {
+    [itemsByOrder, deliveriesByOrder] = await Promise.all([
+      orderRelationsLoader.loadItems(orderIds),
+      orderRelationsLoader.loadDeliveries(orderIds),
+    ]);
+  }
 
   return {
     orders: pageRows.map((row) =>
