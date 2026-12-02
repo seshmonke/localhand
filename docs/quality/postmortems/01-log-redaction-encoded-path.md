@@ -28,7 +28,7 @@ access-log. Тот же корень давал полный `cursor` в лог�
 
 Security-ревью `S5-2-fixes-api` после обычного code review; synthetic
 Fastify-проба без БД/сети. Воспроизведение:
-[security-encoded-path.txt](../../.scrum/sprints/5/tasks/S5-2-fixes-api/evidence/security-encoded-path.txt).
+[security-encoded-path.txt](../../../.scrum/sprints/5/tasks/S5-2-fixes-api/evidence/security-encoded-path.txt).
 
 ## Root cause
 
@@ -43,7 +43,7 @@ Fastify-проба без БД/сети. Воспроизведение:
 при malformed `%`; сравнение нормализованного пути для callback и двух
 списков. Добавлены encoded-тесты callback и списков (200/400/500),
 synthetic-проба routing, RED/GREEN. Код —
-[`0111268`](../../.scrum/sprints/5/tasks/S5-2-fixes-api/evidence/security-encoded-path-fix.md).
+[`0111268`](../../../.scrum/sprints/5/tasks/S5-2-fixes-api/evidence/security-encoded-path-fix.md).
 
 ## Действия
 
@@ -58,6 +58,6 @@ synthetic-проба routing, RED/GREEN. Код —
 
 ## Ссылки
 
-- [Security review](../../.scrum/reviews/S5-2-fixes-api-security.md)
-- [Fix evidence](../../.scrum/sprints/5/tasks/S5-2-fixes-api/evidence/security-encoded-path-fix.md)
-- [P1/P2/P3 backlog](../tasks/backlog.md)
+- [Security review](../../../.scrum/reviews/S5-2-fixes-api-security.md)
+- [Fix evidence](../../../.scrum/sprints/5/tasks/S5-2-fixes-api/evidence/security-encoded-path-fix.md)
+- [P1/P2/P3 backlog](../../tasks/backlog.md)
