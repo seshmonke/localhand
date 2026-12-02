@@ -13,18 +13,19 @@ Base: `6083e84`; существующий PBI S5-2, а не новый сост�
 | D6/D9 + D4–D8 | Общий контракт списка; `verify` не запускает browser e2e | Отдельный `verify` оркестратора и доказательство contract gate, не подменять ими D4/D7. |
 | E4 + D4–D9 | Архивация потребляет результаты всех проверок | Отдельный PR после merge и DoD; не архивировать из worker-задачи. |
 
-- [ ] D4/D7 и часть D5: [отчёт QA](report.md) и
+- [x] D4/D7: [отчёт QA](report.md) и
       [повтор оркестратора](evidence/browser-orchestrator-replay.txt)
-      на `09257a5`, 11/11, exit 0. D5 целиком не пройден:
-      равноразмерные страницы не дают нового объявления.
+      на `09257a5`, 11/11, exit 0; opt-in подтверждён повторным ревью.
+- [ ] D5 целиком не пройден: равноразмерные страницы не дают нового
+      объявления, см. S5-2-fixes-web.
 - [ ] D8: [замер](evidence/perf-run.txt) выполнен. HTTP PASS, индексный
       план FAIL (`exit 2`); [PBI-09-plan](../../../../../docs/tasks/backlog.md)
       вне состава спринта. Не считать D8 пройденным; SQL/миграции в `09` не менять.
 - [x] D9: [CI-вход с мутацией](evidence/d9-ci-entrypoint-red.txt) —
       exit 1 по контрактному assertion; [без мутации](evidence/d9-baseline-verify.txt) —
       exit 0. Runtime diff отсутствует; [ревью APPROVE](evidence/d9-review.md).
-- [x] D6: [`pnpm verify`](evidence/d6-orchestrator-verify.txt) на `09257a5`,
-      exit 0; финальный head PR перепроверить.
+- [x] D6: [`pnpm verify`](evidence/d6-orchestrator-verify-round1.txt)
+      на `602b867`, exit 0.
 - [ ] Сверить остальные чекбоксы по AC.
 - [ ] Ревью не-автора и merge train для evidence-ветки.
 - [ ] Verify change и отдельный archive PR только при выполненном DoD.
@@ -51,9 +52,13 @@ Base: `6083e84`; существующий PBI S5-2, а не новый сост�
 - [x] [Независимое ревью](../../../../reviews/05-S5-2-gates.md) на
       `09257a5`: `REQUEST_CHANGES`. Наблюдения D4/D7 подтверждены,
       D5 частичный, D8 HTTP PASS/index FAIL.
-- [ ] Раунд 1: QA исправляет маркировку D5 и изоляцию opt-in Playwright.
-      Runtime/DB исправления остаются в запланированных brief, не
-      входят в этот тестовый PR.
+- [x] Раунд 1: `09257a5..602b867`, 2/2 замечания закрыты, 0
+      блокирующих. [APPROVE](../../../../reviews/05-S5-2-gates-round1.md)
+      для test/evidence PR. D5 — PARTIAL; runtime/DB исправления
+      остаются в запланированных brief.
+- [x] [Независимый opt-in](evidence/browser-orchestrator-replay-round1.txt)
+      на `602b867`: отказ до сети, затем управляемый прогон 11/11,
+      exit 0; ноль delivery-вызовов.
 
 Ruling: D9 проверяет точные верхнеуровневые поля общей схемы списка,
 поскольку существующие parse-fixtures пропускали добавление optional
