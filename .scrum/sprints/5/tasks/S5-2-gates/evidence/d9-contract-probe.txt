@@ -1,0 +1,77 @@
+D9 contract drift probe; base=6083e84
+Mutant (probe checkout only): new optional hasMore field, excluded by 09 spec.
+diff --git a/packages/shared/src/contracts/order.ts b/packages/shared/src/contracts/order.ts
+index 2f34c4a..ea5a2a8 100644
+--- a/packages/shared/src/contracts/order.ts
++++ b/packages/shared/src/contracts/order.ts
+@@ -369,6 +369,7 @@ export const OrderListResponseSchema = z.object({
+   orders: z.array(OrderSummarySchema),
+   total: z.number().int().nonnegative(),
+   nextCursor: OrderListCursorSchema.nullable(),
++  hasMore: z.boolean().optional(),
+ });
+
+ export const OrderResponseSchema = z.object({
+
+$ pnpm --filter @localhand/shared test src/contracts/order-list.test.ts
+$ vitest run --passWithNoTests src/contracts/order-list.test.ts
+
+ RUN  v5.1.2 <probe-worktree>/packages/shared
+
+ ❯ src/contracts/order-list.test.ts (4 tests | 1 failed) 12ms
+   ❯ order list contract (4)
+     × declares exactly the public list fields, including no optional additions 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/contracts/order-list.test.ts > order list contract > declares exactly the public list fields, including no optional additions
+AssertionError: expected [ 'hasMore', 'nextCursor', …(2) ] to deeply equal [ 'nextCursor', 'orders', 'total' ]
+
+- Expected
++ Received
+
+  [
++   "hasMore",
+    "nextCursor",
+    "orders",
+    "total",
+  ]
+
+ ❯ src/contracts/order-list.test.ts:71:63
+     69|
+     70|   it("declares exactly the public list fields, including no optional a…
+     71|     expect(Object.keys(OrderListResponseSchema.shape).sort()).toEqual([
+       |                                                               ^
+     72|       "nextCursor",
+     73|       "orders",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  13:30:35
+   Duration  210ms (import 52%, transform 34%, tests 11%, worker 3%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <probe-worktree>/packages/shared
+
+exit=1 (expected 1)
+
+$ git diff --exit-code -- packages/shared/src/contracts/order.ts
+exit=0 (no runtime diff)
+
+$ pnpm --filter @localhand/shared test src/contracts/order-list.test.ts
+$ vitest run --passWithNoTests src/contracts/order-list.test.ts
+
+ RUN  v5.1.2 <probe-worktree>/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  13:30:35
+   Duration  180ms (import 70%, transform 17%, tests 8%, worker 4%)
+
+exit=0 (expected 0)

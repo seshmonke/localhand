@@ -1,0 +1,152 @@
+Retroactive behavioral replay; not the historical RED log. Historical test-first commit c41cc2e precedes API commit 17dcf47.
+Only codec fixture import replaced on both sides; no runtime diff.
+diff --git a/apps/api/src/orders/orders.pagination.db.test.ts b/apps/api/src/orders/orders.pagination.db.test.ts
+index 33c02ad..b08b038 100644
+--- a/apps/api/src/orders/orders.pagination.db.test.ts
++++ b/apps/api/src/orders/orders.pagination.db.test.ts
+@@ -2,7 +2,16 @@ import { randomUUID } from "node:crypto";
+ import { fileURLToPath } from "node:url";
+ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+ import { SESSION_COOKIE_NAME } from "../auth/session.js";
+-import { decodeOrderCursor, encodeOrderCursor } from "./orders.cursor.js";
++
++// Replay fixture only: these HTTP assertions must run without the new codec.
++function encodeOrderCursor({ createdAt, id }: { createdAt: string; id: number }): string {
++  return Buffer.from(`${createdAt}|${id}`, "utf8").toString("base64url");
++}
++
++function decodeOrderCursor(raw: string): { createdAt: string | undefined; id: number } {
++  const [createdAt, id] = Buffer.from(raw, "base64url").toString("utf8").split("|");
++  return { createdAt, id: Number(id) };
++}
+
+ const testDatabaseUrl = process.env.DATABASE_URL_TEST;
+ const describeWithDb = testDatabaseUrl ? describe : describe.skip;
+waiting for server to start.... done
+server started
+
+HEAD=c41cc2e
+$ pnpm --filter @localhand/shared build
+$ tsc -p tsconfig.build.json
+$ pnpm --filter @localhand/api exec vitest run src/orders/orders.pagination.db.test.ts -t "pages buyer orders|pages seller orders|rejects invalid limit and cursor"
+
+ RUN  v5.1.2 <probe-worktree>/apps/api
+
+ ❯ src/orders/orders.pagination.db.test.ts (9 tests | 3 failed | 6 skipped) 1187ms
+   ❯ order list cursor pagination (9)
+     × pages buyer orders newest-first with a scoped total and no duplicates 113ms
+     × pages seller orders per shop and returns an empty page without a shop 91ms
+     × rejects invalid limit and cursor with 400 and checks the session first 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/orders.pagination.db.test.ts > order list cursor pagination > pages buyer orders newest-first with a scoped total and no duplicates
+AssertionError: expected [ 25, 24, 23, 22, 21, 20, 19, …(18) ] to deeply equal [ 25, 24, 23, 22, 21, 20, 19, …(13) ]
+
+- Expected
++ Received
+
+@@ -17,6 +17,11 @@
+    10,
+    9,
+    8,
+    7,
+    6,
++   5,
++   4,
++   3,
++   2,
++   1,
+  ]
+
+ ❯ src/orders/orders.pagination.db.test.ts:167:51
+    165|
+    166|     const first = await list(buyer, "/orders/mine");
+    167|     expect(first.orders.map((order) => order.id)).toEqual([...ids].rev…
+       |                                                   ^
+    168|     expect(first.total).toBe(25);
+    169|     expect(first.nextCursor).not.toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/orders/orders.pagination.db.test.ts > order list cursor pagination > pages seller orders per shop and returns an empty page without a shop
+AssertionError: expected [ 30, 29, 28, 27, 26, 25, 24, …(23) ] to deeply equal [ 30, 29, 28, 27, 26, 25, 24, …(13) ]
+
+- Expected
++ Received
+
+@@ -17,6 +17,16 @@
+    15,
+    14,
+    13,
+    12,
+    11,
++   10,
++   9,
++   8,
++   7,
++   6,
++   5,
++   4,
++   3,
++   2,
++   1,
+  ]
+
+ ❯ src/orders/orders.pagination.db.test.ts:230:51
+    228|
+    229|     const first = await list(sellerA.user, "/seller/orders");
+    230|     expect(first.orders.map((order) => order.id)).toEqual([...idsA].re…
+       |                                                   ^
+    231|     expect(first.total).toBe(30);
+    232|     expect(first.nextCursor).not.toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/orders/orders.pagination.db.test.ts > order list cursor pagination > rejects invalid limit and cursor with 400 and checks the session first
+AssertionError: /orders/mine?limit=0: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ src/orders/orders.pagination.db.test.ts:387:42
+    385|       ]) {
+    386|         const response = await request(buyer, url);
+    387|         expect(response.statusCode, url).toBe(400);
+       |                                          ^
+    388|         expect(response.json()).toEqual({ error: "invalid_request" });
+    389|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 skipped (9)
+   Start at  13:38:12
+   Duration  1.38s (tests 94%, transform 5%, import 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <probe-worktree>/apps/api
+
+RED replay exit=1
+Previous HEAD position was c41cc2e test(orders): red for cursor pagination contract
+HEAD is now at 17dcf47 feat(api): add cursor pagination for order lists
+
+HEAD=17dcf47
+$ pnpm --filter @localhand/shared build
+$ tsc -p tsconfig.build.json
+$ pnpm --filter @localhand/api exec vitest run src/orders/orders.pagination.db.test.ts -t "pages buyer orders|pages seller orders|rejects invalid limit and cursor"
+
+ RUN  v5.1.2 <probe-worktree>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 6 skipped (9)
+   Start at  13:38:14
+   Duration  1.27s (tests 98%, import 1%, transform 1%)
+
+GREEN replay exit=0

@@ -1,0 +1,40 @@
+# SDD ledger — plan: openspec/changes/09-orders-pagination/tasks.md
+
+Base: `6083e84`; существующий PBI S5-2, а не новый состав спринта.
+Рабочая ветка `task/S5-2-pagination-gates`. Доказательства — в этой
+папке; счётчик OpenSpec не заменяет проверку по AC.
+
+| Проверка до старта | Стык | Решение |
+|---|---|---|
+| D4 | Страница/маршруты из #140/#141 против реального API | Зелёный happy path без стаба API; retry отдельно с управляемой ошибкой. |
+| D5 + D4 | Те же страницы и фикстуры, разные проверяемые признаки | Один owner; проверки доступности не заменяют пользовательский маршрут. |
+| D7 + D4/D5 | Тот же UI, но собранный preview и профиль LCP | Явно различать локальный preview и деплой, lab и field. |
+| D8 + D7 | Общий CPU/диск; разные метрики и наборы данных | Замеры последовательно, отдельная perf-БД. Не менять миграции при seq scan. |
+| D6/D9 + D4–D8 | Общий контракт списка; `verify` не запускает browser e2e | Отдельный `verify` оркестратора и доказательство contract gate, не подменять ими D4/D7. |
+| E4 + D4–D9 | Архивация потребляет результаты всех проверок | Отдельный PR после merge и DoD; не архивировать из worker-задачи. |
+
+- [ ] D4/D5/D7: browser, axe, preview; report + evidence.
+- [ ] D8: seed 10k, p95, EXPLAIN; report + evidence.
+- [x] D9: [CI-вход с мутацией](evidence/d9-ci-entrypoint-red.txt) —
+      exit 1 по контрактному assertion; [без мутации](evidence/d9-baseline-verify.txt) —
+      exit 0. Runtime diff отсутствует.
+- [ ] D6: `verify` интегрированной ветки и сверка чекбоксов по AC.
+- [ ] Ревью не-автора и merge train для evidence-ветки.
+- [ ] Verify change и отдельный archive PR только при выполненном DoD.
+
+### Сверка влитой реализации
+
+- [x] [Независимый pre-archive review](evidence/pre-archive-review.md):
+      `REQUEST_CHANGES` для архива, не для завершения текущих прогонов.
+- [x] [Поведенческий replay B1](evidence/b1-http-red-replay.txt): `c41cc2e`
+      exit 1 по HTTP assertions → `17dcf47` exit 0, 3/3 выбранных теста.
+      В обоих случаях подменён только отсутствовавший импорт fixture
+      codec. Это воспроизведение, не исходный RED; B1 ждёт сверки.
+- [ ] Отдельный RED/GREEN для access-log обеих коллекций и проверок DB.
+- [ ] Отдельный RED/GREEN для keyboard/focus/live и cursor trail.
+- [ ] Повторный verify-change по AC и evidence, затем отдельный архив.
+
+Ruling: D9 проверяет точные верхнеуровневые поля общей схемы списка,
+поскольку существующие parse-fixtures пропускали добавление optional
+`hasMore`. CI уже вызывает `pnpm verify`; workflow/контракт не меняем.
+См. [локальный RED/GREEN](evidence/d9-contract-probe.txt).

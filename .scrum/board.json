@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01T22:55:28Z",
+  "updated_at": "2026-12-02T10:27:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -314,6 +314,16 @@
       "change": "09-orders-pagination",
       "pr": 141,
       "note": "09 API #140 + web #141 merged; archive pending D4/D7/D8; filters separate PBI"
+    },
+    {
+      "id": "S5-2-gates",
+      "title": "Orders pagination: browser, preview and seed gates",
+      "status": "in_progress",
+      "owner": "QA",
+      "change": "09-orders-pagination",
+      "pr": null,
+      "branch": "task/S5-2-pagination-gates",
+      "note": "Verification slice of S5-2; no expansion of sprint scope"
     },
     {
       "id": "S5-3",

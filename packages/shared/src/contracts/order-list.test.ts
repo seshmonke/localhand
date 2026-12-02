@@ -66,4 +66,12 @@ describe("order list contract", () => {
       orders: [],
     });
   });
+
+  it("declares exactly the public list fields, including no optional additions", () => {
+    expect(Object.keys(OrderListResponseSchema.shape).sort()).toEqual([
+      "nextCursor",
+      "orders",
+      "total",
+    ]);
+  });
 });

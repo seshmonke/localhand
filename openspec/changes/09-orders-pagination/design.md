@@ -2,13 +2,13 @@
 
 ## Context
 
-- Сейчас `listBuyerOrders`/`listSellerOrders` вызывают
+- До `09` функции `listBuyerOrders`/`listSellerOrders` вызывали
   `loadOrderSummaries(where)` без `limit`: один запрос за всеми заказами,
-  затем пакетно позиции и доставки. Порядок уже
-  `created_at DESC, id DESC`, N+1 на уровне БД нет.
-- Web строит карточки по всему массиву и через `useQueries` читает
-  платёжный статус по каждой карточке; при росте списка растут payload и
-  число HTTP-запросов.
+  затем пакетно позиции и доставки. Порядок был
+  `created_at DESC, id DESC`, N+1 на уровне БД не было.
+- Web строил карточки по всему массиву и через `useQueries` читал
+  платёжный статус для каждой; с ростом списка росли payload и число
+  HTTP-запросов.
 - S3-4 (`docs/tasks/03-money-path.md`) требует cursor `(created_at, id)`,
   `limit` 20, `nextCursor` и отсутствие дублей/пропусков при новых
   вставках. Владелец 02.12.2026 подтвердил cursor и отклонил offset.
