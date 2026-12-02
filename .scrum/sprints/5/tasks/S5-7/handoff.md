@@ -1,6 +1,6 @@
 # Handoff — S5-7 W3 text review
 
-> **Context:** `status: active` · `updated: 2026-12-02` · `owner: Copywriter` ·
+> **Context:** `status: done` · `updated: 2026-12-02` · `owner: Copywriter` ·
 > `sprint: 5` · `task: S5-7` · `change: No spec change: review` ·
 > [brief](brief.md) · [text review](../../../../../docs/tasks/text-review.md)
 

@@ -83,8 +83,8 @@ docs — ложные, как зафиксировано аудитом 102. Tri
 - `docs/tasks/text-review.md` — только W3 status/evidence.
 - `.scrum/sprints/5/tasks/S5-7/report.md`, `handoff.md`, `evidence/`.
 - Публичные тексты/код/OpenSpec/`ru.ts` — 0 изменений; process/state
-  (`text-review`, W3-строка `copy-decisions`, board/sprint/README,
-  verify evidence) — SM.
+  (`text-review`, W3-строка `copy-decisions`, `backlog`, `05-mvp`,
+  board/sprint/README, verify evidence) — SM.
 
 ## 6. Осталось / блокеры
 
