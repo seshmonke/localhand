@@ -1,0 +1,21 @@
+context canceled
+context canceled
+✔ scanner catches fixture kinds and ignores comments/clean source (623.871518ms)
+✔ fails closed when a project config is missing (4.708641ms)
+✔ scans packages/ui and packages/i18n outside the catalog (345.857285ms)
+✔ allowlist matches file+kind+text and index strips only html-text (612.430323ms)
+✔ new violation and count growth fail the gate (495.913601ms)
+✔ baseline init/update is idempotent, prunes, and refuses to mask (1376.655294ms)
+✔ missing and dead keys fail the gate (651.155761ms)
+✔ type-only string literals are not runtime copy (274.033111ms)
+✔ Trans i18nKey counts as usage; missing static key warns (892.754045ms)
+✔ dynamic t keys remain a visible warning (681.590245ms)
+✔ allowlist requires texts+kinds (0.539566ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6508.488666

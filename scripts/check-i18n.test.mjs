@@ -14,6 +14,7 @@ import {
 } from "./check-i18n.mjs";
 const fixture = fileURLToPath(new URL("./fixtures/i18n/cyrillic.tsx", import.meta.url));
 const cleanFixture = fileURLToPath(new URL("./fixtures/i18n/clean.tsx", import.meta.url));
+const typeOnlyFixture = fileURLToPath(new URL("./fixtures/i18n/type-only.tsx", import.meta.url));
 const projectFixture = fileURLToPath(new URL("./fixtures/i18n/project", import.meta.url));
 const ALLOWED = validateAllowlist([
   { file: "ui/button.tsx", kinds: ["jsx-attribute"], texts: ["Подсказка"], reason: "fixture" },
@@ -127,6 +128,62 @@ test("missing and dead keys fail the gate", (t) => {
   assert.match(probe.messages.join("\n"), /missing keys: probe\.missing/);
   assert.match(probe.messages.join("\n"), /dead keys: probe\.dead/);
   assert.equal(runCheck(["--update-baseline"], config, quiet()).exitCode, 1);
+});
+test("type-only string literals are not runtime copy", () => {
+  assert.deepEqual(
+    scanFile(typeOnlyFixture).map(({ kind, text }) => `${kind}:${text}`),
+    ["string:Текст в значении"],
+  );
+});
+test("Trans i18nKey counts as usage; missing static key warns", (t) => {
+  const config = makeProject(t);
+  writeFileSync(
+    config.catalogPath,
+    'export const ru = { "probe.ok": "Готово", "probe.trans": "Привет", "probe.alias": "Алиас" } as const;\n',
+  );
+  writeFileSync(
+    join(config.root, "ui/trans.tsx"),
+    [
+      "declare const Trans: any;",
+      "declare const Alias: any;",
+      "declare const key: string;",
+      'export function Direct() { return <Trans i18nKey="probe.trans">Привет</Trans>; }',
+      "export function Aliased() { return <Alias i18nKey={`probe.alias`}>Алиас</Alias>; }",
+      "export function Missing() { return <Trans>Без ключа</Trans>; }",
+      "export function Dynamic() { return <Trans i18nKey={key}>Динамический</Trans>; }",
+    ].join("\n"),
+  );
+  const result = scanProject(config, []);
+  assert.ok(!result.missing.includes("probe.trans"));
+  assert.ok(!result.missing.includes("probe.alias"));
+  assert.ok(!result.deadKeys.some(({ key }) => key === "probe.trans" || key === "probe.alias"));
+  assert.deepEqual(result.trans, ["ui/trans.tsx:6", "ui/trans.tsx:7"]);
+  assert.equal(runCheck(["--init-baseline"], config, quiet()).exitCode, 0);
+  const probe = quiet();
+  assert.equal(runCheck([], config, probe).exitCode, 0);
+  assert.match(
+    probe.messages.join("\n"),
+    /<Trans> without a static i18nKey is not key-checked: ui\/trans\.tsx:6/,
+  );
+});
+test("dynamic t keys remain a visible warning", (t) => {
+  const config = makeProject(t);
+  writeFileSync(
+    join(config.root, "ui/dynamic.ts"),
+    [
+      "declare function t(key: string): string;",
+      "declare const key: string;",
+      "export const label = t(key);",
+    ].join("\n"),
+  );
+  assert.equal(runCheck(["--init-baseline"], config, quiet()).exitCode, 0);
+  const probe = quiet();
+  assert.equal(runCheck([], config, probe).exitCode, 0);
+  assert.match(
+    probe.messages.join("\n"),
+    /warning: dynamic t\(\) keys are not checked: ui\/dynamic\.ts:3/,
+  );
+  assert.deepEqual(scanProject(config, []).dynamic, ["ui/dynamic.ts:3"]);
 });
 test("allowlist requires texts+kinds", () => {
   assert.throws(

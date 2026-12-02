@@ -69,6 +69,42 @@ function isTestFile(path) {
 function isProduction(path) {
   return !isTestFile(path) && !STORY_FILE.test(path);
 }
+/**
+ * Scanner policy for the known limitations (see docs/tasks/04-i18n.md):
+ * - string literals in a type position are not runtime copy and are skipped;
+ * - `<Trans i18nKey="...">` counts as a key usage for any component alias;
+ *   `<Trans>` without a static i18nKey is a warning and must be rewritten or
+ *   allowlisted;
+ * - dynamic `t(key)` is a warning because the key cannot be verified.
+ */
+function isTypeOnlyLiteral(node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (parent.kind === SyntaxKind.LiteralType) return true;
+    if (parent.kind === SyntaxKind.SourceFile) break;
+  }
+  return false;
+}
+function sourceLine(sourceFile, node) {
+  return sourceFile.getLineAndCharacterOfPosition(node.pos).line + 1;
+}
+function jsxTagName(opening) {
+  const tag = opening.tagName;
+  if (tag?.kind === SyntaxKind.Identifier) return text(tag);
+  if (tag?.kind === SyntaxKind.PropertyAccessExpression) return text(tag.name);
+  return "";
+}
+function staticJsxAttributeValue(attribute) {
+  const initializer = attribute.initializer;
+  const raw = initializer?.kind === SyntaxKind.JsxExpression ? initializer.expression : initializer;
+  const value = unwrap(raw);
+  if (
+    value?.kind === SyntaxKind.StringLiteral ||
+    value?.kind === SyntaxKind.NoSubstitutionTemplateLiteral
+  ) {
+    return text(value);
+  }
+  return null;
+}
 export function validateAllowlist(allowlist) {
   for (const entry of allowlist) {
     if (!entry.reason) throw new Error("check-i18n: allowlist entry without reason");
@@ -94,7 +130,9 @@ function scanTree(sourceFile, repoPath) {
   };
   const visit = (node) => {
     if (node.kind === SyntaxKind.StringLiteral) {
-      add(node.parent?.kind === SyntaxKind.JsxAttribute ? "jsx-attribute" : "string", text(node));
+      if (!isTypeOnlyLiteral(node)) {
+        add(node.parent?.kind === SyntaxKind.JsxAttribute ? "jsx-attribute" : "string", text(node));
+      }
     } else if (node.kind === SyntaxKind.NoSubstitutionTemplateLiteral) {
       add("template", text(node));
     } else if (node.kind === SyntaxKind.TemplateExpression) {
@@ -115,6 +153,20 @@ function scanTree(sourceFile, repoPath) {
 function keyUsages(sourceFile, repoPath) {
   const keys = new Set();
   const dynamic = [];
+  const trans = [];
+  const transKey = (opening) => {
+    const attributes = opening.attributes?.properties ?? [];
+    const attribute = attributes.find(
+      (item) => item.kind === SyntaxKind.JsxAttribute && text(item.name) === "i18nKey",
+    );
+    if (!attribute) {
+      return jsxTagName(opening) === "Trans";
+    }
+    const value = staticJsxAttributeValue(attribute);
+    if (value === null) return true;
+    keys.add(value);
+    return false;
+  };
   const visit = (node) => {
     if (node.kind === SyntaxKind.CallExpression) {
       const callee = node.expression;
@@ -127,13 +179,17 @@ function keyUsages(sourceFile, repoPath) {
       } else if (translate && argument?.kind === SyntaxKind.NoSubstitutionTemplateLiteral) {
         keys.add(text(argument));
       } else if (translate) {
-        dynamic.push(`${repoPath}:${sourceFile.getLineAndCharacterOfPosition(node.pos).line + 1}`);
+        dynamic.push(`${repoPath}:${sourceLine(sourceFile, node)}`);
       }
+    } else if (node.kind === SyntaxKind.JsxElement) {
+      if (transKey(node.openingElement)) trans.push(`${repoPath}:${sourceLine(sourceFile, node)}`);
+    } else if (node.kind === SyntaxKind.JsxSelfClosingElement) {
+      if (transKey(node)) trans.push(`${repoPath}:${sourceLine(sourceFile, node)}`);
     }
     node.forEachChild(visit);
   };
   sourceFile.forEachChild(visit);
-  return { keys, dynamic };
+  return { keys, dynamic, trans };
 }
 /** Scan one TS/TSX file from disk (used by unit tests). */
 export function scanFile(filePath, root = ROOT) {
@@ -253,6 +309,7 @@ export function scanProject(config = DEFAULT_CONFIG, allowlist = []) {
     const productionKeys = new Set();
     const testKeys = new Set();
     const dynamic = [];
+    const trans = [];
     const productionRoots = new Set();
     let productionFiles = 0;
     let testFiles = 0;
@@ -263,6 +320,7 @@ export function scanProject(config = DEFAULT_CONFIG, allowlist = []) {
       if (!sourceFile) throw new Error(`check-i18n: cannot read source ${path}`);
       const usages = keyUsages(sourceFile, path);
       dynamic.push(...usages.dynamic);
+      trans.push(...usages.trans);
       if (isProduction(path)) {
         productionFiles += 1;
         productionRoots.add(config.scanRoots.find((root) => path.startsWith(`${root}/`)));
@@ -303,6 +361,7 @@ export function scanProject(config = DEFAULT_CONFIG, allowlist = []) {
       missing: issues.missing,
       deadKeys,
       dynamic,
+      trans,
       productionFiles,
       testFiles,
       catalogKeys: catalog.length,
@@ -376,6 +435,11 @@ export function runCheck(argv, config = DEFAULT_CONFIG, io = CONSOLE_IO) {
   }
   if (result.dynamic.length > 0) {
     io.warn(`warning: dynamic t() keys are not checked: ${result.dynamic.join(", ")}`);
+  }
+  if (result.trans.length > 0) {
+    io.warn(
+      `warning: <Trans> without a static i18nKey is not key-checked: ${result.trans.join(", ")}`,
+    );
   }
   const added = baseline ? newViolations(result, baseline) : [];
   if (update) {

@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 <repo>/apps/web
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  16:54:39
+   Duration  2.63s (tests 49%, environment 20%, import 17%, transform 8%, setup 5%)
+

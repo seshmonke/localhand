@@ -1,0 +1,221 @@
+=== migration run 1/20 2026-12-02T16:56:16+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:17
+   Duration  2.76s (import 63%, tests 35%, transform 1%, worker 1%)
+
+RESULT run 1: exit=0
+=== migration run 2/20 2026-12-02T16:56:20+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:21
+   Duration  2.50s (import 65%, tests 33%, transform 1%)
+
+RESULT run 2: exit=0
+=== migration run 3/20 2026-12-02T16:56:24+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:25
+   Duration  2.53s (import 63%, tests 35%, transform 1%, worker 1%)
+
+RESULT run 3: exit=0
+=== migration run 4/20 2026-12-02T16:56:28+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:29
+   Duration  1.23s (import 71%, tests 26%, transform 2%, worker 1%)
+
+RESULT run 4: exit=0
+=== migration run 5/20 2026-12-02T16:56:30+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:30
+   Duration  2.36s (import 64%, tests 34%, transform 1%, worker 1%)
+
+RESULT run 5: exit=0
+=== migration run 6/20 2026-12-02T16:56:33+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:34
+   Duration  3.17s (import 67%, tests 31%, transform 1%)
+
+RESULT run 6: exit=0
+=== migration run 7/20 2026-12-02T16:56:37+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:38
+   Duration  2.48s (import 64%, tests 34%, transform 1%, worker 1%)
+
+RESULT run 7: exit=0
+=== migration run 8/20 2026-12-02T16:56:41+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:42
+   Duration  2.80s (import 62%, tests 35%, transform 2%)
+
+RESULT run 8: exit=0
+=== migration run 9/20 2026-12-02T16:56:45+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:46
+   Duration  2.57s (import 63%, tests 35%, transform 1%, worker 1%)
+
+RESULT run 9: exit=0
+=== migration run 10/20 2026-12-02T16:56:48+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:49
+   Duration  2.55s (import 63%, tests 34%, worker 1%, transform 1%)
+
+RESULT run 10: exit=0
+=== migration run 11/20 2026-12-02T16:56:52+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:53
+   Duration  2.51s (import 68%, tests 30%, transform 1%, worker 1%)
+
+RESULT run 11: exit=0
+=== migration run 12/20 2026-12-02T16:56:56+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:56
+   Duration  1.60s (tests 49%, import 48%, transform 2%)
+
+RESULT run 12: exit=0
+=== migration run 13/20 2026-12-02T16:56:58+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:56:59
+   Duration  2.46s (import 55%, tests 44%, transform 1%)
+
+RESULT run 13: exit=0
+=== migration run 14/20 2026-12-02T16:57:02+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:57:03
+   Duration  2.67s (import 61%, tests 37%, transform 1%)
+
+RESULT run 14: exit=0
+=== migration run 15/20 2026-12-02T16:57:05+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:57:07
+   Duration  2.48s (import 60%, tests 38%, transform 1%)
+
+RESULT run 15: exit=0
+=== migration run 16/20 2026-12-02T16:57:09+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:57:11
+   Duration  3.67s (import 51%, tests 48%, transform 1%, worker 1%)
+
+RESULT run 16: exit=0
+=== migration run 17/20 2026-12-02T16:57:14+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:57:17
+   Duration  5.28s (import 69%, tests 29%, transform 1%)
+
+RESULT run 17: exit=0
+=== migration run 18/20 2026-12-02T16:57:22+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:57:24
+   Duration  3.67s (import 64%, tests 33%, transform 1%, worker 1%)
+
+RESULT run 18: exit=0
+=== migration run 19/20 2026-12-02T16:57:28+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:57:30
+   Duration  1.74s (import 75%, tests 22%, transform 2%, worker 1%)
+
+RESULT run 19: exit=0
+=== migration run 20/20 2026-12-02T16:57:31+03:00 ===
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:57:32
+   Duration  3.21s (import 56%, tests 43%, transform 1%)
+
+RESULT run 20: exit=0
+ALL DONE 2026-12-02T16:57:36+03:00

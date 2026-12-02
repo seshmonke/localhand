@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 <repo>/apps/web
+
+ ❯ src/pages/CheckoutPage.test.tsx (12 tests | 1 failed | 11 skipped) 488ms
+   ❯ CheckoutPage (12)
+     × PROBE transient loading heading 487ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/CheckoutPage.test.tsx > CheckoutPage > PROBE transient loading heading
+Error: [2mexpect([22m[31melement[39m[2m).toBeInTheDocument()[22m
+
+[31melement could not be found in the document[39m
+ ❯ src/pages/CheckoutPage.test.tsx:378:21
+    376|     const heading = await screen.findByRole("heading", { level: 1, nam…
+    377|     await screen.findByRole("list", { name: "Состав заказа №101" });
+    378|     expect(heading).toBeInTheDocument();
+       |                     ^
+    379|   });
+    380|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  16:54:23
+   Duration  1.92s (environment 28%, tests 28%, import 25%, transform 12%, setup 7%)
+
