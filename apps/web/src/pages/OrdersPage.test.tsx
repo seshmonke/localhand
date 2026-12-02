@@ -1,6 +1,7 @@
 import {
   formatRubles,
   kopecks,
+  ORDER_LIST_LIMIT_DEFAULT,
   type DeliverySnapshot,
   type OrderPayment,
   type OrderSummary,
@@ -83,6 +84,22 @@ function price(value: number): string {
 
 function currentSearch(): URLSearchParams {
   return new URLSearchParams(screen.getByTestId("location").textContent?.split("?")[1] ?? "");
+}
+
+function ordersOnPage(startId: number, count = ORDER_LIST_LIMIT_DEFAULT): OrderSummary[] {
+  return Array.from({ length: count }, (_, index) => ({ ...order, id: startId + index }));
+}
+
+function paymentRoutes(orders: OrderSummary[]) {
+  return Object.fromEntries(
+    orders.map((item) => [`GET /orders/${item.id}/payment`, { body: { payment: null } }]),
+  );
+}
+
+function liveRegionTexts(): string[] {
+  return Array.from(document.querySelectorAll("output[data-order-list-live]")).map(
+    (element) => element.textContent ?? "",
+  );
 }
 
 afterEach(() => {
@@ -358,8 +375,8 @@ describe("OrdersPage", () => {
       },
     });
     client.setQueryData(authKeys.me, { user: demoUser });
-    client.setQueryData(orderKeys.mine, { orders: [order] });
-    client.setQueryData(sellerKeys.orders, { orders: [] });
+    client.setQueryData(orderKeys.mineList(null, ORDER_LIST_LIMIT_DEFAULT), orderList([order]));
+    client.setQueryData(sellerKeys.ordersList(null, ORDER_LIST_LIMIT_DEFAULT), orderList([]));
 
     installFetchMock({
       "GET /auth/me": () =>
@@ -442,6 +459,110 @@ describe("OrdersPage", () => {
     await waitFor(() => expect(reads.sort((left, right) => left - right)).toEqual([42, 43, 44]));
   });
 
+  it("keeps the page history when only sessionStorage writes fail", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    try {
+      installFetchMock({
+        "GET /auth/me": { body: { user: demoUser } },
+        "GET /orders/mine": ({ query }) =>
+          query.cursor === "p2"
+            ? { body: orderList([{ ...order, id: 44 }], { total: 3 }) }
+            : {
+                body: orderList(
+                  [
+                    { ...order, id: 42 },
+                    { ...order, id: 43 },
+                  ],
+                  { total: 3, nextCursor: "p2" },
+                ),
+              },
+        ...paymentRoutes([order, { ...order, id: 43 }, { ...order, id: 44 }]),
+      });
+
+      const browser = userEvent.setup();
+      renderApp(["/orders"]);
+      expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+
+      await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
+      expect(await screen.findByRole("article", { name: "Заказ №44" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Предыдущая страница" })).toBeEnabled();
+
+      await browser.click(screen.getByRole("button", { name: "Предыдущая страница" }));
+      expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+      expect(currentSearch().has("cursor")).toBe(false);
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
+  it("focuses the list and re-announces equal-size page changes", async () => {
+    const pages = [ordersOnPage(100), ordersOnPage(200), ordersOnPage(300)];
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": ({ query }) => {
+        if (query.cursor === "p2") {
+          return { body: orderList(pages[1]!, { total: 60, nextCursor: "p3" }) };
+        }
+        if (query.cursor === "p3") {
+          return { body: orderList(pages[2]!, { total: 60 }) };
+        }
+        return { body: orderList(pages[0]!, { total: 60, nextCursor: "p2" }) };
+      },
+      ...paymentRoutes(pages.flat()),
+    });
+
+    const browser = userEvent.setup();
+    renderApp(["/orders"]);
+
+    expect(await screen.findByRole("article", { name: "Заказ №100" })).toBeInTheDocument();
+    expect(document.body).toHaveFocus();
+    expect(liveRegionTexts()).toEqual(["", ""]);
+
+    await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
+    expect(await screen.findByRole("article", { name: "Заказ №200" })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("region", { name: "Страницы заказов" })).toHaveFocus(),
+    );
+    await waitFor(() => expect(liveRegionTexts()).toEqual(["", "Загружено 20 заказов"]));
+
+    await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
+    expect(await screen.findByRole("article", { name: "Заказ №300" })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("region", { name: "Страницы заказов" })).toHaveFocus(),
+    );
+    await waitFor(() => expect(liveRegionTexts()).toEqual(["Загружено 20 заказов", ""]));
+  });
+
+  it("resets out-of-range to the first page with focus and no zero announcement", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/mine": ({ query }) =>
+        query.cursor === "gone"
+          ? { body: orderList([], { total: 3 }) }
+          : { body: orderList([order, { ...order, id: 43 }], { total: 3, nextCursor: "gone" }) },
+      ...paymentRoutes([order, { ...order, id: 43 }]),
+    });
+
+    const browser = userEvent.setup();
+    renderApp(["/orders"]);
+    expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+
+    await browser.click(screen.getByRole("button", { name: "Следующая страница" }));
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Страница не\u00A0существует" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Загружено 0 заказов")).not.toBeInTheDocument();
+
+    await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
+    expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("region", { name: "Страницы заказов" })).toHaveFocus(),
+    );
+    await waitFor(() => expect(liveRegionTexts()).toContain("Загружено 2 заказа"));
+  });
+
   it("keeps a deep-link cursor on the card back link and resets bad cursors", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
@@ -460,6 +581,9 @@ describe("OrdersPage", () => {
       "href",
       "/orders?cursor=deep",
     );
+    await browser.click(screen.getByRole("link", { name: "К заказам" }));
+    expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/orders?cursor=deep");
 
     cleanup();
     const calls: Array<string | undefined> = [];
@@ -490,6 +614,9 @@ describe("OrdersPage", () => {
     await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
     expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
     expect(currentSearch().get("foo")).toBe("bar");
+    await waitFor(() =>
+      expect(screen.getByRole("region", { name: "Страницы заказов" })).toHaveFocus(),
+    );
 
     cleanup();
     renderApp(["/orders?cursor=gone"]);
@@ -500,6 +627,9 @@ describe("OrdersPage", () => {
     expect(screen.queryByRole("button", { name: "Следующая страница" })).not.toBeInTheDocument();
     await browser.click(screen.getByRole("button", { name: "На первую страницу" }));
     expect(await screen.findByRole("article", { name: "Заказ №42" })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("region", { name: "Страницы заказов" })).toHaveFocus(),
+    );
   });
 
   it("retries the same cursor on error and keeps it in the 401 login next", async () => {
