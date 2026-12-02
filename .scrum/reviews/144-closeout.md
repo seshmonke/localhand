@@ -1,7 +1,8 @@
 # Review 144 — S5-2-gates closeout docs
 
 > PR [#144](https://github.com/seshmonke/localhand/pull/144) · head
-> `7bad04a` · base `0c1b691` · reviewer not author · 02.12.2026.
+> `c64de42` (раунд 1 `7bad04a`) · base `0c1b691` · reviewer not author ·
+> 02.12.2026.
 
 ## Вердикт раунда 1: REQUEST_CHANGES
 
@@ -19,7 +20,9 @@ D5/D8 не переоценены; claim/lock `S5-2-fixes-api` совпадае�
 4. **P3 — stale headers.** Brief S5-2-gates оставался `active`, а
    `CHECKPOINT.md` — действующим, хотя карта ведёт на него.
 
-## Раунд 2
+## Раунд 2: APPROVE
 
 Исправления: board-заметка S5-2; `lease_released`; checkbox ledger;
-brief `done`; CHECKPOINT `superseded`. Повторная сверка — ниже.
+brief `done`; CHECKPOINT `superseded`. Все четыре замечания закрыты.
+P3-чистки этого раунда — вердикт и `updated_at` board — внесены в тот
+же fix-коммит. Блокеров для merge нет.
