@@ -1,0 +1,65 @@
+exported object schemas with shape: 69
+exported response/error object schemas: 29
+  AcknowledgeOrderResponseSchema
+  ApiErrorSchema
+  CatalogResponseSchema
+  CheckoutResponseSchema
+  CreatePaymentResponseSchema
+  DeliveryCityListResponseSchema
+  DeliveryPointListResponseSchema
+  DeliveryQuoteResponseSchema
+  DeliveryResponseSchema
+  DeliveryTariffListResponseSchema
+  HealthResponseSchema
+  ManualEvidenceUploadResponseSchema
+  MeResponseSchema
+  OrderLifecycleErrorSchema
+  OrderListResponseSchema
+  OrderManualEvidenceResponseSchema
+  OrderPaymentResponseSchema
+  OrderResponseSchema
+  OrderStatusEventsResponseSchema
+  PaymentConnectResponseSchema
+  PaymentErrorSchema
+  ProductListResponseSchema
+  RequestCodeResponseSchema
+  SellerDeliveryResponseSchema
+  SellerPaymentAccountResponseSchema
+  SellerProductListResponseSchema
+  SellerProductResponseSchema
+  SellerShopResponseSchema
+  VerifyCodeResponseSchema
+contract map entries: 31
+  AcknowledgeOrderResponseSchema
+  ApiErrorSchema
+  CatalogResponseSchema
+  CheckoutResponseSchema
+  CreatePaymentResponseSchema
+  DeliveryCityListResponseSchema
+  DeliveryPointListResponseSchema
+  DeliveryQuoteResponseSchema
+  DeliveryResponseSchema
+  DeliveryTariffListResponseSchema
+  HealthResponseSchema
+  ManualEvidenceUploadResponseSchema
+  MeResponseSchema
+  OrderLifecycleErrorSchema
+  OrderListResponseSchema
+  OrderManualEvidenceResponseSchema
+  OrderPaymentResponseSchema
+  OrderResponseSchema
+  OrderStatusEventsResponseSchema
+  PaymentConnectResponseSchema
+  PaymentErrorSchema
+  ProductDetailSchema
+  ProductListResponseSchema
+  RequestCodeResponseSchema
+  SellerDeliveryResponseSchema
+  SellerPaymentAccountResponseSchema
+  SellerProductListResponseSchema
+  SellerProductResponseSchema
+  SellerShopResponseSchema
+  ShopPageSchema
+  VerifyCodeResponseSchema
+uncovered response/error exports: none
+map entries missing from index.js: none

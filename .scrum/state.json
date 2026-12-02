@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 4,
-  "updated_at": "2026-12-02T12:31:07Z",
+  "updated_at": "2026-12-02T13:42:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 4. 09 archived 2026-12-02; orders-list spec created. #143/#144/#145/#146/#147 merged; post-merge verify eadc83e exit 0. WIP 0. Next: Q1.2, W3, S5-8; 11 waits 08 archive; 08 owner/legal. D8 plan PBI-09-plan; browser 20-to-20 P3. Flags off."
+  "notes": "Sprint 5, cycle 4. S5-4 top-level contract surface gate done; Q1.2b nested/optionality P2 in backlog. WIP 0. Next: W3, S5-8; 11 waits 08; 08 owner/legal. 09 archived. Flags off."
 }

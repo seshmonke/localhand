@@ -1,0 +1,12 @@
+$ vitest run --passWithNoTests
+
+ RUN  v5.1.2 <worktree>/packages/shared
+
+
+ Test Files  15 passed (15)
+      Tests  218 passed (218)
+   Start at  16:31:48
+   Duration  1.48s (import 55%, transform 23%, tests 19%, worker 3%)
+
+    Isolate  15 workers spawned · ~247ms startup each (spawn + environment, per file)
+             at least ~283ms faster with isolate: false — reuses workers across files instead of one per file

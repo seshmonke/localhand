@@ -404,3 +404,13 @@
   не переполняется; после изменения — повторный axe 0 serious/critical.
   Owner: Frontend (Designer — UX); срок: 09.12.2026; спринт: —.
   Источник: S3-4; 09 DoR residual. Axe текущих страниц уже закрыт D5.
+
+- [ ] P2. **Q1.2b**: nested/optionality и consumer/provider contract tests.
+  Покрыть exact shapes вложенных response-payload (OrderSummary, OrderItem,
+  DeliverySnapshot, ShopSummary, ProductCard, SellerProduct, SellerShop,
+  OrderPayment), fingerprint типов/optionality и хотя бы один реальный
+  web↔API checkout/orders contract test, а также payload-manifest guard
+  для response-схем без суффикса/не-объектных. Критерий: добавление
+  optional или смена типа вложенного поля валит CI. Owner:
+  Backend+Frontend; срок: 10.12.2026; спринт: —. Источник: ревью S5-4;
+  quality-wave Q1.2.
