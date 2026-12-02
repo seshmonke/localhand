@@ -8,11 +8,15 @@ import {
 } from "@localhand/shared";
 import { Button, buttonVariants } from "@localhand/ui";
 import { useQueries } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
-import { Announcer } from "../components/FormField.js";
+import {
+  OrderListLiveRegion,
+  useOrderListAnnouncement,
+} from "../components/orders/OrderListAnnouncement.js";
 import { DeliveryListLine } from "../components/orders/DeliverySummaryCard.js";
+import { focusOrderListStateHeading } from "../components/orders/focusOrderListStateHeading.js";
 import { OrderListPagination } from "../components/orders/OrderListPagination.js";
 import { OrderListResetState } from "../components/orders/OrderListResetState.js";
 import { orderStatusLabel } from "../components/orders/order-status.js";
@@ -109,17 +113,25 @@ export function OrdersPage() {
   const outOfRange =
     ordersQuery.isSuccess && total > 0 && orders.length === 0 && nav.cursor !== null;
   const listRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef<HTMLDivElement>(null);
   const focusAfterNavigation = useRef(false);
-  const [announcement, setAnnouncement] = useState("");
+  const { announcement, announce } = useOrderListAnnouncement(
+    checkoutDone ? t("orders.announcer.checkoutDone") : "",
+  );
 
   useEffect(() => {
     if (!focusAfterNavigation.current || !ordersQuery.isSuccess) {
       return;
     }
     focusAfterNavigation.current = false;
-    setAnnouncement(t("orders.pagination.loaded", { count: orders.length }));
+    if (outOfRange || orders.length === 0) {
+      announce("");
+      focusOrderListStateHeading(stateRef.current);
+      return;
+    }
+    announce(t("orders.pagination.loaded", { count: orders.length }));
     listRef.current?.focus();
-  }, [ordersQuery.isSuccess, orders.length, location.search, t]);
+  }, [announce, location.search, orders.length, ordersQuery.isSuccess, outOfRange, t]);
 
   function goNext() {
     if (nextCursor === null) {
@@ -134,6 +146,11 @@ export function OrdersPage() {
     nav.prev();
   }
 
+  function resetToList() {
+    focusAfterNavigation.current = true;
+    nav.reset();
+  }
+
   return (
     <PageShell className="py-10 sm:py-12">
       <Stack gap={6}>
@@ -143,9 +160,9 @@ export function OrdersPage() {
           description={t("orders.description")}
         />
 
-        <Announcer message={checkoutDone ? t("orders.announcer.checkoutDone") : announcement} />
+        <OrderListLiveRegion announcement={announcement} />
 
-        <div>
+        <div ref={stateRef}>
           {ordersQuery.isPending ? (
             <ScreenState
               kind="loading"
@@ -154,13 +171,9 @@ export function OrdersPage() {
             />
           ) : null}
 
-          {invalidCursor ? (
-            <OrderListResetState variant="invalid" onReset={() => nav.reset()} />
-          ) : null}
+          {invalidCursor ? <OrderListResetState variant="invalid" onReset={resetToList} /> : null}
 
-          {outOfRange ? (
-            <OrderListResetState variant="outOfRange" onReset={() => nav.reset()} />
-          ) : null}
+          {outOfRange ? <OrderListResetState variant="outOfRange" onReset={resetToList} /> : null}
 
           {ordersQuery.isError && !invalidCursor ? (
             <OrdersLoadError
@@ -185,12 +198,7 @@ export function OrdersPage() {
 
           {ordersQuery.isSuccess && orders.length > 0 ? (
             <>
-              <section
-                ref={listRef}
-                aria-label={t("orders.pagination.label")}
-                tabIndex={-1}
-                className="focus-visible:outline-none"
-              >
+              <section ref={listRef} aria-label={t("orders.pagination.label")} tabIndex={-1}>
                 <OrdersList orders={orders} ordersCursor={nav.cursor} />
               </section>
               {nextCursor !== null || nav.prevAvailable ? (

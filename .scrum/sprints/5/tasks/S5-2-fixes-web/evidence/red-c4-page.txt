@@ -1,0 +1,434 @@
+
+ RUN  v5.1.2 <worktree>/apps/web
+
+ ❯ src/pages/OrdersPage.test.tsx (20 tests | 1 failed | 19 skipped) 230ms
+   ❯ OrdersPage (20)
+     × keeps the page history when only sessionStorage writes fail 228ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/OrdersPage.test.tsx > OrdersPage > keeps the page history when only sessionStorage writes fail
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Предыдущая страница"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"sticky top-0 z-40 border-b-[3px] border-ink bg-paper"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"border-b-[3px] border-ink pb-6"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-ink p-4"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "Local Hand":
+  [36m<a[39m
+    [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center font-display text-lg font-extrabold uppercase leading-none tracking-tight sm:text-xl"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mhref[39m=[32m"/"[39m
+  [36m/>[39m
+
+  Name "Каталог":
+  [36m<a[39m
+    [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mhref[39m=[32m"/"[39m
+  [36m/>[39m
+
+  Name "Как это работает":
+  [36m<a[39m
+    [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+    [33mhref[39m=[32m"/#how"[39m
+  [36m/>[39m
+
+  Name "Продавцам":
+  [36m<a[39m
+    [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+    [33mhref[39m=[32m"/#sellers"[39m
+  [36m/>[39m
+
+  Name "Открыть магазин":
+  [36m<a[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-10 px-3 text-sm h-11"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mdata-header-control[39m=[32m""[39m
+    [33mdata-header-cta[39m=[32m""[39m
+    [33mhref[39m=[32m"/login"[39m
+  [36m/>[39m
+
+  Name "Корзина":
+  [36m<a[39m
+    [33maria-label[39m=[32m"Корзина"[39m
+    [33mclass[39m=[32m"relative inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mdata-header-control[39m=[32m""[39m
+    [33mhref[39m=[32m"/cart"[39m
+  [36m/>[39m
+
+  Name "Винтаж на районе":
+  [36m<a[39m
+    [33mclass[39m=[32m"break-words font-semibold underline-offset-4 hover:underline"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mhref[39m=[32m"/shops/vintage-shop"[39m
+  [36m/>[39m
+
+  Name "Куртка 90-х":
+  [36m<a[39m
+    [33mclass[39m=[32m"min-w-0 break-words font-semibold leading-snug underline-offset-4 hover:underline"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mhref[39m=[32m"/products/1"[39m
+  [36m/>[39m
+
+  Name "Подробнее":
+  [36m<a[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-12 px-5"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mhref[39m=[32m"/orders/44"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  navigation:
+
+  Name "":
+  [36m<nav[39m
+    [33mclass[39m=[32m"hidden flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"[39m
+    [33mdata-header-nav[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Поиск":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Поиск"[39m
+    [33mclass[39m=[32m"hidden size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper sm:inline-flex"[39m
+    [33mdata-header-control[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Меню":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Меню"[39m
+    [33mclass[39m=[32m"inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper md:hidden"[39m
+    [33mdata-header-control[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  [36m<main[39m
+    [33mclass[39m=[32m"flex-1"[39m
+    [33mid[39m=[32m"main"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.24em] text-accent-red-text"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm leading-relaxed"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"mt-2 font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-mono text-base font-semibold tabular-nums"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-display text-lg font-extrabold uppercase"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-wide"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Мои заказы":
+  [36m<h1[39m
+    [33mclass[39m=[32m"font-display uppercase leading-none text-4xl sm:text-5xl"[39m
+  [36m/>[39m
+
+  Name "Заказ №44":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-display text-xl uppercase"[39m
+    [33mid[39m=[32m"order-card-44"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  [36m<output[39m
+    [33maria-live[39m=[32m"polite"[39m
+    [33mclass[39m=[32m"block text-sm font-semibold sr-only"[39m
+    [33mdata-order-list-live[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<output[39m
+    [33maria-live[39m=[32m"polite"[39m
+    [33mclass[39m=[32m"block text-sm font-semibold"[39m
+    [33mdata-order-list-live[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<output[39m
+    [33maria-atomic[39m=[32m"true"[39m
+    [33maria-live[39m=[32m"polite"[39m
+    [33mclass[39m=[32m"sr-only"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  region:
+
+  Name "Страницы заказов":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Страницы заказов"[39m
+    [33mclass[39m=[32m"focus-visible:outline-none"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  [36m<ul[39m
+    [33mclass[39m=[32m"flex flex-col gap-4"[39m
+  [36m/>[39m
+
+  Name "Состав заказа №44":
+  [36m<ul[39m
+    [33maria-label[39m=[32m"Состав заказа №44"[39m
+    [33mclass[39m=[32m"mt-2 flex flex-col gap-2"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li />[39m
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-t-[3px] border-ink/15 pt-2 first:border-t-0 first:pt-0"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  article:
+
+  Name "Заказ №44":
+  [36m<article[39m
+    [33maria-labelledby[39m=[32m"order-card-44"[39m
+    [33mclass[39m=[32m"border-[3px] border-ink bg-paper shadow-brutal-sm"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  time:
+
+  Name "":
+  [36m<time[39m
+    [33mclass[39m=[32m"mt-2 block font-mono text-[10px] uppercase tracking-wide text-ink/60"[39m
+    [33mdatetime[39m=[32m"2026-11-27T10:00:00.000Z"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  contentinfo:
+
+  Name "":
+  [36m<footer[39m
+    [33mclass[39m=[32m"border-t-[3px] border-ink bg-paper"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-dvh flex-col bg-paper text-ink"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-40 border-b-[3px] border-ink bg-paper"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mx-auto flex w-full px-4 sm:px-6 lg:px-10 max-w-page min-h-16 flex-row flex-wrap items-center justify-between gap-4 sm:min-h-20"[39m
+          [33mdata-page-shell[39m=[32m""[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"inline-flex min-h-11 shrink-0 items-center font-display text-lg font-extrabold uppercase leading-none tracking-tight sm:text-xl"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0mLocal Hand[0m
+          [36m</a>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"hidden flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wide md:flex"[39m
+            [33mdata-header-nav[39m=[32m""[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0mКаталог[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#how"[39m
+            [36m>[39m
+              [0mКак это работает[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"inline-flex min-h-11 items-center px-2 hover:text-accent-red-text"[39m
+              [33mhref[39m=[32m"/#sellers"[39m
+            [36m>[39m
+              [0mПродавцам[0m
+            [36m</a>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex shrink-0 items-center gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Поиск"[39m
+              [33mclass[39m=[32m"hidden size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper sm:inline-flex"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-search size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m21 21-4.34-4.34"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"11"[39m
+                  [33mcy[39m=[32m"11"[39m
+                  [33mr[39m=[32m"8"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"hidden shrink-0 lg:inline-flex"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 border-[3px] border-ink font-body text-base font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-orange disabled:pointer-events-none disabled:opacity-50 bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] h-10 px-3 text-sm h-11"[39m
+                [33mdata-discover[39m=[32m"true"[39m
+                [33mdata-header-control[39m=[32m""[39m
+                [33mdata-header-cta[39m=[32m""[39m
+                [33mhref[39m=[32m"/login"[39m
+              [36m>[39m
+                [0mОткрыть магазин[0m
+              [36m</a>[39m
+            [36m</span>[39m
+            [36m<a[39m
+              [33maria-label[39m=[32m"Корзина"[39m
+              [33mclass[39m=[32m"relative inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper hover:bg-ink hover:text-paper"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mhref[39m=[32m"/cart"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-shopping-bag size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M16 10a4 4 0 0 1-8 0"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.103 6.034h17.794"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</a>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Меню"[39m
+              [33mclass[39m=[32m"inline-flex size-11 shrink-0 items-center justify-center border-[3px] border-ink bg-paper md:hidden"[39m
+              [33mdata-header-control[39m=[32m""[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-menu size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-wid...
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/pages/OrdersPage.test.tsx:490:21
+    488|       await browser.click(screen.getByRole("button", { name: "Следующа…
+    489|       expect(await screen.findByRole("article", { name: "Заказ №44" })…
+    490|       expect(screen.getByRole("button", { name: "Предыдущая страница" …
+       |                     ^
+    491|
+    492|       await browser.click(screen.getByRole("button", { name: "Предыдущ…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  14:43:59
+   Duration  1.36s (import 31%, environment 31%, tests 18%, transform 11%, setup 8%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/web
+

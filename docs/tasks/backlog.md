@@ -373,3 +373,30 @@
   (pre-existing): оценить бюджет count/keyset и добавить лимит, если
   нужен. Owner: Backend/Security; срок: 09.12.2026; спринт: —.
   Источник: security-ревью S5-2-fixes-api.
+
+- [ ] P3. Browser 20→20 обеих ролей в opt-in e2e: расширить фикстуры
+  до ≥45 заказов и проверить focus/live DOM на двух полных страницах.
+  RTL уже покрывает AC; browser — дополнительная страховка. Owner: QA;
+  срок: 09.12.2026; спринт: —.
+  Источник: code review S5-2-fixes-web.
+
+- [ ] P3. Различить доступные имена region и navigation списка заказов
+  (сейчас оба «Страницы заказов»). Owner: Frontend; срок: 09.12.2026;
+  спринт: —. Источник: a11y review S5-2-fixes-web.
+
+- [ ] P3. `failedStorageWrites` — module-global Set; сбрасывать/скоупить
+  при смене сессии, если появится cross-user сценарий. Owner: Frontend;
+  срок: 09.12.2026; спринт: —. Источник: code review S5-2-fixes-web.
+
+- [ ] P3. Убрать тестовый hook `data-order-list-live` из production-
+  разметки или заменить scoped-селектором. Owner: Frontend;
+  срок: 09.12.2026; спринт: —. Источник: code review S5-2-fixes-web.
+
+- [ ] P3. RTL: assert фокус после Prev у buyer/seller (сейчас покрыт
+  только browser e2e). Owner: Frontend; срок: 09.12.2026; спринт: —.
+  Источник: повторное code review S5-2-fixes-web.
+
+- [ ] P3. `focusOrderListStateHeading` оставляет `tabIndex=-1` на
+  заголовке; при необходимости сбрасывать после blur. Owner: Frontend;
+  срок: 09.12.2026; спринт: —.
+  Источник: повторное code review S5-2-fixes-web.

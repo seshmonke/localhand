@@ -1,10 +1,15 @@
 import { formatRubles, kopecks, type OrderSummary } from "@localhand/shared";
 import { Button, buttonVariants } from "@localhand/ui";
 import { useQueries } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { pluralizeItems } from "../cart/item-count.js";
+import { focusOrderListStateHeading } from "../components/orders/focusOrderListStateHeading.js";
+import {
+  OrderListLiveRegion,
+  useOrderListAnnouncement,
+} from "../components/orders/OrderListAnnouncement.js";
 import { OrderListPagination } from "../components/orders/OrderListPagination.js";
 import { OrderListResetState } from "../components/orders/OrderListResetState.js";
 import { ScreenState } from "../components/ScreenState.js";
@@ -56,17 +61,23 @@ export function AdminOrdersPage() {
     return { kind: "ready", payment: query.data?.payment ?? null };
   });
   const listRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef<HTMLDivElement>(null);
   const focusAfterNavigation = useRef(false);
-  const [announcement, setAnnouncement] = useState("");
+  const { announcement, announce } = useOrderListAnnouncement();
 
   useEffect(() => {
     if (!focusAfterNavigation.current || !ordersQuery.isSuccess) {
       return;
     }
     focusAfterNavigation.current = false;
-    setAnnouncement(t("orders.pagination.loaded", { count: orders.length }));
+    if (outOfRange || orders.length === 0) {
+      announce("");
+      focusOrderListStateHeading(stateRef.current);
+      return;
+    }
+    announce(t("orders.pagination.loaded", { count: orders.length }));
     listRef.current?.focus();
-  }, [ordersQuery.isSuccess, orders.length, location.search, t]);
+  }, [announce, location.search, orders.length, ordersQuery.isSuccess, outOfRange, t]);
 
   function goNext() {
     if (nextCursor === null) {
@@ -81,6 +92,11 @@ export function AdminOrdersPage() {
     nav.prev();
   }
 
+  function resetToList() {
+    focusAfterNavigation.current = true;
+    nav.reset();
+  }
+
   return (
     <PageShell size="admin">
       <Stack gap={6}>
@@ -93,11 +109,9 @@ export function AdminOrdersPage() {
           }
         />
 
-        <output aria-live="polite" className={announcement ? "text-sm font-semibold" : "sr-only"}>
-          {announcement}
-        </output>
+        <OrderListLiveRegion announcement={announcement} />
 
-        <div>
+        <div ref={stateRef}>
           {shopQuery.isPending ? (
             <ScreenState
               kind="loading"
@@ -138,11 +152,11 @@ export function AdminOrdersPage() {
               ) : null}
 
               {invalidCursor ? (
-                <OrderListResetState variant="invalid" onReset={() => nav.reset()} />
+                <OrderListResetState variant="invalid" onReset={resetToList} />
               ) : null}
 
               {outOfRange ? (
-                <OrderListResetState variant="outOfRange" onReset={() => nav.reset()} />
+                <OrderListResetState variant="outOfRange" onReset={resetToList} />
               ) : null}
 
               {ordersQuery.isError && !invalidCursor ? (
@@ -163,12 +177,7 @@ export function AdminOrdersPage() {
 
               {ordersQuery.isSuccess && orders.length > 0 ? (
                 <>
-                  <section
-                    ref={listRef}
-                    aria-label={t("orders.pagination.label")}
-                    tabIndex={-1}
-                    className="focus-visible:outline-none"
-                  >
+                  <section ref={listRef} aria-label={t("orders.pagination.label")} tabIndex={-1}>
                     <OrdersTable orders={orders} reads={paymentReads} ordersCursor={nav.cursor} />
                     <OrdersCards orders={orders} reads={paymentReads} ordersCursor={nav.cursor} />
                   </section>

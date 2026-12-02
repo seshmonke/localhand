@@ -3,6 +3,7 @@ import {
   type CartItem,
   type CartState,
   type Checkout,
+  ORDER_LIST_LIMIT_DEFAULT,
   type OrderSummary,
 } from "@localhand/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -499,7 +500,7 @@ describe("CheckoutPage", () => {
     });
     client.setQueryData(authKeys.me, { user: demoUser });
     client.setQueryData(sellerKeys.shop, { shop: null });
-    client.setQueryData(orderKeys.mine, { orders: [] });
+    client.setQueryData(orderKeys.mineList(null, ORDER_LIST_LIMIT_DEFAULT), orderList([]));
 
     installCheckoutFetchMock({
       "GET /auth/me": () =>

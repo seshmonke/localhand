@@ -10,6 +10,11 @@ const isCursor = (value: unknown): value is string | null =>
   value === null || typeof value === "string";
 /** In-tab fallback: storage can be denied or full, but paging must keep working. */
 const memoryTrails = new Map<OrderListScope, OrderListTrail>();
+/**
+ * Reads stay on the in-tab copy after a failed write: persisted storage is
+ * stale then, and letting it win would erase the history the user just built.
+ */
+const failedStorageWrites = new Set<OrderListScope>();
 const cloneTrail = (trail: OrderListTrail): OrderListTrail => ({
   current: trail.current,
   previous: [...trail.previous],
@@ -40,6 +45,10 @@ export function hasStrayOrderListParams(search: string): boolean {
 }
 
 export function readOrderListTrail(scope: OrderListScope): OrderListTrail {
+  const memory = memoryTrails.get(scope);
+  if (failedStorageWrites.has(scope) && memory !== undefined) {
+    return cloneTrail(memory);
+  }
   try {
     const raw = window.sessionStorage.getItem(orderListTrailStorageKey(scope));
     const parsed =
@@ -54,7 +63,7 @@ export function readOrderListTrail(scope: OrderListScope): OrderListTrail {
     memoryTrails.set(scope, trail);
     return cloneTrail(trail);
   } catch {
-    return cloneTrail(memoryTrails.get(scope) ?? emptyTrail());
+    return cloneTrail(memory ?? emptyTrail());
   }
 }
 
@@ -62,17 +71,28 @@ export function writeOrderListTrail(scope: OrderListScope, trail: OrderListTrail
   memoryTrails.set(scope, cloneTrail(trail));
   try {
     window.sessionStorage.setItem(orderListTrailStorageKey(scope), JSON.stringify(trail));
+    failedStorageWrites.delete(scope);
   } catch {
     // Storage is a convenience: a denied/full quota keeps the page usable.
+    failedStorageWrites.add(scope);
   }
 }
 
 export function clearOrderListTrail(scope: OrderListScope): void {
-  memoryTrails.delete(scope);
+  const cleared = emptyTrail();
+  memoryTrails.set(scope, cleared);
   try {
     window.sessionStorage.removeItem(orderListTrailStorageKey(scope));
+    failedStorageWrites.delete(scope);
   } catch {
-    // Ignore storage failures.
+    // Without reliable removal, overwrite stale storage where possible.
+    failedStorageWrites.add(scope);
+    try {
+      window.sessionStorage.setItem(orderListTrailStorageKey(scope), JSON.stringify(cleared));
+      failedStorageWrites.delete(scope);
+    } catch {
+      // Both operations are denied: the empty in-tab trail stays authoritative.
+    }
   }
 }
 

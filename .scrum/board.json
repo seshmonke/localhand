@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T11:22:39Z",
+  "updated_at": "2026-12-02T12:01:27Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -323,27 +323,27 @@
       "change": "09-orders-pagination",
       "pr": 143,
       "branch": "task/S5-2-pagination-gates",
-      "note": "PR #143 merged 0c1b691; post-merge verify 0. D4/D7 complete; D5 partial, D8 plan failure PBI-09-plan"
+      "note": "PR #143 merged 0c1b691; #144 state closeout f0aebc9; post-merge verify 0. D4/D7 complete; D5 partial, D8 plan PBI-09-plan"
     },
     {
       "id": "S5-2-fixes-api",
       "title": "Orders pagination: server log and DB gates",
-      "status": "in_progress",
+      "status": "done",
       "owner": "Backend",
       "change": "09-orders-pagination",
-      "pr": null,
+      "pr": 145,
       "branch": "task/S5-2-fixes-api",
-      "note": "B10 access-log and remaining B4/B8/B9/D1/D2 evidence"
+      "note": "PR #145 merged dccb3ff; post-merge verify 0; P1 encoded-path log redaction fixed; P3 in backlog"
     },
     {
       "id": "S5-2-fixes-web",
       "title": "Orders pagination: a11y live/focus and trail",
-      "status": "proposed",
+      "status": "in_progress",
       "owner": "Frontend",
       "change": "09-orders-pagination",
       "pr": null,
-      "branch": null,
-      "note": "C6/C7 20-to-20 announcement, reset focus, C4 setItem-only trail, C11/D3 fixtures"
+      "branch": "task/S5-2-fixes-web",
+      "note": "Fix round 1 dc530b3; axe/re-review pending; browser 20-to-20 optional QA P3"
     },
     {
       "id": "S5-3",
