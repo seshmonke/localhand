@@ -1,11 +1,11 @@
 # Brief: S5-2-fixes-api — серверные расхождения перед архивом
 
-> **Context:** `status: planned` · `updated: 2026-12-02` · `owner: Backend` ·
+> **Context:** `status: active` · `updated: 2026-12-02` · `owner: Backend` ·
 > `sprint: 5` · `task: S5-2-fixes-api` · `change: 09-orders-pagination` ·
 > [sprint](../../sprint.md) · [review](../S5-2-gates/evidence/pre-archive-review.md)
 
-Это исправления в пределах принятого `09`, а не новый PBI. Диспатч
-после сдачи текущих browser/perf артефактов и проверки `owns:`.
+Это исправления в пределах принятого `09`, а не новый PBI. #143 влит;
+`owns:` свободен, WIP 1.
 
 ## Цель и AC
 

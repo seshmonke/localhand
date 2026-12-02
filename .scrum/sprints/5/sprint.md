@@ -32,8 +32,10 @@ and legal kickoff without prod risk.
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
 | S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |
 | S5-DOCS-size Size policy | No spec change | SM | #120 | merged |
-| S5-2 Orders pagination | 09-orders-pagination | scrum-worker | [#137](https://github.com/seshmonke/localhand/pull/137), [#140](https://github.com/seshmonke/localhand/pull/140), [#141](https://github.com/seshmonke/localhand/pull/141) | spec+API+web merged; archive 09 waits D4/D7/D8; filters separate PBI |
-| [S5-2-gates](tasks/S5-2-gates/brief.md) | 09-orders-pagination | QA | [#143](https://github.com/seshmonke/localhand/pull/143) | approved, ждёт CI · [review](../../reviews/05-S5-2-gates-round1.md) · [verify](tasks/S5-2-gates/evidence/d6-orchestrator-verify-round1.txt) · [ledger](tasks/S5-2-gates/progress.md) |
+| S5-2 Orders pagination | 09-orders-pagination | scrum-worker | [#137](https://github.com/seshmonke/localhand/pull/137), [#140](https://github.com/seshmonke/localhand/pull/140), [#141](https://github.com/seshmonke/localhand/pull/141) | spec+API+web merged; archive 09 waits fixes-api/web and D5; D8 plan — PBI-09-plan; filters separate PBI |
+| [S5-2-gates](tasks/S5-2-gates/brief.md) | 09-orders-pagination | QA | [#143](https://github.com/seshmonke/localhand/pull/143) | merged `0c1b691`; [post-merge verify](tasks/S5-2-gates/evidence/post-merge-verify-0c1b691.txt) · [review](../../reviews/05-S5-2-gates-round1.md) · [ledger](tasks/S5-2-gates/progress.md) |
+| [S5-2-fixes-api](tasks/S5-2-fixes-api/brief.md) | 09-orders-pagination | Backend | — | in_progress: B10/B4/B8/B9 |
+| [S5-2-fixes-web](tasks/S5-2-fixes-web/brief.md) | 09-orders-pagination | Frontend | — | proposed: C4/C6/C7/C11 |
 | S5-3 Q1.1 TDD/ATDD | No spec change | QA (SM consultant) | — | deferred: после текущих целей 08/09/11/legal (owner 01.12.2026) |
 | S5-4 Q1.2 Contract tests | No spec change | Backend (Frontend consultant) | — | pending |
 | S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect (roles consultants) | #110 | merged |

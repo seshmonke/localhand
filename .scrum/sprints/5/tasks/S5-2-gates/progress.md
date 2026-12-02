@@ -46,6 +46,8 @@ Base: `6083e84`; существующий PBI S5-2, а не новый сост�
 - [ ] [Серверный RED/GREEN](../S5-2-fixes-api/brief.md): access-log и проверки DB.
 - [ ] [Клиентский RED/GREEN](../S5-2-fixes-web/brief.md): keyboard/focus/live и cursor trail.
 - [ ] Повторный verify-change по AC и evidence, затем отдельный архив.
+- [x] PR #143 [merged](evidence/merge-pr-143.txt),
+      [post-merge verify](evidence/post-merge-verify-0c1b691.txt) exit 0.
 
 ### Ревью test/evidence PR
 

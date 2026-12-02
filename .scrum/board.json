@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T11:04:01Z",
+  "updated_at": "2026-12-02T11:13:50Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -318,12 +318,32 @@
     {
       "id": "S5-2-gates",
       "title": "Orders pagination: browser, preview and seed gates",
-      "status": "approved",
+      "status": "done",
       "owner": "QA",
       "change": "09-orders-pagination",
       "pr": 143,
       "branch": "task/S5-2-pagination-gates",
-      "note": "QA round 1 602b867 approved; integrated verify and independent opt-in passed. D5 partial, D8 plan failure PBI-09-plan"
+      "note": "PR #143 merged 0c1b691; post-merge verify 0. D4/D7 complete; D5 partial, D8 plan failure PBI-09-plan"
+    },
+    {
+      "id": "S5-2-fixes-api",
+      "title": "Orders pagination: server log and DB gates",
+      "status": "in_progress",
+      "owner": "Backend",
+      "change": "09-orders-pagination",
+      "pr": null,
+      "branch": "task/S5-2-fixes-api",
+      "note": "B10 access-log and remaining B4/B8/B9/D1/D2 evidence"
+    },
+    {
+      "id": "S5-2-fixes-web",
+      "title": "Orders pagination: a11y live/focus and trail",
+      "status": "proposed",
+      "owner": "Frontend",
+      "change": "09-orders-pagination",
+      "pr": null,
+      "branch": null,
+      "note": "C6/C7 20-to-20 announcement, reset focus, C4 setItem-only trail, C11/D3 fixtures"
     },
     {
       "id": "S5-3",

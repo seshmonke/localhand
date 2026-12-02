@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 3,
-  "updated_at": "2026-12-02T11:04:01Z",
+  "updated_at": "2026-12-02T11:13:50Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 3. WIP 1: S5-2-gates test/evidence PR #143 awaiting CI/merge train. D4/D7 complete; D5 partial, D8 plan failure PBI-09-plan. 09 not archived. 08 archive owner/legal. Flags off."
+  "notes": "Sprint 5, cycle 3. PR #143 merged as 0c1b691; post-merge verify 0. WIP 1: S5-2-fixes-api. D8 plan failure PBI-09-plan; D5 partial. 09 not archived. 08 archive owner/legal. Flags off."
 }
