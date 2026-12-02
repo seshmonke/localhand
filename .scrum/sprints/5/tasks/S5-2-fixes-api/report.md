@@ -1,8 +1,10 @@
 # Report: S5-2-fixes-api
 
-> **Status: DONE** · `2026-12-02` · Tier T1 · owner Backend ·
-> change `09-orders-pagination` · branch `task/S5-2-fixes-api` ·
-> base `0c1b691` · code commit `0cfdec4a960b763a89e902912b700c4126cab9cb`.
+> **Status: DONE** (включая fix round 1 security) · `2026-12-02` · Tier T1 ·
+> owner Backend · change `09-orders-pagination` · branch
+> `task/S5-2-fixes-api` · base `0c1b691` · code commits
+> `0cfdec4a960b763a89e902912b700c4126cab9cb` и
+> `0111268d11023a7ff482547a10ead8b710f58d4c`.
 > Evidence: [evidence/README.md](evidence/README.md) · handoff:
 > [handoff.md](handoff.md).
 
@@ -53,6 +55,29 @@ B9, B8, D1, D2 и `no-store` для успеха/ошибки обеих кол�
 `localhand_fixes_test`, синтетические данные — [db-env.txt](evidence/db-env.txt).
 Корневой `pnpm verify` не запускался намеренно: его нельзя совмещать с
 browser/perf оркестратора; web/CI/миграции не менялись.
+
+## Fix round 1 security (encoded path)
+
+Security review P1/P2: Fastify 5 маршрутизирует percent-encoded
+`/seller/payments/%63allback`, `/orders/%6Dine` и `/seller/%6Frders` в те
+же handlers, а serializer сравнивал сырой pathname и оставлял query —
+`code`/`state` callback и cursor списков попадали в access-log.
+`normalizePathname()` в `log-redaction.ts` делает безопасный
+`decodeURIComponent` (try/catch, fallback raw при malformed `%`);
+сравнение идёт по нормализованному пути, encoded-формы срезают query.
+Routing, authz, платёжный контракт и P3-пункты не менялись.
+
+- RED: `4 failed | 11 passed` на старом коде, падения — наблюдаемые
+  leak/`not.toContain`/`toBe` — [security-encoded-red.txt](evidence/security-encoded-red.txt).
+- GREEN: targeted 3 файла `37 passed`, весь API suite `52 files /
+  492 tests` — [security-encoded-green.txt](evidence/security-encoded-green.txt),
+  [security-encoded-api-full.txt](evidence/security-encoded-api-full.txt).
+- Synthetic-проба routing без БД/сети: encoded callback и списки дают
+  status 200, `leak false` — [security-encoded-path-probe.txt](evidence/security-encoded-path-probe.txt).
+- typecheck/prettier/oxlint — exit 0 —
+  [security-encoded-static.txt](evidence/security-encoded-static.txt).
+- Детали: [security-encoded-path-fix.md](evidence/security-encoded-path-fix.md).
+- Code commit `0111268d11023a7ff482547a10ead8b710f58d4c`.
 
 ## Коммит и границы
 
