@@ -1,0 +1,12 @@
+OpenSpec archive 09; HEAD=5c03639
+Task status: ✓ Complete
+
+Specs to update:
+  orders-list: create
+Applying changes to openspec/specs/orders-list/spec.md:
+  + 10 added
+Totals: + 10, ~ 0, - 0, → 0
+Specs updated successfully.
+Change '09-orders-pagination' archived as '2026-12-02-09-orders-pagination'.
+
+archive exit=0

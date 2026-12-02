@@ -1,7 +1,7 @@
 # Карта спринта
 
 > **Context:** `status: active` · `updated: 2026-12-02` · `owner: SM` ·
-> `sprint: 5` · `change: 09-orders-pagination` ·
+> `sprint: 5` · `change: 08-order-lifecycle, 10-ai-agent` ·
 > links: [state](state.json) · [board](board.json) ·
 > [sprint](sprints/5/sprint.md) · [INDEX](../docs/tasks/INDEX.md) ·
 > [DoD](../docs/quality/dod.md)
@@ -9,14 +9,14 @@
 ## Сейчас
 
 - Phase: BUILDING
-- Sprint: 5 · cycle 3
+- Sprint: 5 · cycle 4
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: axe/PR/merge [S5-2-fixes-web](sprints/5/tasks/S5-2-fixes-web/report.md),
-  затем архив `09` и strict validate. Продовые флаги off.
-- WIP: 1 — [S5-2-fixes-web](sprints/5/tasks/S5-2-fixes-web/brief.md).
-  S5-2-fixes-api merged; S5-1a/S5-2 — umbrella/archive-гейты.
+- Next gate: Q1.2 contract tests, W3, S5-8; `11` — после архивации
+  `08`. 09 archived 02.12.2026, [orders-list](../openspec/specs/orders-list/spec.md).
+  Продовые флаги off.
+- WIP: 0 — 09 закрыт; S5-1a — umbrella/archive-гейт.
   Архивация 08 — owner/legal; S5-1b ждёт 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.
@@ -32,7 +32,7 @@
 2. [board.json](board.json) — задачи, owner, PR, статус.
 3. [sprint.md](sprints/5/sprint.md) — Goal, PBI, trace, гейты.
 4. [Sprint 5 plan](../docs/tasks/05-mvp-foundation.md) — PBI, cycles, gates.
-5. [09-orders-pagination](../openspec/changes/09-orders-pagination/) — текущий гейт.
+5. [orders-list spec](../openspec/specs/orders-list/spec.md) — архив 09.
 6. [ADR 0007](../docs/stack/adr/0007-ai-agent.md) — AI agent.
 
 ## Вопрос → файл
