@@ -1,0 +1,52 @@
+{
+  "kind": "local preview lab; not field or external deployment",
+  "base": "http://127.0.0.1:44173",
+  "browser": "headless Chromium 159.0.8154.6",
+  "profile": {
+    "offline": false,
+    "latency": 150,
+    "downloadThroughput": 209715,
+    "uploadThroughput": 96000,
+    "connectionType": "cellular4g",
+    "cpuRate": 4,
+    "images": "placeholders"
+  },
+  "budget": {
+    "enforced": true,
+    "limitMs": 2500
+  },
+  "results": [
+    {
+      "role": "buyer",
+      "url": "/orders?cursor=MjAyNi0xMi0wMlQxMDozNzozNS40OTA3NzBafDI1Mg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "runs": [
+        712,
+        636,
+        652,
+        660,
+        740
+      ],
+      "p75": 712
+    },
+    {
+      "role": "seller",
+      "url": "/admin/orders?cursor=MjAyNi0xMi0wMlQxMDozNzozNS41NTY0OTJafDI2Mg",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "runs": [
+        864,
+        828,
+        672,
+        824,
+        896
+      ],
+      "p75": 864
+    }
+  ]
+}

@@ -83,6 +83,31 @@ CDEK carrier `delivered` по-прежнему нельзя провести ч�
 по HTTP: остаётся UI-only stub карточки в `delivery-flow.spec.ts` плюс
 API e2e `delivery.e2e.db.test.ts`. Это не подменяется browser-тестом.
 
+## Пагинация заказов (09)
+
+`orders-pagination.spec.ts` создаёт через checkout настоящего API 25
+синтетических заказов в скоупе каждой роли. Проверяет первую, следующую
+и предыдущую страницы, возврат из карточки, deep link в новом
+браузерном контексте, пустой список и retry с тем же cursor. Подменён
+только первый GET списка в тесте ошибки (500); повтор идёт в настоящий
+API. Axe сканирует обе страницы списка обеих ролей на 320 и 1440 px,
+проверяются overflow, клавиатура, фокус и live announcement.
+
+Запускайте на отдельном локальном API/БД с dev SMS, без платёжного
+провайдера; доставка выключена или настроена на `fake` в test-режиме.
+Для D7 соберите `pnpm build`, запустите `pnpm preview` и задайте его URL:
+
+```bash
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
+  pnpm --filter @localhand/web test:e2e e2e/orders-pagination
+```
+
+`orders-pagination-preview.spec.ts` меряет lab p75 по профилю ниже для двух
+cursor URL. На нестандартном порту preview добавьте `PERF_ENFORCE=1`
+(строгий порог < 2500 мс). Это локальный lab, не field и не внешний
+деплой. Отдельный HTTP/EXPLAIN-прогон D8, без браузера:
+[инструкция и harness](../../../.scrum/sprints/5/tasks/S5-2-gates/evidence/reproduce.md).
+
 ## CI и границы гейта
 
 **Browser e2e не входит в CI и не запускается из `pnpm verify`.** В CI

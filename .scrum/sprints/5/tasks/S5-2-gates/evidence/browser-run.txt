@@ -1,0 +1,280 @@
+source_build=6083e84178835b86604883efe5be2d31cd0251f9
+v26.13.1
+12.23.0
+PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+PG 55472 (worker only); API 33092; preview 44173; browser DB pagination_browser
+NODE_ENV=test SMS_PROVIDER=dev; payments/delivery/S3 off; lifecycle flags off
+
+$ pnpm preview --config <task evidence>/preview.config.mjs
+$ vite preview --config <task evidence>/preview.config.mjs
+  ➜  Local:   http://127.0.0.1:44173/
+Preview and API were stopped with SIGTERM after browser runs (exit 143).
+
+$ pnpm build
+$ pnpm -r build
+packages/i18n build$ tsc -p tsconfig.build.json
+packages/ui build$ tsc --noEmit
+packages/shared build$ tsc -p tsconfig.build.json
+packages/shared build: Done
+packages/ui build: Done
+packages/i18n build: Done
+apps/api build$ tsc -p tsconfig.build.json
+apps/web build$ vite build
+apps/web build: vite v8.4.0 building client environment for production...
+apps/web build: transforming...
+apps/web build: ✓ 2508 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                                                   1.19 kB │ gzip:   0.53 kB
+apps/web build: dist/assets/martian-mono-cyrillic-wght-normal-B84CD5C_.woff2     10.56 kB
+apps/web build: dist/assets/martian-mono-latin-ext-wght-normal-DlL6xMw5.woff2    15.90 kB
+apps/web build: dist/assets/golos-text-cyrillic-ext-wght-normal-hICkpzq7.woff2   17.50 kB
+apps/web build: dist/assets/golos-text-latin-ext-wght-normal-B-I5lbAQ.woff2      19.18 kB
+apps/web build: dist/assets/golos-text-cyrillic-wght-normal-mKek_fSS.woff2       22.03 kB
+apps/web build: dist/assets/martian-mono-latin-wght-normal-5W32yIyr.woff2        23.55 kB
+apps/web build: dist/assets/golos-text-latin-wght-normal-BS5oQT7X.woff2          37.91 kB
+apps/web build: dist/assets/index-Dnyvi3jF.css                                   42.83 kB │ gzip:  11.46 kB
+apps/web build: dist/assets/index-DiYqTU50.js                                   754.37 kB │ gzip: 205.66 kB
+apps/web build:
+apps/web build: [plugin builtin:vite-reporter]
+apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
+apps/web build: - Using dynamic import() to code-split the application
+apps/web build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/web build: ✓ built in 2.07s
+apps/web build: Done
+apps/api build: Done
+exit=0
+
+$ env NODE_ENV=test DATABASE_URL=postgresql://<local-user>@127.0.0.1:55472/pagination_browser pnpm db:migrate
+$ pnpm --filter @localhand/api db:migrate
+$ tsx src/db/migrate.ts
+exit=0
+
+$ curl --fail http://127.0.0.1:44173/api/health
+{"status":"ok","service":"localhand-api","version":"0.0.0","smsProvider":"dev"}
+health exit=0
+$ PLAYWRIGHT_BASE_URL=http://127.0.0.1:44173 PERF_ENFORCE=1 pnpm --filter @localhand/web test:e2e e2e/orders-pagination --reporter=list,json
+$ playwright test e2e/orders-pagination --reporter=list,json
+
+Running 11 tests using 1 worker
+
+  ✘   1 [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes (1.0s)
+  ✘   2 [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link (0ms)
+  -   3 [chromium] › e2e/orders-pagination.spec.ts:97:3 › buyer: empty scope has no pagination
+  -   4 [chromium] › e2e/orders-pagination.spec.ts:105:3 › buyer: retry sends the identical cursor URL to the real API
+  -   5 [chromium] › e2e/orders-pagination.spec.ts:141:5 › buyer: axe and no horizontal overflow at 320px
+  -   6 [chromium] › e2e/orders-pagination.spec.ts:141:5 › buyer: axe and no horizontal overflow at 1440px
+  -   7 [chromium] › e2e/orders-pagination.spec.ts:32:3 › seller: first, next, card back, previous and fresh deep link
+  -   8 [chromium] › e2e/orders-pagination.spec.ts:97:3 › seller: empty scope has no pagination
+  -   9 [chromium] › e2e/orders-pagination.spec.ts:105:3 › seller: retry sends the identical cursor URL to the real API
+  -  10 [chromium] › e2e/orders-pagination.spec.ts:141:5 › seller: axe and no horizontal overflow at 320px
+  -  11 [chromium] › e2e/orders-pagination.spec.ts:141:5 › seller: axe and no horizontal overflow at 1440px
+
+
+  1) [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 25
+    Received length: 0
+    Received array:  []
+
+       at orders-pagination-helpers.ts:110
+
+      108 |   async function fixture(role: OrderRole, session: ApiSession, emptySession: ApiSession) {
+      109 |     const expected = ids[role].sort((a, b) => b - a);
+    > 110 |     expect(expected).toHaveLength(25);
+          |                      ^
+      111 |     async function cursorAt(limit: number) {
+      112 |       const response = await request.get(`${ROLES[role].api}?limit=${limit}`, {
+      113 |         headers: { cookie: session.cookie },
+        at fixture (<worktree>/apps/web/e2e/orders-pagination-helpers.ts:110:22)
+        at createPaginationFixtures (<worktree>/apps/web/e2e/orders-pagination-helpers.ts:133:19)
+        at <worktree>/apps/web/e2e/orders-pagination-preview.spec.ts:45:20
+
+    Error Context: test-results/orders-pagination-preview--bbdd5--both-cursor-preview-routes-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/orders-pagination-preview--bbdd5--both-cursor-preview-routes-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/orders-pagination-preview--bbdd5--both-cursor-preview-routes-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 25
+    Received length: 0
+    Received array:  []
+
+       at orders-pagination-helpers.ts:110
+
+      108 |   async function fixture(role: OrderRole, session: ApiSession, emptySession: ApiSession) {
+      109 |     const expected = ids[role].sort((a, b) => b - a);
+    > 110 |     expect(expected).toHaveLength(25);
+          |                      ^
+      111 |     async function cursorAt(limit: number) {
+      112 |       const response = await request.get(`${ROLES[role].api}?limit=${limit}`, {
+      113 |         headers: { cookie: session.cookie },
+        at fixture (<worktree>/apps/web/e2e/orders-pagination-helpers.ts:110:22)
+        at createPaginationFixtures (<worktree>/apps/web/e2e/orders-pagination-helpers.ts:133:19)
+        at <worktree>/apps/web/e2e/orders-pagination.spec.ts:23:16
+
+    Error Context: test-results/orders-pagination-buyer-fi-ca870-revious-and-fresh-deep-link-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/orders-pagination-buyer-fi-ca870-revious-and-fresh-deep-link-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/orders-pagination-buyer-fi-ca870-revious-and-fresh-deep-link-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes
+    [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link
+  9 did not run
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <worktree>/apps/web
+
+exit=1
+
+$ PLAYWRIGHT_BASE_URL=http://127.0.0.1:44173 PERF_ENFORCE=1 pnpm --filter @localhand/web test:e2e e2e/orders-pagination --reporter=list,json
+$ playwright test e2e/orders-pagination --reporter=list,json
+
+Running 11 tests using 1 worker
+
+  ✘   1 [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes (352ms)
+  ✘   2 [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link (0ms)
+  -   3 [chromium] › e2e/orders-pagination.spec.ts:97:3 › buyer: empty scope has no pagination
+  -   4 [chromium] › e2e/orders-pagination.spec.ts:105:3 › buyer: retry sends the identical cursor URL to the real API
+  -   5 [chromium] › e2e/orders-pagination.spec.ts:141:5 › buyer: axe and no horizontal overflow at 320px
+  -   6 [chromium] › e2e/orders-pagination.spec.ts:141:5 › buyer: axe and no horizontal overflow at 1440px
+  -   7 [chromium] › e2e/orders-pagination.spec.ts:32:3 › seller: first, next, card back, previous and fresh deep link
+  -   8 [chromium] › e2e/orders-pagination.spec.ts:97:3 › seller: empty scope has no pagination
+  -   9 [chromium] › e2e/orders-pagination.spec.ts:105:3 › seller: retry sends the identical cursor URL to the real API
+  -  10 [chromium] › e2e/orders-pagination.spec.ts:141:5 › seller: axe and no horizontal overflow at 320px
+  -  11 [chromium] › e2e/orders-pagination.spec.ts:141:5 › seller: axe and no horizontal overflow at 1440px
+
+
+  1) [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes
+
+    Error: request-code must succeed
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+       at helpers.ts:96
+
+      94 | async function requestDevCode(request: APIRequestContext, phone: string): Promise<string> {
+      95 |   const response = await request.post("/api/auth/request-code", { data: { phone } });
+    > 96 |   expect(response.ok(), "request-code must succeed").toBeTruthy();
+         |                                                      ^
+      97 |   const payload = (await response.json()) as { devCode?: string };
+      98 |   expect(payload.devCode, "dev SMS provider must return a code").toMatch(/^\d{6}$/);
+      99 |   if (!payload.devCode) {
+        at requestDevCode (<worktree>/apps/web/e2e/helpers.ts:96:54)
+        at loginViaApi (<worktree>/apps/web/e2e/helpers.ts:131:16)
+        at createPaginationFixtures (<worktree>/apps/web/e2e/orders-pagination-helpers.ts:63:17)
+        at <worktree>/apps/web/e2e/orders-pagination-preview.spec.ts:45:20
+
+    Error Context: test-results/orders-pagination-preview--bbdd5--both-cursor-preview-routes-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/orders-pagination-preview--bbdd5--both-cursor-preview-routes-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/orders-pagination-preview--bbdd5--both-cursor-preview-routes-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link
+
+    Error: request-code must succeed
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+       at helpers.ts:96
+
+      94 | async function requestDevCode(request: APIRequestContext, phone: string): Promise<string> {
+      95 |   const response = await request.post("/api/auth/request-code", { data: { phone } });
+    > 96 |   expect(response.ok(), "request-code must succeed").toBeTruthy();
+         |                                                      ^
+      97 |   const payload = (await response.json()) as { devCode?: string };
+      98 |   expect(payload.devCode, "dev SMS provider must return a code").toMatch(/^\d{6}$/);
+      99 |   if (!payload.devCode) {
+        at requestDevCode (<worktree>/apps/web/e2e/helpers.ts:96:54)
+        at loginViaApi (<worktree>/apps/web/e2e/helpers.ts:131:16)
+        at createPublishedCatalog (<worktree>/apps/web/e2e/helpers.ts:154:18)
+        at createPaginationFixtures (<worktree>/apps/web/e2e/orders-pagination-helpers.ts:59:19)
+        at <worktree>/apps/web/e2e/orders-pagination.spec.ts:23:16
+
+    Error Context: test-results/orders-pagination-buyer-fi-ca870-revious-and-fresh-deep-link-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/orders-pagination-buyer-fi-ca870-revious-and-fresh-deep-link-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/orders-pagination-buyer-fi-ca870-revious-and-fresh-deep-link-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes
+    [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link
+  9 did not run
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <worktree>/apps/web
+
+exit=1
+
+$ PLAYWRIGHT_BASE_URL=http://127.0.0.1:44173 PERF_ENFORCE=1 pnpm --filter @localhand/web test:e2e e2e/orders-pagination --reporter=list,json
+$ playwright test e2e/orders-pagination --reporter=list,json
+
+Running 11 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes (19.7s)
+  ✓   2 [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link (2.6s)
+  ✓   3 [chromium] › e2e/orders-pagination.spec.ts:97:3 › buyer: empty scope has no pagination (367ms)
+  ✓   4 [chromium] › e2e/orders-pagination.spec.ts:105:3 › buyer: retry sends the identical cursor URL to the real API (557ms)
+  ✓   5 [chromium] › e2e/orders-pagination.spec.ts:141:5 › buyer: axe and no horizontal overflow at 320px (2.4s)
+  ✓   6 [chromium] › e2e/orders-pagination.spec.ts:141:5 › buyer: axe and no horizontal overflow at 1440px (2.3s)
+  ✓   7 [chromium] › e2e/orders-pagination.spec.ts:32:3 › seller: first, next, card back, previous and fresh deep link (1.6s)
+  ✓   8 [chromium] › e2e/orders-pagination.spec.ts:97:3 › seller: empty scope has no pagination (364ms)
+  ✓   9 [chromium] › e2e/orders-pagination.spec.ts:105:3 › seller: retry sends the identical cursor URL to the real API (580ms)
+  ✓  10 [chromium] › e2e/orders-pagination.spec.ts:141:5 › seller: axe and no horizontal overflow at 320px (2.1s)
+  ✓  11 [chromium] › e2e/orders-pagination.spec.ts:141:5 › seller: axe and no horizontal overflow at 1440px (2.1s)
+
+  11 passed (36.2s)
+exit=0
+
+$ PLAYWRIGHT_BASE_URL=http://127.0.0.1:44173 PERF_ENFORCE=1 pnpm --filter @localhand/web test:e2e e2e/orders-pagination --reporter=list,json (final)
+$ playwright test e2e/orders-pagination --reporter=list,json
+
+Running 11 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes (19.8s)
+  ✓   2 [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link (2.6s)
+  ✓   3 [chromium] › e2e/orders-pagination.spec.ts:99:3 › buyer: empty scope has no pagination (360ms)
+  ✓   4 [chromium] › e2e/orders-pagination.spec.ts:107:3 › buyer: retry sends the identical cursor URL to the real API (520ms)
+  ✓   5 [chromium] › e2e/orders-pagination.spec.ts:146:5 › buyer: axe and no horizontal overflow at 320px (2.4s)
+  ✓   6 [chromium] › e2e/orders-pagination.spec.ts:146:5 › buyer: axe and no horizontal overflow at 1440px (2.5s)
+  ✓   7 [chromium] › e2e/orders-pagination.spec.ts:32:3 › seller: first, next, card back, previous and fresh deep link (1.6s)
+  ✓   8 [chromium] › e2e/orders-pagination.spec.ts:99:3 › seller: empty scope has no pagination (393ms)
+  ✓   9 [chromium] › e2e/orders-pagination.spec.ts:107:3 › seller: retry sends the identical cursor URL to the real API (553ms)
+  ✓  10 [chromium] › e2e/orders-pagination.spec.ts:146:5 › seller: axe and no horizontal overflow at 320px (2.0s)
+  ✓  11 [chromium] › e2e/orders-pagination.spec.ts:146:5 › seller: axe and no horizontal overflow at 1440px (2.0s)
+
+  11 passed (36.5s)
+exit=0

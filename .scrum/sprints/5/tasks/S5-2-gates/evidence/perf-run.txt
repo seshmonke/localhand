@@ -1,0 +1,278 @@
+source_build=6083e84178835b86604883efe5be2d31cd0251f9
+workspace_head=a3733a52e033872c4ae57620ad57763e69a455ec
+Runtime unchanged between those revisions; the only apps/api, apps/web or packages/shared diff is packages/shared/src/contracts/order-list.test.ts.
+$ ps (verify/browser/vitest processes)
+$ PGPORT=55472 psql ... active concurrent connections before D8
+0
+$ NODE_ENV=test DATABASE_URL=postgresql://<local-user>@127.0.0.1:55472/pagination_perf pnpm db:migrate
+migrate exit=0
+$ DATABASE_URL=postgresql://<local-user>@127.0.0.1:55472/pagination_perf node <task evidence>/pagination-perf.mjs
+PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+Node v26.13.1; PG 55472; http://127.0.0.1:33093; dev SMS; flags off
+Warm loopback HTTP, 1 in-flight request, body transfer included; no browser/verify
+{"scoped":10000,"outside":1000,"itemsPerOrder":1,"deliveriesPerOrder":1,"settings":[{"name":"effective_cache_size","setting":"524288","unit":"8kB"},{"name":"enable_bitmapscan","setting":"on","unit":null},{"name":"enable_indexonlyscan","setting":"on","unit":null},{"name":"enable_indexscan","setting":"on","unit":null},{"name":"enable_seqscan","setting":"on","unit":null},{"name":"max_parallel_workers_per_gather","setting":"2","unit":null},{"name":"random_page_cost","setting":"4","unit":null},{"name":"shared_buffers","setting":"16384","unit":"8kB"},{"name":"work_mem","setting":"4096","unit":"kB"}]}
+{"path":"/orders/mine","variant":"first","warmup":8,"n":60,"statusCounts":{"200":60},"validated":{"total":10000,"limit":20,"firstId":10000,"lastId":9981},"p95_ms":20.063,"max_ms":22.981,"samples_ms":[18.153,16.432,18.005,22.981,16.245,15.984,15.921,16.175,15.56,15.347,16.541,15.427,16.557,15.022,15.74,17.52,14.708,19.124,17.711,17.169,21.02,18.308,19.616,16.39,19.967,20.063,19.651,17.749,16.686,14.413,14.97,17.404,15.597,16.805,16.707,15.667,16.868,15.968,17.264,17.244,15.596,16.772,15.094,16.737,15.429,15.565,15.708,15.757,13.537,14.228,12.842,16.971,20.875,17.314,15.46,15.829,15.68,15.612,17.72,19.729]}
+{"path":"/orders/mine","variant":"next","warmup":8,"n":60,"statusCounts":{"200":60},"validated":{"total":10000,"limit":20,"firstId":9980,"lastId":9961},"p95_ms":16.796,"max_ms":20.873,"samples_ms":[16.796,15.154,17.613,20.873,15.982,16.286,16.181,14.907,14.564,14.069,14.04,15.085,14.354,13.829,15.596,16.348,15.407,15.753,15.626,16.481,14.789,15.363,14.115,16.076,16.076,16.125,14.286,14.539,16.796,14.826,13.437,15.28,14.018,13.4,17.869,14.95,13.309,15.711,15.311,13.931,15.635,14.467,14.286,14.865,14.586,14.625,13.795,14.095,15.712,15.793,13.44,13.598,15.318,16.198,15.256,13.453,13.343,15.795,14.838,15.047]}
+{"path":"/seller/orders","variant":"first","warmup":8,"n":60,"statusCounts":{"200":60},"validated":{"total":10000,"limit":20,"firstId":10000,"lastId":9981},"p95_ms":14.516,"max_ms":17.179,"samples_ms":[12.815,13.877,12.789,12.827,14.193,13.617,13.363,12.358,12.94,12.503,13.011,12.996,12.574,13.192,14.845,12.411,13.019,12.682,13.005,13.323,15.08,12.921,13.248,13.373,12.509,11.877,12.318,14.503,12.505,13.214,14.303,12.729,13.769,14.379,13.151,14.282,12.614,12.146,13.173,17.179,13.062,14.078,12.945,12.204,13.171,13.243,12.505,12.532,12.824,12.712,13.685,13.126,13.108,12.978,13.464,12.755,14.516,12.268,14.234,12.941]}
+{"path":"/seller/orders","variant":"next","warmup":8,"n":60,"statusCounts":{"200":60},"validated":{"total":10000,"limit":20,"firstId":9980,"lastId":9961},"p95_ms":14.531,"max_ms":15.583,"samples_ms":[12.703,13.283,12.063,13.806,12.812,13.07,13.191,12.611,13.331,13.311,13.476,12.362,13.749,13.524,13.995,14.449,12.22,13.475,12.856,12.232,13.594,12.817,12.115,13.485,13.087,12.66,13.31,14.14,12.121,12.644,13.647,12.61,12.555,15.583,14.034,14.531,13.56,12.364,12.408,14.661,12.741,12.851,12.167,12.586,12.327,13.095,12.713,12.959,14.586,13.029,13.297,12.619,13.421,14.078,12.864,13.172,13.498,12.819,13.098,13.965]}
+
+/orders/mine first count
+select count(*)::int from "orders" inner join "shops" on "orders"."shop_id" = "shops"."id" inner join "sellers" on "shops"."seller_id" = "sellers"."id" where "orders"."buyer_user_id" = $1
+Bindings: [1]
+Aggregate  (cost=460.12..460.13 rows=1 width=4) (actual time=2.249..2.252 rows=1.00 loops=1)
+  Buffers: shared hit=160
+  ->  Hash Join  (cost=2.12..435.12 rows=10000 width=0) (actual time=0.018..1.920 rows=10000.00 loops=1)
+        Hash Cond: (orders.shop_id = shops.id)
+        Buffers: shared hit=160
+        ->  Seq Scan on orders  (cost=0.00..295.50 rows=10000 width=4) (actual time=0.007..0.947 rows=10000.00 loops=1)
+              Filter: (buyer_user_id = 1)
+              Rows Removed by Filter: 1000
+              Buffers: shared hit=158
+        ->  Hash  (cost=2.09..2.09 rows=2 width=4) (actual time=0.009..0.010 rows=2.00 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 9kB
+              Buffers: shared hit=2
+              ->  Nested Loop  (cost=0.00..2.09 rows=2 width=4) (actual time=0.006..0.008 rows=2.00 loops=1)
+                    Join Filter: (shops.seller_id = sellers.id)
+                    Rows Removed by Join Filter: 1
+                    Buffers: shared hit=2
+                    ->  Seq Scan on shops  (cost=0.00..1.02 rows=2 width=8) (actual time=0.002..0.002 rows=2.00 loops=1)
+                          Buffers: shared hit=1
+                    ->  Materialize  (cost=0.00..1.03 rows=2 width=4) (actual time=0.002..0.002 rows=1.50 loops=2)
+                          Storage: Memory  Maximum Storage: 17kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on sellers  (cost=0.00..1.02 rows=2 width=4) (actual time=0.001..0.001 rows=2.00 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.158 ms
+Execution Time: 2.276 ms
+ordersSeqScan=true ordersIndex=false
+
+/orders/mine first keyset
+select "orders"."id", "orders"."status", "orders"."total_kopecks", "orders"."buyer_phone", "orders"."comment", "orders"."created_at", "orders"."shipped_at", "orders"."delivered_at", "shops"."slug", "shops"."name", to_char("orders"."created_at" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') from "orders" inner join "shops" on "orders"."shop_id" = "shops"."id" inner join "sellers" on "shops"."seller_id" = "sellers"."id" where "orders"."buyer_user_id" = $1 order by "orders"."created_at" desc, "orders"."id" desc limit $2
+Bindings: [1,21]
+Limit  (cost=754.74..754.79 rows=21 width=163) (actual time=8.532..8.537 rows=21.00 loops=1)
+  Buffers: shared hit=160
+  ->  Sort  (cost=754.74..779.74 rows=10000 width=163) (actual time=8.531..8.534 rows=21.00 loops=1)
+        Sort Key: orders.created_at DESC, orders.id DESC
+        Sort Method: top-N heapsort  Memory: 36kB
+        Buffers: shared hit=160
+        ->  Hash Join  (cost=2.12..485.12 rows=10000 width=163) (actual time=0.022..6.081 rows=10000.00 loops=1)
+              Hash Cond: (orders.shop_id = shops.id)
+              Buffers: shared hit=160
+              ->  Seq Scan on orders  (cost=0.00..295.50 rows=10000 width=89) (actual time=0.006..1.337 rows=10000.00 loops=1)
+                    Filter: (buyer_user_id = 1)
+                    Rows Removed by Filter: 1000
+                    Buffers: shared hit=158
+              ->  Hash  (cost=2.09..2.09 rows=2 width=50) (actual time=0.008..0.010 rows=2.00 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=2
+                    ->  Nested Loop  (cost=0.00..2.09 rows=2 width=50) (actual time=0.005..0.008 rows=2.00 loops=1)
+                          Join Filter: (shops.seller_id = sellers.id)
+                          Rows Removed by Join Filter: 1
+                          Buffers: shared hit=2
+                          ->  Seq Scan on shops  (cost=0.00..1.02 rows=2 width=54) (actual time=0.001..0.002 rows=2.00 loops=1)
+                                Buffers: shared hit=1
+                          ->  Materialize  (cost=0.00..1.03 rows=2 width=4) (actual time=0.001..0.002 rows=1.50 loops=2)
+                                Storage: Memory  Maximum Storage: 17kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on sellers  (cost=0.00..1.02 rows=2 width=4) (actual time=0.001..0.001 rows=2.00 loops=1)
+                                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.169 ms
+Execution Time: 8.558 ms
+ordersSeqScan=true ordersIndex=false
+
+/orders/mine next count
+select count(*)::int from "orders" inner join "shops" on "orders"."shop_id" = "shops"."id" inner join "sellers" on "shops"."seller_id" = "sellers"."id" where "orders"."buyer_user_id" = $1
+Bindings: [1]
+Aggregate  (cost=460.12..460.13 rows=1 width=4) (actual time=1.954..1.957 rows=1.00 loops=1)
+  Buffers: shared hit=160
+  ->  Hash Join  (cost=2.12..435.12 rows=10000 width=0) (actual time=0.031..1.622 rows=10000.00 loops=1)
+        Hash Cond: (orders.shop_id = shops.id)
+        Buffers: shared hit=160
+        ->  Seq Scan on orders  (cost=0.00..295.50 rows=10000 width=4) (actual time=0.009..0.763 rows=10000.00 loops=1)
+              Filter: (buyer_user_id = 1)
+              Rows Removed by Filter: 1000
+              Buffers: shared hit=158
+        ->  Hash  (cost=2.09..2.09 rows=2 width=4) (actual time=0.021..0.023 rows=2.00 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 9kB
+              Buffers: shared hit=2
+              ->  Nested Loop  (cost=0.00..2.09 rows=2 width=4) (actual time=0.007..0.009 rows=2.00 loops=1)
+                    Join Filter: (shops.seller_id = sellers.id)
+                    Rows Removed by Join Filter: 1
+                    Buffers: shared hit=2
+                    ->  Seq Scan on shops  (cost=0.00..1.02 rows=2 width=8) (actual time=0.001..0.002 rows=2.00 loops=1)
+                          Buffers: shared hit=1
+                    ->  Materialize  (cost=0.00..1.03 rows=2 width=4) (actual time=0.002..0.002 rows=1.50 loops=2)
+                          Storage: Memory  Maximum Storage: 17kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on sellers  (cost=0.00..1.02 rows=2 width=4) (actual time=0.002..0.002 rows=2.00 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.169 ms
+Execution Time: 1.982 ms
+ordersSeqScan=true ordersIndex=false
+
+/orders/mine next keyset
+select "orders"."id", "orders"."status", "orders"."total_kopecks", "orders"."buyer_phone", "orders"."comment", "orders"."created_at", "orders"."shipped_at", "orders"."delivered_at", "shops"."slug", "shops"."name", to_char("orders"."created_at" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') from "orders" inner join "shops" on "orders"."shop_id" = "shops"."id" inner join "sellers" on "shops"."seller_id" = "sellers"."id" where ("orders"."buyer_user_id" = $1 and ("orders"."created_at" < $2::timestamptz OR ("orders"."created_at" = $3::timestamptz AND "orders"."id" < $4::bigint))) order by "orders"."created_at" desc, "orders"."id" desc limit $5
+Bindings: [1,"2026-01-01T00:00:00.003327Z","2026-01-01T00:00:00.003327Z",9981,21]
+Limit  (cost=836.37..836.42 rows=21 width=163) (actual time=9.488..9.494 rows=21.00 loops=1)
+  Buffers: shared hit=160
+  ->  Sort  (cost=836.37..861.32 rows=9981 width=163) (actual time=9.487..9.490 rows=21.00 loops=1)
+        Sort Key: orders.created_at DESC, orders.id DESC
+        Sort Method: top-N heapsort  Memory: 36kB
+        Buffers: shared hit=160
+        ->  Hash Join  (cost=2.12..567.26 rows=9981 width=163) (actual time=0.042..6.719 rows=9980.00 loops=1)
+              Hash Cond: (orders.shop_id = shops.id)
+              Buffers: shared hit=160
+              ->  Seq Scan on orders  (cost=0.00..378.00 rows=9981 width=89) (actual time=0.007..1.562 rows=9980.00 loops=1)
+                    Filter: ((buyer_user_id = 1) AND ((created_at < '2026-01-01 03:00:00.003327+03'::timestamp with time zone) OR ((created_at = '2026-01-01 03:00:00.003327+03'::timestamp with time zone) AND (id < '9981'::bigint))))
+                    Rows Removed by Filter: 1020
+                    Buffers: shared hit=158
+              ->  Hash  (cost=2.09..2.09 rows=2 width=50) (actual time=0.023..0.024 rows=2.00 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=2
+                    ->  Nested Loop  (cost=0.00..2.09 rows=2 width=50) (actual time=0.018..0.020 rows=2.00 loops=1)
+                          Join Filter: (shops.seller_id = sellers.id)
+                          Rows Removed by Join Filter: 1
+                          Buffers: shared hit=2
+                          ->  Seq Scan on shops  (cost=0.00..1.02 rows=2 width=54) (actual time=0.001..0.001 rows=2.00 loops=1)
+                                Buffers: shared hit=1
+                          ->  Materialize  (cost=0.00..1.03 rows=2 width=4) (actual time=0.008..0.008 rows=1.50 loops=2)
+                                Storage: Memory  Maximum Storage: 17kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on sellers  (cost=0.00..1.02 rows=2 width=4) (actual time=0.010..0.011 rows=2.00 loops=1)
+                                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.188 ms
+Execution Time: 9.529 ms
+ordersSeqScan=true ordersIndex=false
+
+/seller/orders first count
+select count(*)::int from "orders" inner join "shops" on "orders"."shop_id" = "shops"."id" inner join "sellers" on "shops"."seller_id" = "sellers"."id" where "sellers"."user_id" = $1
+Bindings: [2]
+Aggregate  (cost=235.35..235.37 rows=1 width=4) (actual time=1.416..1.417 rows=1.00 loops=1)
+  Buffers: shared hit=47
+  ->  Nested Loop  (cost=0.29..221.60 rows=5500 width=0) (actual time=0.019..1.083 rows=10000.00 loops=1)
+        Buffers: shared hit=47
+        ->  Nested Loop  (cost=0.00..2.07 rows=1 width=4) (actual time=0.008..0.009 rows=1.00 loops=1)
+              Join Filter: (shops.seller_id = sellers.id)
+              Buffers: shared hit=2
+              ->  Seq Scan on sellers  (cost=0.00..1.02 rows=1 width=4) (actual time=0.005..0.006 rows=1.00 loops=1)
+                    Filter: (user_id = 2)
+                    Rows Removed by Filter: 1
+                    Buffers: shared hit=1
+              ->  Seq Scan on shops  (cost=0.00..1.02 rows=2 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+                    Buffers: shared hit=1
+        ->  Index Only Scan using orders_shop_id_created_at_idx on orders  (cost=0.29..164.53 rows=5500 width=4) (actual time=0.010..0.484 rows=10000.00 loops=1)
+              Index Cond: (shop_id = shops.id)
+              Heap Fetches: 0
+              Index Searches: 1
+              Buffers: shared hit=45
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.149 ms
+Execution Time: 1.434 ms
+ordersSeqScan=false ordersIndex=true
+
+/seller/orders first keyset
+select "orders"."id", "orders"."status", "orders"."total_kopecks", "orders"."buyer_phone", "orders"."comment", "orders"."created_at", "orders"."shipped_at", "orders"."delivered_at", "shops"."slug", "shops"."name", to_char("orders"."created_at" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') from "orders" inner join "shops" on "orders"."shop_id" = "shops"."id" inner join "sellers" on "shops"."seller_id" = "sellers"."id" where "sellers"."user_id" = $1 order by "orders"."created_at" desc, "orders"."id" desc limit $2
+Bindings: [2,21]
+Limit  (cost=542.12..542.17 rows=21 width=163) (actual time=9.509..9.513 rows=21.00 loops=1)
+  Buffers: shared hit=160
+  ->  Sort  (cost=542.12..555.87 rows=5500 width=163) (actual time=9.508..9.510 rows=21.00 loops=1)
+        Sort Key: orders.created_at DESC, orders.id DESC
+        Sort Method: top-N heapsort  Memory: 36kB
+        Buffers: shared hit=160
+        ->  Hash Join  (cost=2.08..393.83 rows=5500 width=163) (actual time=0.019..6.828 rows=10000.00 loops=1)
+              Hash Cond: (orders.shop_id = shops.id)
+              Buffers: shared hit=160
+              ->  Seq Scan on orders  (cost=0.00..268.00 rows=11000 width=89) (actual time=0.004..1.494 rows=11000.00 loops=1)
+                    Buffers: shared hit=158
+              ->  Hash  (cost=2.07..2.07 rows=1 width=50) (actual time=0.006..0.007 rows=1.00 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=2
+                    ->  Nested Loop  (cost=0.00..2.07 rows=1 width=50) (actual time=0.004..0.005 rows=1.00 loops=1)
+                          Join Filter: (shops.seller_id = sellers.id)
+                          Buffers: shared hit=2
+                          ->  Seq Scan on sellers  (cost=0.00..1.02 rows=1 width=4) (actual time=0.002..0.002 rows=1.00 loops=1)
+                                Filter: (user_id = 2)
+                                Rows Removed by Filter: 1
+                                Buffers: shared hit=1
+                          ->  Seq Scan on shops  (cost=0.00..1.02 rows=2 width=54) (actual time=0.001..0.001 rows=1.00 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.140 ms
+Execution Time: 9.537 ms
+ordersSeqScan=true ordersIndex=false
+
+/seller/orders next count
+select count(*)::int from "orders" inner join "shops" on "orders"."shop_id" = "shops"."id" inner join "sellers" on "shops"."seller_id" = "sellers"."id" where "sellers"."user_id" = $1
+Bindings: [2]
+Aggregate  (cost=235.35..235.37 rows=1 width=4) (actual time=1.274..1.274 rows=1.00 loops=1)
+  Buffers: shared hit=47
+  ->  Nested Loop  (cost=0.29..221.60 rows=5500 width=0) (actual time=0.019..0.947 rows=10000.00 loops=1)
+        Buffers: shared hit=47
+        ->  Nested Loop  (cost=0.00..2.07 rows=1 width=4) (actual time=0.009..0.009 rows=1.00 loops=1)
+              Join Filter: (shops.seller_id = sellers.id)
+              Buffers: shared hit=2
+              ->  Seq Scan on sellers  (cost=0.00..1.02 rows=1 width=4) (actual time=0.006..0.006 rows=1.00 loops=1)
+                    Filter: (user_id = 2)
+                    Rows Removed by Filter: 1
+                    Buffers: shared hit=1
+              ->  Seq Scan on shops  (cost=0.00..1.02 rows=2 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+                    Buffers: shared hit=1
+        ->  Index Only Scan using orders_shop_id_created_at_idx on orders  (cost=0.29..164.53 rows=5500 width=4) (actual time=0.009..0.468 rows=10000.00 loops=1)
+              Index Cond: (shop_id = shops.id)
+              Heap Fetches: 0
+              Index Searches: 1
+              Buffers: shared hit=45
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.151 ms
+Execution Time: 1.289 ms
+ordersSeqScan=false ordersIndex=true
+
+/seller/orders next keyset
+select "orders"."id", "orders"."status", "orders"."total_kopecks", "orders"."buyer_phone", "orders"."comment", "orders"."created_at", "orders"."shipped_at", "orders"."delivered_at", "shops"."slug", "shops"."name", to_char("orders"."created_at" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') from "orders" inner join "shops" on "orders"."shop_id" = "shops"."id" inner join "sellers" on "shops"."seller_id" = "sellers"."id" where ("sellers"."user_id" = $1 and ("orders"."created_at" < $2::timestamptz OR ("orders"."created_at" = $3::timestamptz AND "orders"."id" < $4::bigint))) order by "orders"."created_at" desc, "orders"."id" desc limit $5
+Bindings: [2,"2026-01-01T00:00:00.003327Z","2026-01-01T00:00:00.003327Z",9981,21]
+Limit  (cost=601.75..601.80 rows=21 width=163) (actual time=9.608..9.611 rows=21.00 loops=1)
+  Buffers: shared hit=189
+  ->  Sort  (cost=601.75..615.48 rows=5490 width=163) (actual time=9.606..9.607 rows=21.00 loops=1)
+        Sort Key: orders.created_at DESC, orders.id DESC
+        Sort Method: top-N heapsort  Memory: 36kB
+        Buffers: shared hit=189
+        ->  Nested Loop  (cost=110.91..453.73 rows=5490 width=163) (actual time=0.258..6.866 rows=9980.00 loops=1)
+              Buffers: shared hit=189
+              ->  Nested Loop  (cost=0.00..2.07 rows=1 width=50) (actual time=0.008..0.010 rows=1.00 loops=1)
+                    Join Filter: (shops.seller_id = sellers.id)
+                    Buffers: shared hit=2
+                    ->  Seq Scan on sellers  (cost=0.00..1.02 rows=1 width=4) (actual time=0.005..0.006 rows=1.00 loops=1)
+                          Filter: (user_id = 2)
+                          Rows Removed by Filter: 1
+                          Buffers: shared hit=1
+                    ->  Seq Scan on shops  (cost=0.00..1.02 rows=2 width=54) (actual time=0.001..0.001 rows=1.00 loops=1)
+                          Buffers: shared hit=1
+              ->  Bitmap Heap Scan on orders  (cost=110.91..369.32 rows=5489 width=89) (actual time=0.242..1.992 rows=9980.00 loops=1)
+                    Recheck Cond: (shop_id = shops.id)
+                    Filter: ((created_at < '2026-01-01 03:00:00.003327+03'::timestamp with time zone) OR ((created_at = '2026-01-01 03:00:00.003327+03'::timestamp with time zone) AND (id < '9981'::bigint)))
+                    Rows Removed by Filter: 20
+                    Heap Blocks: exact=143
+                    Buffers: shared hit=187
+                    ->  Bitmap Index Scan on orders_shop_id_created_at_idx  (cost=0.00..109.53 rows=5500 width=0) (actual time=0.223..0.223 rows=10000.00 loops=1)
+                          Index Cond: (shop_id = shops.id)
+                          Index Searches: 1
+                          Buffers: shared hit=44
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.223 ms
+Execution Time: 9.635 ms
+ordersSeqScan=false ordersIndex=true
+{"httpBudgetMs":500,"httpBudgetMet":true,"ordersIndexed":false}
+perf exit=2
+$ ps (verify/browser/vitest processes after D8)
