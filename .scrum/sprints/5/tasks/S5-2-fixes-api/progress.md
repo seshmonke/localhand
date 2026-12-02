@@ -43,4 +43,4 @@
 - [x] Fix `0111268`: нормализация pathname + encoded-тесты; повторное
       security-ревью **APPROVE**, P1/P2 ADDRESSED.
 - [x] P3 (7) заведены в бэклог с owner/сроком 09.12.2026.
-- [ ] PR, rebase на main, финальный verify, merge train.
+- [x] PR #145 merged `dccb3ff`; post-merge verify exit 0; P1/P2 security closed.

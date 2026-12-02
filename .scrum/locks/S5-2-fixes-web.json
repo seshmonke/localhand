@@ -1,0 +1,8 @@
+{
+  "task": "S5-2-fixes-web",
+  "owner": "Frontend",
+  "change": "09-orders-pagination",
+  "branch": "task/S5-2-fixes-web",
+  "since": "2026-12-02T11:36:00Z",
+  "expires_at": "2026-12-02T13:36:00Z"
+}

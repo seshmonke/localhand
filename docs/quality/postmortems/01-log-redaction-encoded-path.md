@@ -1,6 +1,6 @@
 # Postmortem: encoded-path log redaction bypass
 
-> **Дата:** 02.12.2026 · **Severity:** P1 · **Статус:** fix в PR,
+> **Дата:** 02.12.2026 · **Severity:** P1 · **Статус:** fix merged `dccb3ff`,
 > не задеплоен · **Owner:** SM/Backend · **Change:**
 > `09-orders-pagination`.
 

@@ -145,3 +145,16 @@ review.
    доказательство не выдаётся.
 3. Live region доказывается RTL-переключением двух постоянных регионов;
    axe и скриншоты этого не доказывают и в отчёте таковыми не названы.
+
+## Orchestrator addendum (02.12.2026)
+
+- `pnpm verify` на merged head `aca89ef`: exit 0 — web 399, API 492,
+  shared 186, strict 12/12 — [evidence](evidence/orchestrator-verify-round1.txt).
+- Managed opt-in runner: 11/11, 8 axe-сканов buyer/seller 320/1440,
+  0 serious/critical, 0 overflow; LCP p75 744/948 мс при бюджете
+  < 2500 мс (lab preview, не field) — [run](evidence/axe-run-round1.txt),
+  [axe JSON](evidence/axe-orders-pagination-round1.json),
+  [LCP JSON](evidence/lcp-orders-pagination-round1.json).
+- Focus indicator: `focus-visible:outline-none` снят, действует общий
+  `:focus-visible` outline; RTL проверяет фокус, не рисует outline.
+  Ручная клавиатурная проверка остаётся рекомендацией.

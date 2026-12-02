@@ -1,0 +1,96 @@
+Managed opt-in browser/axe/LCP run; HEAD=aca89efb482389d1cb909d8c2883e753f8358d91
+$ pnpm build (clean env, lifecycle flags off)
+$ pnpm -r build
+packages/ui build$ tsc --noEmit
+packages/i18n build$ tsc -p tsconfig.build.json
+packages/shared build$ tsc -p tsconfig.build.json
+packages/shared build: Done
+packages/ui build: Done
+packages/i18n build: Done
+apps/api build$ tsc -p tsconfig.build.json
+apps/web build$ vite build
+apps/web build: vite v8.4.0 building client environment for production...
+apps/web build: transforming...
+apps/web build: ✓ 2510 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                                                   1.19 kB │ gzip:   0.53 kB
+apps/web build: dist/assets/martian-mono-cyrillic-wght-normal-B84CD5C_.woff2     10.56 kB
+apps/web build: dist/assets/martian-mono-latin-ext-wght-normal-DlL6xMw5.woff2    15.90 kB
+apps/web build: dist/assets/golos-text-cyrillic-ext-wght-normal-hICkpzq7.woff2   17.50 kB
+apps/web build: dist/assets/golos-text-latin-ext-wght-normal-B-I5lbAQ.woff2      19.18 kB
+apps/web build: dist/assets/golos-text-cyrillic-wght-normal-mKek_fSS.woff2       22.03 kB
+apps/web build: dist/assets/martian-mono-latin-wght-normal-5W32yIyr.woff2        23.55 kB
+apps/web build: dist/assets/golos-text-latin-wght-normal-BS5oQT7X.woff2          37.91 kB
+apps/web build: dist/assets/index-Dnyvi3jF.css                                   42.83 kB │ gzip:  11.46 kB
+apps/web build: dist/assets/index-2uHR9oNh.js                                   755.23 kB │ gzip: 205.97 kB
+apps/web build:
+apps/web build: [plugin builtin:vite-reporter]
+apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
+apps/web build: - Using dynamic import() to code-split the application
+apps/web build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/web build: ✓ built in 1.09s
+apps/web build: Done
+apps/api build: Done
+pnpm build exit=0
+The files belonging to this database system will be owned by user "frozenpunk".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory <worktree>/node_modules/.s52-dNSkjt/pg ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Europe/Moscow
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+initdb -D exit=0
+waiting for server to start.... done
+server started
+pg_ctl -D exit=0
+createdb -h exit=0
+$ pnpm db:migrate (private Unix socket only)
+$ pnpm --filter @localhand/api db:migrate
+$ tsx src/db/migrate.ts
+pnpm db:migrate exit=0
+Managed DB: PostgreSQL 18, new cluster, private Unix socket, empty users/orders
+Effective API settings: dev SMS; payment, delivery, S3 and lifecycle flags off
+Managed API: 127.0.0.1:43457
+$ pnpm preview --port 0 --config <task evidence>/preview.config.mjs
+$ pnpm --filter @localhand/web preview --port 0 --config <worktree>/.scrum/sprints/5/tasks/S5-2-gates/evidence/preview.config.mjs
+$ vite preview --port 0 --config <worktree>/.scrum/sprints/5/tasks/S5-2-gates/evidence/preview.config.mjs
+  ➜  Local:   http://127.0.0.1:44749/
+Managed preflight: live private control socket bound to this preview
+$ pnpm --filter @localhand/web exec playwright test --config playwright.orders-pagination.config.ts
+
+Running 11 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/orders-pagination-preview.spec.ts:38:1 › lab LCP and real orders on both cursor preview routes (21.0s)
+  ✓   2 [chromium] › e2e/orders-pagination.spec.ts:32:3 › buyer: first, next, card back, previous and fresh deep link (2.7s)
+  ✓   3 [chromium] › e2e/orders-pagination.spec.ts:99:3 › buyer: empty scope has no pagination (398ms)
+  ✓   4 [chromium] › e2e/orders-pagination.spec.ts:107:3 › buyer: retry sends the identical cursor URL to the real API (556ms)
+  ✓   5 [chromium] › e2e/orders-pagination.spec.ts:146:5 › buyer: axe and no horizontal overflow at 320px (2.6s)
+  ✓   6 [chromium] › e2e/orders-pagination.spec.ts:146:5 › buyer: axe and no horizontal overflow at 1440px (2.5s)
+  ✓   7 [chromium] › e2e/orders-pagination.spec.ts:32:3 › seller: first, next, card back, previous and fresh deep link (1.9s)
+  ✓   8 [chromium] › e2e/orders-pagination.spec.ts:99:3 › seller: empty scope has no pagination (414ms)
+  ✓   9 [chromium] › e2e/orders-pagination.spec.ts:107:3 › seller: retry sends the identical cursor URL to the real API (620ms)
+  ✓  10 [chromium] › e2e/orders-pagination.spec.ts:146:5 › seller: axe and no horizontal overflow at 320px (2.3s)
+  ✓  11 [chromium] › e2e/orders-pagination.spec.ts:146:5 › seller: axe and no horizontal overflow at 1440px (2.3s)
+
+  11 passed (39.5s)
+Playwright exit=0; API requests {"otp":14,"checkout":50,"delivery":0}
+waiting for server to shut down.... done
+server stopped
+
+exit=0
+
+Axe attachments: 4 (buyer/seller 320/1440); scans: 8; serious/critical: 0; overflow: 0.
+JSON: axe-orders-pagination-round1.json; LCP: lcp-orders-pagination-round1.json.
