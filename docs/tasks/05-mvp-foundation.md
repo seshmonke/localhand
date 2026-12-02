@@ -1,11 +1,11 @@
 # Спринт 5: MVP foundation
 
 > **Context:** `status: active` · `updated: 2026-12-01` · `owner: SM` ·
-> `sprint: 5` · `task: —` · `change: 08-order-lifecycle, 09-orders-pagination` ·
+> `sprint: 5` · `task: —` · `change: 08-order-lifecycle, 10-ai-agent` ·
 > links: [INDEX](INDEX.md) · [backlog](backlog.md) ·
 > [quality wave](quality-wave-1.md) · [legal context](../legal/context.md)
 
-Статус: **BUILDING**, cycle 1.
+Статус: **BUILDING**, cycle 4.
 Дата планирования: 30.11.2026.
 Команда владельца: цель — MVP, включая AI-агента и юрпакет.
 
@@ -42,12 +42,13 @@ Tier: T2.
 - Sprint 5: spec/design + owner decisions; код — Sprint 6 (T2, отдельный
   change); gate: threat model, contract/property, e2e.
 
-### S5-2. Orders pagination (`09-orders-pagination`)
+### S5-2. Orders pagination (`09-orders-pagination`, archived 02.12.2026)
 
 Tier: T1.
 
 - Пагинация `/orders/mine` и `/seller/orders`; web UI; без N+1.
-- OpenSpec change `09-orders-pagination`.
+- OpenSpec change `09-orders-pagination` — archived 02.12.2026;
+  spec [orders-list](../../openspec/specs/orders-list/spec.md).
 - Gate: contract/edge, e2e, verify.
 
 ### S5-3. Q1.1 TDD/ATDD enforcement

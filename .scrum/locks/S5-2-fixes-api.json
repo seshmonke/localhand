@@ -1,8 +1,0 @@
-{
-  "task": "S5-2-fixes-api",
-  "owner": "Backend",
-  "change": "09-orders-pagination",
-  "branch": "task/S5-2-fixes-api",
-  "since": "2026-12-02T11:13:50Z",
-  "expires_at": "2026-12-02T13:13:50Z"
-}

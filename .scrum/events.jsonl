@@ -299,3 +299,4 @@
 {"ts":"2026-12-02T12:12:00Z","type":"archive","sprint":5,"cycle":3,"task":"S5-2","change":"09-orders-pagination","commit":"5c03639","artifact":"openspec/changes/archive/2026-12-02-09-orders-pagination/","status":"archived","note":"orders-list spec created; strict 12/12; archive evidence in S5-2-gates task."}
 {"ts":"2026-12-02T12:12:00Z","type":"lease_released","sprint":5,"cycle":3,"task":"S5-2-fixes-web","pr":146,"commit":"5c03639","branch":"task/S5-2-fixes-web","artifact":"<removed-lease>"}
 {"ts":"2026-12-02T12:13:08Z","type":"phase","sprint":5,"cycle":4,"phase":"BUILDING","artifact":".scrum/README.md","note":"09 archived; WIP 0; next gates Q1.2, W3, S5-8; 11 waits 08."}
+{"ts":"2026-12-02T12:18:00Z","type":"lease_released","sprint":5,"cycle":4,"task":"S5-2-fixes-api","pr":145,"commit":"dccb3ff","branch":"task/S5-2-fixes-api","artifact":"<removed-lease>"}
