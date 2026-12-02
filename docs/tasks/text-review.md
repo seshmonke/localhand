@@ -105,8 +105,8 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
 - [x] Гейт действует: `slop-check` + `motif-check`;
       `No text change: <причина>` допустим.
 - [x] PR TEXT-102-DOCS: `pnpm verify` 0, `openspec validate --all --strict` 9/9.
-- [ ] W3: `pnpm verify` + `openspec validate --all --strict` на W3 —
-      полный прогон оркестратора; review-проверки — в artifact.
+- [x] W3: `pnpm verify` + `openspec validate --all --strict` на W3 —
+      exit 0, strict 12/12; [orchestrator verify](../../.scrum/sprints/5/tasks/S5-7/evidence/orchestrator-verify.txt).
 
 ## Роли
 
@@ -145,5 +145,6 @@ Copywriter и анти-слоп в `scrum-crew` v0.6.0
   PR-шаблон, DoD, `AGENTS.md`.
 - W3 review 02.12.2026: [artifact](../../.scrum/reviews/S5-7-w3.md),
   [inventory/evidence](../../.scrum/sprints/5/tasks/S5-7/evidence/);
-  P1 — owner/legal, P2/P3 — host-владельцы.
+  P1 — owner/legal B+C (docs — требования, live AI/PII и публичный AI
+  блокируются до DPA/legal; текст не смягчаем), P2/P3 — host-владельцы.
 - Итоговый отчёт: метрики, остатки, owner — W3, Sprint 5.

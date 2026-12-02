@@ -97,6 +97,9 @@ Tier: T0 docs.
 
 - Публичные/процессные docs; Copywriter review, slop/motif; без
   переписывания архивов.
+- Done: W3 reviewed 02.12.2026, 54/54; P1 owner/legal B+C (docs —
+  требования, live AI/PII и публичный AI блокируются до DPA/legal;
+  текст не смягчаем); P2/P3 — host-владельцы.
 
 ## Циклы
 

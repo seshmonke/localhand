@@ -13,11 +13,13 @@
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: W3 text review ([S5-7](sprints/5/tasks/S5-7/brief.md));
-  `11` — после архивации `08`. S5-8 done; Q1.2 top-level gate merged;
-  Q1.2b nested/optionality — P2 backlog. 09 archived 02.12.2026,
-  [orders-list](../openspec/specs/orders-list/spec.md). Продовые флаги off.
-- WIP: 1 — [S5-7](sprints/5/tasks/S5-7/brief.md); S5-1a — umbrella/archive-гейт.
+- Next gate: sprint review/retro ([S5-7 W3](sprints/5/tasks/S5-7/report.md)
+  reviewed; P1 owner/legal B+C — docs как требования, live AI/PII и
+  публичный AI блокируются до DPA/legal; P2/P3 backlog). `11` — после
+  архивации `08`; 08 owner/legal. Q1.2 top-level merged; Q1.2b P2.
+  09 archived 02.12.2026, [orders-list](../openspec/specs/orders-list/spec.md).
+  Продовые флаги off.
+- WIP: 0 — S5-1a — umbrella/archive-гейт.
   Архивация 08 — owner/legal; S5-1b ждёт 08.
 - Blocked: DPA Selectel/live AI; lawyer/ToS/retention/erasure; S3 live
   smoke/AV; live-ключи/деплой — owner-гейты.
