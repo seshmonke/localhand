@@ -47,7 +47,7 @@ E выпуск.
 
 ## B. API
 
-- [ ] B1 RED: route-тесты падают на первой странице, странице по cursor,
+- [x] B1 RED: route-тесты падают на первой странице, странице по cursor,
       400 и 401 для обоих эндпоинтов.
 - [x] B2 Сервис: count по authz-scope + keyset-select
       `createdAt/id < cursor` с `ORDER BY createdAt DESC, id DESC`,

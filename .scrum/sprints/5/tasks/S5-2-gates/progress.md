@@ -36,11 +36,12 @@ Base: `6083e84`; существующий PBI S5-2, а не новый сост�
 - [x] [Поведенческий replay B1](evidence/b1-http-red-replay.txt): `c41cc2e`
       exit 1 по HTTP assertions → `17dcf47` exit 0, 3/3 выбранных теста.
       В обоих случаях подменён только отсутствовавший импорт fixture
-      codec. Это воспроизведение, не исходный RED; B1 ждёт сверки.
+      codec. Это воспроизведение, не исходный RED.
 - [x] [Дополнение B1](evidence/b1-http-supplement-final.txt): на
       `c41cc2e` отдельно падают next покупателя, next продавца и seller
       400 (exit 1), а обе пробы 401 проходят. На `17dcf47` — 5/5,
       exit 0. Эти дополнительные assertions написаны ретроспективно.
+      [Независимая сверка B1 — APPROVE](evidence/b1-review.md).
 - [ ] [Серверный RED/GREEN](../S5-2-fixes-api/brief.md): access-log и проверки DB.
 - [ ] [Клиентский RED/GREEN](../S5-2-fixes-web/brief.md): keyboard/focus/live и cursor trail.
 - [ ] Повторный verify-change по AC и evidence, затем отдельный архив.
