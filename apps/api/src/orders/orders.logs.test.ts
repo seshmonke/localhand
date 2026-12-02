@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_COOKIE_NAME } from "../auth/session.js";
+import { resolveFastifyLogger } from "../payments/log-redaction.js";
 
 /**
  * PII/logging guard for the orders path.
@@ -361,6 +362,125 @@ describeWithDb("orders logging with a real database", () => {
     const restored = await request("GET", "/orders/mine", buyer.cookie);
     expect(restored.statusCode).toBe(200);
     expect(restored.json()).toEqual({ orders: [], total: 0, nextCursor: null });
+  });
+
+  it("keeps list cursors out of the production access log on success and error", async () => {
+    const seller = await login(SELLER_PHONE);
+    const buyer = await login(BUYER_PHONE);
+    const productId = await createPublishedProduct(seller, "Куртка для access-лога");
+
+    for (const clientCheckoutId of [randomUUID(), randomUUID()]) {
+      const created = await request("POST", "/checkout", buyer.cookie, {
+        items: [{ productId }],
+        clientCheckoutId,
+      });
+      expect(created.statusCode).toBe(201);
+    }
+
+    const lines: string[] = [];
+    const stream = {
+      write(line: string) {
+        lines.push(line);
+      },
+    };
+    const productionLogger = resolveFastifyLogger("production", undefined);
+    if (typeof productionLogger !== "object" || productionLogger === null) {
+      throw new Error("expected logger options");
+    }
+    const loggedApp = appModule.buildApp({
+      logger: { ...productionLogger, level: "info", stream },
+    });
+    await loggedApp.ready();
+
+    const get = (url: string, cookie: string) =>
+      loggedApp.inject({ method: "GET", url, headers: { cookie } });
+
+    let buyerCursor = "";
+    let sellerCursor = "";
+    try {
+      const buyerFirst = await get("/orders/mine?limit=1", buyer.cookie);
+      expect(buyerFirst.statusCode).toBe(200);
+      buyerCursor = buyerFirst.json<{ nextCursor: string }>().nextCursor;
+      expect(buyerCursor).toMatch(/^[A-Za-z0-9_-]+$/);
+
+      const buyerSecond = await get(
+        `/orders/mine?limit=1&cursor=${encodeURIComponent(buyerCursor)}`,
+        buyer.cookie,
+      );
+      expect(buyerSecond.statusCode).toBe(200);
+
+      const sellerFirst = await get("/seller/orders?limit=1", seller.cookie);
+      expect(sellerFirst.statusCode).toBe(200);
+      sellerCursor = sellerFirst.json<{ nextCursor: string }>().nextCursor;
+      expect(sellerCursor).toMatch(/^[A-Za-z0-9_-]+$/);
+
+      const sellerSecond = await get(
+        `/seller/orders?limit=1&cursor=${encodeURIComponent(sellerCursor)}`,
+        seller.cookie,
+      );
+      expect(sellerSecond.statusCode).toBe(200);
+
+      for (const [cookie, endpoint] of [
+        [buyer.cookie, "/orders/mine"],
+        [seller.cookie, "/seller/orders"],
+      ] as const) {
+        const invalid = await get(`${endpoint}?cursor=broken-cursor-value`, cookie);
+        expect(invalid.statusCode).toBe(400);
+      }
+
+      try {
+        await dbClient.requirePool().query("ALTER TABLE orders RENAME TO orders_e2e_broken");
+        for (const [cookie, endpoint, cursor] of [
+          [buyer.cookie, "/orders/mine", buyerCursor],
+          [seller.cookie, "/seller/orders", sellerCursor],
+        ] as const) {
+          const failed = await get(
+            `${endpoint}?limit=1&cursor=${encodeURIComponent(cursor)}`,
+            cookie,
+          );
+          expect(failed.statusCode).toBe(500);
+        }
+      } finally {
+        await dbClient.requirePool().query("ALTER TABLE orders_e2e_broken RENAME TO orders");
+      }
+    } finally {
+      await loggedApp.close();
+    }
+
+    const output = lines.join("\n");
+
+    // The access log keeps the route, the status and the duration.
+    for (const endpoint of ["/orders/mine", "/seller/orders"]) {
+      expect(output).toContain(`"url":"${endpoint}"`);
+    }
+    for (const statusCode of [200, 400, 500]) {
+      expect(output).toContain(`"statusCode":${statusCode}`);
+    }
+    expect(output).toMatch(/"responseTime":\d/);
+
+    // Neither a valid cursor nor a malformed one reaches the log stream.
+    expect(output).not.toContain(buyerCursor);
+    expect(output).not.toContain(sellerCursor);
+    expect(output).not.toContain("broken-cursor-value");
+
+    const businessLines = lines
+      .map((line) => {
+        try {
+          return JSON.parse(line) as Record<string, unknown>;
+        } catch {
+          return null;
+        }
+      })
+      .filter((line): line is Record<string, unknown> => line !== null)
+      .filter((line) => line.msg === "order list loaded")
+      .map(({ limit, total, hasCursor }) => ({ limit, total, hasCursor }));
+
+    expect(businessLines).toEqual([
+      { limit: 1, total: 2, hasCursor: false },
+      { limit: 1, total: 2, hasCursor: true },
+      { limit: 1, total: 2, hasCursor: false },
+      { limit: 1, total: 2, hasCursor: true },
+    ]);
   });
 
   it("does not write PII to any log level on a successful checkout and order read", async () => {

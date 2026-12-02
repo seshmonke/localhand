@@ -20,13 +20,27 @@ describe("payment request log serializer", () => {
     expect(JSON.stringify(serialized)).not.toContain("secret-state");
   });
 
-  it("keeps the query for other routes", () => {
+  it("strips the cursor query from both order-list endpoints", () => {
+    for (const pathname of ["/orders/mine", "/seller/orders"]) {
+      const serialized = paymentRequestSerializer({
+        method: "GET",
+        url: `${pathname}?limit=20&cursor=secret-cursor-value`,
+        host: "api.example.com",
+        ip: "127.0.0.1",
+      });
+
+      expect(serialized.url).toBe(pathname);
+      expect(JSON.stringify(serialized)).not.toContain("secret-cursor-value");
+    }
+  });
+
+  it("keeps the query for unrelated routes", () => {
     const serialized = paymentRequestSerializer({
       method: "GET",
-      url: "/orders?page=2",
+      url: "/orders/42?tab=delivery",
     });
 
-    expect(serialized.url).toBe("/orders?page=2");
+    expect(serialized.url).toBe("/orders/42?tab=delivery");
   });
 
   it("installs the safe serializer outside tests and stays silent in tests", () => {
