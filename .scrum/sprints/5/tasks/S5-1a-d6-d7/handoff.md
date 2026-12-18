@@ -23,7 +23,7 @@ D7 (локальный preview smoke на собранном web-бандле с
    текущего дерева `5b833de`) либо ручное/external evidence; отдельный
    список внешних гейтов (live S3/AV, legal review, field RUM и т.п.).
 2. Дрейф-правки: `Legal source` в
-   `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`
+   `openspec/changes/archive/2026-12-18-08-order-lifecycle/specs/order-lifecycle/spec.md`
    (owner-approved 18.12.2026/D5, не оферта, без изменения поведения);
    `docs/quality/threat-model.md` — строка «preview-прогон D4/D7 остаётся
    открытым» → факт smoke со ссылкой на evidence; ADR 0008/runbooks —
@@ -65,7 +65,7 @@ task-папки/зависимости; не коммичу/пушу/PR/merge; �
   20 `payments`), все ссылки сверены с текущим деревом (`base 5b833de`);
   manual/external гейты вынесены отдельным списком (§6), не скрытый Done.
 - Дрейф-правки (docs-only, поведение не менялось):
-  - `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md` —
+  - `openspec/changes/archive/2026-12-18-08-order-lifecycle/specs/order-lifecycle/spec.md` —
     `Legal source` приведён к решению владельца 18.12.2026/D5.
   - `docs/quality/threat-model.md` — D7 preview-статус → факт D4/D7 preview
     со ссылками на evidence; field p75 — внешний гейт.

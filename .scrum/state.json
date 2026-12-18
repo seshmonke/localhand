@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 5,
-  "updated_at": "2026-12-18T19:00:00Z",
+  "updated_at": "2026-12-18T18:44:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 5, BUILDING. 08-order-lifecycle archived 18.12.2026 as 2026-12-18-08-order-lifecycle (spec order-lifecycle; tasks 45/45; PR #175). S5-1a-d6-d7 merged PR #174 -> d2582c4 (verify-change 100/100, D7 local preview smoke; review APPROVE); S5-1a-d4b PR #173 -> 5b833de; S5-1a-c6-c7 PR #172 -> 1535864; S5-1a-a2b PR #171 -> 09adefb; S5-1a-d5 PR #170 -> 0093c43; S5-1a-c1 PR #169 -> dd45ab5; S5-1a-d1-d3 PR #168 -> 5342f6c; S5-1a-c4 PR #167 -> cbb566c; S5-1a-b5c-d2 PR #166 -> acb00cf; S5-1a-a7 PR #165 -> 4231bb2; S5-1a-a7a PR #164 -> c5b638b; S5-1a-c5 PR #162 -> 7ba2028; S5-1a-b6 PR #159 -> 3ee91ce. WIP 0. Next gate: Sprint Review/retro/close; 11-order-cancel-refund spec/design PR after archive; flags off; external gates (legal review, AV/live S3, numeric retention, DPA/publication, field RUM) — owner backlog."
+  "notes": "Sprint 5, cycle 5, BUILDING. 08 archive PR #175 (review pending): archive as 2026-12-18-08-order-lifecycle; spec order-lifecycle; tasks 45/45. S5-1a-d6-d7 merged PR #174 -> d2582c4 (verify-change 100/100, D7 local preview smoke; review APPROVE); S5-1a-d4b PR #173 -> 5b833de; S5-1a-c6-c7 PR #172 -> 1535864; S5-1a-a2b PR #171 -> 09adefb; S5-1a-d5 PR #170 -> 0093c43; S5-1a-c1 PR #169 -> dd45ab5; S5-1a-d1-d3 PR #168 -> 5342f6c; S5-1a-c4 PR #167 -> cbb566c; S5-1a-b5c-d2 PR #166 -> acb00cf; S5-1a-a7 PR #165 -> 4231bb2; S5-1a-a7a PR #164 -> c5b638b; S5-1a-c5 PR #162 -> 7ba2028; S5-1a-b6 PR #159 -> 3ee91ce. WIP 0. Next gate: Sprint Review/retro/close; 11-order-cancel-refund spec/design PR after archive; flags off; external gates (legal review, AV/live S3, numeric retention, DPA/publication, field RUM) — owner backlog."
 }

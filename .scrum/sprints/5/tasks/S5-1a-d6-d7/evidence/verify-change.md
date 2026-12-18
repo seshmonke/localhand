@@ -97,11 +97,11 @@
 | # | Сценарий | Доказательство | Тип |
 | ---: | --- | --- | --- |
 | 21 | Роль платформы | UI-тексты и точные строки: `apps/web/src/pages/OrderPage.test.tsx:344`, `:354`, `:858` («Local Hand не перевозчик и не сторона этого договора»), `apps/web/src/components/orders/DeliverySummaryCard.test.tsx:81` (seller-managed hint только manual/seller_reported); Copywriter reviews `133/135/137` (`slop-check`/`motif-check` exit 0), `docs/design/copy-decisions.md:136-138`, owner decision 18.12.2026, `docs/stack/adr/0008-order-lifecycle.md` (Manual delivery). Blanket disclaimer/«под контролем/гарантия возврата» не используются (copy review + design). | test + manual/legal |
-| 22 | Условия продавца | `docs/design/copy-decisions.md` C4 (owner-approved 18.12.2026); `apps/web/src/pages/OrderPage.test.tsx:803` (текст чекбокса «условия продавца: срок отправки, порядок возврата и стоимость доставки»); Copywriter reviews `135/137`; `openspec/changes/08-order-lifecycle/design.md:77-78`. Числовой floor (7 дней/3 месяца/10 дней; брак — продавец) — редакционно-юридическое ограничение; runtime-поля условий продавца в v1 нет → внешний legal gate (`§6`). | manual/legal + external |
+| 22 | Условия продавца | `docs/design/copy-decisions.md` C4 (owner-approved 18.12.2026); `apps/web/src/pages/OrderPage.test.tsx:803` (текст чекбокса «условия продавца: срок отправки, порядок возврата и стоимость доставки»); Copywriter reviews `135/137`; `openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md:77-78`. Числовой floor (7 дней/3 месяца/10 дней; брак — продавец) — редакционно-юридическое ограничение; runtime-поля условий продавца в v1 нет → внешний legal gate (`§6`). | manual/legal + external |
 | 23 | Buyer acknowledgment | `apps/api/src/orders/order-lifecycle.route.db.test.ts:980` (3 обязательных scope, idempotent), `:1003` (policy), `:1032`/`:1066`/`:1092`/`:1118` (replay/conflict/actor), `:1146` (rotation); `apps/web/src/pages/OrderPage.test.tsx:803` (3 непредзаполненных required, `return_policy` optional, POST bodies с version/hash, success); `apps/web/e2e/lifecycle-flow.spec.ts:44` (keyboard + 3 POST); `packages/shared/src/contracts/order.test.ts:390`; `apps/api/src/orders/order-lifecycle.audit.db.test.ts:210` (ack unique/version) | test |
 | 24 | Seller acknowledgment | `apps/web/src/components/admin/AdminDeliveryCard.test.tsx:1459` (длина 252 + SHA-256 = `SELLER_ACK_POLICY`), `:1480` (submit disabled до ack), `:1518` (POST body terms/version/hash), `:1569`; `apps/api/src/orders/order-lifecycle.route.db.test.ts:1321` (SELLER-POLICY), `:1357` (stale), `:1386` (legacy conflict hash/actor/returnPolicy), `:1449`, `:1474`, `:1523`/`:1541` (strict DTO); `packages/shared/src/terms-policy.test.ts:38` | test |
 | 25 | Evidence и статус | `apps/api/src/orders/order-lifecycle.route.db.test.ts:657` (`seller_reported`, не delivered), `:1231` (delivered только после evidence/ack); `packages/shared/src/contracts/delivery.test.ts:186` (`seller_reported`); `apps/web/src/components/admin/AdminDeliveryCard.test.tsx:162`, `apps/web/src/pages/OrderPage.test.tsx:189`; `apps/web/e2e/lifecycle-flow.spec.ts:44`; `apps/api/src/orders/order-lifecycle.state.test.ts:97`; `apps/api/src/orders/order-lifecycle.state.property.test.ts:108` | test |
-| 26 | Dispute | Вне 08: отдельный cancel/refund change (owner decision 30.11.2026, `openspec/changes/08-order-lifecycle/tasks.md` 0.5; `design.md:91-93`; `docs/quality/threat-model.md` «Остаточные риски»). В 08 нет dispute/return endpoint; спор — ручной разбор. | out-of-scope |
+| 26 | Dispute | Вне 08: отдельный cancel/refund change (owner decision 30.11.2026, `openspec/changes/archive/2026-12-18-08-order-lifecycle/tasks.md` 0.5; `design.md:91-93`; `docs/quality/threat-model.md` «Остаточные риски»). В 08 нет dispute/return endpoint; спор — ручной разбор. | out-of-scope |
 
 ### 1.5 Requirement: Manual evidence, acknowledgments и seller_reported
 
@@ -241,7 +241,7 @@
 
 ## 5. Drift и точечные правки
 
-- `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`
+- `openspec/changes/archive/2026-12-18-08-order-lifecycle/specs/order-lifecycle/spec.md`
   (`Legal source`): `legal source/review — OPEN` заменено на owner-approved
   18.12.2026 тексты/политики; формальный legal review — backlog/isolated
   session (внешний гейт); research 114 не финальная оферта; blanket

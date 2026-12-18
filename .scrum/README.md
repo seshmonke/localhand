@@ -1,7 +1,7 @@
 # Карта спринта
 
 > **Context:** `status: active` · `updated: 2026-12-18` · `owner: SM` ·
-> `sprint: 5` · `change: 08-order-lifecycle, 10-ai-agent` ·
+> `sprint: 5` · `change: 10-ai-agent (план)` ·
 > links: [state](state.json) · [board](board.json) ·
 > [sprint](sprints/5/sprint.md) · [INDEX](../docs/tasks/INDEX.md) ·
 > [DoD](../docs/quality/dod.md)
@@ -9,12 +9,13 @@
 ## Сейчас
 
 - Phase: BUILDING
-- Sprint: 5 · cycle 4
+- Sprint: 5 · cycle 5
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: Sprint Review/retro/close ([08 архив](../openspec/changes/archive/2026-12-18-08-order-lifecycle/),
-  spec [order-lifecycle](../openspec/specs/order-lifecycle/spec.md);
+- Next gate: Sprint Review/retro/close; 08 archive — PR #175
+  ([архив](../openspec/changes/archive/2026-12-18-08-order-lifecycle/), spec
+  [order-lifecycle](../openspec/specs/order-lifecycle/spec.md));
   `09` archived 02.12.2026 — [orders-list](../openspec/specs/orders-list/spec.md);
   `11` spec/design PR — после архива 08; Q1.2 top-level merged, Q1.2b P2;
   W3 P1 owner/legal B+C открыт).
