@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T17:38:00Z",
+  "updated_at": "2026-12-18T18:00:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -651,7 +651,17 @@
       "change": "08-order-lifecycle",
       "pr": 171,
       "branch": "task/S5-1a-a2b-av",
-      "note": "PR #171: scan action path, infected delete/log, files env gate tests; verify 0 (API 549); AV/live S3 owner debt; review APPROVE; merge pending"
+      "note": "PR #171 merged 09adefb; scan action path, infected delete/log, files env gate tests; verify 0 (API 549); AV/live S3 owner debt; review APPROVE"
+    },
+    {
+      "id": "S5-1a-c6-c7",
+      "title": "C6 a11y/typography and C7 preview smoke",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 172,
+      "branch": "task/S5-1a-c6-c7-a11y",
+      "note": "PR #172: 40 axe scans, order detail typography 60/60 + break-words RED->GREEN, local preview smoke; verify 0 (web 433/API 549); review APPROVE; merge pending"
     }
   ]
 }

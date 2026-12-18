@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 4,
-  "updated_at": "2026-12-18T17:38:00Z",
+  "updated_at": "2026-12-18T18:00:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-a2b A2b review: PR #171 (nextManualEvidenceScanAction, infected delete/log, env/files tests; verify 0 API 549; review APPROVE; merge pending; external AV/live S3 owner debt). S5-1a-d5 merged PR #170 -> 0093c43; S5-1a-c1 PR #169 -> dd45ab5; S5-1a-d1-d3 PR #168 -> 5342f6c; S5-1a-c4 PR #167 -> cbb566c; S5-1a-b5c-d2 PR #166 -> acb00cf; S5-1a-a7 PR #165 -> 4231bb2; S5-1a-a7a PR #164 -> c5b638b; S5-1a-c5 PR #162 -> 7ba2028; S5-1a-b6 PR #159 -> 3ee91ce. WIP 2: A2b, C6/C7. 08 — остаются C6/C7/D4/D6/D7; flags off."
+  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-c6-c7 C6/C7 review: PR #172 (40 axe scans 0 violations, order detail typography 60/60 + break-words, local preview smoke; verify 0 web 433/API 549; review APPROVE; merge pending). S5-1a-a2b merged PR #171 -> 09adefb; S5-1a-d5 PR #170 -> 0093c43; S5-1a-c1 PR #169 -> dd45ab5; S5-1a-d1-d3 PR #168 -> 5342f6c; S5-1a-c4 PR #167 -> cbb566c; S5-1a-b5c-d2 PR #166 -> acb00cf; S5-1a-a7 PR #165 -> 4231bb2; S5-1a-a7a PR #164 -> c5b638b; S5-1a-c5 PR #162 -> 7ba2028; S5-1a-b6 PR #159 -> 3ee91ce. WIP 1: C6/C7. 08 — остаются C6/C7/D4/D6/D7; flags off."
 }
