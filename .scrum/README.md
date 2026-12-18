@@ -23,6 +23,8 @@
   `MVP-INFRA-SEC` (`default` group) — owner/legal/DevSecOps.
   Деплой `localhand.store` выполнен 18.12.2026 вручную
   (`scripts/deploy.sh`; OTP/payments/CDEK off); продовые флаги off.
+- Инструменты: `scrum-crew` v0.7.0 установлен (PR #180); рантайм
+  `crew-loop` не активирован (ручной режим, `.scrum/loop.json` нет).
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
   [methodologies](../docs/quality/methodologies.md) §2.
 
