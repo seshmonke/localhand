@@ -1,0 +1,77 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (47 tests | 3 failed) 3063ms
+   ❯ order lifecycle API core (47)
+     × RB-SHIP-NO-CLEANUP rejects a stale event with 409 without mutation and cleanup re-ship creates one event 27ms
+     × RB-DELIVER-NO-CLEANUP rejects a stale delivered event for manual seller deliver and rolls back evidence/ack 36ms
+     × RB-DELIVER-NO-CLEANUP rejects a stale delivered event for buyer carrier confirm 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > RB-SHIP-NO-CLEANUP rejects a stale event with 409 without mutation and cleanup re-ship creates one event
+AssertionError: expected 500 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 500
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1450:32
+    1448|       trackNumber: "TRACK-1",
+    1449|     });
+    1450|     expect(blocked.statusCode).toBe(409);
+       |                                ^
+    1451|     expect(blocked.json()).toEqual({ error: "invalid_order_transition"…
+    1452|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > RB-DELIVER-NO-CLEANUP rejects a stale delivered event for manual seller deliver and rolls back evidence/ack
+AssertionError: expected 500 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 500
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1489:32
+    1487|       enabled,
+    1488|     );
+    1489|     expect(blocked.statusCode).toBe(409);
+       |                                ^
+    1490|     expect(blocked.json()).toEqual({ error: "invalid_order_transition"…
+    1491|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > RB-DELIVER-NO-CLEANUP rejects a stale delivered event for buyer carrier confirm
+AssertionError: expected 500 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 500
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1502:32
+    1500|     const before = await lifecycleSnapshot(orderId);
+    1501|     const blocked = await call(buyer, "POST", `/orders/${orderId}/deli…
+    1502|     expect(blocked.statusCode).toBe(409);
+       |                                ^
+    1503|     expect(blocked.json()).toEqual({ error: "invalid_order_transition"…
+    1504|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 47 passed (50)
+   Start at  18:53:12
+   Duration  4.05s (tests 88%, import 7%, transform 5%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
