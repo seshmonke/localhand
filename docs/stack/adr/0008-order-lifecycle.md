@@ -3,15 +3,17 @@
 Статус: accepted.
 Дата: 2026-12-18.
 Владелец: Local Hand.
-Решение владельца: 18.12.2026 (в текущей сессии; A7a change
-`08-order-lifecycle`).
+Решение владельца: 18.12.2026 (A7a change `08-order-lifecycle`;
+legal backlog — D5, 18.12.2026).
 Связанные документы:
 `openspec/changes/08-order-lifecycle/design.md`,
 `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`,
 `docs/quality/threat-model.md` (08-order-lifecycle, L4/L11),
+`docs/design/copy-decisions.md` (C4),
 `docs/stack/runbooks/order-lifecycle-retention.md`,
 `docs/stack/runbooks/manual-evidence-storage.md`,
 `docs/stack/adr/0003-orders.md`,
+`packages/shared/src/terms-policy.ts`,
 `apps/api/src/db/schema.ts`,
 `apps/api/drizzle/0008_order_lifecycle_retention.sql`,
 `apps/api/src/orders/order-lifecycle.retention.db.test.ts`.
@@ -34,7 +36,15 @@
 - Manual delivery — seller-managed: продавец сторона/организатор,
   платформа не перевозчик и не сторона, деньги идут напрямую продавцу.
   Флаги `MANUAL_DELIVERY_API_ENABLED` и `MANUAL_EVIDENCE_FILES_ENABLED`
-  по умолчанию `false`; legal source/review терминов и согласий — OPEN.
+  по умолчанию `false`.
+- Решение владельца 18.12.2026 (D5): текущие юридические тексты и
+  политики считаются актуальными и owner-approved —
+  `admin.deliver.manual.ackLabel` (C4, `docs/design/copy-decisions.md`),
+  `SELLER_ACK_POLICY` (`2026-12-18-seller-ack`) и `BUYER_TERMS_POLICY`
+  (`packages/shared/src/terms-policy.ts`). Формальный legal review —
+  в бэклоге/изолированной сессии (D5); отдельного артефакта
+  юридического заключения нет. Оферта не публикуется; DPA/публикация —
+  отдельный допуск до live/public.
 
 ## Решение
 
@@ -100,8 +110,9 @@
     перевозчик и не сторона, деньги напрямую продавцу; safe wording,
     blanket disclaimer запрещён;
   - условия продавца не ниже закона (7 дней/3 месяца/10 дней; брак —
-    продавец), могут быть лучше, ухудшение запрещено; legal review
-    OPEN, research 114 не финальная оферта;
+    продавец), могут быть лучше, ухудшение запрещено; формальный legal
+    review — backlog/isolated session (D5), текущие тексты/политики
+    owner-approved 18.12.2026, research 114 не финальная оферта;
   - buyer acknowledgment: 3 обязательных scope (`platform_role`,
     `seller_terms`, `pii_transfer`), `return_policy` — optional и не
     гейт manual delivered; версия/hash/timestamp сохраняются;
@@ -117,6 +128,22 @@
     S3-объектов — только после export и подтверждения owner/legal по
     `docs/stack/runbooks/manual-evidence-storage.md`; строки
     evidence/ack metadata при erasure PII не удаляются.
+
+### Legal backlog (решение владельца 18.12.2026, D5)
+
+- Текущие тексты и политики считаются актуальными и owner-approved:
+  `admin.deliver.manual.ackLabel` (`packages/i18n/src/resources/ru.ts:485`,
+  C4), `SELLER_ACK_POLICY` (`2026-12-18-seller-ack`) и
+  `BUYER_TERMS_POLICY` (`packages/shared/src/terms-policy.ts`).
+- Формальный legal review вынесен в бэклог/изолированную сессию (D5);
+  отдельного артефакта юридического заключения нет — статус фиксирует
+  решение владельца, а не подтверждение юриста.
+- Флаги `MANUAL_DELIVERY_API_ENABLED` и
+  `MANUAL_EVIDENCE_FILES_ENABLED` остаются `false`; оферта не
+  публикуется; DPA и публикация условий — отдельный допуск до
+  live/public.
+- Решение не устанавливает числовой срок хранения: retention остаётся
+  внешним гейтом до live/public (см. Retention).
 
 ## Альтернативы
 
@@ -141,8 +168,16 @@
   как в payments (`docs/quality/threat-model.md`).
 - Нет автоматического удаления по сроку; перед live/public нужен
   письменный срок от юриста/владельца и обновление ADR/runbook.
+- Legal backlog: owner-approved тексты/политики и флаги off
+  зафиксированы; формальный legal review и числовой срок хранения
+  остаются внешними гейтами до live/public; DPA/публикация — отдельный
+  допуск.
 - Проверки: `apps/api/src/orders/order-lifecycle.retention.db.test.ts`
   (RED до `0008` — CASCADE/удаление проходит; GREEN после — FK
   `RESTRICT`, delete отклоняется, anonymize PII сохраняет
   audit/evidence/ack), `order-lifecycle.migration.db.test.ts`,
-  `order-lifecycle.audit.db.test.ts`, `pnpm verify`.
+  `order-lifecycle.audit.db.test.ts`,
+  `packages/shared/src/terms-policy.test.ts`,
+  `apps/web/src/components/admin/AdminDeliveryCard.test.tsx:1343`,
+  `docs/quality/threat-model.md` (раздел 08) и
+  `.scrum/sprints/5/tasks/S5-1a-d5/evidence/d5-audit.md`; `pnpm verify`.

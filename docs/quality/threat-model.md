@@ -224,15 +224,16 @@
 заказов, authz, аудит). Tier T2. A1 foundation реализован: схема `0007`,
 контракты, read-path timestamps. A2 runtime реализован: state machine,
 audit, files gate, payments gates; API/UI — PR B/C. Ниже — доказанные
-A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты добавляет D5
-до close 08.
+A1/A2/B/C/D1–D3-проверки, browser D4-срез и решение владельца
+18.12.2026 по legal backlog (D5).
 
 Связанные документы:
 `openspec/changes/08-order-lifecycle/design.md`,
 `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`,
-`docs/stack/adr/0003-orders.md`, `openspec/specs/payments/spec.md`,
-`openspec/specs/delivery/spec.md`,
-`docs/stack/runbooks/delivery-manual-confirm.md`.
+`docs/stack/adr/0003-orders.md`, `docs/stack/adr/0008-order-lifecycle.md`,
+`openspec/specs/payments/spec.md`, `openspec/specs/delivery/spec.md`,
+`docs/stack/runbooks/delivery-manual-confirm.md`,
+`docs/design/copy-decisions.md` (C4).
 
 ### Границы доверия
 
@@ -266,7 +267,7 @@ A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты д
 | L1  | IDOR: чужой заказ                               | Перебор `id` в ship/deliver/events             | Buyer-scope `buyer_user_id`, seller-scope `shops.seller_id → sellers.user_id`; чужие/неизвестные → 404; нет 403 и утечки существования; scoped-чтение до lock; authz-тесты buyer/seller                            | Нет; ошибка scope — P1-дефект                                                  |
 | L2  | Replay/дубли перехода                           | Повтор, потерянный ответ, параллельные запросы | Общий order-lock `order:{id}` с payments; advisory lock до row-lock; conditional update `WHERE status=from`; unique `(order_id,to_status)`; event insert `RETURNING`, conflict → abort; повтор целевого статуса — 200 no-op без события/времени | Сбой БД/ручная правка; инвариант-тесты; rollback удаляет события |
 | L3  | Status confusion: назад/через шаг/client status | Прямой API, старый клиент, подмена тела        | Только явные action-ручки; статус не принимается из тела (400); серверный state machine; enum + DB check допустимых пар; 409 `invalid_order_transition`/`order_not_shipped`/`order_not_paid`/`buyer_confirm_unavailable`; exhaustive contracts | Ошибка в guard — тесты/property |
-| L4  | Manual delivery evidence/ack abuse             | Seller confirm без carrier evidence; подделка hash/storage | Owner decision accepted: seller-managed/не перевозчик; `order_manual_evidence` (private S3, sha256/size, retention), buyer/seller ack (version/hash), `seller_reported` до evidence, delivered сразу после evidence без 24h; без evidence/ack 409; серверный gate `MANUAL_DELIVERY_API_ENABLED` default false: buyer ack — после scoped-чтения до ack/lock, seller manual deliver — под lock после scope/state/track, до evidence/ack/storage (`MG-BUYER-409`, `MG-SELLER-409`); серверные policy-пары: buyer ack — точное совпадение с `BUYER_TERMS_POLICY`, иначе 409 без записи, exact replay того же actor/scope/version/hash/`returnPolicyVersion` — 200 с исходным временем, legacy same version/different hash/returnPolicy/actor — 409 без мутации, новая версия — новая строка; seller deliver — `SELLER_ACK_POLICY` (synthetic draft, legal OPEN) после state/track/evidence, buyer lookup по серверной `BUYER_TERMS_POLICY`, конфликт сохранённой seller-строки (same version/different hash/actor/returnPolicy) — 409 до order update, уже delivered — 200 no-op; **не** fraud-митигация; abuse test; residual false evidence/11 dispute; legal review OPEN | Подделка evidence/terms; 11 dispute/legal |
+| L4  | Manual delivery evidence/ack abuse             | Seller confirm без carrier evidence; подделка hash/storage | Owner decision accepted: seller-managed/не перевозчик; `order_manual_evidence` (private S3, sha256/size, retention), buyer/seller ack (version/hash), `seller_reported` до evidence, delivered сразу после evidence без 24h; без evidence/ack 409; серверный gate `MANUAL_DELIVERY_API_ENABLED` default false: buyer ack — после scoped-чтения до ack/lock, seller manual deliver — под lock после scope/state/track, до evidence/ack/storage (`MG-BUYER-409`, `MG-SELLER-409`); серверные policy-пары: buyer ack — точное совпадение с `BUYER_TERMS_POLICY` (owner-approved 18.12.2026), иначе 409 без записи, exact replay того же actor/scope/version/hash/`returnPolicyVersion` — 200 с исходным временем, legacy same version/different hash/returnPolicy/actor — 409 без мутации, новая версия — новая строка; seller deliver — `SELLER_ACK_POLICY` (`2026-12-18-seller-ack`, owner-approved 18.12.2026; текст `admin.deliver.manual.ackLabel`, C4) после state/track/evidence, buyer lookup по серверной `BUYER_TERMS_POLICY`, конфликт сохранённой seller-строки (same version/different hash/actor/returnPolicy) — 409 до order update, уже delivered — 200 no-op; **не** fraud-митигация; abuse test; residual false evidence/11 dispute; формальный legal review — backlog/isolated session (D5), не оферта; флаги manual/files off | Подделка evidence/terms; 11 dispute/legal; legal review — backlog D5 |
 | L4b | Buyer confirm без carrier `DELIVERED`           | Buyer подтверждает `shipped` до вручения       | Buyer confirm только delivery с трекингом `delivered`; manual/`created`/`in_transit` → 409; seller confirm по evidence/manual; тесты | Ошибка guard/подделка CDEK webhook; provider verify |
 | L4c | Delivery status/event outside lifecycle transaction | manual ship/deliver race, payment webhook, no evidence | order-lock + одна транзакция: `manual→seller_reported`/`seller_reported→delivered`, `delivery_events`, order event; evidence/ack; CDEK не вызывается; payment webhook не меняет delivery; manual `canceled/failed` → 409; seller deliver требует `seller_reported`; manual gate seller manual deliver в той же транзакции до evidence/ack (`MG-BUYER-409`, `MG-SELLER-409`, `MG-REPLAY-*`); полный lifecycle-снимок order/delivery/ack/evidence/обоих журналов сравнивается для policy mismatch/legacy/actor/rotation и no-op; concurrent conflict проверяет ack-строки/время; exact replay возвращает исходный `acknowledgedAt`, seller ack хранится канонической `SELLER_ACK_POLICY`, buyer ack lookup — серверная `BUYER_TERMS_POLICY`; tests | Ошибка транзакции/подделка evidence; 11 dispute |
 | L5  | Ship track binding/фиктивный трек              | Body `trackNumber` не совпадает/нет delivery   | Manual: existing `provider=manual`+`track_number`, body match; no delivery 409 `shipment_required`, mismatch 400 `track_mismatch`; body не authoritative; CDEK body 400, `created` 409; legacy manual PATCH; tests | Подделка track/ops; поддержка |
@@ -278,7 +279,7 @@ A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты д
 | L11 | Подмена/удаление аудита                         | API/ops-правка событий                         | Append-only таблица; нет API update/delete; actor из сессии; unique/check; backup/restore                                                                                                                          | Прямой доступ DBA; второго approver в v1 нет                                   |
 | L12 | Расхождение статуса и времени / legacy          | Баг, ручная правка, старые заказы              | DB checks статус↔timestamp и `shipped_at <= delivered_at`; одна транзакция; backfill нет; старый `paid` остаётся `paid`; UI fallback                                                                               | Старые клиенты со строгим enum; web/API деплоятся вместе                       |
 
-### Проверки (A1/A2 и серверный срез B; UI — план D5)
+### Проверки (A1/A2/B/C/D1–D3; browser D4-срез)
 
 - A1: `packages/shared/src/contracts/order.test.ts`: статусы, timestamps,
   `PAID_ORDER_STATUSES`, event DTO/cross-field, storageKey, upload URL,
@@ -348,10 +349,10 @@ A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты д
 - B: `packages/shared/src/contracts/order.test.ts` — `MG-CODE-409`:
   литерал `manual_delivery_disabled` в `OrderLifecycleErrorCodeSchema`;
   `SellerDeliverBodySchema` strict, `buyerTerms*`/`status` → отказ.
-- B: `packages/shared/src/terms-policy.test.ts` — точные draft-пары
-  `BUYER_TERMS_POLICY`/`SELLER_ACK_POLICY`, независимость ролей и
-  property `matchesTermsPolicy`/`normalizeReturnPolicyVersion`
-  (seed 5122026).
+- B: `packages/shared/src/terms-policy.test.ts` — точные пары
+  `BUYER_TERMS_POLICY`/`SELLER_ACK_POLICY` (`2026-12-18-seller-ack`,
+  owner-approved 18.12.2026), независимость ролей и property
+  `matchesTermsPolicy`/`normalizeReturnPolicyVersion` (seed 5122026).
 - B: `apps/api/src/orders/order-lifecycle.route.db.test.ts` —
   `ACK-POLICY`/`ACK-REPLAY`/`ACK-REPLAY-CONFLICT`/`ACK-LEGACY-CONFLICT`/
   `ACK-ACTOR-CONFLICT`/`ACK-ROTATION`/`ACK-CONCURRENT*`:
@@ -397,7 +398,36 @@ A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты д
   [b5c-controls.md](../../.scrum/sprints/5/tasks/S5-1a-b5c-d2/evidence/b5c-controls.md):
   AC → test → file:line → статус; RED/negative controls и полный
   `pnpm verify` — в `evidence/` задачи.
-- C (plan): web pages/history/a11y, browser e2e.
+- C UI (C1/C4/C5):
+  `apps/web/src/pages/OrderPage.test.tsx` (`:189`, `:246`, `:357`,
+  `:512`, `:539`, `:561`, `:594`, `:653`, `:785`, `:871`, `:927`,
+  `:957`, `:992`, `:1450`, `:1464`) и
+  `apps/web/src/components/admin/AdminDeliveryCard.test.tsx` (`:162`,
+  `:474`, `:785`, `:872`, `:892`, `:907`, `:924`, `:942`, `:1092`,
+  `:1207`, `:1343`, `:1352`, `:1364`, `:1402`, `:1453`, `:1645`,
+  `:1718`, `:1926`, `:1960`),
+  `apps/web/src/pages/OrdersPage.test.tsx` (`:170`, `:279`),
+  `apps/web/src/pages/AdminOrdersPage.test.tsx` (`:212`, `:239`, `:755`,
+  `:831`, `:908`, `:1010`) — история/лейблы и fallback, manual hint и buyer ack
+  (3 обязательных scope + optional `return_policy`, version/hash, retry
+  после 429), confirm только для carrier `delivered` и скрыт при флаге
+  off, evidence read-only (https-only preview, без `storageKey`), seller
+  ack C4 (текст/252 символа/hash `SELLER_ACK_POLICY`, 409 без false
+  success, files-only без deliver-секции, upload progress/блокировка
+  повторной отправки), raw ids/codes/payload не показываются,
+  409/429/401/404, disabled actions с описанием; L4/L4b/L5/L8/L10/L12.
+- Browser D4-срез (manual lifecycle; не полный D4):
+  `apps/web/e2e/lifecycle-flow.spec.ts` (`:44`, `:222`, `:263`, `:291`,
+  `:323`, `:358`) — flags on (`test:e2e:lifecycle`): seller track→ship,
+  buyer 3-scope ack, seller track ack→delivered read-only, клавиатура и
+  фокус, 409 без false success, 429/401 сохраняют `shipped`, files-on
+  mock upload (signed PUT без cookie/Authorization, sha256); без внешней
+  сети и S3 при files off. `apps/web/e2e/lifecycle-a11y.spec.ts`
+  (`:94`, `:120`, `:170`) — постоянные axe 320/1440 light/dark: flags
+  off (default `test:e2e`), flags on waiting/ready/pending/error, files
+  on receipt. Вне среза: carrier buyer confirm в браузере, 404;
+  `apps/web/e2e/perf.spec.ts:124` — lab LCP smoke с budget 2500 ms,
+  preview-прогон D4/D7 остаётся открытым.
 - D1 property: `apps/api/src/orders/order-lifecycle.state.property.test.ts`
   (`:67`, `:92`, `:108`, `:149`) — монотонность статуса и запрет skip,
   закрытый `delivered`, replay без `timestampField`, manual `seller_reported`
@@ -432,7 +462,10 @@ A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты д
   delivery/evidence/lifecycle — B6/D2 полные снимки в
   `payments.flow.db.test.ts` (`:1564`, `:1609`, `:1660`, `:1690`, `:1716`,
   `:1737`, `:1756`, `:1791`, `:1857`, `:2536`, `:2600`) (L4c/L5/L6).
-- D5 owner QA: обновить ссылки на UI-тесты после C, legal и owner-гейты, до close 08.
+- D5: аудит L1–L12 и проверок —
+  `.scrum/sprints/5/tasks/S5-1a-d5/evidence/d5-audit.md`; legal backlog
+  и решение владельца 18.12.2026 — `docs/stack/adr/0008-order-lifecycle.md`
+  и `docs/design/copy-decisions.md` (C4); флаги manual/files off.
 - Evidence кандидата: `.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/
   03-wiring-verify.txt` — verify exit 0, api 457/457; p95/error/
   availability остаются SLO-дизайном, runtime не измеряется.
@@ -451,7 +484,8 @@ A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты д
 - **P1 manual evidence/ack:** evidence обязателен (`order_manual_evidence`),
   buyer/seller ack (`order_terms_acknowledgments`), `seller_reported` до
   evidence; delivered сразу после evidence, без 24h; L4; residual
-  false evidence/11 dispute; legal source/review OPEN.
+  false evidence/11 dispute; legal backlog — D5 (решение владельца
+  18.12.2026).
 - **P2 payments `paid` terminal:** MODIFIED delta `payments`; `paid`
   терминален для платежей, не для заказа; `paid|shipped|delivered` 409;
   поздний вебхук.
@@ -470,16 +504,20 @@ A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты д
   обещает возврат денег. До его реализации спор — ручной разбор.
 - Manual delivery decision resolved: evidence/ack обязательны,
   delivered сразу после evidence, без 24h hold. Residual — подделка
-  evidence/terms; legal review OPEN; 7-дневный dispute/return в 11.
+  evidence/terms; 7-дневный dispute/return в 11.
 - Default-deny `MANUAL_DELIVERY_API_ENABLED=false`: buyer ack и новый
   seller manual deliver закрыты до явного `true`; manual ship не
   гейтится, поэтому при off заказ может остаться `shipped`. Включение —
-  owner/DevSecOps; legal review evidence/terms — OPEN.
-- Политики — draft placeholders: buyer hash перенесён из web-draft,
-  seller hash синтетический (все нули), финальные документы/источник
-  OPEN. Ротация версии требует явного re-ack; backfill и перезапись
-  старых строк запрещены. Реальный юридический текст и решение — owner/
-  legal до live; этот срез не делает пару офертой.
+  отдельный допуск owner/DevSecOps; флаги manual/files остаются off.
+- Legal backlog (решение владельца 18.12.2026): текущие тексты/политики
+  считаются актуальными и owner-approved — `admin.deliver.manual.ackLabel`
+  (C4, `packages/i18n/src/resources/ru.ts:485`), `SELLER_ACK_POLICY`
+  (`2026-12-18-seller-ack`) и `BUYER_TERMS_POLICY`
+  (`packages/shared/src/terms-policy.ts`). Формальный legal review
+  вынесен в бэклог/изолированную сессию (D5); отдельного артефакта
+  юридического заключения нет. Это не оферта: DPA и публикация условий —
+  отдельный допуск до live/public. Ротация версии требует явного re-ack;
+  backfill и перезапись старых строк запрещены.
 - Выключение gate не откатывает записанные факты: ack, evidence,
   события, `shipped`/`delivered` и времена сохраняются; deny/replay не
   меняет снимок (`MG-BUYER-409`, `MG-SELLER-409`, `MG-REPLAY-*`).
@@ -498,7 +536,8 @@ A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты д
   лимитируются (401 до 429 by design); распределённый лимит — P3.
 - Metrics `order_lifecycle_transition_total{from,to,actor_role}`,
   `order_lifecycle_error_total{code}` и latency histogram не эмитятся в
-  B1: owner D5/DevSecOps, срок — close 08; SLO-дизайн остаётся в силе.
+  B1: owner DevSecOps, отдельный PBI до close 08; SLO-дизайн остаётся
+  в силе.
 - Self-purchase authz (продавец покупает у себя) — pre-existing риск
   D1; роль фиксируется endpoint, отдельный тест остаётся в D1.
 - S3 `head`/`delete` вызываются внутри DB-транзакции и последовательно
