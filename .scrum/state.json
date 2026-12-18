@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "phase": "REVIEW",
+  "phase": "CLOSED",
   "init_closed": true,
-  "sprint": 5,
-  "cycle": 5,
-  "updated_at": "2026-12-18T19:07:00Z",
+  "sprint": null,
+  "cycle": null,
+  "updated_at": "2026-12-18T19:17:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 5, REVIEW. 08-order-lifecycle archived 18.12.2026 (306175a; spec order-lifecycle; 45/45); S5-1b 11-order-cancel-refund spec/design merged PR #176 -> df00693; S5-cleanup-18-12 merged PR #177 -> 8fd3d9b; S5-6 done (owner-approved 18.12.2026; публикация/live — внешний гейт). Review/retro/close packet PR #178 review pending; bookkeeping CLOSED — после merge. WIP 0. External gates: formal legal review/DPA/publication, AV/live S3, numeric retention, field RUM, live keys, MVP-INFRA-SEC — backlog/owner. Flags off."
+  "notes": "Sprint 5 CLOSED 18.12.2026 (#178 merged 007d287). 08-order-lifecycle archived 18.12.2026 as 2026-12-18-08-order-lifecycle (306175a; spec order-lifecycle; 45/45); 09-orders-pagination archived 02.12.2026 (spec orders-list); 11-order-cancel-refund spec/design merged df00693 (PR #176; код — Sprint 6); 12-buyer-seller-accounts — planning in main (Sprint 6, 0/27, код не начат); S5-6 owner-approved 18.12.2026 без fake lawyer; deploy localhand.store выполнен 18.12.2026 вручную (OTP/payments/CDEK off). Next: Sprint 6 только по команде владельца; scrum-crew v0.7.0 upgrade — отдельным PR после чистого дерева. External gates: формальный legal review/DPA/публикация, AV/live S3, числовой retention, field RUM, live-ключи, MVP-INFRA-SEC — backlog/owner. Флаги off."
 }

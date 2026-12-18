@@ -1,11 +1,22 @@
 # Спринт 5: MVP foundation
 
-> **Context:** `status: active` · `updated: 2026-12-18` · `owner: SM` ·
-> `sprint: 5` · `task: —` · `change: 08-order-lifecycle (archived), 11-order-cancel-refund, 10-ai-agent` ·
+> **Context:** `status: done` · `updated: 2026-12-18` · `owner: SM` ·
+> `sprint: 5` · `task: —` · `change: 08-order-lifecycle (archived), 09-orders-pagination (archived), 11-order-cancel-refund, 10-ai-agent, 12-buyer-seller-accounts (plan)` ·
 > links: [INDEX](INDEX.md) · [backlog](backlog.md) ·
 > [quality wave](quality-wave-1.md) · [legal context](../legal/context.md)
 
-Статус: **BUILDING**, cycle 5.
+Статус: **CLOSED** 18.12.2026, #178 merged `007d287`. Вердикт: **ACCEPT**.
+
+Итог: `08-order-lifecycle` archived 18.12.2026 (45/45; spec
+[order-lifecycle](../../openspec/specs/order-lifecycle/spec.md));
+`11-order-cancel-refund` spec/design merged #176 (код — Sprint 6);
+`09-orders-pagination` archived 02.12.2026; Q1.2 top-level; Q1.1
+отложен владельцем 01.12.2026; AI discovery; legal handoff
+owner-approved 18.12.2026; W3; S5-8; deploy 18.12 вручную
+(OTP/payments/CDEK off). Внешние гейты — backlog/owner. Review —
+[.scrum/sprints/5/review.md](../../.scrum/sprints/5/review.md);
+retro — [.scrum/sprints/5/retro.md](../../.scrum/sprints/5/retro.md).
+
 Дата планирования: 30.11.2026.
 Команда владельца: цель — MVP, включая AI-агента и юрпакет.
 
@@ -121,8 +132,8 @@ Tier: T0 docs.
 2. 08 code + 11 split/spec review.
 3. 09 + 11 owner decisions; Q1.1 — после целей S5.
 4. Q1.2 + AI proposal review + legal.
-5. 08/11 merge + W3 + S5-8.
-6. Close.
+5. 08/11 merge + W3 + S5-8 (done 18.12.2026).
+6. Close: review/retro/CLOSED 18.12.2026 (#178 → `007d287`).
 
 ## Gates
 
@@ -133,6 +144,10 @@ Tier: T0 docs.
 - Legal: не публиковать без юриста/владельца.
 - E2E 13 baseline + новые сценарии, axe 0 serious/critical 320/1440,
   preview LCP — где применимо.
+- Результат close: `pnpm verify` exit 0 (web 433, API 549, shared 219,
+  i18n 4); `openspec validate --all --strict` 14/14; D7 preview LCP
+  632/856/1008/748 ms (local built preview, не prod/CI); field RUM и
+  live-контур — внешние гейты.
 
 ## Non-goals
 

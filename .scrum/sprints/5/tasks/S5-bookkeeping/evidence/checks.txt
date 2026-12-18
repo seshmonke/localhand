@@ -1,0 +1,13 @@
+Links check: changed md bad=0 (кроме закомментированного шаблона INDEX)
+
+## pnpm check:public
+Public repo check: 2078 tracked files, no secrets/PII patterns found
+check_public_exit=0
+
+## prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+prettier_exit=0
+
+## git diff --cached --check
+diff_check_exit=0

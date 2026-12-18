@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T19:07:00Z",
+  "updated_at": "2026-12-18T19:17:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -706,12 +706,12 @@
     {
       "id": "S5-closeout",
       "title": "Sprint 5 review, retro and close packet",
-      "status": "in_review",
+      "status": "done",
       "owner": "SM",
       "change": null,
       "pr": 178,
       "branch": "task/S5-closeout",
-      "note": "PR #178 review pending: review/retro/sprint close packet; bookkeeping CLOSED — после merge"
+      "note": "PR #178 merged 007d287; review APPROVE round 2; Sprint 5 review ACCEPT, retro, close packet; state CLOSED/sprint null в bookkeeping PR"
     }
   ]
 }
