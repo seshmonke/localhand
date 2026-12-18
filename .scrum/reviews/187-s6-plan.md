@@ -1,6 +1,6 @@
 # Review: PR #187 — Sprint 6 plan/start (S6-PLAN)
 
-> **Context:** `status: changes_requested` · `updated: 2026-12-19` · `owner: reviewer (не автор)` ·
+> **Context:** `status: approved` · `updated: 2026-12-19` · `owner: reviewer (не автор)` ·
 > `sprint: 6` · `task: S6-PLAN` · `change: No spec change: sprint plan` ·
 > `base: main` · `head: task/sprint-6-plan` ·
 > links: [PR #187](https://github.com/seshmonke/localhand/pull/187) ·
@@ -198,3 +198,51 @@
 **REQUEST_CHANGES.** P0 — 0; P1 — 0; P2 — 1 (P2-1 выше); P3 — 3. Round-1 P2 закрыт,
 регрессий в scope/зависимостях/ссылках нет; после добавления `tasks.md` в `owns`
 frontmatter `S6-12-3c` и синхронизации `sprint.md` — APPROVE.
+
+---
+
+## Round 3 — re-review (2026-12-19, head 322ac3a)
+
+Проверен `git show --stat 322ac3a` и diff `728644f..HEAD`: изменены только
+`.scrum/reviews/187-s6-plan.md`, `.scrum/sprints/06/sprint.md`,
+`S6-12-3c/brief.md` (+2 строки) и `S6-12-4/brief.md` (+1/−1). Код, тесты, board/state
+и openspec-файлы не менялись; регрессий нет.
+
+### Закрытие находок Round 2
+
+| Пункт R2 | Статус | Доказательство |
+|---|---|---|
+| P2-1: `S6-12-3c` `tasks.md` вне `owns` | **Закрыт в машиночитаемом контракте** | `S6-12-3c/brief.md:19` — `openspec/changes/12-buyer-seller-accounts/tasks.md` добавлен в `owns:` frontmatter; `brief.md:55-56` — в тело brief. `parseBrief`/`checkOwnership` теперь разрешают правку tasks.md. **Остаётся P3-1:** `sprint.md:200` список `owns:` для 3c по-прежнему без tasks.md (автодеривации нет). |
+| P3-1: 12-4 security/manual-review note | **Закрыт** | `S6-12-4/brief.md:34` AC-4 дополнен: «security/manual review Caddy-заголовков и cookie-env — зафиксировать в evidence PR (T1)». |
+| P3-2: capacity note vs Goal | **Закрыт** | `sprint.md:313`: «при исчерпании лимитов рантайм ставит паузу; незавершённые задачи возвращаются в бэклог на обзоре, Sprint Goal не меняется без решения PO/владельца» — противоречия с Goal нет. |
+| P3-3: косметика `.;` | **Закрыт** | Все AC-ссылки в `sprint.md` (28 строк) исправлены на `;` без лишней точки. |
+
+### Проверки Round 3
+
+- **Scope/regressions:** diff `728644f..HEAD` — 4 файла, только `.scrum/` docs/review;
+  кода/тестов/openspec/state/board нет; `git status` перед обновлением этого review чист.
+- **Brief/YAML:** `S6-12-3c` frontmatter валиден, путь в `owns` в кавычках,
+  `owns` непустой; остальные brief'ы не изменялись.
+- **Dry-run/validate:** `planning-gates.txt` (openspec 14/14, `crew-loop validate: OK`,
+  dry-run 4 стартовые задачи) снят на 8c8e652; после него менялись только docs/brief'ы
+  без изменения openspec/board/маршрутов; `sprint.md`/brief-ссылки остаются живыми.
+- **T2-гейты:** 23 T2 / 1 T1 / 4 T0, security-review expectations и RED-требования не
+  ослаблены.
+
+### Остаточные P3 (не блокируют)
+
+1. **`sprint.md:200` — синхронизировать `owns:` 3c с brief.** В списке `owns:` для
+   `S6-12-3c` в `sprint.md` нет `openspec/changes/12-buyer-seller-accounts/tasks.md`,
+   хотя в brief frontmatter/body он уже есть. Рантайм использует brief, поэтому гейт не
+   затронут; поправить `sprint.md` при следующем касании.
+2. **Косметика `S6-12-4/brief.md:34`.** `tasks.md.; security/manual review … (T1)` —
+   лишняя точка после `tasks.md` перед `;` и нет финальной точки; смысл AC не меняется.
+3. **`planning-gates.txt:3`.** `head: 8c8e652`, тогда как текущий head `322ac3a`; после
+   8c8e652 менялись только docs/brief'ы, поэтому выводы валидны, но при следующем
+   прогоне обновить header/evidence.
+
+### Вердикт Round 3
+
+**APPROVE.** P0 — 0; P1 — 0; P2 — 0; P3 — 3 (не блокируют). Блокирующих находок нет;
+Round-2 P2 закрыт, регрессий нет. План можно принимать и запускать
+`crew-loop run --sprint 6`.
