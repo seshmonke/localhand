@@ -1,0 +1,14 @@
+T0 candidate: temporary local checkout at 58552c4, tracked working-tree changes and public candidate documents; private inputs and local dotenv not copied.
+Candidate overlays: 19 public files; local dotenv: absent
+command (dependency setup): pnpm install --offline --frozen-lockfile
+Scope: all 6 workspace projects
+[WARN] The store at [local-path] is not used because packages cannot be hard linked from it into this project. Using a different store instead.
+✓ Lockfile passes supply-chain policies (verified 3d ago)
+Lockfile is up to date, resolution step is skipped
+Error: ERR_PNPM_NO_OFFLINE_TARBALL
+
+  × installing dependencies
+  ╰─▶ Failed to fetch tarball for @babel/runtime@7.29.15 from https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.15.tgz in offline mode: snapshot not present in local store
+  help: Drop `--offline` (or `offline=true` in pnpm-workspace.yaml) or run an online install first to populate the store.
+
+isolated verification exit=1

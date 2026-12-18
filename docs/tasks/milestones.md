@@ -92,3 +92,28 @@
 - 30.11.2026. Юрпакет: за основу оферты и политики ПДн взять документы
   eztgshop и доработать под Local Hand; нужна проверка юриста, права на
   использование и адаптация под 152-ФЗ/СДЭК/цифровые товары. Owner input.
+- 18.12.2026. Первый Selectel-сервер `Katniss` (Москва / `ru-6a`, Ubuntu
+  24.04 LTS): домен `localhand.store`, HTTPS через Caddy, Docker Compose
+  `caddy/web/api/db`, ручной деплой `scripts/deploy.sh`; API healthy,
+  демо-магазин засеян. OTP-вход, платежи и СДЭК отключены до ключей и
+  согласований; группа безопасности Selectel всё ещё `default`. Post-sprint
+  infra.
+- 18.12.2026. Кабинеты и навигация: одна учётная запись по телефону,
+  кабинет покупателя `localhand.store/account`, кабинет продавца на
+  поддомене `seller.localhand.store`, страница продавцов
+  `localhand.store/sellers` и пункт «Продавцам» в шапке/подвале; без
+  переключателя ролей в шапке, вход по OTP и общая cookie
+  `.localhand.store`, `/seller` редиректит на поддомен, `/admin`
+  зарезервирован для админки платформы. В задачу входят DNS A `seller`
+  и TLS-блок Caddy. Поправка в ADR 0002, задача `MVP-ACCOUNT`,
+  OpenSpec change `12-buyer-seller-accounts`. Спринт: 6 (план; сначала
+  закрывается Sprint 5, состав Sprint 6 утверждается отдельно).
+- 18.12.2026. СДЭК: мастер подключения в кабинете продавца
+  `seller.localhand.store/delivery` — официальный договор на сайте СДЭК,
+  ключи из `lk.cdek.ru`, защищённая форма, проверка API и активация
+  только после проверки и подтверждения договора. Поправка в ADR 0005,
+  задачи `MVP-CDEK`, `MVP-CDEK-WIZARD`, `MVP-CDEK-TEST`. Спринт: —.
+- 18.12.2026. Приоритет: сначала закрыть Sprint 5 (инженерные остатки
+  `08`, owner/legal-гейты, `11`, review/retro); `12-buyer-seller-accounts`
+  / `MVP-ACCOUNT` перенесён в план Sprint 6. Состав Sprint 6 отдельно не
+  утверждён; `10-ai-agent` остаётся планом, а не sprint backlog.

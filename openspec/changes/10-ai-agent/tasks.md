@@ -66,7 +66,7 @@ Tier T2. TDD RED→GREEN→REFACTOR для каждого AC. Три слайс�
 
 ## 4. Close
 
-- [ ] 4.1 Nightly live 40+24 после DPA/owner exception: pass^3 (3/3) 85/80, judge kappa ≥0.6, 0 ungrounded/authz/PII, TTFT/p95/cost.
+- [ ] 4.1 Nightly live 40+24 после письменного DPA/legal ([W3 B+C](../../../.scrum/reviews/S5-7-w3.md)): pass^3 (3/3) 85/80, judge kappa ≥0.6, 0 ungrounded/authz/PII, TTFT/p95/cost. До этого — fake/replay.
 - [ ] 4.2 Прочитать транскрипты, разобрать safety incidents, обновить golden set; красный eval не мержится.
 - [ ] 4.3 Archive `10-ai-agent` после merge и зелёного `pnpm verify`; обновить board/state — SM, не автор change.
 - [ ] 4.4 Решение владельца «оставляем/выключаем» после N сессий: пороги, kill switch, следующий слайс.

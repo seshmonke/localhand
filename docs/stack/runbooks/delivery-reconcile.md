@@ -3,6 +3,11 @@
 Статус: ops-only. Reconcile — страховка на случай потерянного вебхука
 CDEK. Он не создаёт отправления и не переводит `quoted` в `failed`.
 
+> Граница на 17.12.2026: шаги ниже описывают текущий общий аккаунт СДЭК
+> (`CDEK_CLIENT_ID/SECRET`). Целевая схема 04.12.2026 — договор и ключи
+> продавца (`MVP-CDEK`); до её реализации не переносить общий аккаунт
+> на ключи продавцов.
+
 Связанные документы: `docs/stack/adr/0005-delivery.md`,
 `docs/stack/runbooks/delivery-cdek-webhook.md`,
 `docs/stack/runbooks/delivery-manual-track.md`,

@@ -1,0 +1,75 @@
+Changed prose per document (Markdown link destinations and code spans excluded from motif count).
+
+docs/legal/README.md
+$ slop-check.sh
+OK: slop not found
+exit=0
+$ motif-check.sh
+OK: motif not found
+exit=0
+
+docs/legal/context.md
+$ slop-check.sh
+OK: slop not found
+exit=0
+$ motif-check.sh
+OK: motif not found
+exit=0
+
+docs/legal/package.md
+$ slop-check.sh
+OK: slop not found
+exit=0
+$ motif-check.sh
+OK: motif not found
+exit=0
+
+docs/tasks/05-mvp-foundation.md
+$ slop-check.sh
+OK: slop not found
+exit=0
+$ motif-check.sh
+OK: motif not found
+exit=0
+
+docs/tasks/INDEX.md
+$ slop-check.sh
+OK: slop not found
+exit=0
+$ motif-check.sh
+OK: motif not found
+exit=0
+
+docs/tasks/backlog.md
+$ slop-check.sh
+OK: slop not found
+exit=0
+$ motif-check.sh
+OK: motif not found
+exit=0
+
+docs/stack/integrations/README.md
+$ slop-check.sh
+OK: slop not found
+exit=0
+$ motif-check.sh
+OK: motif not found
+exit=0
+
+docs/stack/integrations/cdek.md
+$ slop-check.sh
+OK: slop not found
+exit=0
+$ motif-check.sh
+OK: motif not found
+exit=0
+
+docs/quality/ai-agent-eval.md
+$ slop-check.sh
+OK: slop not found
+exit=0
+$ motif-check.sh
+OK: motif not found
+exit=0
+
+slop flagged files=0; motif flagged files=0

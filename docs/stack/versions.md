@@ -69,10 +69,13 @@
 
 ## Интеграции
 
+Версии API и хеши OpenAPI перепроверены 17.12.2026 по используемым
+операциям; [version lock](integrations/versions.json).
+
 | Инструмент | Версия/контур |
 |---|---|
-| ЮKassa API | `v3`, OpenAPI 3.0.2, Partner OAuth; [version lock](integrations/versions.json) |
-| СДЭК API | `v2`, OpenAPI 3.0.1; test `api.edu.cdek.ru`, prod `api.cdek.ru` |
+| ЮKassa API | `v3`, OpenAPI 3.0.2, Partner OAuth; в коде только fake, сетевой адаптер — `MVP-YK` |
+| СДЭК API | `v2`, OpenAPI 3.0.1; test `api.edu.cdek.ru`, prod `api.cdek.ru`; код на общем аккаунте, договор продавца — `MVP-CDEK` |
 
 Проверка актуальности: `pnpm integrations:check`.
 

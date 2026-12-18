@@ -1,0 +1,203 @@
+Base: 5c577ee2956d24bd71df307ab245040bdba46ec3
+Head: 1e42db547622d0b81bc87ed69d58be27883cd04e
+Started UTC: 2026-12-01T12:30:19Z
+Clean pinned checkout; no root .env or web .env.local. PostgreSQL: PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1).
+initdb exit: 0
+pg_ctl start exit: 0
+createdb exit: 0
+
+Command: DATABASE_URL_TEST=<isolated PostgreSQL 18> pnpm verify
+$ pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:public && pnpm check:i18n && pnpm test && pnpm build && pnpm openspec:validate
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r typecheck
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+packages/i18n typecheck$ tsc --noEmit
+packages/ui typecheck$ tsc --noEmit
+packages/shared typecheck$ tsc --noEmit
+packages/ui typecheck: Done
+packages/shared typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck$ tsc --noEmit
+apps/web typecheck$ tsc --noEmit && tsc -p tsconfig.e2e.json --noEmit
+apps/api typecheck: Done
+apps/web typecheck: Done
+$ oxlint .
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+$ node scripts/check-public-repo.mjs
+Public repo check: 1266 tracked files, no secrets/PII patterns found
+$ node scripts/check-i18n.mjs
+i18n scan: 139 production files, 105 test files; 750 keys, 745 production usages
+cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
+i18n check passed (baseline: 0 findings)
+$ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r test && node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-include=scripts/check-i18n.mjs scripts/check-i18n.test.mjs
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+Scope: 5 of 6 workspace projects
+packages/i18n test$ vitest run
+packages/shared test$ vitest run --passWithNoTests
+packages/ui test$ vitest run --passWithNoTests
+packages/shared test:
+packages/shared test:  RUN  v5.1.2 <repo>/packages/shared
+packages/shared test:
+packages/ui test:
+packages/ui test:  RUN  v5.1.2 <repo>/packages/ui
+packages/ui test:
+packages/ui test: No test files found, exiting with code 0
+packages/ui test:
+packages/ui test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+packages/ui test: exclude:  **/node_modules/**, **/.git/**
+packages/ui test:
+packages/i18n test:
+packages/i18n test:  RUN  v5.1.2 <repo>/packages/i18n
+packages/i18n test:
+packages/ui test: Done
+packages/i18n test:
+packages/i18n test:  Test Files  1 passed (1)
+packages/i18n test:       Tests  4 passed (4)
+packages/i18n test:    Start at  15:30:33
+packages/i18n test:    Duration  264ms (import 54%, tests 20%, transform 16%, worker 9%)
+packages/i18n test:
+packages/i18n test: Done
+packages/shared test:
+packages/shared test:  Test Files  12 passed (12)
+packages/shared test:       Tests  171 passed (171)
+packages/shared test:    Start at  15:30:33
+packages/shared test:    Duration  796ms (import 66%, tests 22%, transform 8%, worker 4%)
+packages/shared test:
+packages/shared test: Done
+apps/api test$ vitest run
+apps/web test$ vitest run
+apps/api test:
+apps/api test:  RUN  v5.1.2 <repo>/apps/api
+apps/api test:
+apps/web test:
+apps/web test:  RUN  v5.1.2 <repo>/apps/web
+apps/web test:
+apps/web test:
+apps/web test:  Test Files  39 passed (39)
+apps/web test:       Tests  356 passed (356)
+apps/web test:    Start at  15:30:35
+apps/web test:    Duration  16.82s (tests 37%, environment 34%, import 18%, setup 8%, transform 2%)
+apps/web test:
+apps/web test: Environment  jsdom was created 39 times · 36.02s total, 34% of tracked time
+apps/web test:              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+apps/web test:              learn more: https://vitest.dev/guide/improving-performance#test-environments
+apps/web test:
+apps/web test: Done
+apps/api test:  ❯ src/storefront/storefront.route.db.test.ts (23 tests | 2 failed) 1349ms
+apps/api test:    ❯ catalog discovery with a real database (23)
+apps/api test:      × searches published products by a part of the product name, case-insensitively 39ms
+apps/api test:      × searches by a part of the shop name and returns products of matching shops 29ms
+apps/api test:
+apps/api test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+apps/api test:
+apps/api test:  FAIL  src/storefront/storefront.route.db.test.ts > catalog discovery with a real database > searches published products by a part of the product name, case-insensitively
+apps/api test: AssertionError: expected { products: [], page: 1, …(3) } to deeply equal { products: [ { id: 1, …(4) } ], …(4) }
+apps/api test:
+apps/api test: - Expected
+apps/api test: + Received
+apps/api test:
+apps/api test:   {
+apps/api test:     "hasMore": false,
+apps/api test:     "page": 1,
+apps/api test:     "pageSize": 100,
+apps/api test: -   "products": [
+apps/api test: -     {
+apps/api test: -       "id": 1,
+apps/api test: -       "imageUrl": null,
+apps/api test: -       "name": "Куртка 90-х",
+apps/api test: -       "priceKopecks": 420000,
+apps/api test: -       "shop": {
+apps/api test: -         "name": "Винтаж на районе",
+apps/api test: -         "slug": "vintage-shop",
+apps/api test: -       },
+apps/api test: -     },
+apps/api test: -   ],
+apps/api test: -   "total": 1,
+apps/api test: +   "products": [],
+apps/api test: +   "total": 0,
+apps/api test:   }
+apps/api test:
+apps/api test:  ❯ src/storefront/storefront.route.db.test.ts:167:29
+apps/api test:     165|
+apps/api test:     166|     expect(response.statusCode).toBe(200);
+apps/api test:     167|     expect(response.json()).toEqual({
+apps/api test:        |                             ^
+apps/api test:     168|       products: [productCard({ id: jacket.id, name: "Куртка 90-х", pri…
+apps/api test:     169|       page: 1,
+apps/api test:
+apps/api test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+apps/api test:
+apps/api test:  FAIL  src/storefront/storefront.route.db.test.ts > catalog discovery with a real database > searches by a part of the shop name and returns products of matching shops
+apps/api test: AssertionError: expected { products: [], page: 1, …(3) } to deeply equal { products: [ …(2) ], page: 1, …(3) }
+apps/api test:
+apps/api test: - Expected
+apps/api test: + Received
+apps/api test:
+apps/api test:   {
+apps/api test:     "hasMore": false,
+apps/api test:     "page": 1,
+apps/api test:     "pageSize": 100,
+apps/api test: -   "products": [
+apps/api test: -     {
+apps/api test: -       "id": 2,
+apps/api test: -       "imageUrl": null,
+apps/api test: -       "name": "Кожаные ботинки",
+apps/api test: -       "priceKopecks": 300000,
+apps/api test: -       "shop": {
+apps/api test: -         "name": "Городской винтаж",
+apps/api test: -         "slug": "city-shop",
+apps/api test: -       },
+apps/api test: -     },
+apps/api test: -     {
+apps/api test: -       "id": 1,
+apps/api test: -       "imageUrl": null,
+apps/api test: -       "name": "Куртка 90-х",
+apps/api test: -       "priceKopecks": 420000,
+apps/api test: -       "shop": {
+apps/api test: -         "name": "Винтаж на районе",
+apps/api test: -         "slug": "vintage-shop",
+apps/api test: -       },
+apps/api test: -     },
+apps/api test: -   ],
+apps/api test: -   "total": 2,
+apps/api test: +   "products": [],
+apps/api test: +   "total": 0,
+apps/api test:   }
+apps/api test:
+apps/api test:  ❯ src/storefront/storefront.route.db.test.ts:203:29
+apps/api test:     201|
+apps/api test:     202|     expect(response.statusCode).toBe(200);
+apps/api test:     203|     expect(response.json()).toEqual({
+apps/api test:        |                             ^
+apps/api test:     204|       products: [
+apps/api test:     205|         productCard({ id: boots.id, name: "Кожаные ботинки", priceKope…
+apps/api test:
+apps/api test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+apps/api test:
+apps/api test:
+apps/api test:  Test Files  1 failed | 49 passed (50)
+apps/api test:       Tests  2 failed | 441 passed (443)
+apps/api test:    Start at  15:30:35
+apps/api test:    Duration  44.00s (tests 81%, import 19%)
+apps/api test:
+apps/api test:     Isolate  50 workers spawned · ~93ms startup each (spawn + environment, per file)
+apps/api test:              at least ~4.57s faster with isolate: false — reuses workers across files instead of one per file
+apps/api test:
+apps/api test: Failed
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+
+[ELIFECYCLE] Test failed. See above for more details.
+[ELIFECYCLE] Command failed with exit code 1.
+
+pnpm verify exit: 1
+
+Command: openspec validate 08-order-lifecycle --strict
+Change '08-order-lifecycle' is valid
+openspec validate exit: 0
+Finished UTC: 2026-12-01T12:31:19Z

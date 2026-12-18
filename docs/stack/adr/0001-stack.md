@@ -94,9 +94,16 @@ AI-агент для покупателя/продавца/админа. Сол�
   следующий этап, не v1.
 - Нет Kubernetes, Redis, балансировщика, CDN, отдельного worker-сервера.
 - Домен и DNS — у регистратора/Selectel; TLS — Caddy + Let's Encrypt.
-- CI/CD — GitHub Actions, образы в GHCR, деплой по SSH на VM.
+  Фактически с 18.12.2026: `localhand.store` → `136.234.89.53`.
+  Решение 18.12.2026: кабинет продавца — `seller.localhand.store`;
+  DNS и Caddy для поддомена на 18.12.2026 ещё не настроены
+  (`MVP-ACCOUNT`).
+- CI/CD — GitHub Actions, образы в GHCR, деплой по SSH на VM. На
+  18.12.2026 первый деплой выполнен вручную через `scripts/deploy.sh`;
+  GHCR и автоматический workflow ещё не настроены.
 - Бэкапы: nightly `pg_dump` + GPG, retention 7 daily + 4 weekly,
-  weekly restore check.
+  weekly restore check. На 18.12.2026 план бэкапов и restore-check ещё
+  не подтверждены на Katniss.
 
 ## Альтернативы
 

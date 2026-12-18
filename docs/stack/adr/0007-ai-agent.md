@@ -1,6 +1,7 @@
 # ADR 0007: AI-агент — один runtime, tool gateway и provider adapter
 
-Статус: accepted.
+Статус: accepted (архитектура и план среза; состав Sprint 6 на
+17.12.2026 не утверждён — план среза не является sprint backlog).
 Дата: 2026-11-30.
 Владелец: Local Hand.
 Связанные документы:

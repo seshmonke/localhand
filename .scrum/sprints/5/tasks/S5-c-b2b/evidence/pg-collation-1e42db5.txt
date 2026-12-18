@@ -1,0 +1,7 @@
+Isolated PostgreSQL 18: initdb --locale=C.utf8 --encoding=UTF8
+Command: psql -X -v ON_ERROR_STOP=1 -At -c <queries below> (local Unix socket)
+SELECT datcollate, datctype FROM pg_database WHERE datname=current_database(); SELECT ('Куртка 90-х' COLLATE "C") ILIKE '%кУРТ%' AS c_locale_match, 'Куртка 90-х' ILIKE '%кУРТ%' AS database_locale_match;
+C.utf8|C.utf8
+f|t
+psql exit: 0
+Expected result check exit: 0

@@ -25,8 +25,10 @@
   the public `S3_BUCKET`.
 - Public access block ON; bucket policy denies `s3:GetObject`/`s3:ListBucket`
   to anonymous principals. Only presigned URLs are readable.
-- CORS: allow `PUT`/`GET` from `WEB_ORIGIN` only; allowed/signed headers
-  include `content-type`, `content-length`, `x-amz-content-sha256`,
+- CORS: allow `PUT`/`GET` from `WEB_ORIGIN` only; после переноса кабинета
+  продавца на `seller.localhand.store` — также `SELLER_ORIGIN`, оба
+  значения точные, без wildcard. Allowed/signed headers include
+  `content-type`, `content-length`, `x-amz-content-sha256`,
   `x-amz-checksum-*`.
 - IAM: API key needs `s3:PutObject`, `s3:GetObject` (HeadObject is
   authorized by GetObject), `s3:DeleteObject` on
