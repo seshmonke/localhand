@@ -60,10 +60,10 @@ Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3 + Token F
 - 12 слотов в коде; WIP на исполнителя — 1 задача.
 - Роль — шляпа, а не отдельный репозиторий. Задачу ведёт один owner.
 - Автор не ревьюит себя и не мержит свой PR.
-- Контрольный цикл: при наличии `.scrum/loop.json` Sprint исполняет
-  рантайм `crew-loop` (`.opencode/skills/scrum-crew/runtime/`,
-  `crew-loop run --sprint N`); вручную параллельно его не ведут.
-  Ручной протокол ниже — fallback и планирование. Перед запуском нужны
+- Контрольный цикл: сборку Sprint исполняет рантайм `crew-loop`
+  (`.opencode/skills/scrum-crew/runtime/`, `crew-loop run --sprint N`);
+  ручной диспатч и merge не используются, архив `legacy/` не читать.
+  Планирование и церемонии — по активному скиллу. Перед запуском нужны
   PostgreSQL 18 (`DATABASE_URL_TEST` на `_test`-базе), `JWT_SECRET`,
   `OTP_SECRET`, `gh auth` и метка `reviewed`; подробности —
   `.opencode/skills/scrum-crew/runtime/README.md`.
