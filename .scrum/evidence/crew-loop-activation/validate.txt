@@ -1,0 +1,2 @@
+crew-loop validate: FAILED
+  - working tree is not clean: .scrum/evidence/crew-loop-activation/
