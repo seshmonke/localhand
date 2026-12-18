@@ -1,9 +1,10 @@
-D5 link check — file existence, line range, markdown links
-
-- docs/quality/threat-model.md (section 08): path:line refs=3, line-points-ok=3
-- docs/stack/adr/0008-order-lifecycle.md: path:line refs=2, line-points-ok=2
-- docs/design/copy-decisions.md (C4): path:line refs=0, line-points-ok=0
-- .scrum/sprints/5/tasks/S5-1a-d5/evidence/d5-audit.md: path:line refs=112, line-points-ok=449
-- docs/quality/threat-model.md (section 08): colon refs=89, line-points-ok=89
+D5 link check — head 4ffcfba (base dd45ab5); file existence, line range, test binding, UI titles
+- docs/quality/threat-model.md (section 08): path:line points checked=4
+- docs/stack/adr/0008-order-lifecycle.md: path:line points checked=2
+- docs/design/copy-decisions.md (C4): path:line points checked=0
+- .scrum/sprints/5/tasks/S5-1a-d5/evidence/d5-audit.md: path:line points checked=450
+- docs/quality/threat-model.md (section 08): colon refs checked=90
 - markdown links: ok=12
-TOTAL line-points-ok=543 bad=0
+- UI/browser title binding: unique=52/52 (checks=168); OrderPage=15, AdminDeliveryCard=19, OrdersPage=2, AdminOrdersPage=6, browser=10
+- test-bound refs=532; line-range ok=546; bad=0
+TOTAL line-points-ok=546 test-bound=532 ui-title-unique=52/52 bad=0

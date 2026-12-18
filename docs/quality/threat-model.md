@@ -223,7 +223,7 @@
 Раздел обязателен для change `08-order-lifecycle` (критические переходы
 заказов, authz, аудит). Tier T2. A1 foundation реализован: схема `0007`,
 контракты, read-path timestamps. A2 runtime реализован: state machine,
-audit, files gate, payments gates; API/UI — PR B/C. Ниже — доказанные
+audit, files gate, payments gates; API/UI — PR B/C в main. Ниже — доказанные
 A1/A2/B/C/D1–D3-проверки, browser D4-срез и решение владельца
 18.12.2026 по legal backlog (D5).
 
@@ -399,13 +399,13 @@ A1/A2/B/C/D1–D3-проверки, browser D4-срез и решение вла
   AC → test → file:line → статус; RED/negative controls и полный
   `pnpm verify` — в `evidence/` задачи.
 - C UI (C1/C4/C5):
-  `apps/web/src/pages/OrderPage.test.tsx` (`:189`, `:246`, `:357`,
-  `:512`, `:539`, `:561`, `:594`, `:653`, `:785`, `:871`, `:927`,
-  `:957`, `:992`, `:1450`, `:1464`) и
+  `apps/web/src/pages/OrderPage.test.tsx` (`:189`, `:248`, `:359`,
+  `:530`, `:557`, `:579`, `:612`, `:671`, `:803`, `:889`, `:945`,
+  `:981`, `:1016`, `:1474`, `:1488`) и
   `apps/web/src/components/admin/AdminDeliveryCard.test.tsx` (`:162`,
-  `:474`, `:785`, `:872`, `:892`, `:907`, `:924`, `:942`, `:1092`,
-  `:1207`, `:1343`, `:1352`, `:1364`, `:1402`, `:1453`, `:1645`,
-  `:1718`, `:1926`, `:1960`),
+  `:478`, `:789`, `:876`, `:896`, `:911`, `:928`, `:946`, `:1208`,
+  `:1323`, `:1459`, `:1468`, `:1480`, `:1518`, `:1569`, `:1761`,
+  `:1834`, `:2042`, `:2076`),
   `apps/web/src/pages/OrdersPage.test.tsx` (`:170`, `:279`),
   `apps/web/src/pages/AdminOrdersPage.test.tsx` (`:212`, `:239`, `:755`,
   `:831`, `:908`, `:1010`) — история/лейблы и fallback, manual hint и buyer ack
@@ -536,10 +536,11 @@ A1/A2/B/C/D1–D3-проверки, browser D4-срез и решение вла
   лимитируются (401 до 429 by design); распределённый лимит — P3.
 - Metrics `order_lifecycle_transition_total{from,to,actor_role}`,
   `order_lifecycle_error_total{code}` и latency histogram не эмитятся в
-  B1: owner DevSecOps, отдельный PBI до close 08; SLO-дизайн остаётся
-  в силе.
-- Self-purchase authz (продавец покупает у себя) — pre-existing риск
-  D1; роль фиксируется endpoint, отдельный тест остаётся в D1.
+  B1: owner DevSecOps, срок — close 08; SLO-дизайн остаётся в силе.
+- Self-purchase authz (продавец покупает у себя) — покрыто
+  `D1-SELF-PURCHASE`
+  (`apps/api/src/orders/order-lifecycle.route.db.test.ts:2707`): роль
+  фиксируется endpoint, особых прав нет.
 - S3 `head`/`delete` вызываются внутри DB-транзакции и последовательно
   по evidence rows: latency S3 может держать order-lock/read; p95/лок
   residual, owner DevSecOps, до live.

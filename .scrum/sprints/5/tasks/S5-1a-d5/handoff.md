@@ -1,7 +1,8 @@
 # Handoff — S5-1a-d5
 
 > **Context:** `status: done` · `updated: 2026-12-18` · `owner: scrum-worker` ·
-> `sprint: 5` · `task: S5-1a-d5` · `change: 08-order-lifecycle`
+> `sprint: 5` · `task: S5-1a-d5` · `change: 08-order-lifecycle` ·
+> `base: origin/main dd45ab5` · `head: 4ffcfba`
 > links: [report](report.md) · [d5-audit](evidence/d5-audit.md) ·
 > [checks](evidence/checks.txt) · [link-check](evidence/link-check.txt)
 
@@ -38,14 +39,23 @@
   добавлены UI C1/C4/C5, browser D4-срез, D5-ссылка; L4, security review
   #112 и остаточные риски обновлены под решение владельца 18.12.2026;
   API B5c/D2/D1/D3/A7/A7a/B6 сверены.
+- Повторный аудит после ревью на head `4ffcfba` (base `dd45ab5`): все
+  UI `file:line` перепривязаны к реальным тестам после C1 — `OrderPage`
+  (`:189`…`:1488`, 15 refs) и `AdminDeliveryCard` (`:162`…`:2076`,
+  19 refs); `OrdersPage`/`AdminOrdersPage`, e2e и API сверены скриптом
+  с проверкой привязки к тесту и названий тестов.
 - `docs/stack/adr/0008-order-lifecycle.md`: контекст, Manual delivery,
   раздел `Legal backlog (решение владельца 18.12.2026, D5)`, последствия,
-  проверки; ссылки на copy-decisions C4 и terms-policy.
+  проверки; policy-ссылка обновлена `AdminDeliveryCard.test.tsx:1459`;
+  ссылки на copy-decisions C4 и terms-policy.
 - `docs/design/copy-decisions.md`: одна строка в C4 — решение владельца
   18.12.2026 (owner-approved, legal review в backlog/isolated session,
   не оферта, флаги off, DPA/публикация — отдельный допуск).
+- P3: self-purchase в threat model → покрыто `D1-SELF-PURCHASE`
+  (`order-lifecycle.route.db.test.ts:2707`); metrics → `owner DevSecOps,
+  срок — close 08` (без ложной ссылки на PBI); `API/UI — PR B/C в main`.
 - `evidence/d5-audit.md`, `evidence/link-check.txt`, `evidence/checks.txt`,
-  `report.md`.
+  `report.md`; base/head обновлены на `dd45ab5`/`4ffcfba`.
 
 ## Осталось
 
@@ -59,11 +69,20 @@
 ## Проверки
 
 - `pnpm format:check` — exit 0.
-- `pnpm check:public` — exit 0 (1833 tracked files, чисто).
+- `pnpm check:public` — exit 0 (1860 tracked files, чисто).
 - `pnpm openspec:validate` — exit 0 (12 passed, 0 failed).
 - `git diff --check` — exit 0.
-- `evidence/link-check.txt` — 543 line-points, bad=0; 12 markdown-ссылок.
-- Полный `pnpm verify` — оркестратор (T0 docs; код/тесты не менялись).
+- `evidence/link-check.txt` — 546 line-points, test-bound=532,
+  UI/browser title binding 52/52 unique, bad=0; 12 markdown-ссылок.
+- Полный `pnpm verify` — оркестратор (T0 docs; код/тесты не менялись;
+  `evidence/orchestrator-verify.txt` на head `4ffcfba` — exit 0).
+
+## Вне owns (не трогалось)
+
+- Комментарии `packages/shared/src/terms-policy.ts` всё ещё говорят
+  DRAFT/OPEN; `openspec/changes/08-order-lifecycle/tasks.md` D5 `[ ]`/
+  «legal source/review OPEN»; `spec.md` «legal source/review — OPEN» —
+  follow-up оркестратора/D6 при close/archive.
 
 ## Открытые треды
 

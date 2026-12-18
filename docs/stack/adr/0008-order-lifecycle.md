@@ -178,6 +178,6 @@ legal backlog — D5, 18.12.2026).
   audit/evidence/ack), `order-lifecycle.migration.db.test.ts`,
   `order-lifecycle.audit.db.test.ts`,
   `packages/shared/src/terms-policy.test.ts`,
-  `apps/web/src/components/admin/AdminDeliveryCard.test.tsx:1343`,
+  `apps/web/src/components/admin/AdminDeliveryCard.test.tsx:1459`,
   `docs/quality/threat-model.md` (раздел 08) и
   `.scrum/sprints/5/tasks/S5-1a-d5/evidence/d5-audit.md`; `pnpm verify`.

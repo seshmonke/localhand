@@ -6,7 +6,7 @@ exit=0
 
 $ pnpm check:public
 $ node scripts/check-public-repo.mjs
-Public repo check: 1833 tracked files, no secrets/PII patterns found
+Public repo check: 1860 tracked files, no secrets/PII patterns found
 exit=0
 
 $ pnpm openspec:validate
@@ -30,4 +30,4 @@ $ git diff --check
 exit=0
 
 $ node link-check (evidence/link-check.txt)
-TOTAL line-points-ok=543 bad=0
+TOTAL line-points-ok=546 test-bound=532 ui-title-unique=52/52 bad=0
