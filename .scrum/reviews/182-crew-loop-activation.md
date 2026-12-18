@@ -189,3 +189,30 @@ Sandbox ревьюера не давал доступа к `<worktree>` (externa
   вне `verify`/CI.
 - Ограничение ревьюера: запуск `node`/`pnpm` и доступ в worktree
   недоступны в sandbox; выводы по diff/коду/evidence ветки.
+## Раунд 3 — проверка исправлений P2 (head 9c6c195 поверх 61c1403)
+
+Проверен коммит 9c6c195: 20 `brief`-путей в `.scrum/board.json`
+(`:13,23,33,43,53,63,85,96,131,284,295,307,318,329,340,351,362,431,454,488`)
+переведены в `.scrum/`-относительные (`../docs/...`, `../openspec/...`);
+`Store.resolveBoardBrief` теперь возвращает существующие файлы, остальные
+`.scrum/...` пути также валидны; по отчёту исполнителя
+`tasks 75 unresolved 0`, `crew-loop validate` OK на чистом дереве.
+P1 остаются закрытыми (red-probe build shared/i18n + маркер
+`RED_PROBE_TEST_FAILURE`), остальной diff не менялся
+(`61c1403..9c6c195`: board + review).
+
+Вердикт: **APPROVE** (P0/P1/P2 — 0; P3 non-blocking).
+
+### P3 (не блокируют)
+
+- Маркер `RED_PROBE_TEST_FAILURE` печатается при любом non-zero
+  vitest/node (включая config/transform/collection errors), не только
+  assertion.
+- `packages/ui` не маппится red-probe; `node --test`/typecheck runtime
+  вне `verify`/CI.
+- Legacy briefs без YAML frontmatter и исторические указатели на
+  планы/дизайн-доки — только для done-задач; для `ready` нужен новый
+  brief с frontmatter.
+
+Ограничение ревьюера: запуск `node`/`pnpm` и запись в worktree в sandbox
+недоступны; проверка по diff/коду/evidence ветки и отчёту исполнителя.
