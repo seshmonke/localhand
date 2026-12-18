@@ -3,9 +3,10 @@
 > **Context:** `status: done` · `updated: 2026-12-18` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
 > `tier: T2-путь, test-only verification` · `branch: task/S5-1a-c1-red` ·
-> `base: origin/main cbb566c` ·
+> `base: origin/main 5342f6c` · `head: af89b0a` ·
 > links: [brief](brief.md) · [handoff](handoff.md) · [audit](evidence/c1-audit.md) ·
 > [coverage matrix](evidence/c1-coverage-matrix.md) ·
+> [orchestrator verify](evidence/orchestrator-verify.txt) ·
 > [spec](../../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md)
 
 ## Итог для координатора (≤ 10 строк)
@@ -20,14 +21,15 @@
 - Новые/усиленные тесты: только `*.test.tsx` (3 файла), **721 additions**
   ≤ 1200; production-код не менялся, RED-дефектов C1 не найдено.
 - Проверки: targeted **239/239** exit 0 (`c1-targeted-fix.txt`);
-  `pnpm verify` на `localhand_c1_test` exit 0 (web 433/433, api 538/538,
-  shared 219, i18n 4, openspec 12; `c1-verify-fix.txt`);
+  `pnpm verify` на `localhand_c1_test` exit 0 (web 433/433, api 546/546,
+  shared 219, i18n 4, openspec strict 12; `orchestrator-verify.txt`);
   prettier/diff-check exit 0.
 - Coverage-прогон недоступен без `@vitest/coverage-v8` (зависимости не
   добавлялись) → ручная branch/condition матрица по AC-4.
 - Doc change: `No spec change: поведение уже в main; добавлены
   RED/quality controls`.
-- Коммит/PR/merge — не делал (запрещено brief); ветка готова к ревью.
+- Коммит: `af89b0a` (`test(web): close C1 payment error and loading coverage gaps`);
+  proof — `evidence/orchestrator-verify.txt`; PR/merge не делал.
 - Блокеров нет.
 
 ## AC и evidence
@@ -38,7 +40,7 @@
 | AC-2 negative controls | 9 временных мутаций web-кода/фикстур, падение по ожидаемой причине, откат, production diff пуст | pass (все exit 1) | `evidence/nc-01-statuses.txt` … `evidence/nc-09-seller-history-429.txt` |
 | AC-3 только недостающие тесты | добавлены реальные пробелы: confirm waiting in_transit, cancel/pending, paid без платежа, payment_pending, delivered badge, 409 order_already_paid/payment_requires_review, seller/buyer 409 refetch, seller history состояния, top-level loading/error/401, evidence/ack ошибки, payment loading, payMutation.onError 429/network/generic; существующие усилены (OL/aria-live/time, events refetch, retry) | pass | `evidence/c1-audit.md` §1–2 |
 | AC-4 покрытие | coverage-run: exit 1 (`@vitest/coverage-v8` отсутствует); ручная матрица branch/condition → тест | pass (fallback) | `evidence/coverage-attempt.txt`, `evidence/c1-coverage-matrix.md` |
-| AC-5 проверки | targeted 239/239 exit 0; `pnpm verify` exit 0 (изолированная БД); prettier/diff-check exit 0; size 721 ≤ 1200; абсолютные пути → `<worktree>` | pass | `evidence/c1-targeted-fix.txt`, `evidence/c1-verify-fix.txt`, `evidence/c1-prettier-check.txt`, `evidence/c1-diff-check.txt`, `evidence/c1-size.txt` |
+| AC-5 проверки | targeted 239/239 exit 0; `pnpm verify` exit 0 (web 433, API 546, shared 219, i18n 4, strict 12); prettier/diff-check exit 0; size 721 ≤ 1200; абсолютные пути → `<worktree>` | pass | `evidence/c1-targeted-fix.txt`, `evidence/orchestrator-verify.txt`, `evidence/c1-prettier-check.txt`, `evidence/c1-diff-check.txt`, `evidence/c1-size.txt` |
 | AC-6 doc change | audit/negative controls + report/handoff; OpenSpec `No spec change` | pass | этот файл, `handoff.md`, `evidence/` |
 
 ## Изменения
@@ -78,7 +80,7 @@ rollback.
 | Команда | Exit | Результат |
 | --- | ---: | --- |
 | targeted web vitest (7 файлов, AC-5) | 0 | 239/239 passed (`evidence/c1-targeted-fix.txt`) |
-| `DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_c1_test pnpm verify` | 0 | typecheck/lint/format/public/i18n/test/build/openspec; web 433/433, api 538/538, shared 219/219, i18n 4/4, openspec 12/12 (`evidence/c1-verify-fix.txt`) |
+| `DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_c1_test pnpm verify` | 0 | typecheck/lint/format/public/i18n/test/build/openspec; web 433/433, API 546/546, shared 219/219, i18n 4/4, strict 12/12 (`evidence/orchestrator-verify.txt`) |
 | `pnpm exec prettier --check` (изменённые тесты и docs) | 0 | clean |
 | `git diff --check` | 0 | clean; production diff пуст |
 | size (code+tests) | — | 721 additions ≤ 1200 |
@@ -86,8 +88,8 @@ rollback.
 Примечание: ранний прогон на общем test DB `127.0.0.1:55482/localhand_test`
 (`evidence/c1-verify.txt`, exit 0) совпал с параллельными воркерами и
 давал ложные DB-падения из-за взаимных `TRUNCATE`; финальный прогон
-после правок — на изолированной БД `localhand_c1_test`
-(`evidence/c1-verify-fix.txt`, exit 0).
+на базе `5342f6c` — на изолированной БД `localhand_c1_test`
+(`evidence/orchestrator-verify.txt`, exit 0).
 
 ## Остаточные ветви (не C1-гейт)
 

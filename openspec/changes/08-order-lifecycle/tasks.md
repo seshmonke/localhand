@@ -169,8 +169,11 @@ worker-PR после review этой спеки; в spec-PR ни один код
 
 ## C. UI (PR C)
 
-- [ ] C1 RED: web-тесты падают на статусы, actions, историю, 409
+- [x] C1 RED: web-тесты падают на статусы, actions, историю, 409
       refetch, отсутствие pay-кнопки после оплаты.
+      [S5-1a-c1 report](../../../.scrum/sprints/5/tasks/S5-1a-c1/report.md);
+      [C1 audit](../../../.scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-audit.md);
+      9 negative controls + 239 web tests; PR #169.
 - [ ] C2 Ключи `order.status.shipped/delivered` и
       `order.lifecycle.*`; Copywriter review не-автора, `slop-check`,
       `motif-check`; черновые строки из design.

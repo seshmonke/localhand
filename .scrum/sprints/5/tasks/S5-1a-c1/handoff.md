@@ -2,9 +2,10 @@
 
 > **Context:** `status: done` · `updated: 2026-12-18` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-c1` · `change: 08-order-lifecycle` ·
-> `branch: task/S5-1a-c1-red` · `base: origin/main cbb566c` ·
+> `branch: task/S5-1a-c1-red` · `base: origin/main 5342f6c` · `head: af89b0a` ·
 > links: [brief](brief.md) · [report](report.md) · [audit](evidence/c1-audit.md) ·
-> [coverage matrix](evidence/c1-coverage-matrix.md)
+> [coverage matrix](evidence/c1-coverage-matrix.md) ·
+> [orchestrator verify](evidence/orchestrator-verify.txt)
 
 ## Read-back (до первой правки)
 
@@ -71,9 +72,11 @@ task-папки, зависимости; не коммичу/пушу/PR/merge; 
   (`evidence/coverage-attempt.txt`); ручная матрица
   `evidence/c1-coverage-matrix.md` + остаточные ветви в audit §3.
 - Проверки: targeted 239/239 exit 0 (`evidence/c1-targeted-fix.txt`);
-  `pnpm verify` exit 0 на `localhand_c1_test` (`evidence/c1-verify-fix.txt`,
-  web 433/433, api 538/538); prettier/diff-check exit 0; size 721
-  (`evidence/c1-size.txt`).
+  `pnpm verify` exit 0 на `localhand_c1_test` (`evidence/orchestrator-verify.txt`,
+  web 433/433, API 546/546, shared 219/219, i18n 4/4, strict 12/12);
+  prettier/diff-check exit 0; size 721 (`evidence/c1-size.txt`).
+  Коммит-основание: `af89b0a` (`test(web): close C1 payment error and
+  loading coverage gaps`).
 
 ## Осталось
 
@@ -90,8 +93,8 @@ task-папки, зависимости; не коммичу/пушу/PR/merge; 
 
 - Test DB `127.0.0.1:55482/localhand_test` общий: параллельные прогоны
   других воркеров вызывают взаимные `TRUNCATE` и ложные DB-падения.
-  Финальный `pnpm verify` после ревью-правок — на изолированной
-  `localhand_c1_test` (exit 0, `evidence/c1-verify-fix.txt`).
+  Финальный `pnpm verify` на базе `5342f6c`/`af89b0a` — на изолированной
+  `localhand_c1_test` (exit 0, `evidence/orchestrator-verify.txt`).
 - В `BuyerDeliveryActions` `orderKeys.detail(id)` — префикс
   `orderKeys.events(id)`, поэтому invalidation detail задевает events;
   NC-06 проверяет именно 409-refetch целиком (order+events).
