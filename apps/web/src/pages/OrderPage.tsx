@@ -535,7 +535,7 @@ export function OrderPage() {
         <Grid className="gap-y-6 lg:items-start">
           <GridColumn span={8}>
             <Card as="section" aria-labelledby="order-items-title">
-              <h2 id="order-items-title" className="font-display text-2xl uppercase">
+              <h2 id="order-items-title" className="break-words font-display text-2xl uppercase">
                 {t("order.items.title")}
               </h2>
               <p className="mt-2 text-sm leading-relaxed">

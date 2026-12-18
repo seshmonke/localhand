@@ -1,0 +1,10 @@
+size (code+tests additions; evidence/docs excluded)
+--- tracked modified ---
+5	1	apps/web/playwright.lifecycle.config.ts
+4	1	apps/web/src/pages/AdminOrderPage.tsx
+1	1	apps/web/src/pages/OrderPage.tsx
+--- new tests ---
+  288 apps/web/e2e/order-detail-typography.spec.ts
+  274 apps/web/e2e/order-detail-a11y.spec.ts
+  562 total
+total additions: 572 (limit 1200); tracked deletions: 3

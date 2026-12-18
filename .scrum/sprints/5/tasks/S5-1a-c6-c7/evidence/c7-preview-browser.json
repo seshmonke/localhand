@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-18T17:46:38.167Z",
+  "base": "http://127.0.0.1:4173",
+  "scope": "local vite preview smoke — not prod/CI",
+  "results": [
+    {
+      "path": "/",
+      "width": 320,
+      "status": 200,
+      "h1": "СЕКОНД-ХЕНД, ВИНТАЖ И ЛОКАЛЬНЫЕ БРЕНДЫ В ОДНОМ МЕСТЕ",
+      "title": "Local Hand — секонд-хенд, винтаж и локальные бренды",
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "errors": []
+    },
+    {
+      "path": "/orders",
+      "width": 320,
+      "status": 200,
+      "h1": "МОИ ЗАКАЗЫ",
+      "title": "Local Hand — секонд-хенд, винтаж и локальные бренды",
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "errors": []
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "status": 200,
+      "h1": "СЕКОНД-ХЕНД, ВИНТАЖ И ЛОКАЛЬНЫЕ БРЕНДЫ В ОДНОМ МЕСТЕ",
+      "title": "Local Hand — секонд-хенд, винтаж и локальные бренды",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    },
+    {
+      "path": "/orders",
+      "width": 1440,
+      "status": 200,
+      "h1": "МОИ ЗАКАЗЫ",
+      "title": "Local Hand — секонд-хенд, винтаж и локальные бренды",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    },
+    {
+      "path": "/orders/4242",
+      "width": 320,
+      "zoom": "text-200",
+      "status": 200,
+      "h1": "ЗАКАЗ №4242",
+      "heading": {
+        "boxRight": 253,
+        "textRight": 229,
+        "overflowWrap": "break-word"
+      },
+      "scrollWidth": 363,
+      "clientWidth": 320,
+      "errors": []
+    }
+  ]
+}

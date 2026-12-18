@@ -1,0 +1,18 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/order-detail-a11y.spec.ts:188:7 › buyer order detail lifecycle flags off › manual shipped read path — light 320 (1.8s)
+  ✓   2 [chromium] › e2e/order-detail-a11y.spec.ts:211:7 › buyer order detail lifecycle flags off › manual delivered read path — light 320 (1.7s)
+  ✓   3 [chromium] › e2e/order-detail-a11y.spec.ts:188:7 › buyer order detail lifecycle flags off › manual shipped read path — dark 320 (1.8s)
+  ✓   4 [chromium] › e2e/order-detail-a11y.spec.ts:211:7 › buyer order detail lifecycle flags off › manual delivered read path — dark 320 (1.7s)
+  ✓   5 [chromium] › e2e/order-detail-a11y.spec.ts:188:7 › buyer order detail lifecycle flags off › manual shipped read path — light 1440 (1.8s)
+  ✓   6 [chromium] › e2e/order-detail-a11y.spec.ts:211:7 › buyer order detail lifecycle flags off › manual delivered read path — light 1440 (1.8s)
+  ✓   7 [chromium] › e2e/order-detail-a11y.spec.ts:188:7 › buyer order detail lifecycle flags off › manual shipped read path — dark 1440 (1.8s)
+  ✓   8 [chromium] › e2e/order-detail-a11y.spec.ts:211:7 › buyer order detail lifecycle flags off › manual delivered read path — dark 1440 (1.7s)
+  -   9 [chromium] › e2e/order-detail-a11y.spec.ts:245:7 › buyer order detail lifecycle flags on › manual shipped buyer ack form — light 320
+  -  10 [chromium] › e2e/order-detail-a11y.spec.ts:245:7 › buyer order detail lifecycle flags on › manual shipped buyer ack form — dark 320
+  -  11 [chromium] › e2e/order-detail-a11y.spec.ts:245:7 › buyer order detail lifecycle flags on › manual shipped buyer ack form — light 1440
+  -  12 [chromium] › e2e/order-detail-a11y.spec.ts:245:7 › buyer order detail lifecycle flags on › manual shipped buyer ack form — dark 1440
+
+  4 skipped
+  8 passed (14.8s)

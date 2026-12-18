@@ -204,11 +204,16 @@ worker-PR после review этой спеки; в spec-PR ни один код
       files gate false — UI/оферта не обещают receipt/photo.
       [S5-1a-c5 report](../../../.scrum/sprints/5/tasks/S5-1a-c5/report.md);
       аудит существующих тестов — [audit-c5](../../../.scrum/sprints/5/tasks/S5-1a-c5/evidence/audit-c5.md); PR #162.
-- [ ] C6 A11y/typography: keyboard, focus, labels, contrast,
+- [x] C6 A11y/typography: keyboard, focus, labels, contrast,
       `aria-disabled`/`aria-describedby` у недоступных действий, `<ol>`/
       `<time>` в истории, axe 320/1440 light/dark; display-
       типографика H2/CTA по `docs/design/typography.md`.
-- [ ] C7 `pnpm verify`; PR C evidence; preview smoke.
+      [S5-1a-c6-c7 report](../../../.scrum/sprints/5/tasks/S5-1a-c6-c7/report.md);
+      [C6 audit](../../../.scrum/sprints/5/tasks/S5-1a-c6-c7/evidence/c6-audit.md);
+      40 axe scans 0 violations; order detail typography 60/60; PR #172.
+- [x] C7 `pnpm verify`; PR C evidence; preview smoke.
+      Locаль/preview smoke `127.0.0.1:4173` ([c7-preview-smoke](../../../.scrum/sprints/5/tasks/S5-1a-c6-c7/evidence/c7-preview-smoke.md));
+      verify exit 0 (web 433/API 549/shared 219/strict 12); PR #172.
 
 ## D. Tests/e2e (PR D)
 

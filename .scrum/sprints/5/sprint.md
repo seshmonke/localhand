@@ -16,7 +16,7 @@ and legal kickoff without prod risk.
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131, #133, #135, #138, #139, #159, #162, #164, #165, #166, #167, #168, #169, #170, #171 | server floor + policies + C1/C2a/C2b + D4 + B6 + C5 + A7a + A7 + B5c/D2 + C4 + D1/D3 + C1 + D5 + A2b merged; archive 08 waits C6/C7/D4/D6/D7; flags off |
+| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131, #133, #135, #138, #139, #159, #162, #164, #165, #166, #167, #168, #169, #170, #171, #172 | server floor + policies + C1/C2a/C2b + D4 + B6 + C5 + A7a + A7 + B5c/D2 + C4 + D1/D3 + C1 + D5 + A2b + C6/C7 merged; archive 08 waits D4/D6/D7; flags off |
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
 | S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
@@ -36,7 +36,8 @@ and legal kickoff without prod risk.
 | S5-1a D1+D3 [Invariants + API e2e](tasks/S5-1a-d1-d3/brief.md) | 08-order-lifecycle | scrum-worker | [#168](https://github.com/seshmonke/localhand/pull/168) | merged `5342f6c`; D1 property/DB invariants, self-purchase, money snapshot, D3 carrier e2e/legacy/abuse; targeted 146/146, verify 0 (API 546); [audit](tasks/S5-1a-d1-d3/evidence/d1-d3-audit.md); review APPROVE |
 | S5-1a C1 [Web RED + coverage](tasks/S5-1a-c1/brief.md) | 08-order-lifecycle | scrum-worker | [#169](https://github.com/seshmonke/localhand/pull/169) | merged `dd45ab5`; C1 audit, 9 negative controls, 239 web tests, [coverage matrix](tasks/S5-1a-c1/evidence/c1-coverage-matrix.md); verify 0 (web 433/API 546); [report](tasks/S5-1a-c1/report.md); review APPROVE |
 | S5-1a D5 [Threat links + legal backlog](tasks/S5-1a-d5/brief.md) | 08-order-lifecycle | scrum-worker | [#170](https://github.com/seshmonke/localhand/pull/170) | merged `0093c43`; threat-model 08 links audit, legal backlog owner 18.12.2026, [audit](tasks/S5-1a-d5/evidence/d5-audit.md); link-check bad=0; verify 0; review APPROVE |
-| S5-1a A2b [Files gate + AV contour](tasks/S5-1a-a2b/brief.md) | 08-order-lifecycle | scrum-worker | [#171](https://github.com/seshmonke/localhand/pull/171) | scan action, infected delete/log, files env gate; verify 0 (API 549); AV/live S3 owner debt; [report](tasks/S5-1a-a2b/report.md); review APPROVE |
+| S5-1a A2b [Files gate + AV contour](tasks/S5-1a-a2b/brief.md) | 08-order-lifecycle | scrum-worker | [#171](https://github.com/seshmonke/localhand/pull/171) | merged `09adefb`; scan action, infected delete/log, files env gate; verify 0 (API 549); AV/live S3 owner debt; [report](tasks/S5-1a-a2b/report.md); review APPROVE |
+| S5-1a C6+C7 [A11y + preview smoke](tasks/S5-1a-c6-c7/brief.md) | 08-order-lifecycle | scrum-worker | [#172](https://github.com/seshmonke/localhand/pull/172) | 40 axe scans 0 violations, order detail typography 60/60 + break-words, local preview smoke; verify 0 (web 433/API 549); [C6 audit](tasks/S5-1a-c6-c7/evidence/c6-audit.md); review APPROVE |
 | S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged `5c577ee` |
 | S5-COUNCIL Midpoint council | No spec change | SM | #128 | [протокол](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-COUNCIL/report.md); не приёмка |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
