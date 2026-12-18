@@ -1,0 +1,21 @@
+$ drizzle-kit generate --name order_lifecycle_retention
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '<worktree>/apps/api/drizzle.config.ts'
+15 tables
+app_meta 3 columns 0 indexes 0 fks
+delivery_events 7 columns 1 indexes 1 fks
+order_deliveries 23 columns 3 indexes 1 fks
+order_items 6 columns 1 indexes 2 fks
+order_manual_evidence 12 columns 1 indexes 3 fks
+order_status_events 7 columns 1 indexes 2 fks
+order_terms_acknowledgments 9 columns 1 indexes 2 fks
+orders 13 columns 2 indexes 2 fks
+otp_codes 7 columns 1 indexes 0 fks
+payments 15 columns 5 indexes 2 fks
+products 13 columns 1 indexes 1 fks
+seller_payment_accounts 11 columns 3 indexes 1 fks
+sellers 4 columns 0 indexes 1 fks
+shops 11 columns 0 indexes 1 fks
+users 3 columns 0 indexes 0 fks
+
+[✓] Your SQL migration file ➜ drizzle/0008_order_lifecycle_retention.sql 🚀

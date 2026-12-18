@@ -1,0 +1,13 @@
+$ git diff --numstat -- <owned code/meta/docs files>
+9	0	apps/api/drizzle/0008_order_lifecycle_retention.sql
+2070	0	apps/api/drizzle/meta/0008_snapshot.json
+7	0	apps/api/drizzle/meta/_journal.json
+3	3	apps/api/src/db/schema.ts
+301	0	apps/api/src/orders/order-lifecycle.retention.db.test.ts
+7	0	docs/quality/threat-model.md
+148	0	docs/stack/adr/0008-order-lifecycle.md
+202	0	docs/stack/runbooks/order-lifecycle-retention.md
+
+code+tests additions: schema.ts 3 + 0008 SQL 9 + retention test 301 = 313 (<= 1200)
+generated meta: _journal.json +7, 0008_snapshot.json +2070 (drizzle-kit generated, not code/tests)
+docs: ADR 148, runbook 202, threat-model +7; scrum evidence/report/handoff excluded from size

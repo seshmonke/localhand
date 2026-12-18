@@ -43,5 +43,7 @@
 ## Rollback
 
 - Disable `MANUAL_EVIDENCE_FILES_ENABLED`; receipt/photo upload → 409.
-- Objects retained per order policy (A7a owner OPEN); delete via runbook
-  after export.
+- Objects retained per accepted policy —
+  `docs/stack/adr/0008-order-lifecycle.md` and
+  `docs/stack/runbooks/order-lifecycle-retention.md` (retention/erasure);
+  delete via runbook after export.

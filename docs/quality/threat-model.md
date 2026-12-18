@@ -286,6 +286,13 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
   Drizzle one-transaction `ALTER TYPE` + checks через `status::text`;
   существующие заказы; нет `unsafe use of new value`; evidence/ack
   constraints.
+- A7a:
+  `apps/api/src/orders/order-lifecycle.retention.db.test.ts` — FK
+  `order_id`/`actor_user_id`/`user_id` = `RESTRICT`
+  (`confdeltype='r'`, no cascade), delete order/user отклоняется,
+  anonymize PII сохраняет audit/evidence/ack; политика —
+  `docs/stack/adr/0008-order-lifecycle.md`,
+  `docs/stack/runbooks/order-lifecycle-retention.md`.
 - A1: `apps/api/src/orders/orders.route.db.test.ts`: read-path
   `shippedAt`/`deliveredAt`.
 - A2: `order-lifecycle.state.test.ts` + `.property.test.ts`: guards,

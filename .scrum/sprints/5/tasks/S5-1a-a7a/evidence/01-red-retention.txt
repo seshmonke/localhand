@@ -1,0 +1,75 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.retention.db.test.ts (4 tests | 3 failed) 633ms
+   ❯ order lifecycle retention/erasure/audit FK policy (4)
+     × uses ON DELETE RESTRICT for lifecycle order_id and actor/user foreign keys 21ms
+     × rejects deleting an order that has lifecycle audit/evidence/ack 27ms
+     × allows PII anonymization while keeping audit/evidence/ack unchanged 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.retention.db.test.ts > order lifecycle retention/erasure/audit FK policy > uses ON DELETE RESTRICT for lifecycle order_id and actor/user foreign keys
+AssertionError: expected { …(6) } to deeply equal { …(6) }
+
+- Expected
++ Received
+
+  {
+    "order_manual_evidence_actor_user_id_users_id_fk": "r",
+-   "order_manual_evidence_order_id_orders_id_fk": "r",
++   "order_manual_evidence_order_id_orders_id_fk": "c",
+    "order_status_events_actor_user_id_users_id_fk": "r",
+-   "order_status_events_order_id_orders_id_fk": "r",
+-   "order_terms_acknowledgments_order_id_orders_id_fk": "r",
++   "order_status_events_order_id_orders_id_fk": "c",
++   "order_terms_acknowledgments_order_id_orders_id_fk": "c",
+    "order_terms_acknowledgments_user_id_users_id_fk": "r",
+  }
+
+ ❯ src/orders/order-lifecycle.retention.db.test.ts:206:90
+    204|       [LIFECYCLE_FKS],
+    205|     );
+    206|     expect(Object.fromEntries(result.rows.map((row) => [row.conname, r…
+       |                                                                                          ^
+    207|       Object.fromEntries(LIFECYCLE_FKS.map((name) => [name, "r"])),
+    208|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/orders/order-lifecycle.retention.db.test.ts > order lifecycle retention/erasure/audit FK policy > rejects deleting an order that has lifecycle audit/evidence/ack
+AssertionError: expected undefined to be an instance of Error
+ ❯ expectFkDeleteRejected src/orders/order-lifecycle.retention.db.test.ts:59:17
+     57|     (cause: unknown) => cause,
+     58|   );
+     59|   expect(error).toBeInstanceOf(Error);
+       |                 ^
+     60|   expect((error as { code?: string }).code).toMatch(/^(23001|23503)$/);
+     61| }
+ ❯ src/orders/order-lifecycle.retention.db.test.ts:215:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/orders/order-lifecycle.retention.db.test.ts > order lifecycle retention/erasure/audit FK policy > allows PII anonymization while keeping audit/evidence/ack unchanged
+AssertionError: expected undefined to be an instance of Error
+ ❯ expectFkDeleteRejected src/orders/order-lifecycle.retention.db.test.ts:59:17
+     57|     (cause: unknown) => cause,
+     58|   );
+     59|   expect(error).toBeInstanceOf(Error);
+       |                 ^
+     60|   expect((error as { code?: string }).code).toMatch(/^(23001|23503)$/);
+     61| }
+ ❯ src/orders/order-lifecycle.retention.db.test.ts:299:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  18:40:04
+   Duration  817ms (tests 91%, transform 6%, import 3%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
