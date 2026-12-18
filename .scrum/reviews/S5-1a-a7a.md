@@ -3,7 +3,7 @@
 > Task `S5-1a-a7a` · change `08-order-lifecycle` (A7a) · Tier T2
 > (миграция/FK/аудит/PII) · branch `task/S5-1a-a7a-retention` ·
 > base `origin/main` `d4afa36` · head `d4afa36` + dirty worktree
-> (worker did not commit) · PR: none pre-PR · reviewer not author ·
+> (worker did not commit) · PR: #164 · reviewer not author ·
 > 2026-12-18 · links:
 > [brief](../sprints/5/tasks/S5-1a-a7a/brief.md) ·
 > [report](../sprints/5/tasks/S5-1a-a7a/report.md) ·
@@ -163,6 +163,8 @@
   проверяется отдельно. Действие не требуется; при обновлении brief
   можно поправить ожидаемый код.
 
+- **Fix round (head `3b58640`):** P3-1, P3-2, P3-3 (docs: `manual-evidence-storage.md`, `design.md`, seller-scope SQL в runbook) исправлены; P3-4/P3-5 остаются информационными.
+
 ## Drift и trace
 
 - Старых имён, будущего как текущего и обещаний теста без ссылки нет:
@@ -172,7 +174,7 @@
   ложных утверждений о закрытии юридического срока нет. P3-1/P3-2 —
   две устаревшие фразы вне owns.
 - Trace: task `S5-1a-a7a` → change `08-order-lifecycle` (A7a) → PR:
-  none pre-PR (worker не коммитил по brief) → review этот файл →
+  #164 (head `3b58640`) → review этот файл →
   `evidence/` (RED/GREEN/targeted/verify/orchestrator-verify/prettier/
   size) → report/handoff `done`. Чекбокс A7a в `tasks.md` и trace в
   state/board — за оркестратором; не тронуты.

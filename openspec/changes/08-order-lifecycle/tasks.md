@@ -79,9 +79,14 @@ worker-PR после review этой спеки; в spec-PR ни один код
       objects после export), только ops/owner; enum-значения не
       удаляются. Тест reset→re-ship: ровно одно новое событие; без
       cleanup — abort/409, не silent; orphan S3/evidence test.
-- [ ] A7a Retention/erasure/audit FK policy: срок audit/orders —
+- [x] A7a Retention/erasure/audit FK policy: срок audit/orders —
       owner/legal; erasure PII не удаляет audit; `actor_user_id`
-      restrict, no cascade; runbook/ADR. Owner decision OPEN.
+      restrict, no cascade; runbook/ADR.
+      Решение владельца 18.12.2026: audit/evidence/ack не удаляются,
+      PII анонимизируется, FK `order_id` → `RESTRICT` (миграция 0008);
+      срок бессрочно в MVP до подтверждения юриста перед live/public.
+      [S5-1a-a7a report](../../../.scrum/sprints/5/tasks/S5-1a-a7a/report.md);
+      [ADR 0008](../../../../../docs/stack/adr/0008-order-lifecycle.md); PR #164.
 - [x] A8 `pnpm verify`; PR A evidence; размер code+tests ≤ 1200
       (1000±200) или split.
 

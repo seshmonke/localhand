@@ -16,7 +16,7 @@ and legal kickoff without prod risk.
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131, #133, #135, #138, #139, #159, #162 | server floor + policies + C1/C2a/C2b + D4 + B6 + C5 merged; archive 08 waits legal/owner и инженерные остатки |
+| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131, #133, #135, #138, #139, #159, #162, #164 | server floor + policies + C1/C2a/C2b + D4 + B6 + C5 + A7a merged; archive 08 waits legal/owner и инженерные остатки |
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
 | S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
@@ -29,6 +29,7 @@ and legal kickoff without prod risk.
 | S5-1a D4 [Browser e2e/a11y](tasks/S5-1a-d4/brief.md) | 08-order-lifecycle | QA+Frontend | [#139](https://github.com/seshmonke/localhand/pull/139) | merged `eb2c36f`; 28 axe scans; LCP 576/740/924/672; CDEK/IDOR residual |
 | S5-1a B6 [Payment lifecycle controls](tasks/S5-1a-b6/brief.md) | 08-order-lifecycle | scrum-worker | [#159](https://github.com/seshmonke/localhand/pull/159) | merged `3ee91ce`; 19 DB tests + full snapshot + 4 RED mutations; [post-merge verify](tasks/S5-1a-b6/evidence/post-merge-verify-3ee91ce.txt); [report](tasks/S5-1a-b6/report.md); review APPROVE |
 | S5-1a C5 [UI 429 + keys + audit](tasks/S5-1a-c5/brief.md) | 08-order-lifecycle | scrum-worker | [#162](https://github.com/seshmonke/localhand/pull/162) | merged `7ba2028`; 429 payment-read buyer/seller + unique keys + [C5 audit](tasks/S5-1a-c5/evidence/audit-c5.md); [post-merge verify](tasks/S5-1a-c5/evidence/post-merge-verify-7ba2028.txt); [report](tasks/S5-1a-c5/report.md); review APPROVE |
+| S5-1a A7a [Retention/erasure FK](tasks/S5-1a-a7a/brief.md) | 08-order-lifecycle | scrum-worker | [#164](https://github.com/seshmonke/localhand/pull/164) | migration 0008 `order_id` FK RESTRICT + retention DB test + [ADR 0008](../../../docs/stack/adr/0008-order-lifecycle.md); verify 0 (API 515); [report](tasks/S5-1a-a7a/report.md); review APPROVE |
 | S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged `5c577ee` |
 | S5-COUNCIL Midpoint council | No spec change | SM | #128 | [протокол](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-COUNCIL/report.md); не приёмка |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |

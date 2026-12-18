@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T15:30:00Z",
+  "updated_at": "2026-12-18T15:47:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -572,6 +572,16 @@
       "pr": 162,
       "branch": "task/S5-1a-c5-ui",
       "note": "PR #162 merged 7ba2028; 429 payment-read hints buyer/seller, unique order keys, C5 audit; post-merge verify 0 (web 404); review APPROVE"
+    },
+    {
+      "id": "S5-1a-a7a",
+      "title": "Retention, erasure PII and audit FK policy (A7a)",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 164,
+      "branch": "task/S5-1a-a7a-retention",
+      "note": "PR #164: migration 0008 order_id FK RESTRICT, retention DB test, ADR 0008, runbook; verify 0 (API 515); review APPROVE; merge pending"
     }
   ]
 }
