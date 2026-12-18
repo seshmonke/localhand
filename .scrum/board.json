@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T18:14:00Z",
+  "updated_at": "2026-12-18T19:00:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -300,11 +300,11 @@
     {
       "id": "S5-1a",
       "title": "Order lifecycle 08 spec+code",
-      "status": "in_progress",
+      "status": "done",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": 126,
-      "note": "B1/B2/C-A/C-B1/C-B2a + #129/#131 + C1/C2a/C2b + D4 merged; archive 08 waits legal/owner"
+      "pr": 175,
+      "note": "08-order-lifecycle archived 18.12.2026 as 2026-12-18-08-order-lifecycle; spec order-lifecycle; tasks 45/45; PR #116..#175; flags off; external gates (legal/AV/live/DPR) — backlog/owner"
     },
     {
       "id": "S5-2",
@@ -671,7 +671,27 @@
       "change": "08-order-lifecycle",
       "pr": 173,
       "branch": "task/S5-1a-d4b-browser",
-      "note": "PR #173: route-stub 6 tests — CDEK confirm, in_transit guard, buyer/seller 404, DOM history, evidence retry; verify 0; review APPROVE; merge pending"
+      "note": "PR #173 merged 5b833de; route-stub 6 tests — CDEK confirm, in_transit guard, buyer/seller 404, DOM history, evidence retry; verify 0; review APPROVE"
+    },
+    {
+      "id": "S5-1a-d6-d7",
+      "title": "D6 verify-change/docs and D7 preview smoke",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 174,
+      "branch": "task/S5-1a-d6-d7-closure",
+      "note": "PR #174 merged d2582c4; 100/100 verify-change, D7 local preview smoke LCP 632/856/1008/748 ms enforced, drift fixes; verify 0; review APPROVE"
+    },
+    {
+      "id": "S5-1a-archive",
+      "title": "OpenSpec archive 08-order-lifecycle",
+      "status": "done",
+      "owner": "SM",
+      "change": "08-order-lifecycle",
+      "pr": 175,
+      "branch": "task/S5-archive-08",
+      "note": "PR #175: archive as 2026-12-18-08-order-lifecycle; spec order-lifecycle; validate --all --strict 12/12; D6/D7 checked; links fixed"
     }
   ]
 }

@@ -8,8 +8,8 @@ staging/test. Решение владельца 18.12.2026: отдельная �
 удаляются, миграции `0007`/`0008` не откатываются.
 
 Связанные документы:
-`openspec/changes/08-order-lifecycle/design.md` (раздел Rollback),
-`openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`,
+`openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md` (раздел Rollback),
+`openspec/specs/order-lifecycle/spec.md`,
 `docs/stack/adr/0008-order-lifecycle.md`,
 `docs/stack/runbooks/order-lifecycle-retention.md`,
 `docs/stack/runbooks/manual-evidence-storage.md`,
@@ -310,8 +310,8 @@ COMMIT;
 
 ## Ссылки
 
-- Design/spec: `openspec/changes/08-order-lifecycle/design.md` (Rollback),
-  `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`.
+- Design/spec: `openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md` (Rollback),
+  `openspec/specs/order-lifecycle/spec.md`.
 - ADR: `docs/stack/adr/0008-order-lifecycle.md`.
 - Retention: `docs/stack/runbooks/order-lifecycle-retention.md`.
 - Evidence storage: `docs/stack/runbooks/manual-evidence-storage.md`.

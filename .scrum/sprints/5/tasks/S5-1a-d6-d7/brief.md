@@ -2,7 +2,7 @@
 
 > **Context:** `status: active` · `updated: 2026-12-18` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-d6-d7` · `change: 08-order-lifecycle` ·
-> `links: [sprint](../../sprint.md) · [tasks 08](../../../../../openspec/changes/08-order-lifecycle/tasks.md) · [DoD](../../../../../docs/quality/dod.md) · [D5 audit](../S5-1a-d5/evidence/d5-audit.md)`
+> `links: [sprint](../../sprint.md) · [tasks 08](../../../../../openspec/changes/archive/2026-12-18-08-order-lifecycle/tasks.md) · [DoD](../../../../../docs/quality/dod.md) · [D5 audit](../S5-1a-d5/evidence/d5-audit.md)`
 
 ## 1. Objective
 

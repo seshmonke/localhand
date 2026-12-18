@@ -1,8 +1,8 @@
 # Runbook: manual evidence storage (08 lifecycle)
 
 Хранилище private evidence (receipt/photo) для manual delivery.
-Контракт — `openspec/changes/08-order-lifecycle/design.md` и
-`openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`
+Контракт — `openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md` и
+`openspec/specs/order-lifecycle/spec.md`
 (Files gate/AV, Метаданные/preview, Storage/PII/retention);
 решение по retention/erasure — `docs/stack/adr/0008-order-lifecycle.md`;
 угрозы — `docs/quality/threat-model.md` (08, L4/L8).

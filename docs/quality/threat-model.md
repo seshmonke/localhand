@@ -8,7 +8,7 @@
 Связанные документы: `docs/stack/adr/0004-payments.md`,
 `docs/stack/runbooks/payments-manual-review.md`,
 `docs/quality/methodologies.md`, `docs/quality/dod.md`,
-`openspec/changes/08-order-lifecycle/design.md`,
+`openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md`,
 `docs/quality/ai-agent-threat-model.md` (AI-агент, `10-ai-agent`).
 
 ## Легенда
@@ -228,8 +228,8 @@ PR B/C в main. Ниже — доказанные A1/A2/A2b/B/C/D1–D3-пров
 D4-срез и решение владельца 18.12.2026 по legal backlog (D5).
 
 Связанные документы:
-`openspec/changes/08-order-lifecycle/design.md`,
-`openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`,
+`openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md`,
+`openspec/specs/order-lifecycle/spec.md`,
 `docs/stack/adr/0003-orders.md`, `docs/stack/adr/0008-order-lifecycle.md`,
 `openspec/specs/payments/spec.md`, `openspec/specs/delivery/spec.md`,
 `docs/stack/runbooks/delivery-manual-confirm.md`,

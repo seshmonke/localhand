@@ -2,9 +2,9 @@
 
 Политика и процедура для A7a change `08-order-lifecycle`. Решение
 владельца 18.12.2026 — `docs/stack/adr/0008-order-lifecycle.md`.
-Контракт поведения — `openspec/changes/08-order-lifecycle/design.md`
+Контракт поведения — `openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md`
 (Retention/erasure) и
-`openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`
+`openspec/specs/order-lifecycle/spec.md`
 (Storage/PII/retention). Угрозы L4/L8/L11 —
 `docs/quality/threat-model.md`.
 
@@ -210,8 +210,8 @@ audit/evidence/ack),
 ## Ссылки
 
 - ADR: `docs/stack/adr/0008-order-lifecycle.md`.
-- Design/spec: `openspec/changes/08-order-lifecycle/design.md`,
-  `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`.
+- Design/spec: `openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md`,
+  `openspec/specs/order-lifecycle/spec.md`.
 - Threat model: `docs/quality/threat-model.md` (L4/L8/L11).
 - Evidence storage: `docs/stack/runbooks/manual-evidence-storage.md`.
 - Миграция: `apps/api/drizzle/0008_order_lifecycle_retention.sql`.
