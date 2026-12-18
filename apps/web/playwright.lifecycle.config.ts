@@ -26,7 +26,11 @@ const viteEnv = {
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: ["**/lifecycle-flow.spec.ts", "**/lifecycle-a11y.spec.ts"],
+  testMatch: [
+    "**/lifecycle-flow.spec.ts",
+    "**/lifecycle-a11y.spec.ts",
+    "**/order-detail-a11y.spec.ts",
+  ],
   outputDir: "test-results/lifecycle",
   fullyParallel: false,
   workers: 1,

@@ -1,0 +1,13 @@
+LOCAL PREVIEW SMOKE on http://127.0.0.1:4173 — not prod/CI
+--- GET / ---
+curl exit: 0
+HTTP/1.1 200 OK
+Content-Type: text/html
+body bytes: 1197
+root div: present
+--- GET /orders ---
+curl exit: 0
+HTTP/1.1 200 OK
+Content-Type: text/html
+body bytes: 1197
+root div: present

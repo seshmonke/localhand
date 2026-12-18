@@ -1,0 +1,125 @@
+
+Running 60 tests using 1 worker
+
+TYPO_SCAN {"label":"buyer-detail-320-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":250,"exceptions":[],"violations":[]}
+  ✓   1 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › buyer-detail 320 light (1.1s)
+TYPO_SCAN {"label":"buyer-detail-320-light-text-zoom-200","heading":"Состав","lines":[{"text":"Соста","width":162},{"text":"в","width":33}],"boxWidth":186,"exceptions":["line 2 is a broken-word fragment: \"в\"","short-heading single final word: \"в\" ratio=0.18","PBI-10 page reflow exception at 320@200%"],"violations":[]}
+  ✓   2 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › buyer-detail 320 light text-zoom-200 (1.0s)
+TYPO_SCAN {"label":"buyer-detail-320-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":250,"exceptions":[],"violations":[]}
+  ✓   3 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › buyer-detail 320 dark (1.0s)
+TYPO_SCAN {"label":"buyer-detail-320-dark-text-zoom-200","heading":"Состав","lines":[{"text":"Соста","width":162},{"text":"в","width":33}],"boxWidth":186,"exceptions":["line 2 is a broken-word fragment: \"в\"","short-heading single final word: \"в\" ratio=0.18","PBI-10 page reflow exception at 320@200%"],"violations":[]}
+  ✓   4 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › buyer-detail 320 dark text-zoom-200 (969ms)
+TYPO_SCAN {"label":"buyer-detail-768-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":666,"exceptions":[],"violations":[]}
+  ✓   5 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › buyer-detail 768 light (1.1s)
+TYPO_SCAN {"label":"buyer-detail-768-light-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":570,"exceptions":[],"violations":[]}
+  ✓   6 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › buyer-detail 768 light text-zoom-200 (1.0s)
+TYPO_SCAN {"label":"buyer-detail-768-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":666,"exceptions":[],"violations":[]}
+  ✓   7 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › buyer-detail 768 dark (1.0s)
+TYPO_SCAN {"label":"buyer-detail-768-dark-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":570,"exceptions":[],"violations":[]}
+  ✓   8 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › buyer-detail 768 dark text-zoom-200 (982ms)
+TYPO_SCAN {"label":"buyer-detail-1024-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":567,"exceptions":[],"violations":[]}
+  ✓   9 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › buyer-detail 1024 light (1.0s)
+TYPO_SCAN {"label":"buyer-detail-1024-light-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":458,"exceptions":[],"violations":[]}
+  ✓  10 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › buyer-detail 1024 light text-zoom-200 (1.1s)
+TYPO_SCAN {"label":"buyer-detail-1024-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":567,"exceptions":[],"violations":[]}
+  ✓  11 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › buyer-detail 1024 dark (1.0s)
+TYPO_SCAN {"label":"buyer-detail-1024-dark-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":458,"exceptions":[],"violations":[]}
+  ✓  12 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › buyer-detail 1024 dark text-zoom-200 (1.1s)
+TYPO_SCAN {"label":"buyer-detail-1440-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":845,"exceptions":[],"violations":[]}
+  ✓  13 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › buyer-detail 1440 light (1.0s)
+TYPO_SCAN {"label":"buyer-detail-1440-light-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":735,"exceptions":[],"violations":[]}
+  ✓  14 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › buyer-detail 1440 light text-zoom-200 (1.1s)
+TYPO_SCAN {"label":"buyer-detail-1440-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":845,"exceptions":[],"violations":[]}
+  ✓  15 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › buyer-detail 1440 dark (1.0s)
+TYPO_SCAN {"label":"buyer-detail-1440-dark-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":735,"exceptions":[],"violations":[]}
+  ✓  16 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › buyer-detail 1440 dark text-zoom-200 (1.0s)
+TYPO_SCAN {"label":"admin-detail-320-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":250,"exceptions":[],"violations":[]}
+  ✓  17 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › admin-detail 320 light (969ms)
+TYPO_SCAN {"label":"admin-detail-320-light-text-zoom-200","heading":"Состав","lines":[{"text":"Соста","width":162},{"text":"в","width":33}],"boxWidth":186,"exceptions":["line 2 is a broken-word fragment: \"в\"","short-heading single final word: \"в\" ratio=0.18","PBI-10 page reflow exception at 320@200%"],"violations":[]}
+  ✓  18 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › admin-detail 320 light text-zoom-200 (992ms)
+TYPO_SCAN {"label":"admin-detail-320-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":250,"exceptions":[],"violations":[]}
+  ✓  19 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › admin-detail 320 dark (953ms)
+TYPO_SCAN {"label":"admin-detail-320-dark-text-zoom-200","heading":"Состав","lines":[{"text":"Соста","width":162},{"text":"в","width":33}],"boxWidth":186,"exceptions":["line 2 is a broken-word fragment: \"в\"","short-heading single final word: \"в\" ratio=0.18","PBI-10 page reflow exception at 320@200%"],"violations":[]}
+  ✓  20 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › admin-detail 320 dark text-zoom-200 (974ms)
+TYPO_SCAN {"label":"admin-detail-768-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":666,"exceptions":[],"violations":[]}
+  ✓  21 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › admin-detail 768 light (979ms)
+TYPO_SCAN {"label":"admin-detail-768-light-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":570,"exceptions":[],"violations":[]}
+  ✓  22 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › admin-detail 768 light text-zoom-200 (1.0s)
+TYPO_SCAN {"label":"admin-detail-768-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":666,"exceptions":[],"violations":[]}
+  ✓  23 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › admin-detail 768 dark (996ms)
+TYPO_SCAN {"label":"admin-detail-768-dark-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":570,"exceptions":[],"violations":[]}
+  ✓  24 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › admin-detail 768 dark text-zoom-200 (1.0s)
+TYPO_SCAN {"label":"admin-detail-1024-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":394,"exceptions":[],"violations":[]}
+  ✓  25 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › admin-detail 1024 light (1.1s)
+TYPO_SCAN {"label":"admin-detail-1024-light-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":285,"exceptions":[],"violations":[]}
+  ✓  26 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › admin-detail 1024 light text-zoom-200 (1.0s)
+TYPO_SCAN {"label":"admin-detail-1024-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":394,"exceptions":[],"violations":[]}
+  ✓  27 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › admin-detail 1024 dark (999ms)
+TYPO_SCAN {"label":"admin-detail-1024-dark-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":285,"exceptions":[],"violations":[]}
+  ✓  28 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › admin-detail 1024 dark text-zoom-200 (1.1s)
+TYPO_SCAN {"label":"admin-detail-1440-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":671,"exceptions":[],"violations":[]}
+  ✓  29 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › admin-detail 1440 light (1.0s)
+TYPO_SCAN {"label":"admin-detail-1440-light-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":562,"exceptions":[],"violations":[]}
+  ✓  30 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › admin-detail 1440 light text-zoom-200 (1.1s)
+TYPO_SCAN {"label":"admin-detail-1440-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":671,"exceptions":[],"violations":[]}
+  ✓  31 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › admin-detail 1440 dark (1.1s)
+TYPO_SCAN {"label":"admin-detail-1440-dark-text-zoom-200","heading":"Состав","lines":[{"text":"Состав","width":195}],"boxWidth":562,"exceptions":[],"violations":[]}
+  ✓  32 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › admin-detail 1440 dark text-zoom-200 (1.0s)
+TYPO_SCAN {"label":"orders-list-card-320-light","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  33 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › orders-list-card 320 light (988ms)
+TYPO_SCAN {"label":"orders-list-card-320-light-text-zoom-200","heading":"Заказ №4242","lines":[{"text":"Заказ","width":139},{"text":"№4242","width":141}],"boxWidth":186,"exceptions":["short-heading single final word: \"№4242\" ratio=0.76","PBI-10 page reflow exception at 320@200%"],"violations":[]}
+  ✓  34 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › orders-list-card 320 light text-zoom-200 (948ms)
+TYPO_SCAN {"label":"orders-list-card-320-dark","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  35 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › orders-list-card 320 dark (942ms)
+TYPO_SCAN {"label":"orders-list-card-320-dark-text-zoom-200","heading":"Заказ №4242","lines":[{"text":"Заказ","width":139},{"text":"№4242","width":141}],"boxWidth":186,"exceptions":["short-heading single final word: \"№4242\" ratio=0.76","PBI-10 page reflow exception at 320@200%"],"violations":[]}
+  ✓  36 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › orders-list-card 320 dark text-zoom-200 (945ms)
+TYPO_SCAN {"label":"orders-list-card-768-light","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  37 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › orders-list-card 768 light (1.0s)
+TYPO_SCAN {"label":"orders-list-card-768-light-text-zoom-200","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":289}],"boxWidth":289,"exceptions":[],"violations":[]}
+  ✓  38 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › orders-list-card 768 light text-zoom-200 (970ms)
+TYPO_SCAN {"label":"orders-list-card-768-dark","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  39 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › orders-list-card 768 dark (1.0s)
+TYPO_SCAN {"label":"orders-list-card-768-dark-text-zoom-200","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":289}],"boxWidth":289,"exceptions":[],"violations":[]}
+  ✓  40 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › orders-list-card 768 dark text-zoom-200 (1.0s)
+TYPO_SCAN {"label":"orders-list-card-1024-light","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  41 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › orders-list-card 1024 light (999ms)
+TYPO_SCAN {"label":"orders-list-card-1024-light-text-zoom-200","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":289}],"boxWidth":289,"exceptions":[],"violations":[]}
+  ✓  42 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › orders-list-card 1024 light text-zoom-200 (956ms)
+TYPO_SCAN {"label":"orders-list-card-1024-dark","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  43 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › orders-list-card 1024 dark (1.0s)
+TYPO_SCAN {"label":"orders-list-card-1024-dark-text-zoom-200","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":289}],"boxWidth":289,"exceptions":[],"violations":[]}
+  ✓  44 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › orders-list-card 1024 dark text-zoom-200 (995ms)
+TYPO_SCAN {"label":"orders-list-card-1440-light","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  45 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › orders-list-card 1440 light (1.0s)
+TYPO_SCAN {"label":"orders-list-card-1440-light-text-zoom-200","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":289}],"boxWidth":289,"exceptions":[],"violations":[]}
+  ✓  46 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › orders-list-card 1440 light text-zoom-200 (1.0s)
+TYPO_SCAN {"label":"orders-list-card-1440-dark","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  47 [chromium] › e2e/order-detail-typography.spec.ts:242:7 › orders-list-card 1440 dark (988ms)
+TYPO_SCAN {"label":"orders-list-card-1440-dark-text-zoom-200","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":289}],"boxWidth":289,"exceptions":[],"violations":[]}
+  ✓  48 [chromium] › e2e/order-detail-typography.spec.ts:253:7 › orders-list-card 1440 dark text-zoom-200 (989ms)
+TYPO_SCAN {"label":"buyer-detail-page-zoom-200-720-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":618,"exceptions":[],"violations":[]}
+  ✓  49 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › buyer-detail page-zoom-200 720 light (1.0s)
+TYPO_SCAN {"label":"buyer-detail-page-zoom-200-720-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":618,"exceptions":[],"violations":[]}
+  ✓  50 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › buyer-detail page-zoom-200 720 dark (977ms)
+TYPO_SCAN {"label":"buyer-detail-page-zoom-200-640-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":538,"exceptions":[],"violations":[]}
+  ✓  51 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › buyer-detail page-zoom-200 640 light (1.0s)
+TYPO_SCAN {"label":"buyer-detail-page-zoom-200-640-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":538,"exceptions":[],"violations":[]}
+  ✓  52 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › buyer-detail page-zoom-200 640 dark (966ms)
+TYPO_SCAN {"label":"admin-detail-page-zoom-200-720-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":618,"exceptions":[],"violations":[]}
+  ✓  53 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › admin-detail page-zoom-200 720 light (994ms)
+TYPO_SCAN {"label":"admin-detail-page-zoom-200-720-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":618,"exceptions":[],"violations":[]}
+  ✓  54 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › admin-detail page-zoom-200 720 dark (1.0s)
+TYPO_SCAN {"label":"admin-detail-page-zoom-200-640-light","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":538,"exceptions":[],"violations":[]}
+  ✓  55 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › admin-detail page-zoom-200 640 light (1.0s)
+TYPO_SCAN {"label":"admin-detail-page-zoom-200-640-dark","heading":"Состав","lines":[{"text":"Состав","width":98}],"boxWidth":538,"exceptions":[],"violations":[]}
+  ✓  56 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › admin-detail page-zoom-200 640 dark (980ms)
+TYPO_SCAN {"label":"orders-list-card-page-zoom-200-720-light","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  57 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › orders-list-card page-zoom-200 720 light (962ms)
+TYPO_SCAN {"label":"orders-list-card-page-zoom-200-720-dark","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  58 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › orders-list-card page-zoom-200 720 dark (1.0s)
+TYPO_SCAN {"label":"orders-list-card-page-zoom-200-640-light","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  59 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › orders-list-card page-zoom-200 640 light (955ms)
+TYPO_SCAN {"label":"orders-list-card-page-zoom-200-640-dark","heading":"Заказ №4242","lines":[{"text":"Заказ №4242","width":146}],"boxWidth":181,"exceptions":[],"violations":[]}
+  ✓  60 [chromium] › e2e/order-detail-typography.spec.ts:277:5 › orders-list-card page-zoom-200 640 dark (938ms)
+
+  60 passed (1.0m)

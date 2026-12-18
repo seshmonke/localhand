@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-12-18T17:44:33.473Z",
+  "scope": "buyer order detail lifecycle read path (flags off 8 + flags on 4)",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa"
+  ],
+  "scans": 12,
+  "violations": 0,
+  "serious_critical": 0,
+  "states": [
+    "buyer-ack-1440-dark",
+    "buyer-ack-1440-light",
+    "buyer-ack-320-dark",
+    "buyer-ack-320-light",
+    "buyer-delivered-1440-dark",
+    "buyer-delivered-1440-light",
+    "buyer-delivered-320-dark",
+    "buyer-delivered-320-light",
+    "buyer-shipped-1440-dark",
+    "buyer-shipped-1440-light",
+    "buyer-shipped-320-dark",
+    "buyer-shipped-320-light"
+  ],
+  "details": {
+    "buyer-ack-320-dark": {
+      "url": "http://127.0.0.1:5174/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-ack-320-light": {
+      "url": "http://127.0.0.1:5174/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-ack-1440-dark": {
+      "url": "http://127.0.0.1:5174/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-ack-1440-light": {
+      "url": "http://127.0.0.1:5174/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-delivered-1440-dark": {
+      "url": "http://127.0.0.1:5173/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-shipped-1440-dark": {
+      "url": "http://127.0.0.1:5173/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-shipped-1440-light": {
+      "url": "http://127.0.0.1:5173/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-shipped-320-dark": {
+      "url": "http://127.0.0.1:5173/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-delivered-320-light": {
+      "url": "http://127.0.0.1:5173/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-delivered-320-dark": {
+      "url": "http://127.0.0.1:5173/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-shipped-320-light": {
+      "url": "http://127.0.0.1:5173/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    },
+    "buyer-delivered-1440-light": {
+      "url": "http://127.0.0.1:5173/orders/4242",
+      "testEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": []
+    }
+  }
+}

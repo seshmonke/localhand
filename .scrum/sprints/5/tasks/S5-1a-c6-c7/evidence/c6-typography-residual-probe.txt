@@ -1,0 +1,4 @@
+{"probe":"error-320","text":"Заказ не загрузился","boxWidth":234,"lines":[{"text":"Заказ не","width":122},{"text":"загрузился","width":161}]}
+{"probe":"error-768-text-zoom-200","text":"Заказ не загрузился","boxWidth":538,"lines":[{"text":"Заказ не","width":303},{"text":"загрузился","width":405}]}
+{"probe":"notFound-320","text":"Заказ не найден","boxWidth":234,"lines":[{"text":"Заказ не найден","width":230}]}
+{"probe":"order-detail-320-text-zoom-200-page-overflow","viewport":320,"scrollWidth":363,"offenders":[{"tag":"span","cls":"font-semibold tabular-nums","right":363,"text":"4 200 ₽"}]}
