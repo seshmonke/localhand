@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+-----------------------------------------------x----------------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > MG-SELLER-SCOPE-LOST returns 404 before delivery/storage/writes when shop ownership changes under lock
+AssertionError: expected 409 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 409
+
+ ❯ assertScopeLost src/orders/order-lifecycle.route.db.test.ts:484:33
+    482|     await blocker.query("SELECT pg_advisory_unlock(hashtextextended($1…
+    483|     const response = await withDeadline(pending, `scope-lost ${route}`…
+    484|     expect(response.statusCode).toBe(404);
+       |                                 ^
+    485|     expect(response.json()).toEqual({ error: "not_found" });
+    486|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1926:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 63 skipped (64)
+   Start at  19:12:42
+   Duration  1.25s (tests 88%, import 9%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+exit=1

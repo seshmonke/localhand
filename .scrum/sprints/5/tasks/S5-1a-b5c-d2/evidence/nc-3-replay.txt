@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+-------------------------------------------------x--------------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > D2-BUYER-SELLER-DELIVER serializes concurrent buyer and seller confirm into one event
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1969:41
+    1967|       );
+    1968|       expect(buyerResponse.statusCode).toBe(200);
+    1969|       expect(sellerResponse.statusCode).toBe(200);
+       |                                         ^
+    1970|       expect(buyerResponse.json().order.status).toBe("delivered");
+    1971|       expect(sellerResponse.json().order.status).toBe("delivered");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 63 skipped (64)
+   Start at  19:12:51
+   Duration  1.15s (tests 87%, import 9%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+exit=1

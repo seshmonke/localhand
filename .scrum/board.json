@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T16:02:00Z",
+  "updated_at": "2026-12-18T16:25:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -591,7 +591,17 @@
       "change": "08-order-lifecycle",
       "pr": 165,
       "branch": "task/S5-1a-a7-rollback",
-      "note": "PR #165: rollback runbook, stale-event 409 mapping, rollback/orphan route tests; verify 0 (API 519); review APPROVE; merge pending"
+      "note": "PR #165 merged 4231bb2; rollback runbook, stale-event 409 mapping, rollback/orphan route tests; verify 0 (API 519); review APPROVE"
+    },
+    {
+      "id": "S5-1a-b5c-d2",
+      "title": "B5c controls and D2 concurrency/scope-lost",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 166,
+      "branch": "task/S5-1a-b5c-d2",
+      "note": "PR #166: B5c control matrix + D2 scope-lost/concurrency/webhook race; targeted 125/125; verify 0 (API 538); review APPROVE; merge pending"
     }
   ]
 }

@@ -1,0 +1,182 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+··xxxx
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-BUYER-OFF denies without calling the buyer continuation
+AssertionError: expected { profile: 'buyer' } to strictly equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "manual_delivery_disabled",
+-   "ok": false,
++   "profile": "buyer",
+  }
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:27:25
+     25|     const result = guardManualDelivery(false, next);
+     26|
+     27|     expect.soft(result).toStrictEqual({ ok: false, code: "manual_deliv…
+       |                         ^
+     28|     expect.soft(next).not.toHaveBeenCalled();
+     29|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-BUYER-OFF denies without calling the buyer continuation
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:28:27
+     26|
+     27|     expect.soft(result).toStrictEqual({ ok: false, code: "manual_deliv…
+     28|     expect.soft(next).not.toHaveBeenCalled();
+       |                           ^
+     29|   });
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-SELLER-OFF denies without calling the seller continuation
+AssertionError: expected { profile: 'seller' } to strictly equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "manual_delivery_disabled",
+-   "ok": false,
++   "profile": "seller",
+  }
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:35:25
+     33|     const result = guardManualDelivery(false, next);
+     34|
+     35|     expect.soft(result).toStrictEqual({ ok: false, code: "manual_deliv…
+       |                         ^
+     36|     expect.soft(next).not.toHaveBeenCalled();
+     37|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-SELLER-OFF denies without calling the seller continuation
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:36:27
+     34|
+     35|     expect.soft(result).toStrictEqual({ ok: false, code: "manual_deliv…
+     36|     expect.soft(next).not.toHaveBeenCalled();
+       |                           ^
+     37|   });
+     38|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-GUARD-STRICT denies truthy non-booleans without delegation (2 times)
+AssertionError: expected { profile: 'buyer' } to strictly equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "manual_delivery_disabled",
+-   "ok": false,
++   "profile": "buyer",
+  }
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:44:27
+     42|       const result = guardManualDelivery(enabled, next);
+     43|
+     44|       expect.soft(result).toStrictEqual({ ok: false, code: "manual_del…
+       |                           ^
+     45|       expect.soft(next).not.toHaveBeenCalled();
+     46|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-GUARD-STRICT denies truthy non-booleans without delegation (2 times)
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:45:29
+     43|
+     44|       expect.soft(result).toStrictEqual({ ok: false, code: "manual_del…
+     45|       expect.soft(next).not.toHaveBeenCalled();
+       |                             ^
+     46|     }
+     47|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/orders/order-lifecycle.manual-gate.test.ts > guardManualDelivery > MG-PROP delegates exactly once only when enabled for either callback profile
+Error: Property failed after 1 tests
+{ seed: 5212026, path: "0:0", endOnFailure: true }
+Counterexample: [false,0]
+Shrunk 1 time(s)
+
+Hint: Enable verbose mode in order to have the list of all failing values encountered during the run
+ ❯ buildError ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2497:16
+ ❯ throwIfFailed ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2504:8
+ ❯ reportRunDetails ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2520:14
+ ❯ Module.assert ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2711:53
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:50:8
+     48|
+     49|   it("MG-PROP delegates exactly once only when enabled for either call…
+     50|     fc.assert(
+       |        ^
+     51|       fc.property(fc.boolean(), fc.integer(), (enabled, marker) => {
+     52|         for (const { profile } of [buyerSentinel, sellerSentinel]) {
+
+Caused by: AssertionError: expected "vi.fn()" to be called +0 times, but got 1 times
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:57:24
+ ❯ Property.predicate ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:1379:99
+ ❯ Property.run ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:1348:24
+ ❯ propertyExecution ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2589:23
+ ❯ run ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2685:91
+ ❯ runIt ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2582:15
+ ❯ check ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2701:14
+ ❯ Module.assert ../../node_modules/.pnpm/fast-check@4.11.0/node_modules/fast-check/lib/fast-check.js:2706:14
+ ❯ src/orders/order-lifecycle.manual-gate.test.ts:50:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  19:12:53
+   Duration  210ms (transform 46%, import 27%, tests 22%, worker 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+exit=1
