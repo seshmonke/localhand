@@ -390,7 +390,7 @@ export class Store {
       "",
       `<!-- crew-loop:map ${JSON.stringify(snapshot)} -->`,
       "",
-      "> **Context:** `status: active` · `updated: ${nowIso().slice(0, 10)}` · `owner: crew-loop` ·",
+      `> **Context:** \`status: active\` · \`updated: ${nowIso().slice(0, 10)}\` · \`owner: crew-loop\` ·`,
       `> \`sprint: ${state.sprint === null ? "—" : padSprint(state.sprint)}\` · links: ${links.join(" · ")}`,
       "",
       "## Сейчас",

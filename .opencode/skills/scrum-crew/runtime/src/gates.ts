@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type {
   BriefMeta,
@@ -32,6 +33,45 @@ export interface GateResult {
   ok: boolean;
   reasons: string[];
   details?: Record<string, unknown>;
+}
+
+/**
+ * Runtime evidence is committed to a public repository: never let absolute
+ * local paths (worktree, repo root, tmp) leak into tracked artifacts.
+ */
+export function sanitizeLocalPaths(text: string, paths: string[]): string {
+  let output = text;
+  const sorted = [...new Set(paths.filter(Boolean))].sort((a, b) => b.length - a.length);
+  for (const raw of sorted) {
+    const normalized = raw.replace(/\/+$/, "");
+    if (normalized === "" || normalized === "/") continue;
+    output = output.split(`${normalized}/`).join("<path>/");
+    output = output.split(normalized).join("<path>");
+  }
+  return output;
+}
+
+export function sanitizeArtifacts(dir: string, paths: string[]): void {
+  if (!existsSync(dir)) return;
+  const visit = (current: string): void => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const full = join(current, entry.name);
+      if (entry.isDirectory()) {
+        visit(full);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      try {
+        const source = readFileSync(full, "utf8");
+        if (source.includes("\0")) continue;
+        const cleaned = sanitizeLocalPaths(source, paths);
+        if (cleaned !== source) atomicWriteFileSync(full, cleaned);
+      } catch {
+        // Unreadable/binary artifacts are left untouched.
+      }
+    }
+  };
+  visit(dir);
 }
 
 export function artifactPrefix(sprint: number, taskId: string): string {
@@ -187,7 +227,10 @@ export async function runRedProbe(options: RedProbeOptions): Promise<RedProbeRes
       exitCode = result.exitCode;
       timedOut = result.timedOut;
       stopped = result.stopped;
-      combined = `${result.stdout}${result.stderr ? `\n${result.stderr}` : ""}`;
+      combined = sanitizeLocalPaths(
+        `${result.stdout}${result.stderr ? `\n${result.stderr}` : ""}`,
+        [options.taskWorktree, options.repoRoot, options.tempDir, tmpdir()],
+      );
       if (result.error) reasons.push(`red probe could not start: ${result.error}`);
       if (timedOut) reasons.push("red probe timed out");
       if (stopped) reasons.push("red probe stopped");
@@ -220,23 +263,26 @@ export async function runRedProbe(options: RedProbeOptions): Promise<RedProbeRes
       // A leftover throwaway worktree is not a reason to pass the gate.
     }
   }
-  const evidence = [
-    `# RED probe`,
-    "",
-    `task files: ${options.testFiles.join(", ")}`,
-    `command: ${command}`,
-    `base: ${options.baseSha}`,
-    `time: ${nowIso()}`,
-    `exit: ${exitCode === null ? "null" : exitCode}`,
-    `timed_out: ${timedOut}`,
-    `stopped: ${stopped}`,
-    `result: ${reasons.length === 0 ? "PASS" : "FAIL"}`,
-    "",
-    "## output",
-    "",
-    combined,
-    "",
-  ].join("\n");
+  const evidence = sanitizeLocalPaths(
+    [
+      `# RED probe`,
+      "",
+      `task files: ${options.testFiles.join(", ")}`,
+      `command: ${command}`,
+      `base: ${options.baseSha}`,
+      `time: ${nowIso()}`,
+      `exit: ${exitCode === null ? "null" : exitCode}`,
+      `timed_out: ${timedOut}`,
+      `stopped: ${stopped}`,
+      `result: ${reasons.length === 0 ? "PASS" : "FAIL"}`,
+      "",
+      "## output",
+      "",
+      combined,
+      "",
+    ].join("\n"),
+    [options.taskWorktree, options.repoRoot, options.tempDir, tmpdir()],
+  );
   ensureDir(join(options.evidencePath, ".."));
   atomicWriteFileSync(options.evidencePath, evidence);
   return { ok: reasons.length === 0, exitCode, timedOut, stopped, reasons, outputPath: options.evidencePath };

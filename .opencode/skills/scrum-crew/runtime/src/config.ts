@@ -93,7 +93,7 @@ export function defaultConfig(): LoopConfig {
     },
     gates: {
       maxPrAdditions: 1200,
-      sizeExemptPaths: ["docs/**", ".scrum/sprints/**"],
+      sizeExemptPaths: ["docs/**", ".scrum/sprints/**", "apps/api/drizzle/meta/**"],
       protectedPaths: [...DEFAULT_PROTECTED_PATHS],
       testPathPatterns: [
         "**/*.test.*",

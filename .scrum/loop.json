@@ -64,7 +64,8 @@
     "maxPrAdditions": 1200,
     "sizeExemptPaths": [
       "docs/**",
-      ".scrum/sprints/**"
+      ".scrum/sprints/**",
+      "apps/api/drizzle/meta/**"
     ],
     "protectedPaths": [
       ".scrum/state.json",
