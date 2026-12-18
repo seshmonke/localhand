@@ -1,0 +1,55 @@
+# Planning gates — Sprint 6 (2026-12-19)
+
+head: 201a71d
+note: gates re-run after planning review round 3 APPROVE; only docs/brief/evidence changes after implementation-affecting commits
+
+$ openspec validate --all --strict
+✓ change/10-ai-agent
+✓ change/11-order-cancel-refund
+✓ change/12-buyer-seller-accounts
+✓ spec/cart
+✓ spec/catalog-discovery
+✓ spec/checkout-orders
+✓ spec/delivery
+✓ spec/order-lifecycle
+✓ spec/orders-list
+✓ spec/payments
+✓ spec/phone-auth
+✓ spec/product-management
+✓ spec/seller-shop
+✓ spec/storefront
+Totals: 14 passed, 0 failed (14 items)
+exit=0
+
+$ node .opencode/skills/scrum-crew/runtime/src/cli.ts validate
+crew-loop validate: OK
+  root: <repo>
+  node: 26.13.1
+  adapter: opencode
+  github: enabled
+  openspec: enabled
+exit=0
+
+$ node .opencode/skills/scrum-crew/runtime/src/cli.ts run --sprint 6 --dry-run
+crew-loop run --dry-run
+  sprint: 06
+  adapter: opencode
+  github: enabled
+  plan: 4 task(s)
+  - S6-11-A1: 11 A: схема, миграция 0009, PG18 migration test, runbooks/down SQL
+      tier: T2; branch: task/S6-11-A1-cancel-refund-schema; worktree: .worktrees/S6-11-A1-cancel-refund-schema
+      verify: pnpm verify
+      red probe: node scripts/red-probe.mjs {files}
+  - S6-12-0: 12 0: threat model seller.localhand.store и T2-план проверок
+      tier: T0; branch: task/S6-12-0-accounts-threat-plan; worktree: .worktrees/S6-12-0-accounts-threat-plan
+      verify: pnpm verify
+  - S6-DEBT-01: Postmortem 01: log redaction hardening и security-чеклист
+      tier: T2; branch: task/S6-DEBT-01-postmortem-01-log-redaction; worktree: .worktrees/S6-DEBT-01-postmortem-01-log-redaction
+      verify: pnpm verify
+      red probe: node scripts/red-probe.mjs {files}
+  - S6-DEBT-02: Postmortem 01: rate limit на /orders/mine и /seller/orders
+      tier: T2; branch: task/S6-DEBT-02-orders-lists-rate-limit; worktree: .worktrees/S6-DEBT-02-orders-lists-rate-limit
+      verify: pnpm verify
+      red probe: node scripts/red-probe.mjs {files}
+  no changes were made
+exit=0

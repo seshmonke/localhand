@@ -1,6 +1,6 @@
 # Proposal: кабинеты покупателя и продавца на разных адресах
 
-> **Status: plan** · `change: 12-buyer-seller-accounts` ·
+> **Status: active** · `change: 12-buyer-seller-accounts` ·
 > links: [ADR 0002](../../../docs/stack/adr/0002-phone-auth.md) ·
 > [ADR 0005](../../../docs/stack/adr/0005-delivery.md) ·
 > [backlog](../../../docs/tasks/backlog.md) ·

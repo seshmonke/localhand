@@ -564,7 +564,7 @@ Delivery additions:
     refund card; after manual — case status/hint;
   - return button after delivered only if owner-policy; case/return track;
   - refund status/amount; no promise date; `aria-live`.
-- Seller `/admin/orders/:id`:
+- Seller `/orders/:id` на `seller.localhand.store` (change 12, бывший `/admin/orders/:id`):
   - cancel own order in safe states; approve/reject return; confirm
     return received for manual; see return track/cost;
   - refund status read-only; no refund button (system/ops).

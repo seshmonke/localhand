@@ -48,6 +48,12 @@ ACCEPT, change `02-seller-onboarding` заархивирован.
   Durable workspace: [.scrum/sprints/5/sprint.md](../../.scrum/sprints/5/sprint.md);
   [review](../../.scrum/sprints/5/review.md) · [retro](../../.scrum/sprints/5/retro.md).
 
+- [Спринт 6: отмена/возврат и кабинеты](06-cancel-refund-accounts.md) —
+  READY 19.12.2026; `11-order-cancel-refund` (код PR A–E, T2),
+  `12-buyer-seller-accounts` / `MVP-ACCOUNT` (T2),
+  долг postmortem 01; 28 задач `ready`, WIP 1, `crew-loop`.
+  Durable workspace: [.scrum/sprints/06/sprint.md](../../.scrum/sprints/06/sprint.md).
+
 ## Бэклог
 
 [backlog.md](backlog.md) — весь пул задач, метки P0/P1/P2.
