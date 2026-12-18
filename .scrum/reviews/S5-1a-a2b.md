@@ -2,7 +2,7 @@
 
 **APPROVE** · task `S5-1a-a2b` · base `0093c438` (origin/main) →
 head `0093c438` + незакоммиченный diff ветки `task/S5-1a-a2b-av` ·
-PR: нет (pre-PR) · 18.12.2026.
+PR: #171 · 18.12.2026.
 Ревьюер не автор; код не правил, не коммитил, не мержил. `verify`/suite
 не перезапускал: сверены evidence задачи и независимый
 `orchestrator-verify.txt`, а также `git diff --check` и состав diff.

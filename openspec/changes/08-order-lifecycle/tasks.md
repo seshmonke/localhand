@@ -41,12 +41,15 @@ worker-PR после review этой спеки; в spec-PR ни один код
       pending-миграции в одной транзакции; `ALTER TYPE ADD VALUE` +
       checks не дают `unsafe use of new value`; новые значения не
       используются в `INSERT/UPDATE/DEFAULT` этой миграции.
-- [ ] A2b Evidence files gate: `MANUAL_EVIDENCE_FILES_ENABLED=false`
+- [x] A2b Evidence files gate: `MANUAL_EVIDENCE_FILES_ENABLED=false`
       default, track/handover не зависят от files gate, требования
       manual deliver не меняются; receipt/photo 409; when enabled —
       AV/quarantine scan, infected delete/manual_review; новый file
       preview URL только для clean, scoped метаданные отдельно;
       tests/config.
+      [S5-1a-a2b report](../../../.scrum/sprints/5/tasks/S5-1a-a2b/report.md);
+      infected delete/pending/clean + `A2B-FILES-*`; внешний AV/live S3 —
+      owner/DevSecOps debt до включения флага; PR #171.
 - [x] A3 Shared contracts: `ORDER_STATUSES`, `PAID_ORDER_STATUSES`,
       `isPaidOrderStatus`, `OrderSummary.shippedAt/deliveredAt`,
       `OrderStatusEvent`, `OrderStatusEventsResponse`,
