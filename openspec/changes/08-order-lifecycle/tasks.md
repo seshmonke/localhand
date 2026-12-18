@@ -181,12 +181,16 @@ worker-PR после review этой спеки; в spec-PR ни один код
       version/hash/timestamp через `POST /orders/:id/acknowledge`),
       evidence read/signed URL; история `<ol>/<time>`, 401/404/409/429/
       loading/error, `aria-live`.
-- [ ] C4 Seller `/admin/orders/:id`: «Отметить отправленным»
+- [x] C4 Seller `/admin/orders/:id`: «Отметить отправленным»
       (`aria-disabled` + `aria-describedby` hint без трека), «Отметить
       доставленным» (то же до carrier delivered; manual — track+
       evidence upload/ref/hash; без evidence 409), seller acknowledgment
       (данные, срок, памятка, ПДн, ЗоЗПП) и terms version/hash, история,
       read-only delivery после shipped; `seller_reported` label.
+      Owner-approved ack 18.12.2026; `SELLER_ACK_POLICY` version
+      `2026-12-18-seller-ack`; [S5-1a-c4 report](../../../.scrum/sprints/5/tasks/S5-1a-c4/report.md);
+      [C4 audit](../../../.scrum/sprints/5/tasks/S5-1a-c4/evidence/c4-audit.md);
+      copy review APPROVE; PR #167.
 - [x] C5 `/orders`, `/admin/orders` и payment/delivery cards: статусы
       shipped/delivered, fallback «Оплачен» для paid-or-later, кнопка
       оплаты только `new`; delivery card видна для

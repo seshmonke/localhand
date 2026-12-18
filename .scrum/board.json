@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T16:25:00Z",
+  "updated_at": "2026-12-18T16:36:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -601,7 +601,17 @@
       "change": "08-order-lifecycle",
       "pr": 166,
       "branch": "task/S5-1a-b5c-d2",
-      "note": "PR #166: B5c control matrix + D2 scope-lost/concurrency/webhook race; targeted 125/125; verify 0 (API 538); review APPROVE; merge pending"
+      "note": "PR #166 merged acb00cf; B5c control matrix + D2 scope-lost/concurrency/webhook race; targeted 125/125; verify 0 (API 538); review APPROVE"
+    },
+    {
+      "id": "S5-1a-c4",
+      "title": "Seller UI, ack wording and policy rotation (C4)",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 167,
+      "branch": "task/S5-1a-c4-ack",
+      "note": "PR #167: approved seller ack wording, SELLER_ACK_POLICY 2026-12-18-seller-ack, C4 audit; shared 219/web 405/API 538; Copywriter+code APPROVE; merge pending"
     }
   ]
 }

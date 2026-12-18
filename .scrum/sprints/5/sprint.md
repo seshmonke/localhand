@@ -16,7 +16,7 @@ and legal kickoff without prod risk.
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131, #133, #135, #138, #139, #159, #162, #164, #165, #166 | server floor + policies + C1/C2a/C2b + D4 + B6 + C5 + A7a + A7 + B5c/D2 merged; archive 08 waits legal/owner и инженерные остатки |
+| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131, #133, #135, #138, #139, #159, #162, #164, #165, #166, #167 | server floor + policies + C1/C2a/C2b + D4 + B6 + C5 + A7a + A7 + B5c/D2 + C4 merged; archive 08 waits legal/owner и инженерные остатки |
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
 | S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
@@ -31,7 +31,8 @@ and legal kickoff without prod risk.
 | S5-1a C5 [UI 429 + keys + audit](tasks/S5-1a-c5/brief.md) | 08-order-lifecycle | scrum-worker | [#162](https://github.com/seshmonke/localhand/pull/162) | merged `7ba2028`; 429 payment-read buyer/seller + unique keys + [C5 audit](tasks/S5-1a-c5/evidence/audit-c5.md); [post-merge verify](tasks/S5-1a-c5/evidence/post-merge-verify-7ba2028.txt); [report](tasks/S5-1a-c5/report.md); review APPROVE |
 | S5-1a A7a [Retention/erasure FK](tasks/S5-1a-a7a/brief.md) | 08-order-lifecycle | scrum-worker | [#164](https://github.com/seshmonke/localhand/pull/164) | merged `c5b638b`; migration 0008 `order_id` FK RESTRICT + retention DB test + [ADR 0008](../../../docs/stack/adr/0008-order-lifecycle.md); [report](tasks/S5-1a-a7a/report.md); review APPROVE |
 | S5-1a A7 [Rollback + no-cleanup 409](tasks/S5-1a-a7/brief.md) | 08-order-lifecycle | scrum-worker | [#165](https://github.com/seshmonke/localhand/pull/165) | merged `4231bb2`; runbook rollback, stale-event 409 mapping, orphan S3/evidence tests; [report](tasks/S5-1a-a7/report.md); review APPROVE |
-| S5-1a B5c+D2 [Controls + concurrency](tasks/S5-1a-b5c-d2/brief.md) | 08-order-lifecycle | scrum-worker | [#166](https://github.com/seshmonke/localhand/pull/166) | controls matrix + scope-lost `pg_locks` + D2 concurrency/webhook race; targeted 125/125, verify 0 (API 538); [report](tasks/S5-1a-b5c-d2/report.md); review APPROVE |
+| S5-1a B5c+D2 [Controls + concurrency](tasks/S5-1a-b5c-d2/brief.md) | 08-order-lifecycle | scrum-worker | [#166](https://github.com/seshmonke/localhand/pull/166) | merged `acb00cf`; controls matrix + scope-lost `pg_locks` + D2 concurrency/webhook race; targeted 125/125, verify 0 (API 538); [report](tasks/S5-1a-b5c-d2/report.md); review APPROVE |
+| S5-1a C4 [Seller ack wording + policy](tasks/S5-1a-c4/brief.md) | 08-order-lifecycle | scrum-worker | [#167](https://github.com/seshmonke/localhand/pull/167) | owner-approved ack wording, `SELLER_ACK_POLICY` `2026-12-18-seller-ack` + sha256, [C4 audit](tasks/S5-1a-c4/evidence/c4-audit.md); Copywriter+code APPROVE; verify 0 (shared 219/web 405/API 538); [report](tasks/S5-1a-c4/report.md) |
 | S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged `5c577ee` |
 | S5-COUNCIL Midpoint council | No spec change | SM | #128 | [протокол](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-COUNCIL/report.md); не приёмка |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
