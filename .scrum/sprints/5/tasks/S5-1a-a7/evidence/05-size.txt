@@ -1,0 +1,9 @@
+$ git diff --numstat -- <owned tracked files>
+205	0	apps/api/src/orders/order-lifecycle.route.db.test.ts
+38	0	apps/api/src/orders/order-lifecycle.service.ts
+12	0	docs/quality/threat-model.md
+321 docs/stack/runbooks/order-lifecycle-rollback.md
+
+code+tests additions: order-lifecycle.service.ts 38 + order-lifecycle.route.db.test.ts 205 = 243 (<= 1200)
+docs: runbook order-lifecycle-rollback.md new (321 lines), threat-model.md +12
+scrum report/handoff/evidence excluded from size

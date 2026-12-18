@@ -293,6 +293,18 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
   anonymize PII сохраняет audit/evidence/ack; политика —
   `docs/stack/adr/0008-order-lifecycle.md`,
   `docs/stack/runbooks/order-lifecycle-retention.md`.
+- A7:
+  `apps/api/src/orders/order-lifecycle.route.db.test.ts` —
+  `RB-SHIP-NO-CLEANUP`/`RB-DELIVER-NO-CLEANUP`: повторный ship/deliver
+  при оставшемся событии `order_status_events` даёт
+  `409 {"error":"invalid_order_transition"}` (не 500 и не silent reset),
+  транзакция откатывается, снимок order/delivery/events/evidence/ack не
+  меняется; после cleanup по runbook — 200 и ровно одно новое событие
+  `paid→shipped`; `RB-ORPHAN-S3`: после очистки metadata S3-объект
+  остаётся сиротой без ссылок/preview, новый upload/evidence flow
+  работает, orphan удаляется через `storage.delete`;
+  `order-lifecycle.audit.db.test.ts` сохраняет reset→re-ship; runbook
+  отката — `docs/stack/runbooks/order-lifecycle-rollback.md`.
 - A1: `apps/api/src/orders/orders.route.db.test.ts`: read-path
   `shippedAt`/`deliveredAt`.
 - A2: `order-lifecycle.state.test.ts` + `.property.test.ts`: guards,

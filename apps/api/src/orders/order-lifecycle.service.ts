@@ -83,6 +83,28 @@ class LifecycleAbort extends Error {
     this.name = "LifecycleAbort";
   }
 }
+const ORDER_STATUS_EVENT_UNIQUE_CONSTRAINT = "order_status_events_order_id_to_status_unique";
+type DatabaseErrorShape = { code?: unknown; constraint?: unknown; cause?: unknown };
+function asDatabaseError(error: unknown): DatabaseErrorShape | null {
+  return typeof error === "object" && error !== null ? (error as DatabaseErrorShape) : null;
+}
+/**
+ * Only the lifecycle event unique guard (`23505` on
+ * `order_status_events_order_id_to_status_unique`) maps to a 409. Drizzle
+ * wraps pg errors in `DrizzleQueryError.cause`; other database errors stay 500.
+ */
+function isDuplicateOrderStatusEventError(error: unknown): boolean {
+  const seen = new Set<unknown>();
+  let current = asDatabaseError(error);
+  while (current && !seen.has(current)) {
+    seen.add(current);
+    if (current.code === "23505" && current.constraint === ORDER_STATUS_EVENT_UNIQUE_CONSTRAINT) {
+      return true;
+    }
+    current = asDatabaseError(current.cause);
+  }
+  return false;
+}
 async function lockOrder(tx: OrderDbTransaction, orderId: number): Promise<void> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`order:${orderId}`}, 0))`);
 }
@@ -321,6 +343,14 @@ export async function ship(
     if (error instanceof LifecycleAbort) {
       return fail(error.code, error.context);
     }
+    if (isDuplicateOrderStatusEventError(error)) {
+      return fail("invalid_order_transition", {
+        orderId,
+        fromStatus: "paid",
+        toStatus: "shipped",
+        actorRole: "seller",
+      });
+    }
     throw error;
   }
   if (!outcome.ok) {
@@ -502,6 +532,14 @@ export async function deliver(
   } catch (error) {
     if (error instanceof LifecycleAbort) {
       return fail(error.code, error.context);
+    }
+    if (isDuplicateOrderStatusEventError(error)) {
+      return fail("invalid_order_transition", {
+        orderId,
+        fromStatus: "shipped",
+        toStatus: "delivered",
+        actorRole: actor,
+      });
     }
     throw error;
   }

@@ -296,6 +296,50 @@ const countDeliveryEvents = (orderId: number, extra = "") =>
       WHERE delivery.order_id = $1 ${extra}`,
     orderId,
   ).then((row) => row?.count ?? 0);
+async function insertStaleEvent(
+  orderId: number,
+  fromStatus: "paid" | "shipped",
+  toStatus: "shipped" | "delivered",
+  actorRole: "buyer" | "seller",
+  actorUserId: number,
+): Promise<number> {
+  const result = await pool().query<{ id: number }>(
+    `INSERT INTO order_status_events
+       (order_id, from_status, to_status, actor_role, actor_user_id, occurred_at)
+     VALUES ($1, $2, $3, $4, $5, now() - interval '1 hour')
+     RETURNING id`,
+    [orderId, fromStatus, toStatus, actorRole, actorUserId],
+  );
+  return result.rows[0]?.id as number;
+}
+/** Mirrors docs/stack/runbooks/order-lifecycle-rollback.md cleanup SQL for one affected order. */
+async function applyRollbackCleanup(orderId: number): Promise<void> {
+  const client = await pool().connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("DELETE FROM order_status_events WHERE order_id = $1", [orderId]);
+    await client.query("DELETE FROM order_manual_evidence WHERE order_id = $1", [orderId]);
+    await client.query("DELETE FROM order_terms_acknowledgments WHERE order_id = $1", [orderId]);
+    await client.query(
+      `UPDATE order_deliveries
+          SET status = 'manual', last_status_code = 'MANUAL', last_status_at = now(), updated_at = now()
+        WHERE order_id = $1 AND provider = 'manual' AND status IN ('seller_reported', 'delivered')`,
+      [orderId],
+    );
+    await client.query(
+      `UPDATE orders
+          SET status = 'paid', shipped_at = NULL, delivered_at = NULL, updated_at = now()
+        WHERE id = $1 AND status IN ('shipped', 'delivered')`,
+      [orderId],
+    );
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
 /** Advisory lock `order:{id}` awaited by a transaction right now. */
 async function countOrderAdvisoryLocks(orderId: number): Promise<number> {
   const result = await pool().query<{ count: number }>(
@@ -1395,6 +1439,167 @@ describeWithDb("order lifecycle API core", () => {
     } finally {
       await enabled.close();
     }
+  });
+  it("RB-SHIP-NO-CLEANUP rejects a stale event with 409 without mutation and cleanup re-ship creates one event", async () => {
+    const { seller, orderId } = await setup("paid", manualDelivery());
+    const staleEventId = await insertStaleEvent(orderId, "paid", "shipped", "seller", seller.id);
+    const before = await lifecycleSnapshot(orderId);
+    const blocked = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
+      trackNumber: "TRACK-1",
+    });
+    expect(blocked.statusCode).toBe(409);
+    expect(blocked.json()).toEqual({ error: "invalid_order_transition" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    expect((await orderRow(orderId))?.status).toBe("paid");
+    expect((await deliveryRow(orderId))?.status).toBe("manual");
+    expect(await count("order_status_events", orderId)).toBe(1);
+
+    await applyRollbackCleanup(orderId);
+    const shipped = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
+      trackNumber: "TRACK-1",
+    });
+    expect(shipped.statusCode).toBe(200);
+    expect(shipped.json().order.status).toBe("shipped");
+    const events = await pool().query<{ id: number; from_status: string; to_status: string }>(
+      "SELECT id, from_status, to_status FROM order_status_events WHERE order_id = $1 ORDER BY id",
+      [orderId],
+    );
+    expect(events.rows).toHaveLength(1);
+    expect(events.rows[0]?.id).not.toBe(staleEventId);
+    expect(events.rows[0]).toMatchObject({ from_status: "paid", to_status: "shipped" });
+    expect((await orderRow(orderId))?.status).toBe("shipped");
+    expect((await deliveryRow(orderId))?.status).toBe("seller_reported");
+  });
+  it("RB-DELIVER-NO-CLEANUP rejects a stale delivered event for manual seller deliver and rolls back evidence/ack", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, orderId);
+    await insertStaleEvent(orderId, "shipped", "delivered", "seller", seller.id);
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const before = await lifecycleSnapshot(orderId);
+    const blocked = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody(),
+      enabled,
+    );
+    expect(blocked.statusCode).toBe(409);
+    expect(blocked.json()).toEqual({ error: "invalid_order_transition" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    expect((await orderRow(orderId))?.status).toBe("shipped");
+    expect((await deliveryRow(orderId))?.status).toBe("seller_reported");
+    expect(await count("order_manual_evidence", orderId)).toBe(0);
+    expect(await count("order_terms_acknowledgments", orderId, "AND party = 'seller'")).toBe(0);
+  });
+  it("RB-DELIVER-NO-CLEANUP rejects a stale delivered event for buyer carrier confirm", async () => {
+    const { buyer, orderId } = await setup("shipped", cdekDelivery("delivered"));
+    await insertStaleEvent(orderId, "shipped", "delivered", "buyer", buyer.id);
+    const before = await lifecycleSnapshot(orderId);
+    const blocked = await call(buyer, "POST", `/orders/${orderId}/deliver`);
+    expect(blocked.statusCode).toBe(409);
+    expect(blocked.json()).toEqual({ error: "invalid_order_transition" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    expect((await orderRow(orderId))?.status).toBe("shipped");
+  });
+  it("RB-ORPHAN-S3 keeps an un-deleted object orphaned after cleanup and allows a new evidence flow", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, orderId);
+    const enabled = await buildWithEvidence(true, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+
+    const upload = await uploadEvidence(seller, orderId, enabled);
+    expect(upload.statusCode).toBe(200);
+    const oldKey = upload.json<{ storageKey: string }>().storageKey;
+    objects.set(oldKey, { contentType: "image/png", sizeBytes: 100, scanStatus: "clean" });
+    const delivered = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody({
+        evidenceType: "receipt",
+        evidenceRef: oldKey,
+        evidenceSha256: sha,
+      }),
+      enabled,
+    );
+    expect(delivered.statusCode).toBe(200);
+    expect(delivered.json().order.status).toBe("delivered");
+    expect(await count("order_manual_evidence", orderId)).toBe(1);
+    expect(await count("order_status_events", orderId)).toBe(1);
+    expect(objects.has(oldKey)).toBe(true);
+
+    // Export is represented by the captured oldKey; cleanup deletes DB metadata only.
+    await applyRollbackCleanup(orderId);
+    expect((await orderRow(orderId))?.status).toBe("paid");
+    expect((await orderRow(orderId))?.shipped_at).toBeNull();
+    expect((await orderRow(orderId))?.delivered_at).toBeNull();
+    expect((await deliveryRow(orderId))?.status).toBe("manual");
+    expect(await count("order_manual_evidence", orderId)).toBe(0);
+    expect(await count("order_terms_acknowledgments", orderId)).toBe(0);
+    expect(await count("order_status_events", orderId)).toBe(0);
+    expect(objects.has(oldKey)).toBe(true);
+
+    const headSpy = vi.spyOn(fakeStorage, "head");
+    const readUrlSpy = vi.spyOn(fakeStorage, "createReadUrl");
+    const orphanRead = await readEvidence(buyer, orderId, false, enabled);
+    expect(orphanRead.statusCode).toBe(200);
+    expect(orphanRead.json()).toEqual({ evidence: [] });
+    expect(JSON.stringify(orphanRead.json())).not.toContain(oldKey);
+    expect(headSpy).not.toHaveBeenCalled();
+    expect(readUrlSpy).not.toHaveBeenCalled();
+    headSpy.mockRestore();
+    readUrlSpy.mockRestore();
+
+    const uploadNew = await uploadEvidence(seller, orderId, enabled);
+    expect(uploadNew.statusCode).toBe(200);
+    const newKey = uploadNew.json<{ storageKey: string }>().storageKey;
+    expect(newKey).not.toBe(oldKey);
+    objects.set(newKey, { contentType: "image/png", sizeBytes: 100, scanStatus: "clean" });
+    for (const scope of ["platform_role", "seller_terms", "pii_transfer"] as const) {
+      const acknowledged = await call(
+        buyer,
+        "POST",
+        `/orders/${orderId}/acknowledge`,
+        buyerAckBody(scope),
+        enabled,
+      );
+      expect(acknowledged.statusCode).toBe(200);
+    }
+    const shippedAgain = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/ship`,
+      { trackNumber: "TRACK-1" },
+      enabled,
+    );
+    expect(shippedAgain.statusCode).toBe(200);
+    const deliveredAgain = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody({
+        evidenceType: "receipt",
+        evidenceRef: newKey,
+        evidenceSha256: "b".repeat(64),
+      }),
+      enabled,
+    );
+    expect(deliveredAgain.statusCode).toBe(200);
+    const evidenceRead = await readEvidence(seller, orderId, true, enabled);
+    expect(evidenceRead.statusCode).toBe(200);
+    const rows = evidenceRead.json<{ evidence: Array<{ previewUrl: string | null }> }>().evidence;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.previewUrl).toContain(newKey);
+    expect(JSON.stringify(evidenceRead.json())).not.toContain(oldKey);
+
+    await fakeStorage.delete(oldKey);
+    expect(objects.has(oldKey)).toBe(false);
+    expect(objects.has(newKey)).toBe(true);
   });
   it("lets the seller confirm a carrier delivery", async () => {
     const { seller, orderId } = await setup("shipped", cdekDelivery("in_transit"));

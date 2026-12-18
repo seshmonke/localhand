@@ -71,7 +71,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       заменить на `isPaidOrderStatus`; MODIFIED delta `payments` и
       тесты «новый платёж на shipped/delivered → 409
       `order_already_paid`», поздний вебхук не меняет lifecycle.
-- [ ] A7 Down SQL и runbook:
+- [x] A7 Down SQL и runbook:
       `docs/stack/runbooks/order-lifecycle-rollback.md`; до первых
       переходов revert; после — export events, reset
       `shipped/delivered` → `paid`, обнуление timestamp, **удаление
@@ -79,6 +79,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
       objects после export), только ops/owner; enum-значения не
       удаляются. Тест reset→re-ship: ровно одно новое событие; без
       cleanup — abort/409, не silent; orphan S3/evidence test.
+      [S5-1a-a7 report](../../../.scrum/sprints/5/tasks/S5-1a-a7/report.md);
+      [runbook](../../../../../docs/stack/runbooks/order-lifecycle-rollback.md);
+      без cleanup — 409 `invalid_order_transition`; PR #165.
 - [x] A7a Retention/erasure/audit FK policy: срок audit/orders —
       owner/legal; erasure PII не удаляет audit; `actor_user_id`
       restrict, no cascade; runbook/ADR.

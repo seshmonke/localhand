@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 4,
-  "updated_at": "2026-12-18T15:47:00Z",
+  "updated_at": "2026-12-18T16:02:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-a7a A7a retention/erasure/FK review: PR #164 (migration 0008 order_id FK RESTRICT, retention DB test, ADR 0008/runbook; verify 0 API 515; review APPROVE; merge pending). S5-1a-c5 C5 merged PR #162 -> 7ba2028; S5-1a-b6 B6 merged PR #159 -> 3ee91ce. WIP 0. 08 waits remaining engineering (A7/B5c/C1/C4/C6/D1-D4/D6/D7) and owner/legal (A2b/D5/S5-6/11); 09 archived; flags off."
+  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-a7 A7 rollback review: PR #165 (runbook rollback, stale-event 409 mapping, rollback/orphan route tests; verify 0 API 519; review APPROVE; merge pending). S5-1a-a7a merged PR #164 -> c5b638b; S5-1a-c5 PR #162 -> 7ba2028; S5-1a-b6 PR #159 -> 3ee91ce. WIP 0. 08 waits remaining engineering (B5c/C1/C4/C6/D1-D4/D6/D7) and owner decisions (A2b/D5); S5-6/11 docs approved by owner; flags off."
 }
