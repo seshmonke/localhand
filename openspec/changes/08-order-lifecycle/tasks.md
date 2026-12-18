@@ -239,10 +239,14 @@ worker-PR после review этой спеки; в spec-PR ни один код
       delivered, manual seller confirm с evidence/ack, seller_reported,
       history semantics, 409/429 refetch, 404/401, disabled actions a11y,
       axe 320/1440 light/dark; preview LCP < 2500 ms.
-- [ ] D5 Проверки threat model: IDOR, replay, status confusion,
+- [x] D5 Проверки threat model: IDOR, replay, status confusion,
       manual evidence/ack abuse/storage access (L4), buyer confirm guard
       (L4b), payment/delivery race, log redaction, `no-store`, rate
       limit; legal source/review OPEN; ссылки на тесты в threat model.
+      [S5-1a-d5 report](../../../.scrum/sprints/5/tasks/S5-1a-d5/report.md);
+      [audit](../../../.scrum/sprints/5/tasks/S5-1a-d5/evidence/d5-audit.md);
+      legal review вынесен в backlog/изолированную сессию (owner 18.12.2026);
+      PR #170.
 - [ ] D6 ADR 0008 `order-lifecycle` (0007 занят AI) + manual delivery
       role/terms/evidence/acknowledgment/storage-retention; runbook
       rollback, docs; OpenSpec `verify-change` + archive +

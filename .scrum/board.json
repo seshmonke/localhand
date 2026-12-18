@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T17:15:00Z",
+  "updated_at": "2026-12-18T17:26:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -631,7 +631,17 @@
       "change": "08-order-lifecycle",
       "pr": 169,
       "branch": "task/S5-1a-c1-red",
-      "note": "PR #169: C1 audit, 9 negative controls, 239 web tests, coverage matrix fallback; verify 0 (web 433/API 546); review APPROVE; merge pending"
+      "note": "PR #169 merged dd45ab5; C1 audit, 9 negative controls, 239 web tests, coverage matrix fallback; verify 0 (web 433/API 546); review APPROVE"
+    },
+    {
+      "id": "S5-1a-d5",
+      "title": "D5 threat-model links and legal backlog",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 170,
+      "branch": "task/S5-1a-d5-threat-links",
+      "note": "PR #170: threat-model 08 links audit, legal backlog owner decision, ADR/copy-decisions update; link-check bad=0; verify 0; review APPROVE; merge pending"
     }
   ]
 }

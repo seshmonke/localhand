@@ -1,0 +1,33 @@
+$ pnpm format:check
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+$ pnpm check:public
+$ node scripts/check-public-repo.mjs
+Public repo check: 1860 tracked files, no secrets/PII patterns found
+exit=0
+
+$ pnpm openspec:validate
+$ openspec validate --all --strict
+✓ change/08-order-lifecycle
+✓ change/10-ai-agent
+✓ spec/cart
+✓ spec/catalog-discovery
+✓ spec/checkout-orders
+✓ spec/delivery
+✓ spec/orders-list
+✓ spec/payments
+✓ spec/phone-auth
+✓ spec/product-management
+✓ spec/seller-shop
+✓ spec/storefront
+Totals: 12 passed, 0 failed (12 items)
+exit=0
+
+$ git diff --check
+exit=0
+
+$ node link-check (evidence/link-check.txt)
+TOTAL line-points-ok=546 test-bound=532 ui-title-unique=52/52 bad=0
