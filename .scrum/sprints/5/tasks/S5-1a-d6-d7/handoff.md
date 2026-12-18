@@ -1,6 +1,6 @@
 # Handoff: S5-1a-d6-d7 — D6 verify-change/ADR/runbook/docs + D7 preview smoke
 
-> **Context:** `status: done (local, no commit/PR)` · `updated: 2026-12-18` ·
+> **Context:** `status: done (PR #174)` · `updated: 2026-12-18` ·
 > `owner: scrum-worker` · `sprint: 5` · `task: S5-1a-d6-d7` ·
 > `change: 08-order-lifecycle` · `branch: task/S5-1a-d6-d7-closure` ·
 > `base: origin/main 5b833de`
@@ -84,9 +84,7 @@ task-папки/зависимости; не коммичу/пушу/PR/merge; �
   `git diff --check` exit 0; `check:public` 1934 tracked files exit 0;
   prettier --check owned files exit 0; code+tests additions = 0.
 - C2/C3 ссылки — в [report.md](report.md) (таблица для чекбоксов tasks.md).
-- Вне owns, не трогалось: `design.md:499-500` и комментарий
-  `packages/i18n/src/resources/ru.ts:475-477` с устаревшей формулировкой
-  legal review OPEN; `tasks.md`/архив change 08 — оркестратор.
+- Дрейф вне owns исправлен оркестратором перед PR: `design.md` и комментарий `packages/i18n/src/resources/ru.ts` приведены к owner-approved 18.12.2026/D5 (см. report).
 
 ## Открытые пункты
 

@@ -1,6 +1,6 @@
 # Report: S5-1a-d6-d7 — D6 verify-change/ADR/runbook/docs + D7 preview smoke
 
-> **Context:** `status: done (local, no commit/PR)` · `updated: 2026-12-18` ·
+> **Context:** `status: done (PR #174)` · `updated: 2026-12-18` ·
 > `owner: scrum-worker` · `sprint: 5` · `task: S5-1a-d6-d7` ·
 > `change: 08-order-lifecycle` · `tier: T2-путь, docs/evidence-only` ·
 > `branch: task/S5-1a-d6-d7-closure` · `base: origin/main 5b833de` ·
@@ -11,8 +11,10 @@
 ## Итог для координатора (≤ 10 строк)
 
 - Статус: **done локально** — D6/D7 доказательства собраны; код, API,
-  shared, `ru.ts`, миграции, `openspec/specs/`, `tasks.md`, state/board/
-  README/sprint/events и чужие папки не трогались; без commit/push/PR/merge.
+  shared, `ru.ts`, миграции, `openspec/specs/`, state/board/README/sprint/
+  events и чужие папки не трогались воркером; дрейф-правки `design.md`,
+  комментарий `ru.ts`, чекбоксы C2/C3 и PR-проверки выполнены
+  оркестратором (см. «Изменения»).
 - D6 verify-change: **100/100 сценариев** 4 дельта-спек сопоставлены с
   реальными тестами (`base 5b833de`) в [verify-change.md](evidence/verify-change.md);
   отдельный список manual/external гейтов (legal review, live S3/AV,
@@ -35,8 +37,8 @@
   чекбоксы D6/D7/C2/C3 в `tasks.md` — оркестратор; review не-автора.
 - Блокеры: **нет**. Residual (честно): D4 CDEK carrier confirm в браузере —
   UI stub (backend — `delivery.e2e.db.test.ts:453`); external gates §6
-  verify-change; вне owns остались устаревшие legal-формулировки в
-  `design.md:499-500` и комментарии `ru.ts:475-477` (не трогал).
+  verify-change; устаревшие legal-формулировки в `design.md` и
+  комментарии `ru.ts` исправлены оркестратором перед PR.
 
 ## AC и evidence
 

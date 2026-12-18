@@ -19,11 +19,11 @@
 
 | Дельта-спека | Сценариев | Есть запись | Автотесты | Manual/legal/external граница |
 | --- | ---: | ---: | ---: | --- |
-| `order-lifecycle` | 69 | 69 | 69 (все имеют тесты; 6 — с external-границей) | Роль платформы, Условия продавца, Dispute, Legal source, Storage/PII/retention (live S3/срок), Files gate/AV (live S3/AV) |
+| `order-lifecycle` | 69 | 69 | 68 (Dispute — out-of-scope, без теста; 5 — с external/legal-границей) | Роль платформы, Условия продавца, Dispute, Legal source, Storage/PII/retention (live S3/срок), Files gate/AV (live S3/AV) |
 | `delivery` | 6 | 6 | 6 | — |
 | `checkout-orders` | 5 | 5 | 5 | — |
 | `payments` | 20 | 20 | 20 | — (см. примечание к «Слишком частые попытки» в §4) |
-| **Итого** | **100** | **100** | **100** | 6 сценариев с явной external/legal границей; 0 «скрытого Done» |
+| **Итого** | **100** | **100** | **99** (1 out-of-scope без теста; 5 — с external/legal границей) | 0 «скрытого Done» |
 
 Ручные/external пункты, которые **не** считаются закрытыми тестами
 (подробно в §6):
@@ -256,10 +256,7 @@
 - `docs/stack/adr/0008-order-lifecycle.md`: в «Связанные документы»
   добавлена ссылка на `docs/stack/runbooks/order-lifecycle-rollback.md`
   (D6-поле rollback; сам runbook уже покрывает reset/export/S3/orphan/409/down SQL).
-- Вне owns, не трогалось (для оркестратора): `design.md:499-500` всё ещё
-  говорит «legal review OPEN (owner/legal)»; комментарий в
-  `packages/i18n/src/resources/ru.ts:475-477` говорит «drafts … legal
-  review are OPEN»; `tasks.md` (чекбоксы D6/D7/C2/C3) — оркестратор.
+- Дрейф вне owns исправлен оркестратором перед PR: `design.md` и комментарий `packages/i18n/src/resources/ru.ts` приведены к owner-approved 18.12.2026/D5 (см. report).
 
 ## 6. Manual / external гейты (не скрытый Done)
 
