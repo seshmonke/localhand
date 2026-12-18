@@ -1,0 +1,5 @@
+Size — S5-1a-d4b (code+tests)
+Base: 1535864
+New spec additions: 443 apps/web/e2e/order-detail-lifecycle-residual.spec.ts
+Tracked code+tests changes: 0 (docs/quality/threat-model.md is docs, excluded)
+Total code+tests additions: 443 (limit 1200)

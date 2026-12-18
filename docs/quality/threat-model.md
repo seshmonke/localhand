@@ -432,7 +432,8 @@ D4-срез и решение владельца 18.12.2026 по legal backlog (
   success, files-only без deliver-секции, upload progress/блокировка
   повторной отправки), raw ids/codes/payload не показываются,
   409/429/401/404, disabled actions с описанием; L4/L4b/L5/L8/L10/L12.
-- Browser D4-срез (manual lifecycle; не полный D4):
+- Browser D4-срез (manual lifecycle + D4 residual, route stubs без
+  API/DB):
   `apps/web/e2e/lifecycle-flow.spec.ts` (`:44`, `:222`, `:263`, `:291`,
   `:323`, `:358`) — flags on (`test:e2e:lifecycle`): seller track→ship,
   buyer 3-scope ack, seller track ack→delivered read-only, клавиатура и
@@ -441,9 +442,15 @@ D4-срез и решение владельца 18.12.2026 по legal backlog (
   сети и S3 при files off. `apps/web/e2e/lifecycle-a11y.spec.ts`
   (`:94`, `:120`, `:170`) — постоянные axe 320/1440 light/dark: flags
   off (default `test:e2e`), flags on waiting/ready/pending/error, files
-  on receipt. Вне среза: carrier buyer confirm в браузере, 404;
-  `apps/web/e2e/perf.spec.ts:124` — lab LCP smoke с budget 2500 ms,
-  preview-прогон D4/D7 остаётся открытым.
+  on receipt. `apps/web/e2e/order-detail-lifecycle-residual.spec.ts`
+  (`:175`, `:267`, `:288`, `:322`, `:354`, `:381`) — D4 residual UI
+  stub-слой: CDEK carrier buyer confirm (two-step, пустой POST, read-only,
+  refetch order/events), `in_transit` guard, foreign buyer/seller 404,
+  DOM history `<ol>/<li>/<time>` порядок/роли, manual evidence retry
+  500→200 с clean preview; backend carrier confirm остаётся API e2e
+  `delivery.e2e.db.test.ts`, не подменяется. `apps/web/e2e/perf.spec.ts:124`
+  — lab LCP smoke с budget 2500 ms, preview-прогон D4/D7 остаётся
+  открытым.
 - D1 property: `apps/api/src/orders/order-lifecycle.state.property.test.ts`
   (`:67`, `:92`, `:108`, `:149`) — монотонность статуса и запрет skip,
   закрытый `delivered`, replay без `timestampField`, manual `seller_reported`
