@@ -1,8 +1,9 @@
 # Handoff: Task S5-1a-c5 — C5 UI statuses, payment cards, 429 и duplicate key
 
-> **Context:** `status: done (local worktree, no commit/PR)` ·
+> **Context:** `status: done` ·
 > `updated: 2026-12-18` · `owner: scrum-worker` · `sprint: 5` ·
 > `task: S5-1a-c5` · `change: 08-order-lifecycle` ·
+> `branch: task/S5-1a-c5-closeout` · `base: origin/main 7ba2028` ·
 > links: [brief](brief.md) · [report](report.md) · [evidence](evidence/)
 
 ## Read-back (до первой правки)
@@ -46,19 +47,23 @@
     duplicate-key spy, reset при смене `order.id`.
   - `apps/web/src/pages/AdminOrdersPage.test.tsx` — seller 429/retry.
   - `evidence/` — RED/GREEN/REFACTOR, verify, prettier, diff-check,
-    size, [audit-c5.md](evidence/audit-c5.md).
-- Коммит: не создавался (запрещено brief).
-- PR: не создавался (запрещено brief).
-- Evidence: [evidence/](evidence/).
+    size, [audit-c5.md](evidence/audit-c5.md),
+    [post-merge verify](evidence/post-merge-verify-7ba2028.txt).
+- Коммит: `ae9d92e`.
+- PR: #162 merged `7ba2028`.
+- Обновлено: merged `7ba2028`; post-merge verify exit 0.
+- Review: APPROVE (`.scrum/reviews/S5-1a-c5.md`).
+- Evidence: [evidence/](evidence/),
+  [post-merge-verify-7ba2028.txt](evidence/post-merge-verify-7ba2028.txt).
 
 ## Осталось
 
-- Следующий шаг: ревью не-автора, commit/PR/merge train; оркестратор
-  обновляет C5 checkbox в `tasks.md` и trace.
-- Что не делать: не менять `ru.ts`, API/shared/миграции,
-  `OrdersPage.tsx`, `AdminOrdersPage.tsx`, `AdminDeliveryCard.tsx`,
-  `openspec/specs/`, state/board/README/sprint/events; не расширять
-  скоуп на C6/C7/D1–D6.
+- Следующий шаг: C5 закрыт (PR #162 merged `7ba2028`); следующие шаги
+  по 08: B5c, A7, C1, C4, C6, D1–D4, D6, D7 и owner/legal A7a/D5.
+- Что не делать: не возвращаться к C5 (merged PR #162), не менять
+  `ru.ts`, API/shared/миграции, `OrdersPage.tsx`, `AdminOrdersPage.tsx`,
+  `AdminDeliveryCard.tsx`, `openspec/specs/`, state/board/README/sprint/
+  events; не расширять скоуп C5 на чужие пункты 08.
 - Зависимости/блокеры: нет.
 
 ## Грабли
@@ -80,6 +85,7 @@
 |---|---:|---|
 | `pnpm --filter @localhand/web exec vitest run src/pages/OrderPage.test.tsx src/pages/AdminOrdersPage.test.tsx` | 0 | 2 files / 69 tests passed (после REFACTOR) |
 | `DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_test pnpm verify` | 0 | typecheck/lint/format/check:public/check:i18n/test/build/openspec; web 404, api 511, openspec 12 passed |
+| post-merge verify на `7ba2028` | 0 | exit=0; openspec 12 passed ([log](evidence/post-merge-verify-7ba2028.txt)) |
 | `pnpm exec prettier --check` (owned files) | 0 | clean |
 | `git diff --check` | 0 | clean |
 | size | — | 208 additions / 5 deletions (≤1200) |
@@ -88,14 +94,13 @@
 
 - `#task-S5-1a-c5`: нет.
 - `#spec`: нет.
-- Review: ожидает не-автора; см. [report.md](report.md) и
-  [audit-c5.md](evidence/audit-c5.md).
+- Review: APPROVE (`.scrum/reviews/S5-1a-c5.md`); см. [report.md](report.md)
+  и [audit-c5.md](evidence/audit-c5.md).
 
 ## Doc change
 
-- `No doc change: UI использует существующие i18n-ключи
-  payment.read.rateLimited/order.payment.readError; C5 checkbox и trace
-  обновит оркестратор.`
+- C5 `[x]` в `tasks.md` (PR #162); `No doc change: UI использует
+  существующие i18n-ключи payment.read.rateLimited/order.payment.readError.`
 
 ## Read-back получателя
 

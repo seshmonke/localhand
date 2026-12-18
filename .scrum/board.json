@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T14:30:00Z",
+  "updated_at": "2026-12-18T15:30:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -571,7 +571,7 @@
       "change": "08-order-lifecycle",
       "pr": 162,
       "branch": "task/S5-1a-c5-ui",
-      "note": "PR #162: 429 payment-read hints buyer/seller, unique order keys, C5 audit; verify 0 (web 404); review APPROVE; merge pending"
+      "note": "PR #162 merged 7ba2028; 429 payment-read hints buyer/seller, unique order keys, C5 audit; post-merge verify 0 (web 404); review APPROVE"
     }
   ]
 }

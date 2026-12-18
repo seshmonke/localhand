@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 4,
-  "updated_at": "2026-12-18T14:30:00Z",
+  "updated_at": "2026-12-18T15:30:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-c5 C5 UI merged-review: PR #162 (429 payment-read hints buyer/seller, unique order keys, C5 audit; verify 0 web 404; review APPROVE; merge pending). S5-1a-b6 B6 merged PR #159 -> 3ee91ce. WIP 0. 08 waits remaining engineering (B5c/A7/C1/C4/C6/D1-D4/D6) and owner/legal (A7a/D5); 09 archived; S5-7 W3 reviewed; flags off."
+  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-c5 C5 UI merged: PR #162 -> 7ba2028 (429 payment-read hints buyer/seller, unique order keys, C5 audit; post-merge verify 0: web 404, API 511, shared 218, strict 12/12; review APPROVE). S5-1a-b6 B6 merged PR #159 -> 3ee91ce. WIP 0. 08 waits remaining engineering (B5c/A7/C1/C4/C6/D1-D4/D6/D7) and owner/legal (A7a/D5); 09 archived; S5-7 W3 reviewed; flags off."
 }
