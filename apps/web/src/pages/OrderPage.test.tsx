@@ -231,7 +231,9 @@ describe("OrderPage", () => {
     expect(within(deliverySection).getByText("Почта России · RA123456789RU")).toBeInTheDocument();
 
     const history = screen.getByRole("region", { name: "История заказа" });
-    expect(await within(history).findByRole("list")).toBeInTheDocument();
+    const historyList = await within(history).findByRole("list");
+    expect(historyList.tagName).toBe("OL");
+    expect(historyList).toHaveAttribute("aria-live", "polite");
     expect(within(history).getByText("Оплачен → Отправлен")).toBeInTheDocument();
     expect(within(history).getByText(/Продавец/)).toBeInTheDocument();
     expect(within(history).getByText(formatOrderDate(createdAt)).closest("time")).toHaveAttribute(
@@ -396,7 +398,21 @@ describe("OrderPage", () => {
     expect(within(deliverySection).getByText("Доставлено")).toBeInTheDocument();
     const history = screen.getByRole("region", { name: "История заказа" });
     expect(await within(history).findByText("Отправлен → Доставлен")).toBeInTheDocument();
+    const historyList = within(history).getByRole("list");
+    expect(historyList.tagName).toBe("OL");
+    expect(within(historyList).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(historyList).getAllByRole("listitem")[0]).toHaveTextContent(
+      "Оплачен → Отправлен",
+    );
+    expect(within(historyList).getAllByRole("listitem")[1]).toHaveTextContent(
+      "Отправлен → Доставлен",
+    );
     expect(within(history).getByText(/Покупатель/)).toBeInTheDocument();
+    const historyTimes = history.querySelectorAll("time");
+    expect(historyTimes).toHaveLength(2);
+    for (const time of historyTimes) {
+      expect(time).toHaveAttribute("dateTime", createdAt);
+    }
     expect(screen.queryByRole("button", { name: /Оплатить/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Подтвердить получение/ })).not.toBeInTheDocument();
   });
@@ -415,7 +431,9 @@ describe("OrderPage", () => {
 
     renderApp(["/orders/42"]);
 
-    expect(await screen.findByText("Загружаем историю заказа…")).toBeInTheDocument();
+    const loading = await screen.findByText("Загружаем историю заказа…");
+    expect(loading.tagName).toBe("OUTPUT");
+    expect(loading).toHaveAttribute("aria-live", "polite");
     await act(async () => {
       resolveEvents({ body: { events: [] } });
     });
@@ -924,7 +942,7 @@ describe("OrderPage", () => {
     expect(within(ack).getByRole("button", { name: "Подтвердить условия" })).toBeEnabled();
   });
 
-  it("shows a 409 conflict and refetches a delivery confirm", async () => {
+  it("shows a 409 conflict and refetches the delivery confirm order and history", async () => {
     const shippedOrder: OrderSummary = {
       ...order,
       status: "shipped",
@@ -932,6 +950,7 @@ describe("OrderPage", () => {
       delivery: deliveredDelivery,
     };
     let orderReads = 0;
+    let eventReads = 0;
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
       "GET /orders/42": () => {
@@ -939,7 +958,10 @@ describe("OrderPage", () => {
         return { body: { order: shippedOrder } };
       },
       "GET /orders/42/payment": { body: { payment: null } },
-      "GET /orders/42/events": { body: { events: [] } },
+      "GET /orders/42/events": () => {
+        eventReads += 1;
+        return { body: { events: [] } };
+      },
       "POST /orders/42/deliver": { status: 409, body: { error: "invalid_order_transition" } },
     });
     const browser = userEvent.setup();
@@ -951,7 +973,9 @@ describe("OrderPage", () => {
     expect(
       await within(actions).findByText("Статус заказа изменился. Обновите страницу."),
     ).toBeInTheDocument();
+    expect(within(actions).getByRole("button", { name: "Повторить" })).toBeInTheDocument();
     expect(orderReads).toBeGreaterThan(1);
+    expect(eventReads).toBeGreaterThan(1);
   });
 
   it("shows a 429 hint and retry after confirm rate limit", async () => {
@@ -1475,4 +1499,409 @@ describe("OrderPage", () => {
       fetchMock.mock.calls.some(([url]) => String(url).includes("/api/orders/not-a-number")),
     ).toBe(false);
   });
+
+  it("waits for carrier delivery before offering the confirm action", async () => {
+    const inTransitOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: { ...deliveredDelivery, status: "in_transit", lastStatusCode: "IN_TRANSIT" },
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: inTransitOrder } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    const actions = await screen.findByRole("region", { name: "Получение" });
+    expect(
+      within(actions).getByText("Подтверждение появится, когда перевозчик сообщит о доставке."),
+    ).toHaveAttribute("aria-live", "polite");
+    expect(
+      within(actions).queryByRole("button", { name: "Подтвердить получение" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Оплатить/ })).not.toBeInTheDocument();
+  });
+
+  it("cancels the confirmation step without confirming the delivery", async () => {
+    const shippedOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: deliveredDelivery,
+    };
+    const fetchMock = installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: shippedOrder } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/orders/42"]);
+
+    const actions = await screen.findByRole("region", { name: "Получение" });
+    await browser.click(within(actions).getByRole("button", { name: "Подтвердить получение" }));
+    expect(within(actions).getByText("Подтвердите, что получили заказ.")).toBeInTheDocument();
+    await browser.click(within(actions).getByRole("button", { name: "Отмена" }));
+    expect(within(actions).queryByText("Подтвердите, что получили заказ.")).not.toBeInTheDocument();
+    expect(
+      within(actions).getByRole("button", { name: "Подтвердить получение" }),
+    ).toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.some(
+        ([url, init]) => String(url).endsWith("/api/orders/42/deliver") && init?.method === "POST",
+      ),
+    ).toBe(false);
+  });
+
+  it("disables the confirmation controls while the delivery request is pending", async () => {
+    const shippedOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: deliveredDelivery,
+    };
+    let resolveDeliver!: (value: { body: { order: OrderSummary } }) => void;
+    let delivered = false;
+    let posts = 0;
+    const deliveredOrder: OrderSummary = {
+      ...shippedOrder,
+      status: "delivered",
+      deliveredAt: createdAt,
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": () => ({ body: { order: delivered ? deliveredOrder : shippedOrder } }),
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+      "POST /orders/42/deliver": () => {
+        posts += 1;
+        return new Promise((resolve) => {
+          resolveDeliver = resolve;
+        });
+      },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/orders/42"]);
+
+    const actions = await screen.findByRole("region", { name: "Получение" });
+    await browser.click(within(actions).getByRole("button", { name: "Подтвердить получение" }));
+    await browser.click(within(actions).getByRole("button", { name: "Да, получил" }));
+
+    const pending = await within(actions).findByRole("button", { name: "Подтверждаем…" });
+    expect(pending).toBeDisabled();
+    expect(within(actions).getByRole("button", { name: "Отмена" })).toBeDisabled();
+    await browser.click(pending);
+    expect(posts).toBe(1);
+
+    delivered = true;
+    resolveDeliver({ body: { order: deliveredOrder } });
+    expect(await screen.findByText("Доставлен", { exact: true })).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "order_already_paid",
+      "paid",
+      payment({ status: "succeeded", confirmationUrl: null, paidAt: createdAt }),
+      "Оплата прошла",
+    ],
+    [
+      "payment_requires_review",
+      "payment_pending",
+      payment({ status: "manual_review", confirmationUrl: null }),
+      "Оплата на проверке",
+    ],
+  ] as const)(
+    "refetches order and payment after a 409 %s and hides the pay button",
+    async (code, nextStatus, nextPayment, label) => {
+      let orderReads = 0;
+      let paymentReads = 0;
+      const fetchMock = installFetchMock({
+        "GET /auth/me": { body: { user: demoUser } },
+        "GET /orders/42": () => {
+          orderReads += 1;
+          return {
+            body: { order: { ...order, status: orderReads === 1 ? "new" : nextStatus } },
+          };
+        },
+        "GET /orders/42/payment": () => {
+          paymentReads += 1;
+          return { body: { payment: paymentReads === 1 ? null : nextPayment } };
+        },
+        "GET /orders/42/events": { body: { events: [] } },
+        "POST /orders/42/payments": { status: 409, body: { error: code } },
+      });
+      const browser = userEvent.setup();
+      renderApp(["/orders/42"]);
+
+      const paymentSection = await screen.findByRole("region", { name: "Оплата" });
+      await browser.click(await within(paymentSection).findByRole("button", { name: "Оплатить" }));
+
+      expect(await within(paymentSection).findByText(label)).toBeInTheDocument();
+      await waitFor(() => expect(orderReads).toBeGreaterThanOrEqual(2));
+      await waitFor(() => expect(paymentReads).toBeGreaterThanOrEqual(2));
+      expect(paymentRequests(fetchMock).length).toBeGreaterThanOrEqual(2);
+      expect(
+        within(paymentSection).queryByRole("button", { name: /Оплатить/ }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText(code)).not.toBeInTheDocument();
+    },
+  );
+
+  it("shows the paid fallback and no pay button for a paid order without a payment row", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: { ...order, status: "paid" } } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    const paymentSection = await screen.findByRole("region", { name: "Оплата" });
+    expect(await within(paymentSection).findByText("Заказ оплачен.")).toBeInTheDocument();
+    expect(within(paymentSection).queryByText("Оплата не начата")).not.toBeInTheDocument();
+    expect(
+      within(paymentSection).queryByRole("button", { name: /Оплатить/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the payment creation state without a pay button while payment is pending", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: { ...order, status: "payment_pending" } } },
+      "GET /orders/42/payment": { body: { payment: null } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    const paymentSection = await screen.findByRole("region", { name: "Оплата" });
+    expect(await within(paymentSection).findByText(/Платёж создаётся/)).toBeInTheDocument();
+    expect(
+      within(paymentSection).queryByRole("button", { name: /Оплатить/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the delivered order badge over a succeeded payment and hides the pay button", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": {
+        body: {
+          order: {
+            ...order,
+            status: "delivered",
+            shippedAt: createdAt,
+            deliveredAt: createdAt,
+            delivery: deliveredDelivery,
+          },
+        },
+      },
+      "GET /orders/42/payment": {
+        body: {
+          payment: payment({ status: "succeeded", confirmationUrl: null, paidAt: createdAt }),
+        },
+      },
+      "GET /orders/42/events": { body: { events: [] } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    expect(await screen.findByText("Доставлен", { exact: true })).toBeInTheDocument();
+    const paymentSection = await screen.findByRole("region", { name: "Оплата" });
+    expect(await within(paymentSection).findByText("Оплата прошла")).toBeInTheDocument();
+    expect(screen.getAllByText("Оплата прошла")).toHaveLength(1);
+    expect(
+      within(paymentSection).queryByRole("button", { name: /Оплатить/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows order loading, a retryable error and then the order", async () => {
+    let attempts = 0;
+    let resolveFirst!: (value: { status: number; body: { error: string } }) => void;
+    const firstRead = new Promise<{ status: number; body: { error: string } }>((resolve) => {
+      resolveFirst = resolve;
+    });
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": () => {
+        attempts += 1;
+        return attempts === 1 ? firstRead : { body: { order } };
+      },
+      "GET /orders/42/payment": { body: { payment: null } },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/orders/42"]);
+
+    expect(await screen.findByText("Загружаем заказ")).toBeInTheDocument();
+    await act(async () => {
+      resolveFirst({ status: 500, body: { error: "internal_error" } });
+    });
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Заказ не загрузился" }),
+    ).toBeInTheDocument();
+    await browser.click(screen.getByRole("button", { name: "Повторить" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Заказ №42" })).toBeInTheDocument();
+    expect(attempts).toBe(2);
+  });
+
+  it("shows session expiry for a 401 buyer order read", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { status: 401, body: { error: "unauthorized" } },
+    });
+
+    renderApp(["/orders/42"]);
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Сессия истекла" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Войти" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Повторить" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      429,
+      "rate_limited",
+      "Доказательства временно недоступны. Подождите минуту и повторите.",
+      true,
+    ],
+    [401, "unauthorized", "Сессия истекла. Войдите снова.", false],
+  ] as const)("shows the evidence %i error state", async (status, error, message, retry) => {
+    const manualOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: {
+        ...deliveredDelivery,
+        provider: "manual",
+        status: "seller_reported",
+        carrier: "Почта России",
+        trackNumber: "RA123456789RU",
+      },
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: manualOrder } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+      "GET /orders/42/manual-evidence": { status, body: { error } },
+    });
+    renderApp(["/orders/42"]);
+
+    const evidence = await screen.findByRole("region", { name: "Доказательства доставки" });
+    expect(await within(evidence).findByText(message)).toBeInTheDocument();
+    if (retry) {
+      expect(within(evidence).getByRole("button", { name: "Повторить" })).toBeInTheDocument();
+    } else {
+      expect(within(evidence).queryByRole("button", { name: "Повторить" })).not.toBeInTheDocument();
+    }
+  });
+
+  it.each([
+    [401, "unauthorized", "Сессия истекла. Войдите снова."],
+    [
+      404,
+      "not_found",
+      "Заказ виден только тому номеру, с которого его оформили. Проверьте, с каким номером вы вошли.",
+    ],
+    [409, "manual_delivery_disabled", "Статус заказа изменился. Обновите страницу."],
+  ] as const)("maps a %i buyer acknowledgment error", async (status, error, message) => {
+    const manualOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: {
+        ...deliveredDelivery,
+        provider: "manual",
+        status: "seller_reported",
+        carrier: "Почта России",
+        trackNumber: "RA123456789RU",
+      },
+    };
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order: manualOrder } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+      "GET /orders/42/manual-evidence": { body: { evidence: [] } },
+      "POST /orders/42/acknowledge": { status, body: { error } },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/orders/42"]);
+
+    const ack = await screen.findByRole("region", { name: "Условия доставки продавцом" });
+    for (const label of [
+      "Я понимаю, что доставку организует продавец. Он — сторона договора доставки, а Local Hand не перевозчик и не сторона этого договора.",
+      "Я прочитал условия продавца: срок отправки, порядок возврата и стоимость доставки.",
+      "Даю согласие на передачу продавцу имени получателя, телефона для связи и адреса доставки для выполнения заказа.",
+    ]) {
+      await browser.click(within(ack).getByLabelText(label));
+    }
+    await browser.click(within(ack).getByRole("button", { name: "Подтвердить условия" }));
+
+    expect(await within(ack).findByText(message)).toBeInTheDocument();
+    expect(within(ack).getByRole("button", { name: "Подтвердить условия" })).toBeEnabled();
+  });
+
+  it("shows the payment loading state while the payment read is pending", async () => {
+    let resolvePayment!: (value: { body: { payment: null } }) => void;
+    const paymentPromise = new Promise<{ body: { payment: null } }>((resolve) => {
+      resolvePayment = resolve;
+    });
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order } },
+      "GET /orders/42/payment": () => paymentPromise,
+    });
+
+    renderApp(["/orders/42"]);
+
+    const paymentSection = await screen.findByRole("region", { name: "Оплата" });
+    const loading = await within(paymentSection).findByText("Проверяем оплату…");
+    expect(loading.tagName).toBe("OUTPUT");
+    expect(loading).toHaveAttribute("aria-live", "polite");
+    await act(async () => {
+      resolvePayment({ body: { payment: null } });
+    });
+    expect(await within(paymentSection).findByText("Оплата не начата")).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "rate_limited",
+      429,
+      "rate_limited",
+      "Слишком много попыток оплаты. Подождите минуту и попробуйте снова.",
+    ],
+    ["network", 0, "", "Не удалось начать оплату. Проверьте соединение и попробуйте снова."],
+    ["generic", 400, "invalid_request", "Не удалось начать оплату. Попробуйте ещё раз."],
+  ] as const)(
+    "maps a %s payment creation error from the pay mutation",
+    async (mode, status, code, message) => {
+      installFetchMock({
+        "GET /auth/me": { body: { user: demoUser } },
+        "GET /orders/42": { body: { order } },
+        "GET /orders/42/payment": { body: { payment: null } },
+        "POST /orders/42/payments": () => {
+          if (mode === "network") {
+            throw new TypeError("Failed to fetch");
+          }
+          return { status, body: { error: code } };
+        },
+      });
+      const browser = userEvent.setup();
+      renderApp(["/orders/42"]);
+
+      const paymentSection = await screen.findByRole("region", { name: "Оплата" });
+      await browser.click(await within(paymentSection).findByRole("button", { name: "Оплатить" }));
+
+      expect(await within(paymentSection).findByText(message)).toBeInTheDocument();
+      expect(within(paymentSection).getByRole("button", { name: "Оплатить" })).toBeInTheDocument();
+    },
+  );
 });

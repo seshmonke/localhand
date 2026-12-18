@@ -1,0 +1,4 @@
+Command: pnpm exec prettier --check apps/web/src/pages/OrderPage.test.tsx apps/web/src/pages/AdminOrdersPage.test.tsx apps/web/src/components/admin/AdminDeliveryCard.test.tsx apps/web/src/pages/OrdersPage.test.tsx .scrum/sprints/5/tasks/S5-1a-c1/report.md .scrum/sprints/5/tasks/S5-1a-c1/handoff.md .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-audit.md .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-coverage-matrix.md
+Checking formatting...
+All matched files use Prettier code style!
+Exit:0

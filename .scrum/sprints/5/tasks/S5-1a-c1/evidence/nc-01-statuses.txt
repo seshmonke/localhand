@@ -1,0 +1,42 @@
+Negative control: nc-01-statuses
+Base: origin/main cbb566c
+Production file: apps/web/src/pages/OrdersPage.tsx
+
+=== MUTATION DIFF ===
+diff --git a/apps/web/src/pages/OrdersPage.tsx b/apps/web/src/pages/OrdersPage.tsx
+index 23b87d2..40cac07 100644
+--- a/apps/web/src/pages/OrdersPage.tsx
++++ b/apps/web/src/pages/OrdersPage.tsx
+@@ -51,7 +51,7 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
+   return (
+     <span className="inline-flex min-h-9 shrink-0 items-center gap-2 border-[3px] border-ink bg-paper px-3 font-mono text-[10px] uppercase tracking-[0.18em]">
+       <span aria-hidden="true" className="size-2.5 bg-accent-green" />
+-      {orderStatusLabel(status)}
++      {orderStatusLabel(status === "shipped" ? "paid" : status)}
+     </span>
+   );
+ }
+
+=== COMMAND ===
+pnpm --filter @localhand/web exec vitest run src/pages/OrdersPage.test.tsx -t 'shows shipped and delivered labels with the paid-or-later fallback'
+
+=== EXIT CODE ===
+1
+
+=== EXPECTED FAILURE ===
+within(shipped).getByText('Отправлен') fails because the shipped badge renders 'Оплачен'
+
+=== TEST OUTPUT (assertion/summary) ===
+ ❯ src/pages/OrdersPage.test.tsx (21 tests | 1 failed | 20 skipped) 232ms
+     × shows shipped and delivered labels with the paid-or-later fallback 229ms
+ FAIL  src/pages/OrdersPage.test.tsx > OrdersPage > shows shipped and delivered labels with the paid-or-later fallback
+TestingLibraryElementError: Unable to find an element with the text: Отправлен. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 skipped (21)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+  × "pnpm recursive exec" failed in <worktree>/apps/web
+
+=== ROLLBACK ===
+git checkout -- apps/web/src/pages/OrdersPage.tsx
+git diff --quiet -- apps/web/src/pages/OrdersPage.tsx (post-rollback)
+exit 0 (production file restored)
