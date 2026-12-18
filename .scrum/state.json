@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 4,
-  "updated_at": "2026-12-18T14:10:00Z",
+  "updated_at": "2026-12-18T14:13:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-b6 B6 payment lifecycle verification: PR #159, 19 DB tests, full snapshots, 4 RED mutations; verify 0 (API 511, web 399, shared 218, strict 12/12); review APPROVE; merge pending. WIP 0. 08 waits remaining engineering (B5c/A7/C1/C4-C6/D1-D4/D6) and owner/legal (A7a/D5); 09 archived; S5-7 W3 reviewed; flags off."
+  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-b6 B6 payment lifecycle verification merged: PR #159 -> 3ee91ce, 19 DB tests, full snapshots, 4 RED mutations; post-merge verify 0 (API 511, web 399, shared 218, strict 12/12); review APPROVE. WIP 0. 08 waits remaining engineering (B5c/A7/C1/C4-C6/D1-D4/D6) and owner/legal (A7a/D5); 09 archived; S5-7 W3 reviewed; flags off."
 }

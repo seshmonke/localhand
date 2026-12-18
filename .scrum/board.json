@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T14:34:00Z",
+  "updated_at": "2026-12-18T14:13:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -561,7 +561,7 @@
       "change": "08-order-lifecycle",
       "pr": 159,
       "branch": "task/S5-1a-b6-payments",
-      "note": "PR #159: 19 B6 DB tests, full snapshot, 4 RED mutations; verify 0 (API 511); review APPROVE; merge pending"
+      "note": "PR #159 merged 3ee91ce; 19 B6 DB tests, full snapshot, 4 RED mutations; post-merge verify 0 (API 511); review APPROVE"
     }
   ]
 }
