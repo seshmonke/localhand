@@ -104,6 +104,6 @@
     "securityReviewTiers": [
       "T2"
     ],
-    "redProbeExpectedPattern": null
+    "redProbeExpectedPattern": "RED_PROBE_TEST_FAILURE"
   }
 }

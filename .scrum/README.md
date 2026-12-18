@@ -29,10 +29,11 @@
   (`.scrum/loop.json`, GitHub merge train, red-probe `scripts/red-probe.mjs`).
   Sprint 6 запускается `crew-loop run --sprint 6`; его файлы —
   `.scrum/sprints/06/sprint.md` и задачи `ready` в `board.json` с YAML
-  frontmatter в brief (см. runtime/CONTRACTS.md); ручной режим — fallback.
-  Перед `crew-loop run` задать `DATABASE_URL_TEST`, `JWT_SECRET`,
-  `OTP_SECRET` в окружении (как в CI): рантайм передаёт env в worker и
-  `verify`.
+  frontmatter в brief (см. [runtime README](../.opencode/skills/scrum-crew/runtime/README.md) и upstream `docs/runtime/CONTRACTS.md`); ручной режим — fallback.
+  Перед `crew-loop run` нужны: PostgreSQL 18 с тестовой БД
+  (`DATABASE_URL_TEST` на `_test`), `JWT_SECRET`, `OTP_SECRET` в окружении
+  (как в CI), `gh auth` и метка `reviewed` (для PR-режима): рантайм
+  передаёт env в worker и `verify`.
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
   [methodologies](../docs/quality/methodologies.md) §2.
 

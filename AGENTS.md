@@ -63,7 +63,10 @@ Tailwind 4.3, Fastify 5.12 + Drizzle + PostgreSQL 18, Selectel VM + S3 + Token F
 - Контрольный цикл: при наличии `.scrum/loop.json` Sprint исполняет
   рантайм `crew-loop` (`.opencode/skills/scrum-crew/runtime/`,
   `crew-loop run --sprint N`); вручную параллельно его не ведут.
-  Ручной протокол ниже — fallback и планирование.
+  Ручной протокол ниже — fallback и планирование. Перед запуском нужны
+  PostgreSQL 18 (`DATABASE_URL_TEST` на `_test`-базе), `JWT_SECRET`,
+  `OTP_SECRET`, `gh auth` и метка `reviewed`; подробности —
+  `.opencode/skills/scrum-crew/runtime/README.md`.
 - Церемонии ≤ 20–25% бюджета. Превышение два спринта — сокращать состав.
 
 ## OpenSpec
