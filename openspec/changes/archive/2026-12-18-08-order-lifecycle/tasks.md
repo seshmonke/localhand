@@ -276,7 +276,10 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `validate --all --strict`.
       [S5-1a-d6-d7 report](../../../../.scrum/sprints/5/tasks/S5-1a-d6-d7/report.md);
       [verify-change](../../../../.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/verify-change.md)
-      (100/100 сценариев); archive — этот PR; `validate --all --strict` exit 0.
+      (100/100 записей: 99 автотестов + 1 out-of-scope Dispute);
+      [archive log](../../../../.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/archive-08.txt),
+      [archive verify](../../../../.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/archive-verify.txt);
+      archive — этот PR; `validate --all --strict` exit 0.
 - [x] D7 Preview smoke; после merge — повторный `pnpm verify`; manual
       delivery decision resolved (delivered сразу после evidence, без
       24h hold); cancel/refund — отдельный change; не мержить без
