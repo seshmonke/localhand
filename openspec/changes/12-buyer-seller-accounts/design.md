@@ -153,8 +153,9 @@
 
 ### T2: угрозы, тесты и наблюдаемость
 
-- Границы доверия и митигации — в `docs/quality/threat-model.md`
-  (раздел `seller.localhand.store`): общая cookie только для
+- Границы доверия и митигации — в `docs/quality/threat-model.md`:
+  раздел `seller.localhand.store` добавляет задача 0.1 (сейчас в файле
+  его ещё нет); общая cookie только для
   доверенных поддоменов; точный CORS allowlist; open redirect только
   через allowlist `safeNext`; host confusion проверяется отдельными
   маршрутами поверхностей; PII/токен не логируются.

@@ -8,21 +8,23 @@
 
 ## Сейчас
 
-- Phase: BUILDING
+- Phase: REVIEW (close pending merge #178; CLOSED — bookkeeping PR)
 - Sprint: 5 · cycle 5
 - Goal: MVP foundation — order lifecycle, cancel/refund spec, orders
   pagination, Q1.2; Q1.1 — после текущих целей S5; AI agent discovery (research/council/ADR/
   OpenSpec) и legal kickoff без прод-риска.
-- Next gate: Sprint Review/retro/close; 08 archive — PR #175
-  ([архив](../openspec/changes/archive/2026-12-18-08-order-lifecycle/), spec
-  [order-lifecycle](../openspec/specs/order-lifecycle/spec.md));
+- Next gate: Sprint 5 close — [review](sprints/5/review.md) ACCEPT,
+  [retro](sprints/5/retro.md), PR #178 review; CLOSED/bookkeeping после merge.
+  `08` archived 18.12.2026 (`306175a`; [архив](../openspec/changes/archive/2026-12-18-08-order-lifecycle/),
+  spec [order-lifecycle](../openspec/specs/order-lifecycle/spec.md));
   `09` archived 02.12.2026 — [orders-list](../openspec/specs/orders-list/spec.md);
-  `11` spec/design PR — после архива 08; Q1.2 top-level merged, Q1.2b P2;
-  W3 P1 owner/legal B+C открыт).
-- WIP: 0.
-- Blocked: внешние гейты — DPA Selectel/live AI; формальный legal review
-  и ToS/retention/erasure; S3 live smoke/AV; live-ключи/деплой — owner/legal/DevSecOps.
-  Продовые флаги off.
+  `11` spec/design merged `df00693` (PR #176), код — Sprint 6;
+  Q1.2 top-level merged, Q1.2b P2; W3 P1 owner/legal B+C открыт.
+- WIP: 0; active task — S5-closeout (in_review #178).
+- Blocked: внешние гейты — DPA/live AI; формальный legal review и
+  ToS/retention/erasure; AV/live S3; field RUM; live-ключи; MVP-INFRA-SEC
+  (`default` group) — owner/legal/DevSecOps. Деплой `localhand.store`
+  выполнен 18.12 вручную (OTP/payments/CDEK off). Продовые флаги off.
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
   [methodologies](../docs/quality/methodologies.md) §2.
 

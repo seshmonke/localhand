@@ -157,4 +157,5 @@ CORS. Нужны TDD, threat model, contract/property-тесты и e2e; без
   (зависимость по `/delivery`).
 - `docs/stack/hosting.md` — DNS, Caddy, TLS и проверки поддомена.
 - `docs/quality/dod.md`, `docs/quality/methodologies.md` — T2-гейты.
-- `docs/quality/threat-model.md` — границы `seller.localhand.store`.
+- `docs/quality/threat-model.md` — границы `seller.localhand.store`
+  (раздел добавит задача 0.1; в файле его пока нет).

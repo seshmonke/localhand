@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T19:10:00Z",
+  "updated_at": "2026-12-18T19:07:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -376,11 +376,11 @@
     {
       "id": "S5-6",
       "title": "Legal package kickoff",
-      "status": "pending",
+      "status": "done",
       "owner": "SM+Legal",
       "change": null,
       "pr": null,
-      "note": "eztgshop basis; lawyer gate"
+      "note": "package/handoff/review; owner-approved 18.12.2026 без fake lawyer; публикация/live — внешний гейт; report/handoff в main (PR #177)"
     },
     {
       "id": "S5-7",
@@ -395,11 +395,11 @@
     {
       "id": "S5-1b",
       "title": "Cancel/refund 11 spec",
-      "status": "in_review",
+      "status": "done",
       "owner": "Architect",
       "change": "11-order-cancel-refund",
       "pr": 176,
-      "note": "PR #176 review pending: 11-order-cancel-refund spec/design in main; 08 archived; legal basis owner-approved 18.12.2026; код — Sprint 6"
+      "note": "PR #176 merged df00693; review APPROVE round 2; 11-order-cancel-refund spec/design in main; 08 archived; legal basis owner-approved 18.12.2026; код — Sprint 6"
     },
     {
       "id": "S5-PLAN",
@@ -692,6 +692,26 @@
       "pr": 175,
       "branch": "task/S5-archive-08",
       "note": "PR #175 merged 306175a; archive as 2026-12-18-08-order-lifecycle; spec order-lifecycle; validate --all --strict 12/12; D6/D7 checked"
+    },
+    {
+      "id": "S5-cleanup-18-12",
+      "title": "Sync 18.12 decisions, deploy, change 12 and S5-6 handoff",
+      "status": "done",
+      "owner": "SM",
+      "change": null,
+      "pr": 177,
+      "branch": "task/S5-cleanup-18-12",
+      "note": "PR #177 merged 8fd3d9b; 18.12 docs/legal/deploy/change 12/S5-6/reviews; strict 14/14; verify 0; review APPROVE"
+    },
+    {
+      "id": "S5-closeout",
+      "title": "Sprint 5 review, retro and close packet",
+      "status": "in_review",
+      "owner": "SM",
+      "change": null,
+      "pr": 178,
+      "branch": "task/S5-closeout",
+      "note": "PR #178 review pending: review/retro/sprint close packet; bookkeeping CLOSED — после merge"
     }
   ]
 }
