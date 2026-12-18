@@ -1,7 +1,7 @@
 # Sprint 5: MVP foundation
 
-> **Context:** `status: review` · `updated: 2026-12-18` · `owner: SM` ·
-> `sprint: 5` · `task: S5-closeout` · `change: 08-order-lifecycle (archived), 09-orders-pagination (archived), 11-order-cancel-refund, 10-ai-agent, 12-buyer-seller-accounts (plan)` ·
+> **Context:** `status: done` · `updated: 2026-12-18` · `owner: SM` ·
+> `sprint: 5` · `task: —` · `change: 08-order-lifecycle (archived), 09-orders-pagination (archived), 11-order-cancel-refund, 10-ai-agent (plan), 12-buyer-seller-accounts (plan)` ·
 > links: [plan](../../../docs/tasks/05-mvp-foundation.md) ·
 > [quality wave](../../../docs/tasks/quality-wave-1.md) ·
 > [legal](../../../docs/legal/context.md) · [review](review.md) · [retro](retro.md)
@@ -42,7 +42,7 @@ and legal kickoff without prod risk.
 | S5-1a D6+D7 [Verify-change + preview smoke](tasks/S5-1a-d6-d7/brief.md) | 08-order-lifecycle | scrum-worker | [#174](https://github.com/seshmonke/localhand/pull/174) | merged `d2582c4`; 100/100 сценариев verify-change, D7 local preview smoke LCP 632/856/1008/748 ms enforced, drift fixes; verify 0; [report](tasks/S5-1a-d6-d7/report.md); review APPROVE |
 | S5-1a Archive [OpenSpec archive 08](tasks/S5-1a-d6-d7/report.md) | 08-order-lifecycle | SM | [#175](https://github.com/seshmonke/localhand/pull/175) | merged `306175a`; archive as [2026-12-18-08](../../../openspec/changes/archive/2026-12-18-08-order-lifecycle/); spec [order-lifecycle](../../../openspec/specs/order-lifecycle/spec.md); strict 12/12; D6/D7 checked; review APPROVE; [archive log](tasks/S5-1a-d6-d7/evidence/archive-08.txt), [archive verify](tasks/S5-1a-d6-d7/evidence/archive-verify.txt) |
 | [S5-cleanup-18-12](tasks/S5-cleanup-18-12/brief.md) | No spec change | SM | [#177](https://github.com/seshmonke/localhand/pull/177) | merged `8fd3d9b`; 18.12 docs/legal/deploy/change 12/S5-6/reviews; strict 14/14; verify 0; review APPROVE |
-| S5-closeout [Review/retro/close](tasks/S5-closeout/brief.md) | No spec change | SM | [#178](https://github.com/seshmonke/localhand/pull/178) | review/retro/close packet; review pending |
+| S5-closeout [Review/retro/close](tasks/S5-closeout/brief.md) | No spec change | SM | [#178](https://github.com/seshmonke/localhand/pull/178) | merged `007d287`; review APPROVE round 2; review/retro/close packet; state CLOSED/sprint null — bookkeeping PR #179 |
 | S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged `5c577ee` |
 | S5-COUNCIL Midpoint council | No spec change | SM | #128 | [протокол](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-COUNCIL/report.md); не приёмка |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
@@ -96,5 +96,4 @@ Tier: S5-1a T2, S5-1b T2, S5-2 T1, S5-3 T0, S5-4 T1, S5-5 T0, S5-6 T0, S5-7 T0, 
   ключи ЮKassa/СДЭК/SMS, `MVP-INFRA-SEC` (`default` group), P1
   postmortem 01 actions.
 - Итог и вердикт: [review.md](review.md), [retro.md](retro.md).
-- Закрытие: state → `CLOSED`, `sprint: null` — bookkeeping PR после merge
-  #178.
+- Закрытие: **CLOSED** 18.12.2026 — #178 merged `007d287`; state → `CLOSED`, `sprint: null` (bookkeeping PR #179).

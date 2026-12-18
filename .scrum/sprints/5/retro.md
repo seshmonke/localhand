@@ -1,10 +1,11 @@
 # Sprint 5 retro — MVP foundation
 
-> **Context:** `status: review` · `updated: 2026-12-18` · `owner: SM` ·
-> `sprint: 5` · `task: S5-closeout` · `change: 08-order-lifecycle (archived), 11-order-cancel-refund` ·
+> **Context:** `status: done` · `updated: 2026-12-18` · `owner: SM` ·
+> `sprint: 5` · `task: —` · `change: 08-order-lifecycle (archived), 11-order-cancel-refund` ·
 > links: [sprint](sprint.md) · [review](review.md) · [PR #178](https://github.com/seshmonke/localhand/pull/178)
 
 Дата: 18.12.2026.
+Закрытие: #178 merged `007d287`; Sprint 5 CLOSED.
 
 ## Что сработало
 

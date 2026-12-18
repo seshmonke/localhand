@@ -38,20 +38,23 @@ ACCEPT, change `02-seller-onboarding` заархивирован.
   S4-1…S4-5 (PR #87–#100), baseline 752 → 0, W1/W2 copy, strict 100%
   gate, axe 88/0, preview LCP 544/720/888. Durable workspace:
   [.scrum/sprints/4/sprint.md](../../.scrum/sprints/4/sprint.md).
-- [Спринт 5: MVP foundation](05-mvp-foundation.md) — BUILDING 30.11.2026
-  (cycle 5); S5-1a `08-order-lifecycle` (archived 18.12.2026; spec
-  [order-lifecycle](../../openspec/specs/order-lifecycle/spec.md)), S5-1b
-  `11-order-cancel-refund` (spec/design PR next; код Sprint 6),
+- [Спринт 5: MVP foundation](05-mvp-foundation.md) — CLOSED 18.12.2026
+  (#178 → `007d287`); S5-1a `08-order-lifecycle` (archived 18.12.2026;
+  spec [order-lifecycle](../../openspec/specs/order-lifecycle/spec.md)),
+  S5-1b `11-order-cancel-refund` (spec/design merged #176; код Sprint 6),
   S5-2 `09-orders-pagination` (archived 02.12.2026; spec `orders-list`),
-  Q1.1/Q1.2, AI discovery, legal, W3.
-  Durable workspace: [.scrum/sprints/5/sprint.md](../../.scrum/sprints/5/sprint.md).
+  Q1.2 top-level, Q1.1 deferred (owner 01.12.2026), AI discovery, legal
+  handoff (owner-approved 18.12.2026), W3, S5-8.
+  Durable workspace: [.scrum/sprints/5/sprint.md](../../.scrum/sprints/5/sprint.md);
+  [review](../../.scrum/sprints/5/review.md) · [retro](../../.scrum/sprints/5/retro.md).
 
 ## Бэклог
 
 [backlog.md](backlog.md) — весь пул задач, метки P0/P1/P2.
 [Quality wave 1](quality-wave-1.md) — программа Q1.1–Q1.6:
-TDD/ATDD/contract/mutation/threat model/SLO; Q1.1/Q1.2 — Sprint 5,
-Q1.3/Q1.4 — Sprint 6, Q1.5/Q1.6 — Sprint 7.
+TDD/ATDD/contract/mutation/threat model/SLO; Q1.2 top-level merged (#149),
+Q1.2b — backlog; Q1.1 deferred owner 01.12.2026; Q1.3–Q1.6 — после
+Sprint 6.
 [Text review](text-review.md) — W1–W3: пользовательские, публичные и
 процессные тексты, voice/anti-slop, PR-гейт; W1 — Sprint 4, W2/W3 — Sprint 4–5.
 

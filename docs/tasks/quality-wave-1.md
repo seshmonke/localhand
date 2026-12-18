@@ -1,10 +1,10 @@
 # Quality wave 1: TDD + gates
 
 Статус: **программа**. Q1.0 done (PR #42, `91bd8a8`);
-Q1.2 — Sprint 5; Q1.1 — после текущих целей Sprint 5 (owner 01.12.2026);
-Q1.3–Q1.6 — после утверждения состава следующих спринтов (owner
-18.12.2026 зарезервировал Sprint 6 под `MVP-ACCOUNT` /
-`12-buyer-seller-accounts`; сдвиг на один спринт после i18n в Sprint 4).
+Q1.2 top-level merged (#149), Q1.2b nested/optionality — backlog;
+Q1.1 отложен владельцем 01.12.2026 (кандидат Sprint 6);
+Q1.3–Q1.6 — после Sprint 6 (owner 18.12.2026 зарезервировал Sprint 6 под
+`11-order-cancel-refund` / `MVP-ACCOUNT` change 12).
 Каждый пункт — отдельный PBI.
 Дата: 27.11.2026.
 Источник: решение владельца «TDD внедрить обязательно» + quality-план
@@ -23,8 +23,8 @@ SLO/RUM обязательными для критических путей. Н�
 - [ ] Q1.1–Q1.6: каждый PBI имеет свой AC, evidence и owner; T2-гейты
       становятся блокирующими после merge Q1.0–Q1.6.
 - [ ] Contract-тесты web↔API на shared-схемах: изменение контракта без
-      теста валит CI. S5-4 merged top-level gate; Q1.2b nested/optionality/
-      consumer-provider pending.
+      теста валит CI. S5-4 merged top-level gate (#149); Q1.2b nested/
+      optionality/consumer-provider — backlog.
 - [ ] Property-based тесты для денег/идемпотентности/статусов.
 - [ ] Q1.3: mutation T2 ≥ 70% changed становится pre-merge гейтом
       после merge Q1.0–Q1.6; до этого — nightly-отчёт и owner-исключение.
@@ -44,7 +44,7 @@ SLO/RUM обязательными для критических путей. Н�
 |---|---|---|---|---|
 | **Q1.0** | TDD/DoD/roles/PR-шаблон | orchestrator | 3 | PR #42, `91bd8a8` |
 | **Q1.1** | TDD/ATDD enforcement | QA + orchestrator | после целей S5 (кандидат S6) | QA-аудит RED/GREEN, 3 PR без test-after |
-| **Q1.2** | Contract tests web↔API | Backend + Frontend | 5 | shared-схемы, negative/edge, CI gate |
+| **Q1.2** | Contract tests web↔API | Backend + Frontend | 5 (top-level done #149; Q1.2b backlog) | shared-схемы, negative/edge, CI gate |
 | **Q1.3** | Property/mutation | Backend + QA | 6 | fast-check payments/authz, Stryker 70% changed |
 | **Q1.4** | Security | DevSecOps + Architect | 6 | threat model, Semgrep PR, CodeQL/SBOM nightly |
 | **Q1.5** | Observability | DevSecOps + Backend | 7 | SLO 99,5%/p95<500ms/error<1%, logs/metrics/alert/RUM |

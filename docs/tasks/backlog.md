@@ -28,11 +28,15 @@
   `reviewed`, secret scanning/push protection.
 - [ ] Закрыть [юрпакет для MVP](../legal/package.md): чистовики трёх
   публичных оферт, матрица онлайн-акцепта и отдельный пакет ПДн.
-  Критерий для разработки: версии и правила согласованы. Критерий для
-  выпуска: приложение показывает применимую редакцию до акцепта и выдаёт
-  неизменяемую копию после него; утверждённые документы опубликованы и
-  необходимые уведомления поданы при отдельном допуске.
-  Источник: решение владельца 03.12.2026. Спринт: —.
+  Критерий для разработки: версии и правила согласованы (решение
+  владельца 18.12.2026: текущие тексты/политики/матрица owner-approved;
+  формальный legal review — backlog/изолированная сессия до live/public;
+  подтверждение юриста не заявляется). Критерий для выпуска: приложение
+  показывает применимую редакцию до акцепта и выдаёт неизменяемую копию
+  после него; утверждённые документы опубликованы и необходимые
+  уведомления поданы при отдельном допуске.
+  Owner: owner/legal; срок: до публичного запуска; спринт: —.
+  Источник: решение владельца 03.12.2026, 18.12.2026.
 - [ ] Подтвердить live-контур допустимой авторизации: телефон + OTP,
   dev и SMS.ru уже в коде по [ADR 0002](../stack/adr/0002-phone-auth.md).
   Критерий: согласование способа входа и договора, разрешённая проверка
@@ -156,7 +160,8 @@
   Selectel остаётся аварийным доступом. Перед реальными данными
   рассмотреть WireGuard/Tailscale и закрыть публичный SSH. Источник:
   решение владельца 18.12.2026, [хостинг](../stack/hosting.md).
-  Спринт: —. Сделано 18.12: пакеты обновлены, UFW включён, SSH 22
+  Owner: owner/DevSecOps; срок: до реальных данных/live; спринт: —
+  (Sprint 6). Сделано 18.12: пакеты обновлены, UFW включён, SSH 22
   `LIMIT` + key-only, пароль отключён, 80/443 открыты для Caddy;
   осталось заменить `default` в Selectel.
 
@@ -285,10 +290,13 @@
   тест assert’ит явно. Критерий выполнен: 48/8/3 и датированное исключение.
   Источник: `copy-decisions.md`, `typography.md §3/§5`. Спринт: —.
 - [ ] P2. **PBI-10 (аудит 102)**: page `scrollWidth` 390/794 на 320/768@200% —
-  catalog/how-it-works cards вне H1/hero (H1/hero без overflow).
+  catalog/how-it-works cards вне H1/hero (H1/hero без overflow); включает
+  order detail строку итога 320@200% (C6 residual).
   Критерий: page `scrollWidth === clientWidth` на 320/768@200%; full-page
-  evidence; или датированное исключение. Owner: Frontend + Designer.
-  Источник: #106 review, `copy-decisions.md`. Спринт: — (Sprint 5).
+  evidence; или датированное исключение. Owner: Frontend + Designer;
+  срок: 25.12.2026. Источник: #106 review, `copy-decisions.md`,
+  [C6 audit](../../.scrum/sprints/5/tasks/S5-1a-c6-c7/evidence/c6-audit.md).
+  Спринт: — (Sprint 6/backlog).
 - [ ] P2. **PBI-8 (аудит 102; ранее W2 PBI-4)**: `marketplace.sellers.point3`
   «Без комиссии с продаж» — обещание без подтверждённых условий; owner/legal,
   риск принят. Критерий: подтвердить 0% в v1 или убрать строку. Owner:
@@ -429,7 +437,8 @@
 - [ ] Собрать field p75 LCP (RUM или Lighthouse с CPU/network
   throttling на реальном стенде); lab smoke S2-4 — owner-approved proxy v1,
   field p75 остаётся DoD для публичного запуска. Критерий: field p75 < 2,5 с на `/` и
-  `/checkout`. Источник: P3 ревью S2-4. Спринт: —.
+  `/checkout`. Owner: DevSecOps/owner; срок: до публичного запуска.
+  Источник: P3 ревью S2-4; Sprint 5 retro. Спринт: —.
 
 - [ ] P3. Закрыть долг ревью delivery UI: переименовать `role` prop
   `DeliverySummaryCard` → `viewer`, расширить assert raw-кодов
@@ -598,3 +607,22 @@
   значение в `ru.ts` с NBSP, тест 1:1, typography 320@200% зелёный.
   Owner: Copywriter + Frontend; срок: 25.12.2026; спринт: —.
   Источник: [C6 audit](../../.scrum/sprints/5/tasks/S5-1a-c6-c7/evidence/c6-audit.md).
+
+- [ ] P1. Закрыть 4 просроченных действия postmortem 01
+  (`encoded-path log redaction`, срок 09.12.2026): custom logger не
+  отключает serializer; нормализация pathname для absolute-form/trailing
+  slash; encoded-path в security-чеклист T1; rate limit на списках
+  заказов. Критерий: evidence по каждому или явное решение владельца с
+  owner/сроком. Owner: Backend/Security/SM/QA; срок: 25.12.2026;
+  спринт: 6 (после команды владельца). Источник:
+  [postmortem 01](../quality/postmortems/01-log-redaction-encoded-path.md),
+  [retro Sprint 5](../../.scrum/sprints/5/retro.md).
+- [ ] P1. Реализовать change `11-order-cancel-refund` (код, PR A–E):
+  case/refund state machines, auto/manual matrix, ЮKassa refunds, CDEK
+  returns, UI/a11y/e2e, threat model evidence; feature flag
+  `ORDER_CANCEL_REFUND_ENABLED=false` по умолчанию. Критерий: все tasks
+  11 `[x]`, `pnpm verify`, threat/e2e/axe, runbooks/rollback; live —
+  внешний гейт. Owner: Architect/Backend/Frontend; срок: Sprint 6 (после
+  команды владельца). Источник:
+  [change 11](../../openspec/changes/11-order-cancel-refund/tasks.md),
+  PR #176.

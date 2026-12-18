@@ -1,7 +1,7 @@
 # Sprint 5 review — MVP foundation
 
-> **Context:** `status: review` · `updated: 2026-12-18` · `owner: SM` ·
-> `sprint: 5` · `task: S5-closeout` · `change: 08-order-lifecycle (archived), 09-orders-pagination (archived), 11-order-cancel-refund, 10-ai-agent, 12-buyer-seller-accounts (plan)` ·
+> **Context:** `status: done` · `updated: 2026-12-18` · `owner: SM` ·
+> `sprint: 5` · `task: —` · `change: 08-order-lifecycle (archived), 09-orders-pagination (archived), 11-order-cancel-refund, 10-ai-agent, 12-buyer-seller-accounts (plan)` ·
 > links: [sprint](sprint.md) · [retro](retro.md) · [PR #178](https://github.com/seshmonke/localhand/pull/178) ·
 > [архив 08](../../../openspec/changes/archive/2026-12-18-08-order-lifecycle/) ·
 > [spec order-lifecycle](../../../openspec/specs/order-lifecycle/spec.md) ·
@@ -11,9 +11,9 @@
 > [deploy runbook](../../../docs/stack/runbooks/deploy.md)
 
 Дата: 18.12.2026.
-Статус: **REVIEW — close pending merge #178**.
+Статус: **CLOSED** 18.12.2026 — #178 merged `007d287`.
 Вердикт: **ACCEPT** по инкременту Sprint 5 с явными внешними гейтами
-(ниже); закрытие подтверждается merge #178 и bookkeeping-коммитом.
+(ниже); закрытие подтверждено merge #178 (`007d287`).
 
 ## Sprint Goal
 
