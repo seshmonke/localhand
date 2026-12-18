@@ -657,9 +657,9 @@ research 113/114 не юрконсультация. Код не написан: 
   `status::text`; migration test с существующими строками и всеми
   pending в одной транзакции; 11 A2a — то же для новых enum/checks.
 - **P1 manual seller deliver:** 08 design/risk/threat L4: это
-  self-attestation, не fraud-митигация; track обязателен; компенсация —
-  dispute/return/refund в 11; owner решает guard. 11 R3/R6/manual
-  path.
+  self-attestation, не fraud-митигация; track+evidence обязательны;
+  компенсация — dispute/return/refund в 11; guard — owner decision 0.7
+  (seller-managed, 7d dispute). 11 R3/R6/manual path.
 - **P2 payments `paid` terminal:** 08 добавлен MODIFIED delta
   `payments`; гейты `paid|shipped|delivered`, поздний вебхук; 11
   refundы не открывают оплату.
@@ -718,13 +718,17 @@ research 113/114 не юрконсультация. Код не написан: 
 - Refund T+0, provider 3–10, legal 10; деньги со счёта продавца,
   платформа не держит/не эскроу; insufficient funds → manual; UI
   показывает сроки, не гарантирует дату.
-- Partial/compensation — allowed line-item/qty; ≤30%/1000; 54-ФЗ
-  lawyer/accountant review.
-- Digital — 7d/pro-rata/2y defects; ПП №657/№55/Декрет №6 lawyer review;
+- Partial/compensation — allowed line-item/qty; ≤30%/1000; owner-approved
+  18.12.2026; формальный legal/accountant review — backlog до live/public.
+- Digital — 7d/pro-rata/2y defects; ПП №657/№55/Декрет №6 owner-approved
+  18.12.2026; формальный legal review — backlog до live/public;
   «невозвратный» label запрещён.
 - After delivered — 7 default, 14 seller option, 30 no; памятка/3
-  месяца; legal review.
-- Manual seller guard — owner OPEN; self-attestation + compensation.
-- Manual seller deliver guard (задержка/доказательство) — owner; сейчас
-  self-attestation + 11 compensation.
+  месяца; owner-approved 18.12.2026; формальный legal review — backlog.
+- Manual seller guard — owner decision 0.7 (track+evidence/ack,
+  seller-managed условия, 7d dispute/компенсация); self-attestation +
+  compensation, не fraud-митигация.
+- Manual seller deliver guard (задержка/доказательство) — решение 0.7:
+  delivered сразу после evidence, без 24h hold; остаточный риск ложного
+  evidence — 7d dispute/11 compensation.
 - Chargebacks/54-ФЗ/юридический контур — вне change; P0 до реальных

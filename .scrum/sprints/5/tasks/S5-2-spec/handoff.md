@@ -17,7 +17,7 @@
 - Ветка: `task/S5-1b-11-spec`; база — `origin/main` после архива `08` (PR #175); PR #176.
 - Change: `openspec/changes/11-order-cancel-refund/`.
 - 08 в #112 отдельно; 11 не должен попасть в #112.
-- Код не менялся; state/board, `openspec/specs/` не трогались.
+- Код не менялся; state/board/sprint/events обновлены (архив 08 merged, S5-1b in_review); `openspec/specs/` не трогались.
 
 ## Порядок
 

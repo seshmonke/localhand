@@ -75,8 +75,10 @@ refund_pending ──refund succeeded──> refunded
   терминален. Если refunds partial/compensation, заказ остаётся
   `delivered`/`shipped`/`paid` с `refundedKopecks > 0`.
 - `refund_pending` не возвращается в `paid`/`shipped`/`delivered`;
-  `refunded` не откатывается. Partial refund в MVP нет: сумма всегда
-  `payments.amount_kopecks`.
+  `refunded` не откатывается. Partial refund/compensation не переводят
+  заказ в `refunded`: статус остаётся прежним, `refundedKopecks` растёт;
+  `refunded` — только когда сумма всех succeeded refunds равна captured
+  amount (`payments.amount_kopecks`).
 - `payment_pending→new` остаётся платежным переходом и не пишется в
   `order_status_events`; 11 cancel из `payment_pending` с terminal
   payment идёт напрямую `payment_pending→canceled`, чтобы state и event
@@ -148,10 +150,10 @@ Delivery additions:
 | C6  | `paid`, CDEK `created`, движения нет                    | cancel/timeout                  | **AUTO attempt**        | `paid→refund_pending` после delete                                | full auto refund           | `DELETE /v2/orders/{uuid}`; 409/5xx → MANUAL       | timeout 10 s                                          |
 | C7  | `paid`, manual без `trackNumber`                        | **buyer** cancel                | **MANUAL/deferred**         | `paid`; refund_pending после seller «не отправлял»/return          | refund deferred                | нет                                                | paid-not-shipped SLA — owner                          |
 | C7s | `paid`, manual без `trackNumber`                        | **seller** cancel               | **AUTO**                | `paid→refund_pending`                                             | full auto refund           | нет                                                | seller — confirmer                                    |
-| C8  | `paid`, manual с track / seller ship                    | cancel                          | **MANUAL**              | не меняется до решения                                            | нет до возврата            | seller подтверждает, что не передал/принял возврат | SLA — owner                                           |
-| C9  | `shipped`, CDEK `created/in_transit`                    | cancel/refusal                  | **MANUAL**              | `shipped→refund_pending` после approve                            | refund после `returned`    | CDEK refusal; delete только `created`              | reverse payer — owner                                 |
+| C8  | `paid`, manual с track / seller ship                    | cancel                          | **MANUAL**              | не меняется до решения                                            | нет до возврата            | seller подтверждает, что не передал/принял возврат | SLA 48/72 — owner decision 30.11                      |
+| C9  | `shipped`, CDEK `created/in_transit`                    | cancel/refusal                  | **MANUAL**              | `shipped→refund_pending` после approve                            | refund после `returned`    | CDEK refusal; delete только `created`              | reverse payer — owner decision 30.11                  |
 | C10 | `shipped`, CDEK `delivered`                             | buyer confirm                   | **AUTO** (08)           | `shipped→delivered`                                               | нет                        | delivery уже `delivered`                           | buyer confirm только после DELIVERED                  |
-| C11 | `delivered`                                             | return/dispute request          | **MANUAL/policy**       | case `requested`; `delivered→refund_pending` только после approve | refund после `returned`    | CDEK clientReturn или manual seller                | return-after-delivered — owner; reverse payer — owner |
+| C11 | `delivered`                                             | return/dispute request          | **MANUAL/policy**       | case `requested`; `delivered→refund_pending` только после approve | refund после `returned`    | CDEK clientReturn или manual seller                | return-after-delivered 7/14; reverse payer — owner decision 30.11 |
 | C12 | CDEK `RETURNED`/`NOT_DELIVERED` + approved case         | webhook/reconcile               | **AUTO**                | `refund_pending`                                                  | full refund при `returned` | `returning→returned`                               | reconcile 60 s                                        |
 | C13 | CDEK lost/damaged                                       | claim                           | **MANUAL**              | `refund_pending` после ops                                        | full refund после claim    | claim; auto нет                                    | owner/ops                                             |
 | C14 | manual delivery, возврат получен                        | seller `received`               | **MANUAL**              | `refund_pending→refunded` после refund                            | full refund                | seller подтверждает                                | без carrier SLA                                       |
@@ -159,7 +161,7 @@ Delivery additions:
 | C16 | duplicate refund webhook                                | replay                          | **AUTO no-op**          | не меняется                                                       | нет                        | нет                                                | 200                                                   |
 | C17 | payment create vs cancel                                | concurrent                      | **AUTO lock**           | один исход                                                        | один active refund; sequential partials | нет                                                | order-lock                                            |
 | C18 | partial refund                                          | line item/amount                | **SUPPORTED/ledger**    | status не меняется; `refunded` только при sum = captured            | ≤ captured; compensation ≤30%/1000 ₽ | return/keep goods | 54-ФЗ/lawyer review |
-| C19 | digital goods                                           | cancel/return                   | **OUT OF SCOPE**        | —                                                                 | —                          | —                                                  | S6/owner                                              |
+| C19 | digital goods                                           | cancel/return                   | **MANUAL/policy**       | case/refund по правилам digital (C21/C22); статус не меняется до возврата | full/partial; 7d/pro-rata | access revoke/license end                          | owner-approved 18.12.2026; формальный legal review — backlog |
 | C20 | `refunded`/`canceled`                                   | repeat cancel/refund            | **REJECT**              | 409                                                               | нет                        | нет                                                | idempotent read                                       |
 | C5t | `paid`, нет delivery/`quoted`, 72 ч с оплаты | auto timeout | **AUTO timeout** | `paid→refund_pending` | full refund | нет | reminders 24/48/66; 24 ч opt-in |
 | C7t | `paid`, manual без track, 72 ч с оплаты | auto timeout | **AUTO timeout** | `paid→refund_pending` | full refund | seller не подтвердил handoff | reminders 24/48/66 |
@@ -184,9 +186,10 @@ Delivery additions:
   подтверждает delivered сразу после track+evidence (без 24h hold) и
   returned после evidence; это self-attestation, компенсация — 7-дневный
   return/dispute, не «доказательство».
-- Owner-числа (SLA paid-not-shipped, refund term, reverse payer,
-  partial, digital, return-after-delivered) не фиксируются в коде без
-  решения; в матрице отмечены owner.
+- Owner decisions 30.11/18.12 (SLA 48/72 + reminders, refund T+0/3–10/10,
+  reverse payer, partial 30%/1000, digital 7d/pro-rata, after-delivered
+  7/14) зафиксированы; в матрице — owner decision; изменение — новым
+  решением владельца.
 
 ### SLA и таймеры
 
@@ -292,10 +295,10 @@ Delivery additions:
 
 ### Manual delivery (seller-managed)
 
-- Термин: внутренний `delivery_mode=seller_managed`, UI «Доставка
-  продавцом», не «manual». Продавец — сторона/организатор, Local Hand —
-  не перевозчик и не сторона договора доставки; деньги идут напрямую
-  продавцу.
+- Термин: в коде/08 `provider/status='manual'`, UI «Доставка
+  продавцом»; seller-managed — роль/условия, не отдельное значение enum.
+  Продавец — сторона/организатор, Local Hand — не перевозчик и не
+  сторона договора доставки; деньги идут напрямую продавцу.
 - Seller terms не ниже закона: 7 дней после передачи, 3 месяца без
   письменной памятки, refund 10 дней, брак/не тот товар/недостача — за
   счёт продавца; можно улучшать, нельзя ухудшать. Blanket disclaimer,

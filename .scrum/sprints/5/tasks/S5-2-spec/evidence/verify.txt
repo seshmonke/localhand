@@ -1,4 +1,4 @@
-Verify PR 11 spec/design; head=7370e0bc2b644d09c1b409da9169f91868728485+working; isolated PostgreSQL 18 C.utf8
+Verify PR 11 spec/design (round 2); head=fdffbf3082e1b37ab699d228db311787a35c81a5+working; isolated PostgreSQL 18 C.utf8
 
 Change '11-order-cancel-refund' is valid
 validate_11_exit=0
@@ -19,21 +19,6 @@ validate_11_exit=0
 Totals: 13 passed, 0 failed (13 items)
 validate_all_exit=0
 
-Scope: all 6 workspace projects
-✓ Lockfile passes supply-chain policies (verified 18d ago)
-Lockfile is up to date, resolution step is skipped
-Packages are hard linked from the content-addressable store to the virtual store.
-  Content-addressable store is at: <pnpm-store>
-  Virtual store is at:             node_modules/.pnpm
-Update available! 12.23.0 → 12.30.1.
-Changelog: https://pnpm.io/v/12.30.1
-To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
-Packages: +400
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-Progress: resolved 400, reused 400, downloaded 0, added 400, done
-. prepare$ git config core.hooksPath .githooks
-. prepare: Done
-Done in 1.4s using pnpm v12.23.0
 $ pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:public && pnpm check:i18n && pnpm test && pnpm build && pnpm openspec:validate
 $ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build && pnpm -r typecheck
 $ tsc -p tsconfig.build.json
@@ -53,7 +38,7 @@ $ prettier --check .
 Checking formatting...
 All matched files use Prettier code style!
 $ node scripts/check-public-repo.mjs
-Public repo check: 1956 tracked files, no secrets/PII patterns found
+Public repo check: 1959 tracked files, no secrets/PII patterns found
 $ node scripts/check-i18n.mjs
 i18n scan: 146 production files, 112 test files; 762 keys, 753 production usages
 cyrillic: 0 baselined findings / 0 occurrences; 35 allowlisted occurrences
@@ -62,15 +47,15 @@ $ pnpm --filter @localhand/shared build && pnpm --filter @localhand/i18n build &
 $ tsc -p tsconfig.build.json
 $ tsc -p tsconfig.build.json
 Scope: 5 of 6 workspace projects
-packages/ui test$ vitest run --passWithNoTests
 packages/i18n test$ vitest run
 packages/shared test$ vitest run --passWithNoTests
-packages/ui test:
-packages/ui test:  RUN  v5.1.2 <worktree>/packages/ui
-packages/ui test:
+packages/ui test$ vitest run --passWithNoTests
 packages/i18n test:
 packages/i18n test:  RUN  v5.1.2 <worktree>/packages/i18n
 packages/i18n test:
+packages/ui test:
+packages/ui test:  RUN  v5.1.2 <worktree>/packages/ui
+packages/ui test:
 packages/shared test:
 packages/shared test:  RUN  v5.1.2 <worktree>/packages/shared
 packages/shared test:
@@ -83,15 +68,15 @@ packages/ui test: Done
 packages/i18n test:
 packages/i18n test:  Test Files  1 passed (1)
 packages/i18n test:       Tests  4 passed (4)
-packages/i18n test:    Start at  21:48:56
-packages/i18n test:    Duration  404ms (transform 66%, import 22%, tests 7%, worker 5%)
+packages/i18n test:    Start at  21:52:51
+packages/i18n test:    Duration  322ms (import 42%, transform 31%, tests 15%, worker 11%)
 packages/i18n test:
 packages/i18n test: Done
 packages/shared test:
 packages/shared test:  Test Files  15 passed (15)
 packages/shared test:       Tests  219 passed (219)
-packages/shared test:    Start at  21:48:56
-packages/shared test:    Duration  1.22s (import 51%, transform 31%, tests 16%, worker 3%)
+packages/shared test:    Start at  21:52:51
+packages/shared test:    Duration  1.07s (import 64%, tests 22%, transform 10%, worker 4%)
 packages/shared test:
 packages/shared test: Done
 apps/api test$ vitest run
@@ -105,10 +90,10 @@ apps/web test:
 apps/web test:
 apps/web test:  Test Files  39 passed (39)
 apps/web test:       Tests  433 passed (433)
-apps/web test:    Start at  21:48:58
-apps/web test:    Duration  22.10s (tests 39%, environment 30%, import 16%, transform 7%, setup 7%)
+apps/web test:    Start at  21:52:53
+apps/web test:    Duration  19.87s (tests 41%, environment 32%, import 17%, setup 7%, transform 2%)
 apps/web test:
-apps/web test: Environment  jsdom was created 39 times · 42.28s total, 30% of tracked time
+apps/web test: Environment  jsdom was created 39 times · 40.50s total, 32% of tracked time
 apps/web test:              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
 apps/web test:              learn more: https://vitest.dev/guide/improving-performance#test-environments
 apps/web test:
@@ -116,24 +101,24 @@ apps/web test: Done
 apps/api test:
 apps/api test:  Test Files  53 passed (53)
 apps/api test:       Tests  549 passed (549)
-apps/api test:    Start at  21:48:58
-apps/api test:    Duration  59.02s (tests 81%, import 16%, transform 3%)
+apps/api test:    Start at  21:52:52
+apps/api test:    Duration  54.58s (tests 82%, import 17%)
 apps/api test:
-apps/api test:     Isolate  53 workers spawned · ~107ms startup each (spawn + environment, per file)
-apps/api test:              at least ~5.57s faster with isolate: false — reuses workers across files instead of one per file
+apps/api test:     Isolate  53 workers spawned · ~101ms startup each (spawn + environment, per file)
+apps/api test:              at least ~5.27s faster with isolate: false — reuses workers across files instead of one per file
 apps/api test:
 apps/api test: Done
-✔ scanner catches fixture kinds and ignores comments/clean source (122.626604ms)
-✔ fails closed when a project config is missing (3.020696ms)
-✔ scans packages/ui and packages/i18n outside the catalog (62.292672ms)
-✔ allowlist matches file+kind+text and index strips only html-text (122.307187ms)
-✔ new violation and count growth fail the gate (120.24299ms)
-✔ baseline init/update is idempotent, prunes, and refuses to mask (385.111329ms)
-✔ missing and dead keys fail the gate (121.265509ms)
-✔ type-only string literals are not runtime copy (68.154291ms)
-✔ Trans i18nKey counts as usage; missing static key warns (174.977637ms)
-✔ dynamic t keys remain a visible warning (177.701977ms)
-✔ allowlist requires texts+kinds (0.44011ms)
+✔ scanner catches fixture kinds and ignores comments/clean source (122.254899ms)
+✔ fails closed when a project config is missing (4.057741ms)
+✔ scans packages/ui and packages/i18n outside the catalog (61.018165ms)
+✔ allowlist matches file+kind+text and index strips only html-text (118.70362ms)
+✔ new violation and count growth fail the gate (121.314947ms)
+✔ baseline init/update is idempotent, prunes, and refuses to mask (342.896795ms)
+✔ missing and dead keys fail the gate (109.774874ms)
+✔ type-only string literals are not runtime copy (53.388821ms)
+✔ Trans i18nKey counts as usage; missing static key warns (183.98964ms)
+✔ dynamic t keys remain a visible warning (182.532894ms)
+✔ allowlist requires texts+kinds (0.404387ms)
 ℹ tests 11
 ℹ suites 0
 ℹ pass 11
@@ -141,7 +126,7 @@ apps/api test: Done
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1507.627091
+ℹ duration_ms 1442.083281
 ℹ start of coverage report
 ℹ ---------------------------------------------------------------------------------------------------------------------------
 ℹ file            | line % | branch % | funcs % | uncovered lines
@@ -154,13 +139,13 @@ apps/api test: Done
 ℹ end of coverage report
 $ pnpm -r build
 packages/ui build$ tsc --noEmit
-packages/shared build$ tsc -p tsconfig.build.json
 packages/i18n build$ tsc -p tsconfig.build.json
+packages/shared build$ tsc -p tsconfig.build.json
 packages/shared build: Done
 packages/ui build: Done
 packages/i18n build: Done
-apps/api build$ tsc -p tsconfig.build.json
 apps/web build$ vite build
+apps/api build$ tsc -p tsconfig.build.json
 apps/web build: vite v8.4.0 building client environment for production...
 apps/web build: transforming...
 apps/web build: ✓ 2510 modules transformed.
@@ -182,7 +167,7 @@ apps/web build: (!) Some chunks are larger than 500 kB after minification. Consi
 apps/web build: - Using dynamic import() to code-split the application
 apps/web build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-apps/web build: ✓ built in 788ms
+apps/web build: ✓ built in 731ms
 apps/web build: Done
 apps/api build: Done
 $ openspec validate --all --strict

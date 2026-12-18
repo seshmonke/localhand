@@ -252,8 +252,9 @@ recovery-перехода `canceled→refund_pending` по позднему capt
 
 - **WHEN** продавец подтверждает manual delivered/returned
 - **THEN** событие сохраняет роль/время, но это self-attestation, не
-  доказательство; UI/отчёт не выдают его за fraud-митигацию, owner
-  решает delay/evidence guard
+  доказательство; UI/отчёт не выдают его за fraud-митигацию; guard —
+  решение владельца 0.7: seller-managed условия, track+evidence/ack,
+  7-дневный dispute/компенсация (не self-attestation-only)
 
 #### Scenario: Lost/damaged
 

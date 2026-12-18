@@ -33,7 +33,7 @@
   legal review — backlog/изолированная сессия до live/public (не заявлять
   lawyer approved). Manual delivery resolved: delivered сразу после
   evidence, без 24h hold.
-- Код не менялся; `openspec/specs/`, state/board не трогались.
+- Код не менялся; `openspec/specs/` не трогались; state/board/sprint/events обновлены в PR #176 (архив 08 merged, S5-1b in_review).
 - `openspec validate 11 --strict` valid; archive 08→11 **проверен** в
   temp-копии: оба change архивируются, `validate --all --strict` 11/11;
   links/prettier/check:public/diff-check — в handoff.

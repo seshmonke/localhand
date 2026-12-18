@@ -1,0 +1,5 @@
+Link check changed md:
+bad= 0 files= 6
+
+git diff --check:
+diff_check_exit=0
