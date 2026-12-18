@@ -1,0 +1,11 @@
+$ DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_test pnpm --filter @localhand/api exec vitest run src/payments/payments.flow.db.test.ts
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  53 passed (53)
+   Start at  17:00:11
+   Duration  4.33s (tests 99%, import 1%)
+
+exit=0

@@ -416,6 +416,331 @@ class ControllableFakeProvider extends FakePaymentProvider {
   }
 }
 
+async function withControlledApp(
+  run: (target: TestApp, provider: ControllableFakeProvider) => Promise<void>,
+): Promise<void> {
+  const provider = new ControllableFakeProvider({
+    enabled: true,
+    webOrigin: "http://localhost:5173",
+  });
+  const target = await buildTestApp(provider);
+  try {
+    await run(target, provider);
+  } finally {
+    await target.close();
+  }
+}
+
+function paymentsRuntime(target: TestApp): NonNullable<TestApp["payments"]> {
+  const runtime = target.payments;
+  if (!runtime) {
+    throw new Error("payments runtime is missing");
+  }
+  return runtime;
+}
+
+type LifecycleFixtureStatus = "paid" | "shipped" | "delivered";
+
+const FIXTURE_SHIPPED_AT = new Date("2026-12-01T10:00:00.000Z");
+const FIXTURE_DELIVERED_AT = new Date("2026-12-02T10:00:00.000Z");
+const FIXTURE_SHA256 = "a".repeat(64);
+
+async function activeSellerAccountId(sellerId: number): Promise<number> {
+  const result = await pool().query<{ id: number }>(
+    "SELECT id FROM seller_payment_accounts WHERE seller_id = $1 AND status = 'active'",
+    [sellerId],
+  );
+  const id = result.rows[0]?.id;
+  if (!id) {
+    throw new Error("active seller payment account missing");
+  }
+  return id;
+}
+
+/**
+ * Schema-valid lifecycle rows on top of a real order row: status/timestamps,
+ * delivery, status events, manual evidence and buyer/seller acknowledgments.
+ * Used to prove payment webhooks and reconcile leave the lifecycle snapshot
+ * byte-for-byte unchanged instead of only checking row counts.
+ */
+async function writeLifecycleFixture(
+  order: { id: number; buyerId: number; sellerUserId: number },
+  status: LifecycleFixtureStatus,
+): Promise<void> {
+  await pool().query(
+    `UPDATE orders
+        SET status = $2,
+            shipped_at = $3,
+            delivered_at = $4
+      WHERE id = $1`,
+    [
+      order.id,
+      status,
+      status === "paid" ? null : FIXTURE_SHIPPED_AT,
+      status === "delivered" ? FIXTURE_DELIVERED_AT : null,
+    ],
+  );
+
+  const deliveryStatus =
+    status === "paid" ? "quoted" : status === "shipped" ? "seller_reported" : "delivered";
+  const delivery = await pool().query<{ id: number }>(
+    `INSERT INTO order_deliveries
+       (order_id, provider, status, city_code, city_name, point_code, point_address,
+        recipient_name, recipient_phone, price_kopecks, carrier, track_number)
+     VALUES ($1, 'manual', $2, 44, 'Москва', 'MSK-FIXTURE', 'Тестовый пункт выдачи',
+             'Иван Тестов', $3, 0, 'manual', 'TRACK-FIXTURE-1')
+     RETURNING id`,
+    [order.id, deliveryStatus, phone()],
+  );
+  const deliveryId = delivery.rows[0]?.id;
+  if (!deliveryId) {
+    throw new Error("failed to insert a delivery fixture");
+  }
+
+  if (status === "shipped" || status === "delivered") {
+    await pool().query(
+      `INSERT INTO order_status_events
+         (order_id, from_status, to_status, actor_role, actor_user_id, occurred_at)
+       VALUES ($1, 'paid', 'shipped', 'seller', $2, $3)`,
+      [order.id, order.sellerUserId, FIXTURE_SHIPPED_AT],
+    );
+  }
+  if (status === "delivered") {
+    await pool().query(
+      `INSERT INTO order_status_events
+         (order_id, from_status, to_status, actor_role, actor_user_id, occurred_at)
+       VALUES ($1, 'shipped', 'delivered', 'seller', $2, $3)`,
+      [order.id, order.sellerUserId, FIXTURE_DELIVERED_AT],
+    );
+  }
+
+  await pool().query(
+    `INSERT INTO order_manual_evidence
+       (order_id, delivery_id, type, sha256, actor_user_id, retention_until)
+     VALUES ($1, $2, 'track', $3, $4, $5)`,
+    [order.id, deliveryId, FIXTURE_SHA256, order.sellerUserId, FIXTURE_DELIVERED_AT],
+  );
+  await pool().query(
+    `INSERT INTO order_terms_acknowledgments
+       (order_id, party, user_id, scope, terms_version, terms_hash, return_policy_version,
+        acknowledged_at)
+     VALUES ($1, 'buyer', $2, 'platform_role', 'v1', $3, NULL, $4),
+            ($1, 'seller', $5, 'seller_terms', 'v1', $3, NULL, $4)`,
+    [order.id, order.buyerId, FIXTURE_SHA256, FIXTURE_SHIPPED_AT, order.sellerUserId],
+  );
+}
+
+type FullLifecycleSnapshot = {
+  order: Record<string, unknown>;
+  deliveries: Array<Record<string, unknown>>;
+  deliveryEvents: Array<Record<string, unknown>>;
+  statusEvents: Array<Record<string, unknown>>;
+  evidence: Array<Record<string, unknown>>;
+  acknowledgments: Array<Record<string, unknown>>;
+  payments: Array<Record<string, unknown>>;
+};
+
+async function fullLifecycleSnapshot(orderId: number): Promise<FullLifecycleSnapshot> {
+  const result = await pool().query<{
+    order: Record<string, unknown> | null;
+    deliveries: Array<Record<string, unknown>>;
+    deliveryEvents: Array<Record<string, unknown>>;
+    statusEvents: Array<Record<string, unknown>>;
+    evidence: Array<Record<string, unknown>>;
+    acknowledgments: Array<Record<string, unknown>>;
+    payments: Array<Record<string, unknown>>;
+  }>(
+    `SELECT
+       (SELECT to_jsonb(o) FROM orders o WHERE o.id = $1) AS "order",
+       COALESCE(
+         (SELECT jsonb_agg(to_jsonb(d) ORDER BY d.id)
+            FROM order_deliveries d WHERE d.order_id = $1),
+         '[]'::jsonb
+       ) AS deliveries,
+       COALESCE(
+         (SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id)
+            FROM delivery_events e
+            JOIN order_deliveries d ON d.id = e.delivery_id
+           WHERE d.order_id = $1),
+         '[]'::jsonb
+       ) AS "deliveryEvents",
+       COALESCE(
+         (SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id)
+            FROM order_status_events e WHERE e.order_id = $1),
+         '[]'::jsonb
+       ) AS "statusEvents",
+       COALESCE(
+         (SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id)
+            FROM order_manual_evidence e WHERE e.order_id = $1),
+         '[]'::jsonb
+       ) AS evidence,
+       COALESCE(
+         (SELECT jsonb_agg(to_jsonb(a) ORDER BY a.id)
+            FROM order_terms_acknowledgments a WHERE a.order_id = $1),
+         '[]'::jsonb
+       ) AS acknowledgments,
+       COALESCE(
+         (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.id) FROM payments p WHERE p.order_id = $1),
+         '[]'::jsonb
+       ) AS payments`,
+    [orderId],
+  );
+  const row = result.rows[0];
+  if (!row || !row.order) {
+    throw new Error(`order ${orderId} was not found in the snapshot`);
+  }
+  return {
+    order: row.order,
+    deliveries: row.deliveries,
+    deliveryEvents: row.deliveryEvents,
+    statusEvents: row.statusEvents,
+    evidence: row.evidence,
+    acknowledgments: row.acknowledgments,
+    payments: row.payments,
+  };
+}
+
+function lifecycleTables(snapshot: FullLifecycleSnapshot) {
+  return {
+    order: snapshot.order,
+    deliveries: snapshot.deliveries,
+    deliveryEvents: snapshot.deliveryEvents,
+    statusEvents: snapshot.statusEvents,
+    evidence: snapshot.evidence,
+    acknowledgments: snapshot.acknowledgments,
+  };
+}
+
+function expectPopulatedLifecycleFixture(snapshot: FullLifecycleSnapshot): void {
+  expect(snapshot.deliveries).toHaveLength(1);
+  expect(snapshot.evidence).toHaveLength(1);
+  expect(snapshot.acknowledgments).toHaveLength(2);
+}
+
+function omitFields(
+  row: Record<string, unknown>,
+  fields: readonly string[],
+): Record<string, unknown> {
+  const copy = { ...row };
+  for (const field of fields) {
+    delete copy[field];
+  }
+  return copy;
+}
+
+function expectOnlyPaymentChanged(
+  before: FullLifecycleSnapshot,
+  after: FullLifecycleSnapshot,
+  expected: { status: string; changedFields: readonly string[] },
+): void {
+  expectPopulatedLifecycleFixture(before);
+  expect(lifecycleTables(after)).toStrictEqual(lifecycleTables(before));
+  expect(before.payments).toHaveLength(1);
+  expect(after.payments).toHaveLength(1);
+  const beforePayment = before.payments[0];
+  const afterPayment = after.payments[0];
+  if (!beforePayment || !afterPayment) {
+    throw new Error("expected exactly one payment row");
+  }
+  expect(afterPayment.id).toBe(beforePayment.id);
+  expect(afterPayment.status).toBe(expected.status);
+  expect(omitFields(afterPayment, expected.changedFields)).toStrictEqual(
+    omitFields(beforePayment, expected.changedFields),
+  );
+}
+
+type PendingPaymentFixture = {
+  seller: TestSeller;
+  buyer: TestUser;
+  orderId: number;
+  paymentId: number;
+  providerPaymentId: string;
+};
+
+async function setupOrderWithPendingPayment(target: TestApp): Promise<PendingPaymentFixture> {
+  const seller = await createSeller();
+  const buyer = await createUser();
+  await connectAccount(target, seller);
+  const orderId = await createOrder(buyer.id, seller.shopId);
+  const created = await createPayment(target, buyer, orderId);
+  expect(created.statusCode).toBe(201);
+  const payment = created.json<{ payment: PaymentBody }>().payment;
+  const row = await paymentRow(payment.id);
+  if (!row.provider_payment_id) {
+    throw new Error("provider payment id missing");
+  }
+  return {
+    seller,
+    buyer,
+    orderId,
+    paymentId: payment.id,
+    providerPaymentId: row.provider_payment_id,
+  };
+}
+
+async function setupPendingPaymentOnStatus(
+  target: TestApp,
+  status: LifecycleFixtureStatus,
+): Promise<PendingPaymentFixture> {
+  const fixture = await setupOrderWithPendingPayment(target);
+  await writeLifecycleFixture(
+    { id: fixture.orderId, buyerId: fixture.buyer.id, sellerUserId: fixture.seller.id },
+    status,
+  );
+  return fixture;
+}
+
+async function setupSucceededPaymentOnStatus(
+  target: TestApp,
+  status: "shipped" | "delivered",
+): Promise<PendingPaymentFixture> {
+  const fixture = await setupOrderWithPendingPayment(target);
+  await completeFakePayment(target, fixture.providerPaymentId);
+  expect((await sendWebhook(target, fixture.providerPaymentId)).statusCode).toBe(200);
+  expect(await orderStatus(fixture.orderId)).toBe("paid");
+  await writeLifecycleFixture(
+    { id: fixture.orderId, buyerId: fixture.buyer.id, sellerUserId: fixture.seller.id },
+    status,
+  );
+  return fixture;
+}
+
+async function insertPaymentFixture(input: {
+  orderId: number;
+  sellerAccountId: number;
+  status: "pending" | "manual_review";
+  providerPaymentId: string | null;
+  createdMinutesAgo: number;
+}): Promise<number> {
+  const manualReview = input.status === "manual_review";
+  const result = await pool().query<{ id: number }>(
+    `INSERT INTO payments
+       (order_id, seller_account_id, provider, provider_payment_id, status, amount_kopecks,
+        currency, idempotency_key, created_at, updated_at, reconcile_attempts, last_checked_at)
+     VALUES ($1, $2, 'fake', $3, $4, 420000, 'RUB', $5,
+             now() - ($6 || ' minutes')::interval,
+             now() - ($6 || ' minutes')::interval,
+             $7,
+             $8)
+     RETURNING id`,
+    [
+      input.orderId,
+      input.sellerAccountId,
+      input.providerPaymentId,
+      input.status,
+      randomUUID(),
+      String(input.createdMinutesAgo),
+      manualReview ? 1 : 0,
+      manualReview ? new Date(FIXTURE_SHIPPED_AT.getTime() + 60_000) : null,
+    ],
+  );
+  const id = result.rows[0]?.id;
+  if (!id) {
+    throw new Error("failed to insert a payment fixture");
+  }
+  return id;
+}
+
 describeWithDb("payments flow API", () => {
   beforeAll(async () => {
     if (!testDatabaseUrl) {
@@ -1313,6 +1638,224 @@ describeWithDb("payments flow API", () => {
       await target.close();
     }
   });
+
+  it.each(["shipped", "delivered"] as const)(
+    "B6: repeated succeeded and late canceled webhooks keep the full lifecycle snapshot after %s",
+    async (status) => {
+      await withControlledApp(async (target, provider) => {
+        const fixture = await setupSucceededPaymentOnStatus(target, status);
+        const before = await fullLifecycleSnapshot(fixture.orderId);
+        expectPopulatedLifecycleFixture(before);
+        expect(before.order.status).toBe(status);
+        expect(before.payments).toHaveLength(1);
+        expect(before.payments[0]?.status).toBe("succeeded");
+
+        const repeated = await sendWebhook(target, fixture.providerPaymentId);
+        expect(repeated.statusCode).toBe(200);
+        expect(repeated.json()).toEqual({ ok: true });
+        expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictEqual(before);
+
+        provider.statusOverride = "canceled";
+        const lateCanceled = await sendWebhook(target, fixture.providerPaymentId, {
+          type: "notification",
+          event: "payment.canceled",
+          object: { id: fixture.providerPaymentId, status: "canceled" },
+        });
+        expect(lateCanceled.statusCode).toBe(200);
+        expect(lateCanceled.json()).toEqual({ ok: true });
+        expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictEqual(before);
+        expect((await paymentRow(fixture.paymentId)).status).toBe("succeeded");
+      });
+    },
+  );
+
+  it.each(["paid", "shipped", "delivered"] as const)(
+    "B6: canceled webhook does not return a %s order to new",
+    async (status) => {
+      const fixture = await setupPendingPaymentOnStatus(app, status);
+      const before = await fullLifecycleSnapshot(fixture.orderId);
+      expectPopulatedLifecycleFixture(before);
+
+      await completeFakePayment(app, fixture.providerPaymentId, "canceled");
+      const webhook = await sendWebhook(app, fixture.providerPaymentId, {
+        type: "notification",
+        event: "payment.canceled",
+        object: { id: fixture.providerPaymentId, status: "canceled" },
+      });
+      expect(webhook.statusCode).toBe(200);
+      expect(webhook.json()).toEqual({ ok: true });
+
+      const after = await fullLifecycleSnapshot(fixture.orderId);
+      expectOnlyPaymentChanged(before, after, {
+        status: "canceled",
+        changedFields: ["status", "updated_at"],
+      });
+      expect(after.order.status).toBe(status);
+      expect((await paymentRow(fixture.paymentId)).status).toBe("canceled");
+    },
+  );
+
+  it.each(["shipped", "delivered"] as const)(
+    "B6: a new idempotency key on %s returns 409 without calling the provider",
+    async (status) => {
+      await withControlledApp(async (target, provider) => {
+        const fixture = await setupSucceededPaymentOnStatus(target, status);
+        const before = await fullLifecycleSnapshot(fixture.orderId);
+        expectPopulatedLifecycleFixture(before);
+        const callsBefore = provider.createCalls;
+        const createdBefore = provider.createdPayments;
+        expect(before.payments).toHaveLength(1);
+
+        const response = await createPayment(target, fixture.buyer, fixture.orderId);
+        expect(response.statusCode).toBe(409);
+        expect(response.json()).toEqual({ error: "order_already_paid" });
+        expect(provider.createCalls).toBe(callsBefore);
+        expect(provider.createdPayments).toBe(createdBefore);
+        expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictEqual(before);
+      });
+    },
+  );
+
+  it.each(["shipped", "delivered"] as const)(
+    "B6: reconcile skips a provider-backed pending payment on %s without calling the provider",
+    async (status) => {
+      await withControlledApp(async (target, provider) => {
+        const fixture = await setupPendingPaymentOnStatus(target, status);
+        await backdatePayment(fixture.paymentId, 3);
+        const before = await fullLifecycleSnapshot(fixture.orderId);
+        expectPopulatedLifecycleFixture(before);
+        expect(provider.getPaymentTokens).toHaveLength(0);
+
+        await reconcileModule.runPaymentReconcile(paymentsRuntime(target), target.log);
+
+        expect(provider.getPaymentTokens).toHaveLength(0);
+        expect((await paymentRow(fixture.paymentId)).status).toBe("pending");
+        expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictEqual(before);
+      });
+    },
+  );
+
+  it.each(["shipped", "delivered"] as const)(
+    "B6: reconcile moves an orphan pending payment to manual_review on %s without touching lifecycle",
+    async (status) => {
+      await withControlledApp(async (target, provider) => {
+        const seller = await createSeller();
+        const buyer = await createUser();
+        await connectAccount(target, seller);
+        const accountId = await activeSellerAccountId(seller.sellerId);
+        const orderId = await createOrder(buyer.id, seller.shopId);
+        const paymentId = await insertPaymentFixture({
+          orderId,
+          sellerAccountId: accountId,
+          status: "pending",
+          providerPaymentId: null,
+          createdMinutesAgo: 16,
+        });
+        await writeLifecycleFixture(
+          { id: orderId, buyerId: buyer.id, sellerUserId: seller.id },
+          status,
+        );
+        const before = await fullLifecycleSnapshot(orderId);
+
+        await reconcileModule.runPaymentReconcile(paymentsRuntime(target), target.log);
+
+        expect(provider.getPaymentTokens).toHaveLength(0);
+        const after = await fullLifecycleSnapshot(orderId);
+        expectOnlyPaymentChanged(before, after, {
+          status: "manual_review",
+          changedFields: ["status", "updated_at", "last_checked_at"],
+        });
+        expect((await paymentRow(paymentId)).status).toBe("manual_review");
+      });
+    },
+  );
+
+  it.each(["shipped", "delivered"] as const)(
+    "B6: reconcile leaves a manual_review payment untouched on %s",
+    async (status) => {
+      await withControlledApp(async (target, provider) => {
+        const seller = await createSeller();
+        const buyer = await createUser();
+        await connectAccount(target, seller);
+        const accountId = await activeSellerAccountId(seller.sellerId);
+        const orderId = await createOrder(buyer.id, seller.shopId);
+        await insertPaymentFixture({
+          orderId,
+          sellerAccountId: accountId,
+          status: "manual_review",
+          providerPaymentId: `manual-${randomUUID()}`,
+          createdMinutesAgo: 30,
+        });
+        await writeLifecycleFixture(
+          { id: orderId, buyerId: buyer.id, sellerUserId: seller.id },
+          status,
+        );
+        const before = await fullLifecycleSnapshot(orderId);
+        expectPopulatedLifecycleFixture(before);
+
+        await reconcileModule.runPaymentReconcile(paymentsRuntime(target), target.log);
+
+        expect(provider.getPaymentTokens).toHaveLength(0);
+        expect(await fullLifecycleSnapshot(orderId)).toStrictEqual(before);
+      });
+    },
+  );
+
+  const mismatchMutations: Array<{
+    name: string;
+    mutate: (provider: ControllableFakeProvider) => void;
+    reset: (provider: ControllableFakeProvider) => void;
+  }> = [
+    {
+      name: "amount",
+      mutate: (provider) => {
+        provider.amountOverride = 1;
+      },
+      reset: (provider) => {
+        provider.amountOverride = null;
+      },
+    },
+    {
+      name: "currency",
+      mutate: (provider) => {
+        provider.currencyOverride = "USD";
+      },
+      reset: (provider) => {
+        provider.currencyOverride = null;
+      },
+    },
+    {
+      name: "order",
+      mutate: (provider) => {
+        provider.orderIdOverride = 999_999;
+      },
+      reset: (provider) => {
+        provider.orderIdOverride = null;
+      },
+    },
+  ];
+
+  for (const status of ["shipped", "delivered"] as const) {
+    for (const mismatch of mismatchMutations) {
+      it(`B6: ${mismatch.name} mismatch webhook quarantines a payment on ${status} without touching lifecycle`, async () => {
+        await withControlledApp(async (target, provider) => {
+          const fixture = await setupPendingPaymentOnStatus(target, status);
+          const before = await fullLifecycleSnapshot(fixture.orderId);
+          mismatch.mutate(provider);
+          const webhook = await sendWebhook(target, fixture.providerPaymentId);
+          expect(webhook.statusCode).toBe(200);
+          expect(webhook.json()).toEqual({ ok: true });
+          mismatch.reset(provider);
+          const after = await fullLifecycleSnapshot(fixture.orderId);
+          expectOnlyPaymentChanged(before, after, {
+            status: "manual_review",
+            changedFields: ["status", "updated_at"],
+          });
+          expect((await paymentRow(fixture.paymentId)).status).toBe("manual_review");
+        });
+      });
+    }
+  }
 
   it.each(["shipped", "delivered"] as const)(
     "cancels the provider payment when the order becomes %s during create",

@@ -552,6 +552,16 @@
       "pr": 139,
       "branch": "task/S5-1a-d4-e2e",
       "note": "merged eb2c36f; 28 axe scans; LCP 576/740/924/672; CDEK carrier/IDOR residual"
+    },
+    {
+      "id": "S5-1a-b6",
+      "title": "Payment integration lifecycle controls (B6)",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 159,
+      "branch": "task/S5-1a-b6-payments",
+      "note": "PR #159: 19 B6 DB tests, full snapshot, 4 RED mutations; verify 0 (API 511); review APPROVE; merge pending"
     }
   ]
 }

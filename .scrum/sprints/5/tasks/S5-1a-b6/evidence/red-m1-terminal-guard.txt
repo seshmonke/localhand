@@ -1,0 +1,86 @@
+$ DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_test pnpm --filter @localhand/api exec vitest run src/payments/payments.flow.db.test.ts -t "B6: repeated succeeded and late canceled"
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/payments/payments.flow.db.test.ts (53 tests | 2 failed | 51 skipped) 1221ms
+   ❯ payments flow API (53)
+     × B6: repeated succeeded and late canceled webhooks keep the full lifecycle snapshot after shipped 127ms
+     × B6: repeated succeeded and late canceled webhooks keep the full lifecycle snapshot after delivered 91ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > B6: repeated succeeded and late canceled webhooks keep the full lifecycle snapshot after shipped
+AssertionError: expected { order: { id: 63, …(12) }, …(6) } to strictly equal { order: { id: 63, …(12) }, …(6) }
+
+- Expected
++ Received
+
+@@ -96,11 +96,11 @@
+        "provider": "fake",
+        "provider_payment_id": "fake_1ac3ea64-ea2c-4a19-863a-c3ef15bb3be8",
+        "reconcile_attempts": 0,
+        "seller_account_id": 64,
+        "status": "succeeded",
+-       "updated_at": "2026-12-18T16:59:48.947+03:00",
++       "updated_at": "2026-12-18T16:59:48.964+03:00",
+      },
+    ],
+    "statusEvents": [
+      {
+        "actor_role": "seller",
+
+ ❯ src/payments/payments.flow.db.test.ts:1656:62
+    1654|         expect(repeated.statusCode).toBe(200);
+    1655|         expect(repeated.json()).toEqual({ ok: true });
+    1656|         expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictE…
+       |                                                              ^
+    1657|
+    1658|         provider.statusOverride = "canceled";
+ ❯ withControlledApp src/payments/payments.flow.db.test.ts:428:5
+ ❯ src/payments/payments.flow.db.test.ts:1645:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > B6: repeated succeeded and late canceled webhooks keep the full lifecycle snapshot after delivered
+AssertionError: expected { order: { id: 64, …(12) }, …(6) } to strictly equal { order: { id: 64, …(12) }, …(6) }
+
+- Expected
++ Received
+
+@@ -96,11 +96,11 @@
+        "provider": "fake",
+        "provider_payment_id": "fake_fe5875cf-15dc-4f39-80d0-9b3b976c2aff",
+        "reconcile_attempts": 0,
+        "seller_account_id": 65,
+        "status": "succeeded",
+-       "updated_at": "2026-12-18T16:59:49.054+03:00",
++       "updated_at": "2026-12-18T16:59:49.068+03:00",
+      },
+    ],
+    "statusEvents": [
+      {
+        "actor_role": "seller",
+
+ ❯ src/payments/payments.flow.db.test.ts:1656:62
+    1654|         expect(repeated.statusCode).toBe(200);
+    1655|         expect(repeated.json()).toEqual({ ok: true });
+    1656|         expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictE…
+       |                                                              ^
+    1657|
+    1658|         provider.statusOverride = "canceled";
+ ❯ withControlledApp src/payments/payments.flow.db.test.ts:428:5
+ ❯ src/payments/payments.flow.db.test.ts:1645:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 51 skipped (53)
+   Start at  16:59:47
+   Duration  1.39s (tests 97%, import 2%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+exit=1

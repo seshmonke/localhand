@@ -1,0 +1,75 @@
+$ DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_test pnpm --filter @localhand/api exec vitest run src/payments/payments.flow.db.test.ts -t "B6: canceled webhook does not return a"
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/payments/payments.flow.db.test.ts (53 tests | 3 failed | 50 skipped) 1173ms
+   ❯ payments flow API (53)
+     × B6: canceled webhook does not return a paid order to new 114ms
+     × B6: canceled webhook does not return a shipped order to new 59ms
+     × B6: canceled webhook does not return a delivered order to new 69ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > B6: canceled webhook does not return a paid order to new
+AssertionError: expected { order: { id: 73, …(12) }, …(5) } to strictly equal { order: { id: 73, …(12) }, …(5) }
+
+- Expected
++ Received
+
+@@ -76,11 +76,11 @@
+      "delivered_at": null,
+      "delivery_kopecks": 0,
+      "id": 73,
+      "shipped_at": null,
+      "shop_id": 69,
+-     "status": "paid",
++     "status": "new",
+      "total_kopecks": 420000,
+-     "updated_at": "2026-12-18T17:05:43.56+03:00",
++     "updated_at": "2026-12-18T17:05:43.584+03:00",
+    },
+    "statusEvents": [],
+  }
+
+ ❯ expectOnlyPaymentChanged src/payments/payments.flow.db.test.ts:637:34
+    635| ): void {
+    636|   expectPopulatedLifecycleFixture(before);
+    637|   expect(lifecycleTables(after)).toStrictEqual(lifecycleTables(before)…
+       |                                  ^
+    638|   expect(before.payments).toHaveLength(1);
+    639|   expect(after.payments).toHaveLength(1);
+ ❯ src/payments/payments.flow.db.test.ts:1689:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > B6: canceled webhook does not return a shipped order to new
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > B6: canceled webhook does not return a delivered order to new
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/payments/payments.flow.db.test.ts:1685:34
+    1683|         object: { id: fixture.providerPaymentId, status: "canceled" },
+    1684|       });
+    1685|       expect(webhook.statusCode).toBe(200);
+       |                                  ^
+    1686|       expect(webhook.json()).toEqual({ ok: true });
+    1687|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 50 skipped (53)
+   Start at  17:05:42
+   Duration  1.35s (tests 96%, import 2%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+exit=1
