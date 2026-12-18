@@ -1,0 +1,14 @@
+✓ change/08-order-lifecycle
+✓ change/10-ai-agent
+✓ spec/cart
+✓ spec/catalog-discovery
+✓ spec/checkout-orders
+✓ spec/delivery
+✓ spec/orders-list
+✓ spec/payments
+✓ spec/phone-auth
+✓ spec/product-management
+✓ spec/seller-shop
+✓ spec/storefront
+Totals: 12 passed, 0 failed (12 items)
+validate_all_exit=0

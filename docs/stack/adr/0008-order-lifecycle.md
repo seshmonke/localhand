@@ -11,6 +11,7 @@ legal backlog — D5, 18.12.2026).
 `docs/quality/threat-model.md` (08-order-lifecycle, L4/L11),
 `docs/design/copy-decisions.md` (C4),
 `docs/stack/runbooks/order-lifecycle-retention.md`,
+`docs/stack/runbooks/order-lifecycle-rollback.md`,
 `docs/stack/runbooks/manual-evidence-storage.md`,
 `docs/stack/adr/0003-orders.md`,
 `packages/shared/src/terms-policy.ts`,

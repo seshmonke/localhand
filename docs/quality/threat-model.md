@@ -449,8 +449,12 @@ D4-срез и решение владельца 18.12.2026 по legal backlog (
   DOM history `<ol>/<li>/<time>` порядок/роли, manual evidence retry
   500→200 с clean preview; backend carrier confirm остаётся API e2e
   `delivery.e2e.db.test.ts`, не подменяется. `apps/web/e2e/perf.spec.ts:124`
-  — lab LCP smoke с budget 2500 ms, preview-прогон D4/D7 остаётся
-  открытым.
+  — lab LCP smoke с budget 2500 ms; preview-прогон D4
+  ([`preview-lcp-results.json`](../../.scrum/sprints/5/tasks/S5-1a-d4/evidence/preview-lcp-results.json))
+  и D7 preview smoke
+  ([`d7-preview-smoke.md`](../../.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-preview-smoke.md))
+  выполнены на локальном собранном preview (не prod/CI/deploy); field p75
+  остаётся внешним гейтом до публичного запуска.
 - D1 property: `apps/api/src/orders/order-lifecycle.state.property.test.ts`
   (`:67`, `:92`, `:108`, `:149`) — монотонность статуса и запрет skip,
   закрытый `delivered`, replay без `timestampField`, manual `seller_reported`

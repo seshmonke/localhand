@@ -496,10 +496,13 @@ deadlock с payments, который берёт advisory lock и затем `FOR
 - Seller ack timing: **только в deliver body** (`sellerAcknowledged`,
   текущие `termsVersion/hash`); отдельного enable-ack нет. При смене
   версии — re-ack. Buyer ack обязателен до deliver; старый/чужой ack → 409.
-- Legal source/review: terms/ack version/hash сохраняются; точные
-  формулировки — legal review OPEN (owner/legal), research 114 — не
-  финальная оферта/не юрконсультация; blanket disclaimer запрещён.
-  ToS/return policy версия фиксируется; UI не обещает больше, чем есть.
+- Legal source/review: terms/ack version/hash сохраняются; текущие
+  тексты/политики (`admin.deliver.manual.ackLabel`, `SELLER_ACK_POLICY`
+  `2026-12-18-seller-ack`, `BUYER_TERMS_POLICY`) — owner-approved
+  18.12.2026 (решение D5); формальный legal review — в бэклоге/
+  изолированной сессии (внешний гейт), research 114 — не финальная
+  оферта/не юрконсультация; blanket disclaimer запрещён. ToS/return
+  policy версия фиксируется; UI не обещает больше, чем есть.
 - Без трека/квитанции/фото/handover статус — «Продавец сообщил об
   отправке», не «В пути/Доставлено»; dispute — cancel/refund change.
 - 409: refetch заказа и истории, показать актуальный статус, не

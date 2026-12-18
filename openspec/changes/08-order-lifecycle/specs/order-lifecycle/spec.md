@@ -332,8 +332,12 @@ acknowledgments для manual delivered; без evidence статус
 #### Scenario: Legal source
 
 - **WHEN** terms/ack показываются в UI
-- **THEN** version/hash сохраняются; legal source/review — OPEN,
-  research 114 не финальная оферта; blanket disclaimer запрещён
+- **THEN** version/hash сохраняются; текущие тексты/политики
+  (`admin.deliver.manual.ackLabel`, `SELLER_ACK_POLICY`
+  `2026-12-18-seller-ack`, `BUYER_TERMS_POLICY`) — owner-approved
+  18.12.2026; формальный legal review — в бэклоге/изолированной сессии
+  (внешний гейт); research 114 не финальная оферта; blanket disclaimer
+  запрещён
 
 ### Requirement: Серверный запрет ручного подтверждения по умолчанию
 

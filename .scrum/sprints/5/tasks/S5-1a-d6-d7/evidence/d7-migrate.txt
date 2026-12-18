@@ -1,0 +1,2 @@
+$ tsx src/db/migrate.ts
+exit=0

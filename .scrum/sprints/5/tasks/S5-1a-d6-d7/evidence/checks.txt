@@ -1,0 +1,54 @@
+## git diff --cached --check
+diff_check_exit=0
+
+## prettier --check (owned files; note: docs/openspec/.scrum in .prettierignore)
+Checking formatting...
+All matched files use Prettier code style!
+prettier_exit=0
+
+## check:public (including new task files)
+$ node scripts/check-public-repo.mjs
+Public repo check: 1936 tracked files, no secrets/PII patterns found
+check_public_exit=0
+
+## staged files
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/brief.md
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-build-flags-check.txt
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-http.txt
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-migrate.txt
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-perf-run.txt
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-preview-lcp-results.json
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-preview-smoke.md
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-web-build.txt
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/db-create.txt
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/openspec-validate-08.txt
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/openspec-validate-all.txt
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/verify-change.md
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/verify.txt
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/handoff.md
+A	.scrum/sprints/5/tasks/S5-1a-d6-d7/report.md
+M	docs/quality/threat-model.md
+M	docs/stack/adr/0008-order-lifecycle.md
+M	docs/stack/runbooks/order-lifecycle-retention.md
+M	openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md
+
+## numstat (docs/evidence only; code+tests additions = 0)
+160	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/brief.md
+5	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-build-flags-check.txt
+4	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-http.txt
+2	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-migrate.txt
+7	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-perf-run.txt
+72	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-preview-lcp-results.json
+73	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-preview-smoke.md
+24	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/d7-web-build.txt
+2	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/db-create.txt
+2	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/openspec-validate-08.txt
+14	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/openspec-validate-all.txt
+275	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/verify-change.md
+169	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/evidence/verify.txt
+107	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/handoff.md
+136	0	.scrum/sprints/5/tasks/S5-1a-d6-d7/report.md
+6	2	docs/quality/threat-model.md
+1	0	docs/stack/adr/0008-order-lifecycle.md
+6	3	docs/stack/runbooks/order-lifecycle-retention.md
+6	2	openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md
