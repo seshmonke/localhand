@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T18:44:00Z",
+  "updated_at": "2026-12-18T19:10:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -300,11 +300,11 @@
     {
       "id": "S5-1a",
       "title": "Order lifecycle 08 spec+code",
-      "status": "in_progress",
+      "status": "done",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": null,
-      "note": "D4b/D6-D7 merged; archive PR #175 review pending; flags off; external gates (legal/AV/live/DPR) — backlog/owner"
+      "pr": 175,
+      "note": "08-order-lifecycle archived 18.12.2026 as 2026-12-18-08-order-lifecycle (PR #175 merged 306175a); spec order-lifecycle; 45/45; flags off; external gates — backlog/owner"
     },
     {
       "id": "S5-2",
@@ -395,11 +395,11 @@
     {
       "id": "S5-1b",
       "title": "Cancel/refund 11 spec",
-      "status": "waiting",
+      "status": "in_review",
       "owner": "Architect",
       "change": "11-order-cancel-refund",
-      "pr": null,
-      "note": "08 archive PR #175 на ревью; spec/design PR next; код Sprint 6"
+      "pr": 176,
+      "note": "PR #176 review pending: 11-order-cancel-refund spec/design in main; 08 archived; legal basis owner-approved 18.12.2026; код — Sprint 6"
     },
     {
       "id": "S5-PLAN",
@@ -686,12 +686,12 @@
     {
       "id": "S5-1a-archive",
       "title": "OpenSpec archive 08-order-lifecycle",
-      "status": "in_review",
+      "status": "done",
       "owner": "SM",
       "change": "08-order-lifecycle",
       "pr": 175,
       "branch": "task/S5-archive-08",
-      "note": "PR #175 review pending: archive as 2026-12-18-08-order-lifecycle; spec order-lifecycle; validate --all --strict 12/12; D6/D7 checked; links fixed"
+      "note": "PR #175 merged 306175a; archive as 2026-12-18-08-order-lifecycle; spec order-lifecycle; validate --all --strict 12/12; D6/D7 checked"
     }
   ]
 }

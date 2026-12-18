@@ -1,6 +1,6 @@
 # Report: S5-2 — 11-order-cancel-refund spec
 
-> **Context:** `status: ready-for-review (PR #176)` · `updated: 2026-11-30` ·
+> **Context:** `status: ready-for-review (PR #176)` · `updated: 2026-12-18` ·
 > `owner: Architect` · `sprint: 5` · `task: S5-2-spec` ·
 > `change: 11-order-cancel-refund` ·
 > links: [handoff](handoff.md) ·
