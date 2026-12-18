@@ -31,7 +31,7 @@ human_gates: []
 - [ ] AC-1 (4.1): RED node-тест `scripts/deploy-config.test.mjs` падает на base; `deploy/Caddyfile` содержит блок `seller.localhand.store` (TLS Let's Encrypt, `/api/*`→api со strip_prefix, остальное→web, заголовки безопасности) и 301 `localhand.store/seller` + `/seller/*` на поддомен без префикса `/seller` с сохранением query, не затрагивая `/sellers`; конфиг валидируем/ревью, evidence.
 - [ ] AC-2 (4.2): `docker-compose.prod.yml` получает `WEB_ORIGIN`, `SELLER_ORIGIN`, `SESSION_COOKIE_DOMAIN`; `scripts/deploy.sh` перезапускает/применяет Caddy после обновления конфига; `docker compose config`, `bash -n scripts/deploy.sh` exit 0; тест добавлен в root `test` (node --test), `pnpm verify` exit 0.
 - [ ] AC-3 (4.3): `docs/stack/hosting.md` и `docs/stack/runbooks/deploy.md` описывают DNS A `seller` → `136.234.89.53` (выполняет владелец/ops), TLS, проверки `https://seller.localhand.store/` и `/api/health`, вход/выход на обоих хостах; без выдачи DNS/прод-деплоя за выполненное.
-- [ ] AC-4 (4.4): `docs/stack/runbooks/accounts-rollback.md`: откат web/api/Caddy, удаление/очистка domain-cookie, проверки `/api/health`, `/login`, `/account`; ссылки проверены; evidence; пункты 4.1–4.4 отмечены в `tasks.md`.
+- [ ] AC-4 (4.4): `docs/stack/runbooks/accounts-rollback.md`: откат web/api/Caddy, удаление/очистка domain-cookie, проверки `/api/health`, `/login`, `/account`; ссылки проверены; evidence; пункты 4.1–4.4 отмечены в `tasks.md`.; security/manual review Caddy-заголовков и cookie-env — зафиксировать в evidence PR (T1)
 
 ## 3. Tier и change
 

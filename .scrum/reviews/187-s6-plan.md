@@ -134,3 +134,67 @@
   принимать и запускать `crew-loop run --sprint 6`.
 - **Решение:** REQUEST_CHANGES (1 × P2). После исправления ссылок — повторный review;
   новый раунд можно ограничить проверкой изменённых brief'ов и ссылок.
+
+---
+
+## Round 2 — re-review (2026-12-19, head 728644f)
+
+Проверен diff `61eca39..HEAD` (8c8e652 — исправления, 728644f — только
+`evidence/planning-gates.txt`), `git show --stat 728644f` и состояние working tree:
+изменены только `.scrum/`, `openspec/changes/11-*`, `openspec/changes/12-*` (документы),
+кода/тестов нет; новых файлов вне ожидаемого scope нет.
+
+### Закрытие находок Round 1
+
+| Пункт R1 | Статус | Доказательство |
+|---|---|---|
+| P2-1: 9 битых ссылок change 12 → `README.md` | **Закрыт** | Все 9 brief'ов (`S6-12-0`, `12-1`, `12-2a`, `12-2b`, `12-2c`, `12-3a`, `12-3b`, `12-4`, `12-5-docs`) теперь ведут на `openspec/changes/12-buyer-seller-accounts/proposal.md`; grep по `12-buyer-seller-accounts/README.md` в `.scrum/sprints/06` — 0. |
+| P3-1: статус change | **Закрыт** | `11-order-cancel-refund/proposal.md:3` и `12-buyer-seller-accounts/proposal.md:3` — `Status: active`. |
+| P3-2: route/migration drift | **Закрыт** | `11/design.md:567` и `11/tasks.md:147` — seller `/orders/:id` на `seller.localhand.store` (бывший `/admin/orders/:id`); `11/tasks.md:44` — миграция после `0008`, новая `0009_*`. |
+| P3-3: 12-3c owns / 12-4 note | **Частично закрыт / новый блокер** | В `S6-12-3c/brief.md` добавлены page/App тесты, но `openspec/changes/12-buyer-seller-accounts/tasks.md` **не добавлен в `owns:` frontmatter** (и в `sprint.md:200`), хотя строка 54 требует обновить чекбоксы 3.4/3.5 — см. P2-1 ниже. В `S6-12-4/brief.md:38` остаётся только `T1 — обычная фича/конфиг с тестами`; отдельной security/manual-review note в brief/sprint не появилось (P3-1 ниже). |
+| P3-4: planning evidence / capacity | **Закрыт с P3** | Добавлен `.scrum/sprints/06/evidence/planning-gates.txt`: openspec 14/14, `crew-loop validate: OK`, dry-run `plan: 4 task(s)`, exit 0; `sprint.md:324` ссылается на evidence. Ёмкость описана в `sprint.md:313`, но фраза «если не влезает, PO срезает хвост в бэклог, Goal не меняется» противоречит Goal (в хвосте — debt/11 D/E) — P3-2. |
+| P3-5: deps/trace/owns | **Почти закрыт** | Board: `C5` → `B2,C2`; `12-5-docs` → `3c,4,E-docs`; циклов нет. В `sprint.md` добавлены `owns:`, AC-ссылки синхронизированы с brief'ами (A1→A2.., D2→D1,D3..), но с косметикой `.;` и тем же пропуском `tasks.md` у `S6-12-3c` (P2-1). |
+
+### Проверки Round 2
+
+- **Diff scope:** 19 файлов, только `.scrum/` и `openspec/changes/…` (docs/planning),
+  `git show --stat 728644f` — только `planning-gates.txt`.
+- **Board/state:** `updated_at` синхронизированы (10:20Z), 28 `ready` задач, добавленные
+  `depends_on` существуют и не создают циклов; dry-run по-прежнему видит 4 стартовые
+  задачи (`S6-11-A1`, `S6-12-0`, `S6-DEBT-01`, `S6-DEBT-02`).
+- **Links:** все 9 change-12 brief-ссылок исправлены; `.scrum/README.md`/plan/sprint/INDEX
+  не изменились и остаются живыми.
+- **Tiers/security gates:** без изменений, 23 T2 / 1 T1 / 4 T0; T2 security-review
+  expectations на месте; RED-требования не ослаблены.
+
+### Блокирующая находка Round 2
+
+1. **P2 — `S6-12-3c`: `tasks.md` не включён в машиночитаемый `owns`.**
+   Файлы: `.scrum/sprints/06/tasks/S6-12-3c/brief.md:7-18` (frontmatter `owns`) и
+   `.scrum/sprints/06/sprint.md:200` (список `owns:` в задаче).
+   Finding: строка `brief.md:54` требует «Обновить чекбоксы 3.4/3.5 в
+   `openspec/changes/12-buyer-seller-accounts/tasks.md`», но этого пути нет в `owns:`
+   frontmatter — источника истины для `checkOwnership` рантайма. Worker либо получит
+   `paths outside owns` при попытке закрыть 3.4/3.5, либо не закроет их (3c — последняя
+   задача review/a11y по 3.4/3.5). Добавить
+   `openspec/changes/12-buyer-seller-accounts/tasks.md` в `owns` frontmatter (и в
+   `sprint.md:200`), как уже сделано у остальных задач change 12.
+
+### Остаточные P3 (не блокируют)
+
+1. **12-4 security/manual-review note.** `S6-12-4/brief.md:38` — только общий T1;
+   заявленного в fix-сообщении примечания о security/manual review в diff нет.
+   Добавить в brief/evidence или явно зафиксировать, что security-ревью не требуется
+   для T1-конфига, а Caddy/заголовки проверяются вручную.
+2. **Capacity note vs Goal.** `sprint.md:313`: при переполнении «PO срезает хвост в
+   бэклог, Goal не меняется» — в хвосте приоритета debt и 11 D/E, которые входят в
+   Goal; при спилловере нужно явно фиксировать невыполнение Goal на review, а не
+   «Goal не меняется».
+3. **Косметика `sprint.md`.** AC-ссылки получили двойную пунктуацию (`A8.;`, `A4.;`
+   и т.д.) — поправить при следующем касании; на гейты не влияет.
+
+### Вердикт Round 2
+
+**REQUEST_CHANGES.** P0 — 0; P1 — 0; P2 — 1 (P2-1 выше); P3 — 3. Round-1 P2 закрыт,
+регрессий в scope/зависимостях/ссылках нет; после добавления `tasks.md` в `owns`
+frontmatter `S6-12-3c` и синхронизации `sprint.md` — APPROVE.

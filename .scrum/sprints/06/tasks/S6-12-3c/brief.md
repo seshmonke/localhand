@@ -16,6 +16,7 @@ owns:
   - "apps/web/src/index.css"
   - "docs/design/copy-decisions.md"
   - "apps/web/e2e/"
+  - "openspec/changes/12-buyer-seller-accounts/tasks.md"
 human_gates: []
 ---
 # Brief: S6-12-3c — 12 3: Copywriter review, типографика и a11y кабинетов
@@ -51,6 +52,7 @@ human_gates: []
 - `apps/web/src/index.css` — разрешено менять в рамках задачи.
 - `docs/design/copy-decisions.md` — разрешено менять в рамках задачи.
 - `apps/web/e2e/` — разрешено менять в рамках задачи.
+- `openspec/changes/12-buyer-seller-accounts/tasks.md` — разрешено менять в рамках задачи (чекбоксы 3.4/3.5).
 - Обновить чекбоксы 3.4/3.5 в `openspec/changes/12-buyer-seller-accounts/tasks.md` после проверки.
 - Не трогать: чужие пути вне `owns:`, `openspec/specs/`, `.scrum/` control-файлы и review-артефакты; task-артефакты `.scrum/sprints/06/tasks/S6-12-3c/**` разрешены всегда.
 

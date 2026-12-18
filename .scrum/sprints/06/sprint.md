@@ -19,7 +19,7 @@
       Brief: [tasks/S6-11-A1/brief.md](tasks/S6-11-A1/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks A2, A2a, A6, A8.; полный AC — в brief.
+      AC: tasks A2, A2a, A6, A8; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/drizzle/, apps/api/src/db/schema.ts, apps/api/src/orders/, docs/stack/runbooks/, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-A1/evidence/](tasks/S6-11-A1/evidence/)
@@ -27,7 +27,7 @@
       Brief: [tasks/S6-11-A2/brief.md](tasks/S6-11-A2/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks A1, A3, A4.; полный AC — в brief.
+      AC: tasks A1, A3, A4; полный AC — в brief.
       Owner: scrum-worker
       owns: packages/shared/src/, apps/api/src/orders/, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-A2/evidence/](tasks/S6-11-A2/evidence/)
@@ -35,7 +35,7 @@
       Brief: [tasks/S6-11-A3/brief.md](tasks/S6-11-A3/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks A3a, A5, A7.; полный AC — в brief.
+      AC: tasks A3a, A5, A7; полный AC — в brief.
       Owner: scrum-worker
       owns: packages/shared/src/, apps/api/src/orders/, apps/api/src/env.ts, apps/api/src/env.test.ts, .env.example, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-A3/evidence/](tasks/S6-11-A3/evidence/)
@@ -43,7 +43,7 @@
       Brief: [tasks/S6-11-B1/brief.md](tasks/S6-11-B1/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks B1, B2, B3, B8 (часть).; полный AC — в brief.
+      AC: tasks B1, B2, B3, B8 (часть); полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/orders/, apps/api/src/app.ts, packages/shared/src/, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-B1/evidence/](tasks/S6-11-B1/evidence/)
@@ -51,7 +51,7 @@
       Brief: [tasks/S6-11-B2/brief.md](tasks/S6-11-B2/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks B4, B5, B8 (часть).; полный AC — в brief.
+      AC: tasks B4, B5, B8 (часть); полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/orders/, apps/api/src/app.ts, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-B2/evidence/](tasks/S6-11-B2/evidence/)
@@ -59,7 +59,7 @@
       Brief: [tasks/S6-11-B3/brief.md](tasks/S6-11-B3/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks B6.; полный AC — в brief.
+      AC: tasks B6; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/orders/, apps/api/src/app.ts, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-B3/evidence/](tasks/S6-11-B3/evidence/)
@@ -67,7 +67,7 @@
       Brief: [tasks/S6-11-B4/brief.md](tasks/S6-11-B4/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks B7, E2 (часть).; полный AC — в brief.
+      AC: tasks B7, E2 (часть); полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/orders/, apps/api/src/payments/, apps/api/src/app.ts, packages/shared/src/, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-B4/evidence/](tasks/S6-11-B4/evidence/)
@@ -75,7 +75,7 @@
       Brief: [tasks/S6-11-C1/brief.md](tasks/S6-11-C1/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks C1, C2 (provider часть).; полный AC — в brief.
+      AC: tasks C1, C2 (provider часть); полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/payments/, packages/shared/src/, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-C1/evidence/](tasks/S6-11-C1/evidence/)
@@ -83,7 +83,7 @@
       Brief: [tasks/S6-11-C2/brief.md](tasks/S6-11-C2/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks C3.; полный AC — в brief.
+      AC: tasks C3; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/payments/, apps/api/src/orders/, apps/api/src/app.ts, packages/shared/src/, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-C2/evidence/](tasks/S6-11-C2/evidence/)
@@ -91,7 +91,7 @@
       Brief: [tasks/S6-11-C3/brief.md](tasks/S6-11-C3/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks C4.; полный AC — в brief.
+      AC: tasks C4; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/payments/, apps/api/src/app.ts, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-C3/evidence/](tasks/S6-11-C3/evidence/)
@@ -99,7 +99,7 @@
       Brief: [tasks/S6-11-C4/brief.md](tasks/S6-11-C4/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks C5, C6.; полный AC — в brief.
+      AC: tasks C5, C6; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/delivery/, apps/api/src/orders/, apps/api/src/app.ts, packages/shared/src/, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-C4/evidence/](tasks/S6-11-C4/evidence/)
@@ -107,7 +107,7 @@
       Brief: [tasks/S6-11-C5/brief.md](tasks/S6-11-C5/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks C7, E4 (manual часть).; полный AC — в brief.
+      AC: tasks C7, E4 (manual часть); полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/orders/, apps/api/src/delivery/, apps/api/src/app.ts, packages/shared/src/, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-C5/evidence/](tasks/S6-11-C5/evidence/)
@@ -115,7 +115,7 @@
       Brief: [tasks/S6-12-0/brief.md](tasks/S6-12-0/brief.md)
       Change: `12-buyer-seller-accounts`
       Tier: T0
-      AC: tasks 0.1, 0.2.; полный AC — в brief.
+      AC: tasks 0.1, 0.2; полный AC — в brief.
       Owner: scrum-worker
       owns: docs/quality/threat-model.md
       Evidence: [tasks/S6-12-0/evidence/](tasks/S6-12-0/evidence/)
@@ -123,7 +123,7 @@
       Brief: [tasks/S6-12-1/brief.md](tasks/S6-12-1/brief.md)
       Change: `12-buyer-seller-accounts`
       Tier: T2
-      AC: tasks 1.1, 1.2, 1.3, 1.4.; полный AC — в brief.
+      AC: tasks 1.1, 1.2, 1.3, 1.4; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/auth/, apps/api/src/env.ts, apps/api/src/env.test.ts, apps/api/src/app.ts, deploy/prod.env.example, openspec/changes/12-buyer-seller-accounts/tasks.md
       Evidence: [tasks/S6-12-1/evidence/](tasks/S6-12-1/evidence/)
@@ -131,7 +131,7 @@
       Brief: [tasks/S6-12-2a/brief.md](tasks/S6-12-2a/brief.md)
       Change: `12-buyer-seller-accounts`
       Tier: T2
-      AC: tasks 2.1, 2.2.; полный AC — в brief.
+      AC: tasks 2.1, 2.2; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/web/src/lib/, openspec/changes/12-buyer-seller-accounts/tasks.md
       Evidence: [tasks/S6-12-2a/evidence/](tasks/S6-12-2a/evidence/)
@@ -139,7 +139,7 @@
       Brief: [tasks/S6-12-2b/brief.md](tasks/S6-12-2b/brief.md)
       Change: `12-buyer-seller-accounts`
       Tier: T2
-      AC: tasks 2.3.; полный AC — в brief.
+      AC: tasks 2.3; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/web/src/pages/LoginPage.tsx, apps/web/src/pages/LoginPage.test.tsx, apps/web/src/test/, openspec/changes/12-buyer-seller-accounts/tasks.md
       Evidence: [tasks/S6-12-2b/evidence/](tasks/S6-12-2b/evidence/)
@@ -147,7 +147,7 @@
       Brief: [tasks/S6-12-3a/brief.md](tasks/S6-12-3a/brief.md)
       Change: `12-buyer-seller-accounts`
       Tier: T2
-      AC: tasks 3.1, 3.2, 3.4 (часть), 3.5 (часть).; полный AC — в brief.
+      AC: tasks 3.1, 3.2, 3.4 (часть), 3.5 (часть); полный AC — в brief.
       Owner: scrum-worker
       owns: apps/web/src/pages/AccountPage.tsx, apps/web/src/pages/AccountPage.test.tsx, apps/web/src/lib/, packages/i18n/src/resources/ru.ts, packages/i18n/src/i18n.test.ts, apps/web/e2e/, docs/design/copy-decisions.md, openspec/changes/12-buyer-seller-accounts/tasks.md
       Evidence: [tasks/S6-12-3a/evidence/](tasks/S6-12-3a/evidence/)
@@ -155,7 +155,7 @@
       Brief: [tasks/S6-12-3b/brief.md](tasks/S6-12-3b/brief.md)
       Change: `12-buyer-seller-accounts`
       Tier: T2
-      AC: tasks 3.3, 3.4 (часть), 3.5 (часть).; полный AC — в brief.
+      AC: tasks 3.3, 3.4 (часть), 3.5 (часть); полный AC — в brief.
       Owner: scrum-worker
       owns: apps/web/src/pages/SellersPage.tsx, apps/web/src/pages/SellersPage.test.tsx, apps/web/src/App.tsx, apps/web/src/App.test.tsx, packages/i18n/src/resources/ru.ts, packages/i18n/src/i18n.test.ts, apps/web/e2e/, docs/design/copy-decisions.md, openspec/changes/12-buyer-seller-accounts/tasks.md
       Evidence: [tasks/S6-12-3b/evidence/](tasks/S6-12-3b/evidence/)
@@ -163,7 +163,7 @@
       Brief: [tasks/S6-12-2c/brief.md](tasks/S6-12-2c/brief.md)
       Change: `12-buyer-seller-accounts`
       Tier: T2
-      AC: tasks 2.4, 2.5, 2.6, 2.7.; полный AC — в brief.
+      AC: tasks 2.4, 2.5, 2.6, 2.7; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/web/src/App.tsx, apps/web/src/App.test.tsx, apps/web/src/pages/AdminOrderPage.tsx, apps/web/src/pages/AdminOrderPage.test.tsx, apps/web/src/pages/AdminOrdersPage.tsx, apps/web/src/pages/AdminOrdersPage.test.tsx, apps/web/src/pages/AdminProductsPage.tsx, apps/web/src/pages/AdminProductsPage.test.tsx, apps/web/src/pages/AdminProductFormPage.tsx, apps/web/src/pages/AdminProductFormPage.test.tsx, apps/web/src/pages/AdminShopPage.tsx, apps/web/src/pages/AdminShopPage.test.tsx, apps/web/src/pages/DevPaymentsConnectPage.tsx, apps/web/src/pages/DevPaymentsPages.test.tsx, apps/web/src/components/admin/, apps/web/src/lib/order-list-navigation.ts, apps/web/src/lib/order-list-navigation.test.ts, apps/web/src/test/, packages/i18n/src/resources/ru.ts, packages/i18n/src/i18n.test.ts, apps/web/e2e/, openspec/changes/12-buyer-seller-accounts/tasks.md
       Evidence: [tasks/S6-12-2c/evidence/](tasks/S6-12-2c/evidence/)
@@ -171,7 +171,7 @@
       Brief: [tasks/S6-11-D1/brief.md](tasks/S6-11-D1/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks D1, D2, D5 (часть), D6 (часть).; полный AC — в brief.
+      AC: tasks D1, D2, D5 (часть), D6 (часть); полный AC — в brief.
       Owner: scrum-worker
       owns: apps/web/src/pages/OrderPage.tsx, apps/web/src/pages/OrderPage.test.tsx, apps/web/src/pages/OrderPage.property.test.ts, apps/web/src/components/orders/, apps/web/src/lib/, packages/i18n/src/resources/ru.ts, packages/i18n/src/i18n.test.ts, apps/web/e2e/, docs/design/copy-decisions.md, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-D1/evidence/](tasks/S6-11-D1/evidence/)
@@ -179,7 +179,7 @@
       Brief: [tasks/S6-11-D2/brief.md](tasks/S6-11-D2/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks D1, D3, D5 (часть), D6 (часть).; полный AC — в brief.
+      AC: tasks D1, D3, D5 (часть), D6 (часть); полный AC — в brief.
       Owner: scrum-worker
       owns: apps/web/src/pages/AdminOrderPage.tsx, apps/web/src/pages/AdminOrderPage.test.tsx, apps/web/src/components/admin/, apps/web/src/lib/, packages/i18n/src/resources/ru.ts, packages/i18n/src/i18n.test.ts, apps/web/e2e/, docs/design/copy-decisions.md, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-D2/evidence/](tasks/S6-11-D2/evidence/)
@@ -187,7 +187,7 @@
       Brief: [tasks/S6-11-D3/brief.md](tasks/S6-11-D3/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T2
-      AC: tasks D4, D5, D6, D7.; полный AC — в brief.
+      AC: tasks D4, D5, D6, D7; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/web/src/pages/OrdersPage.tsx, apps/web/src/pages/OrdersPage.test.tsx, apps/web/src/pages/AdminOrdersPage.tsx, apps/web/src/pages/AdminOrdersPage.test.tsx, apps/web/src/pages/OrderPage.tsx, apps/web/src/pages/OrderPage.test.tsx, apps/web/src/components/orders/, apps/web/src/components/admin/, packages/i18n/src/resources/ru.ts, packages/i18n/src/i18n.test.ts, apps/web/e2e/, docs/design/copy-decisions.md, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-D3/evidence/](tasks/S6-11-D3/evidence/)
@@ -195,7 +195,7 @@
       Brief: [tasks/S6-12-3c/brief.md](tasks/S6-12-3c/brief.md)
       Change: No spec change
       Tier: T0
-      AC: tasks 3.4 (review), 3.5.; полный AC — в brief.
+      AC: tasks 3.4 (review), 3.5; полный AC — в brief.
       Owner: scrum-worker
       owns: packages/i18n/src/resources/ru.ts, apps/web/src/pages/AccountPage.test.tsx, apps/web/src/pages/SellersPage.test.tsx, apps/web/src/App.test.tsx, packages/i18n/src/i18n.test.ts, apps/web/src/pages/AccountPage.tsx, apps/web/src/pages/SellersPage.tsx, apps/web/src/App.tsx, apps/web/src/index.css, docs/design/copy-decisions.md, apps/web/e2e/
       Evidence: [tasks/S6-12-3c/evidence/](tasks/S6-12-3c/evidence/)
@@ -203,7 +203,7 @@
       Brief: [tasks/S6-12-4/brief.md](tasks/S6-12-4/brief.md)
       Change: `12-buyer-seller-accounts`
       Tier: T1
-      AC: tasks 4.1, 4.2, 4.3, 4.4.; полный AC — в brief.
+      AC: tasks 4.1, 4.2, 4.3, 4.4; полный AC — в brief.
       Owner: scrum-worker
       owns: deploy/, docker-compose.prod.yml, scripts/deploy.sh, scripts/deploy-config.test.mjs, package.json, docs/stack/hosting.md, docs/stack/runbooks/deploy.md, docs/stack/runbooks/accounts-rollback.md, openspec/changes/12-buyer-seller-accounts/tasks.md
       Evidence: [tasks/S6-12-4/evidence/](tasks/S6-12-4/evidence/)
@@ -211,7 +211,7 @@
       Brief: [tasks/S6-11-E-docs/brief.md](tasks/S6-11-E-docs/brief.md)
       Change: `11-order-cancel-refund`
       Tier: T0
-      AC: tasks E6, E7, E8.; полный AC — в brief.
+      AC: tasks E6, E7, E8; полный AC — в brief.
       Owner: scrum-worker
       owns: docs/stack/adr/, docs/stack/runbooks/, docs/stack/integrations/yookassa.md, docs/stack/integrations/cdek.md, docs/quality/threat-model.md, docs/legal/, docs/tasks/backlog.md, openspec/changes/11-order-cancel-refund/tasks.md
       Evidence: [tasks/S6-11-E-docs/evidence/](tasks/S6-11-E-docs/evidence/)
@@ -219,7 +219,7 @@
       Brief: [tasks/S6-12-5-docs/brief.md](tasks/S6-12-5-docs/brief.md)
       Change: `12-buyer-seller-accounts`
       Tier: T0
-      AC: tasks 5.2, 5.3, 5.4, 5.5.; полный AC — в brief.
+      AC: tasks 5.2, 5.3, 5.4, 5.5; полный AC — в brief.
       Owner: scrum-worker
       owns: docs/quality/threat-model.md, docs/stack/adr/0002-phone-auth.md, docs/tasks/backlog.md, docs/tasks/milestones.md, docs/stack/hosting.md, docs/stack/runbooks/deploy.md, openspec/changes/12-buyer-seller-accounts/tasks.md
       Evidence: [tasks/S6-12-5-docs/evidence/](tasks/S6-12-5-docs/evidence/)
@@ -227,7 +227,7 @@
       Brief: [tasks/S6-DEBT-01/brief.md](tasks/S6-DEBT-01/brief.md)
       Change: No spec change
       Tier: T2
-      AC: tasks postmortem 01 actions 1–3.; полный AC — в brief.
+      AC: tasks postmortem 01 actions 1–3; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/payments/log-redaction.ts, apps/api/src/payments/log-redaction.test.ts, apps/api/src/app.ts, docs/quality/methodologies.md, docs/quality/dod.md, docs/quality/postmortems/01-log-redaction-encoded-path.md, docs/tasks/backlog.md
       Evidence: [tasks/S6-DEBT-01/evidence/](tasks/S6-DEBT-01/evidence/)
@@ -235,7 +235,7 @@
       Brief: [tasks/S6-DEBT-02/brief.md](tasks/S6-DEBT-02/brief.md)
       Change: No spec change
       Tier: T2
-      AC: tasks postmortem 01 action 4.; полный AC — в brief.
+      AC: tasks postmortem 01 action 4; полный AC — в brief.
       Owner: scrum-worker
       owns: apps/api/src/orders/, packages/shared/src/contracts/, docs/quality/postmortems/01-log-redaction-encoded-path.md, docs/tasks/backlog.md
       Evidence: [tasks/S6-DEBT-02/evidence/](tasks/S6-DEBT-02/evidence/)
@@ -310,7 +310,7 @@
 
 ## Риски и зависимости
 
-- Объём 11+12 большой: дробление на 28 малых задач, WIP 1, `crew-loop` последовательно; при limit/timeout — pause/answer/approve через рантайм, без ручного merge. Ёмкость: 28 задач (23 T2) на 4–6 циклов; ожидаемы pause/спилловер по лимитам задач/бюджета, приоритет — 11 A/B/C → 12 routes/cabinets → 11 D/E → debt; если не влезает, PO срезает хвост в бэклог, Goal не меняется.
+- Объём 11+12 большой: дробление на 28 малых задач, WIP 1, `crew-loop` последовательно; при limit/timeout — pause/answer/approve через рантайм, без ручного merge. Ёмкость: 28 задач (23 T2) на 4–6 циклов; ожидаемы pause/спилловер по лимитам задач/бюджета, приоритет — 11 A/B/C → 12 routes/cabinets → 11 D/E → debt; при исчерпании лимитов рантайм ставит паузу; незавершённые задачи возвращаются в бэклог на обзоре, Sprint Goal не меняется без решения PO/владельца.
 - Прод-безопасность change 12: общая cookie только для доверенных поддоменов, точный CORS, `safeNext` allowlist, host confusion тесты; DNS `seller` и TLS в production — внешний шаг владельца/ops.
 - Деньги change 11: auto только safe; ручные случаи — case/manual_review; флаг default false; down SQL без auto down для money states; live ЮKassa/СДЭК ключи — внешний гейт.
 - Юридическое: legal basis owner-approved 18.12.2026; формальный legal review/DPA/публикация — внешний гейт до live/public; подтверждение юриста не заявляется; safe wording без обещаний escrow/гарантии.
