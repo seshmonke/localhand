@@ -3,8 +3,8 @@
 > Task `S5-1a-b5c-d2` · change `08-order-lifecycle` (B5c, D2) · Tier T2
 > (authz, критические переходы заказа, платёжные события) · branch
 > `task/S5-1a-b5c-d2` · base `origin/main` `4231bb2` · head `4231bb2` +
-> dirty worktree (worker did not commit) · PR: none (pre-PR; работа не
-> закоммичена и PR не создавался) · reviewer not author · 2026-12-18 ·
+> dirty worktree (worker did not commit) · PR: #166 (fix round: P3 docs
+> исправлены) · reviewer not author · 2026-12-18 ·
 > links: [brief](../sprints/5/tasks/S5-1a-b5c-d2/brief.md) ·
 > [report](../sprints/5/tasks/S5-1a-b5c-d2/report.md) ·
 > [handoff](../sprints/5/tasks/S5-1a-b5c-d2/handoff.md) ·

@@ -152,14 +152,13 @@ worker-PR после review этой спеки; в spec-PR ни один код
       lock/replay и отдельным files gate; shared код, 409 и no-store.
       Кандидат `9edfa1a`: [verify `c92206f`](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/06-final-verify.txt),
       [P3](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/05-p3-hardening.txt).
-- [ ] B5c GREEN и controls: provider contract, property нового guard,
+- [x] B5c GREEN и controls: provider contract, property нового guard,
       приоритеты, scope/lock, полные снимки, СДЭК/ship/read/history,
       replay и матрица files; связать assertions с L4/L4c/L8 и
       [evidence S5-c-b2b-api](../../../.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/spec-r3.md).
-      MG-SELLER-SCOPE-LOST открыт до D2: детерминированная фикстура
-      повторного scoped-чтения под lock требует concurrency-harness;
-      этот срез повторную проверку scope не менял. Owner QA, срок — D2 /
-      close 08; долг P3.
+      MG-SELLER-SCOPE-LOST закрыт детерминированным тестом в D2:
+      [b5c-controls](../../../.scrum/sprints/5/tasks/S5-1a-b5c-d2/evidence/b5c-controls.md);
+      [report](../../../.scrum/sprints/5/tasks/S5-1a-b5c-d2/report.md); PR #166.
 - [x] B6 Payment integration: поздний/повторный вебхук не меняет
       `shipped/delivered`; canceled не возвращает в `new`; новый ключ
       на shipped/delivered — 409; reconcile/manual_review не трогают
@@ -209,10 +208,13 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `payments`/`total`/`delivery`; reset→re-ship создаёт ровно одно
       новое событие; self-purchase/authz; evidence unique/hash/retention;
       ack unique/version; seller_reported не delivered.
-- [ ] D2 DB-concurrency/authz: два ship; buyer+seller deliver; ship vs
+- [x] D2 DB-concurrency/authz: два ship; buyer+seller deliver; ship vs
       deliver; payment webhook vs ship/deliver; lock не даёт deadlock;
       payment webhook не меняет delivery/evidence; CDEK mock не
       вызывается; foreign 404.
+      [S5-1a-b5c-d2 report](../../../.scrum/sprints/5/tasks/S5-1a-b5c-d2/report.md);
+      scope-lost через `pg_locks`/`waitFor`, concurrency pairs,
+      webhook race; PR #166.
 - [ ] D3 API/DB e2e: checkout → pay → ship (CDEK/manual) → buyer
       confirm только после CDEK delivered; manual deliver продавцом с
       evidence/ack; seller_reported без evidence; seller deliver после
