@@ -180,11 +180,13 @@ worker-PR после review этой спеки; в spec-PR ни один код
       evidence upload/ref/hash; без evidence 409), seller acknowledgment
       (данные, срок, памятка, ПДн, ЗоЗПП) и terms version/hash, история,
       read-only delivery после shipped; `seller_reported` label.
-- [ ] C5 `/orders`, `/admin/orders` и payment/delivery cards: статусы
+- [x] C5 `/orders`, `/admin/orders` и payment/delivery cards: статусы
       shipped/delivered, fallback «Оплачен» для paid-or-later, кнопка
       оплаты только `new`; delivery card видна для
       paid/shipped/delivered; `seller_reported`/429 hint+refetch;
       files gate false — UI/оферта не обещают receipt/photo.
+      [S5-1a-c5 report](../../../.scrum/sprints/5/tasks/S5-1a-c5/report.md);
+      аудит существующих тестов — [audit-c5](../../../.scrum/sprints/5/tasks/S5-1a-c5/evidence/audit-c5.md); PR #162.
 - [ ] C6 A11y/typography: keyboard, focus, labels, contrast,
       `aria-disabled`/`aria-describedby` у недоступных действий, `<ol>`/
       `<time>` в истории, axe 320/1440 light/dark; display-
