@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defaultConfig } from "../src/config.ts";
@@ -12,6 +12,8 @@ import {
   checkProtectedPaths,
   checkSize,
   isTaskArtifact,
+  sanitizeArtifacts,
+  sanitizeLocalPaths,
   verifyEvidenceText,
 } from "../src/gates.ts";
 import type { BriefMeta } from "../src/types.ts";
@@ -71,6 +73,7 @@ test("size gate counts additions except exempt docs and task artifacts", () => {
       { path: "src/a.ts", additions: 8, binary: false },
       { path: "docs/guide.md", additions: 100, binary: false },
       { path: ".scrum/sprints/01/tasks/01.1/evidence/x.txt", additions: 50, binary: false },
+      { path: "apps/api/drizzle/meta/0009_snapshot.json", additions: 300, binary: false },
     ],
     config,
   );
@@ -104,6 +107,31 @@ test("artifact gate requires non-empty report, handoff and evidence", () => {
   writeFileSync(join(dir, "report.md"), "report\n");
   writeFileSync(join(dir, "evidence", "verify.txt"), "ok\n");
   assert.equal(checkArtifacts(dir).ok, true);
+});
+
+test("local path sanitizer replaces worktree, repo and tmp prefixes", () => {
+  const homeRoot = ["", "home", "user", "repo"].join("/");
+  const worktree = `${homeRoot}/.worktrees/t1`;
+  const tmpRoot = ["", "tmp"].join("/");
+  const text = `cwd: ${worktree}\nRUN ${homeRoot}/apps/api\n${["", "var", "tmp", "x"].join("/")} ${tmpRoot}/log\n`;
+  const cleaned = sanitizeLocalPaths(text, [worktree, homeRoot, tmpRoot]);
+  assert.equal(cleaned.includes(homeRoot), false);
+  assert.equal(cleaned.includes(`${tmpRoot}/`), false);
+  assert.match(cleaned, /<path>\/apps\/api/);
+});
+
+test("artifact sanitizer rewrites text evidence and keeps binaries unchanged", () => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-loop-sanitize-"));
+  const homeRoot = ["", "home", "user", "repo"].join("/");
+  const worktree = `${homeRoot}/.worktrees/t1`;
+  writeFileSync(join(dir, "report.md"), `worktree ${worktree}/file\n`);
+  writeFileSync(join(dir, "binary.bin"), `abc\0${homeRoot}`);
+  sanitizeArtifacts(dir, [worktree, homeRoot]);
+  const report = readFileSync(join(dir, "report.md"), "utf8");
+  assert.equal(report.includes(homeRoot), false);
+  assert.match(report, /<path>\/file/);
+  const binary = readFileSync(join(dir, "binary.bin"), "utf8");
+  assert.equal(binary, `abc\0${homeRoot}`);
 });
 
 test("verify evidence text records command, exit and result", () => {

@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type {
   AgentRunRequest,
@@ -27,6 +28,8 @@ import {
   checkProtectedPaths,
   checkSize,
   runRedProbe,
+  sanitizeArtifacts,
+  sanitizeLocalPaths,
   validateReviewFile,
   verifyEvidenceText,
 } from "./gates.ts";
@@ -712,16 +715,22 @@ async function verifyOnce(
   if (result.exitCode === 0 && !result.error && !result.timedOut && !result.stopped) {
     reasons.length = 0;
   }
-  const combined = `${result.stdout}${result.stderr ? `\n${result.stderr}` : ""}`;
-  const evidence = verifyEvidenceText({
-    command,
-    cwd,
-    head,
-    exitCode: result.exitCode,
-    timedOut: result.timedOut,
-    stopped: result.stopped,
-    output: combined,
-  });
+  const combined = sanitizeLocalPaths(
+    `${result.stdout}${result.stderr ? `\n${result.stderr}` : ""}`,
+    [cwd, ctx.root, tmpdir()],
+  );
+  const evidence = sanitizeLocalPaths(
+    verifyEvidenceText({
+      command,
+      cwd,
+      head,
+      exitCode: result.exitCode,
+      timedOut: result.timedOut,
+      stopped: result.stopped,
+      output: combined,
+    }),
+    [cwd, ctx.root, tmpdir()],
+  );
   atomicWriteFileSync(join(evidenceDir, evidenceName), evidence);
   atomicWriteFileSync(join(ctx.store.runLogDir(ctx.run.id, ctx.run.taskId), evidenceName), evidence);
   ctx.store.checkpointTask(ctx.run.id, ctx.run.taskId, taskDir);
@@ -739,6 +748,7 @@ async function handleVerifying(ctx: LoopContext): Promise<number | null> {
   ctx.run.currentStep = { name: "verify", key: `verify:${ctx.run.attempt}`, startedAt: nowIso() };
   persist(ctx);
 
+  sanitizeArtifacts(taskDir, [worktree, ctx.root, tmpdir()]);
   await commitAll(worktree, `task ${taskId}: attempt ${ctx.run.attempt}`);
   const changed = await changedNames(worktree, ctx.run.baseSha);
   const reasons: string[] = [];
@@ -806,7 +816,23 @@ async function handleVerifying(ctx: LoopContext): Promise<number | null> {
       if (verify.ok) event(ctx, "verify_passed", { attempt: ctx.run.attempt, command });
       else event(ctx, "verify_failed", { attempt: ctx.run.attempt, command, reasons: verify.reasons });
     } else {
-      const skipped = verifyEvidenceText({
+      const skipped = sanitizeLocalPaths(
+        verifyEvidenceText({
+          command: "verify",
+          cwd: worktree,
+          head: await revParse(worktree, "HEAD"),
+          exitCode: 1,
+          timedOut: false,
+          stopped: false,
+          output: `verify skipped because static gates failed:\n${reasons.join("\n")}`,
+        }),
+        [worktree, ctx.root, tmpdir()],
+      );
+      atomicWriteFileSync(join(evidenceDir, `verify-${ctx.run.attempt}.txt`), skipped);
+    }
+  } else {
+    const skipped = sanitizeLocalPaths(
+      verifyEvidenceText({
         command: "verify",
         cwd: worktree,
         head: await revParse(worktree, "HEAD"),
@@ -814,22 +840,13 @@ async function handleVerifying(ctx: LoopContext): Promise<number | null> {
         timedOut: false,
         stopped: false,
         output: `verify skipped because static gates failed:\n${reasons.join("\n")}`,
-      });
-      atomicWriteFileSync(join(evidenceDir, `verify-${ctx.run.attempt}.txt`), skipped);
-    }
-  } else {
-    const skipped = verifyEvidenceText({
-      command: "verify",
-      cwd: worktree,
-      head: await revParse(worktree, "HEAD"),
-      exitCode: 1,
-      timedOut: false,
-      stopped: false,
-      output: `verify skipped because static gates failed:\n${reasons.join("\n")}`,
-    });
+      }),
+      [worktree, ctx.root, tmpdir()],
+    );
     atomicWriteFileSync(join(evidenceDir, `verify-${ctx.run.attempt}.txt`), skipped);
     event(ctx, "verify_failed", { attempt: ctx.run.attempt, reasons });
   }
+  sanitizeArtifacts(taskDir, [worktree, ctx.root, tmpdir()]);
   await commitAll(worktree, `task ${taskId}: evidence ${ctx.run.attempt}`);
   ctx.store.checkpointTask(ctx.run.id, taskId, taskDir);
   ctx.run.currentStep = null;
@@ -953,7 +970,11 @@ async function runReviewSession(ctx: LoopContext, security: boolean): Promise<nu
     : `.scrum/reviews/${padSprint(ctx.run.sprint)}-${taskId}-r${round}.md`;
   const worktreeReview = join(worktree, rel);
   if (!existsSync(worktreeReview)) throw new Error(`review artifact missing: ${rel}`);
-  const source = readFileSync(worktreeReview, "utf8");
+  const source = sanitizeLocalPaths(readFileSync(worktreeReview, "utf8"), [
+    worktree,
+    ctx.root,
+    tmpdir(),
+  ]);
   const meta = validateReviewFile(source, {
     task: taskId,
     round,
@@ -1066,6 +1087,8 @@ async function handleMerging(ctx: LoopContext): Promise<number | null> {
     throw new Error(`merge verify failed: ${mergeVerify.reasons.join("; ")}`);
   }
   event(ctx, "verify_passed", { attempt: ctx.run.attempt, merge: true, command: mergeVerifyCommand });
+  const mergeTaskDir = ctx.store.worktreeTaskDir(worktree, ctx.run.sprint, taskId);
+  sanitizeArtifacts(mergeTaskDir, [worktree, ctx.root, tmpdir()]);
   await commitAll(worktree, `task ${taskId}: merge evidence`);
   const headSha = await revParse(worktree, "HEAD");
   if (!headSha) throw new Error("cannot resolve task HEAD after merge verify");
