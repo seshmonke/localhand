@@ -152,10 +152,12 @@ worker-PR после review этой спеки; в spec-PR ни один код
       повторного scoped-чтения под lock требует concurrency-harness;
       этот срез повторную проверку scope не менял. Owner QA, срок — D2 /
       close 08; долг P3.
-- [ ] B6 Payment integration: поздний/повторный вебхук не меняет
+- [x] B6 Payment integration: поздний/повторный вебхук не меняет
       `shipped/delivered`; canceled не возвращает в `new`; новый ключ
       на shipped/delivered — 409; reconcile/manual_review не трогают
       lifecycle.
+      [S5-1a-b6 report](../../../.scrum/sprints/5/tasks/S5-1a-b6/report.md);
+      RED-мутации и полный снимок таблиц — в evidence задачи; PR #159.
 - [x] B7 `pnpm verify`; PR B evidence; review не-автора.
 
 ## C. UI (PR C)
