@@ -153,7 +153,7 @@ serious/critical на 320/1440; `pnpm verify`, contract/edge и e2e зелёны
   `docs/stack/adr/0001-stack.md`
 - `docs/tasks/03-money-path.md` (S3-4), `docs/tasks/backlog.md`
   (cursor-пагинация заказов), `docs/tasks/05-mvp-foundation.md` (S5-2)
-- `openspec/changes/08-order-lifecycle/proposal.md` (фильтры — заменено
+- `openspec/changes/archive/2026-12-18-08-order-lifecycle/proposal.md` (фильтры — заменено
   решением 02.12.2026)
 - `openspec/specs/checkout-orders/spec.md`,
   `openspec/specs/catalog-discovery/spec.md`

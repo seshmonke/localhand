@@ -6,8 +6,8 @@
 Решение владельца: 18.12.2026 (A7a change `08-order-lifecycle`;
 legal backlog — D5, 18.12.2026).
 Связанные документы:
-`openspec/changes/08-order-lifecycle/design.md`,
-`openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`,
+`openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md`,
+`openspec/specs/order-lifecycle/spec.md`,
 `docs/quality/threat-model.md` (08-order-lifecycle, L4/L11),
 `docs/design/copy-decisions.md` (C4),
 `docs/stack/runbooks/order-lifecycle-retention.md`,

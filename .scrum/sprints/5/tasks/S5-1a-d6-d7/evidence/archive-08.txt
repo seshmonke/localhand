@@ -1,0 +1,25 @@
+OpenSpec archive 08; head-before-archive=d2582c4f17af4c056ddc0428ea64bf6b7467c3d8
+
+
+Proposal warnings in proposal.md (non-blocking):
+  ⚠ Consider splitting changes with more than 10 deltas
+Task status: ✓ Complete
+
+Specs to update:
+  checkout-orders: update
+  delivery: update
+  order-lifecycle: create
+  payments: update
+Applying changes to openspec/specs/checkout-orders/spec.md:
+  + 1 added
+Applying changes to openspec/specs/delivery/spec.md:
+  + 1 added
+Applying changes to openspec/specs/order-lifecycle/spec.md:
+  + 12 added
+Applying changes to openspec/specs/payments/spec.md:
+  ~ 2 modified
+Totals: + 14, ~ 2, - 0, → 0
+Specs updated successfully.
+Change '08-order-lifecycle' archived as '2026-12-18-08-order-lifecycle'.
+
+archive_exit=0

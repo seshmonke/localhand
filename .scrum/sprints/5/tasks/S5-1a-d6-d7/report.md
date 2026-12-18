@@ -115,7 +115,7 @@
 ## Изменения (docs/evidence only)
 
 - `.scrum/sprints/5/tasks/S5-1a-d6-d7/{brief,report,handoff}.md`, `evidence/**`.
-- `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md` —
+- `openspec/changes/archive/2026-12-18-08-order-lifecycle/specs/order-lifecycle/spec.md` —
   `Legal source` (без изменения поведения).
 - `docs/quality/threat-model.md` — D7 preview-статус со ссылками на D4/D7
   evidence.
@@ -123,7 +123,7 @@
   решение 18.12.2026/D5.
 - `docs/stack/adr/0008-order-lifecycle.md` — ссылка на
   `docs/stack/runbooks/order-lifecycle-rollback.md`.
-- Оркестратор перед PR (дрейф вне owns): `openspec/changes/08-order-lifecycle/design.md`
+- Оркестратор перед PR (дрейф вне owns): `openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md`
   (`Legal source` под owner-approved 18.12.2026/D5), комментарий
   `packages/i18n/src/resources/ru.ts` (без изменения значений и ключей),
   `tasks.md` — чекбоксы C2/C3 и legal-строка D5; D6/D7 отмечаются в

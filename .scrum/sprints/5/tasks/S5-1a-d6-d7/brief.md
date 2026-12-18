@@ -2,7 +2,7 @@
 
 > **Context:** `status: active` · `updated: 2026-12-18` · `owner: scrum-worker` ·
 > `sprint: 5` · `task: S5-1a-d6-d7` · `change: 08-order-lifecycle` ·
-> `links: [sprint](../../sprint.md) · [tasks 08](../../../../../openspec/changes/08-order-lifecycle/tasks.md) · [DoD](../../../../../docs/quality/dod.md) · [D5 audit](../S5-1a-d5/evidence/d5-audit.md)`
+> `links: [sprint](../../sprint.md) · [tasks 08](../../../../../openspec/changes/archive/2026-12-18-08-order-lifecycle/tasks.md) · [DoD](../../../../../docs/quality/dod.md) · [D5 audit](../S5-1a-d5/evidence/d5-audit.md)`
 
 ## 1. Objective
 
@@ -41,7 +41,7 @@
       Не выдавать D5-audit за тест; ссылки ведут на реальные тесты в
       текущем дереве (head base `5b833de`).
 - [ ] AC-2: дрейф-аудит и точечные правки:
-      - `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`:
+      - `openspec/changes/archive/2026-12-18-08-order-lifecycle/specs/order-lifecycle/spec.md`:
         только сценарий `Legal source` (и другие найденные противоречия
         решению владельца 18.12.2026/D5) — без изменения поведения;
       - `docs/quality/threat-model.md`: убрать устаревшую строку
@@ -90,7 +90,7 @@ T2-путь (docs/evidence-only, без изменения поведения). 
 
 - `.scrum/sprints/5/tasks/S5-1a-d6-d7/{brief,report,handoff}.md`,
   `evidence/**`.
-- `openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md`
+- `openspec/changes/archive/2026-12-18-08-order-lifecycle/specs/order-lifecycle/spec.md`
   (только Legal source/дрейф-строки).
 - `docs/quality/threat-model.md` (только D7-статус).
 - `docs/stack/adr/0008-order-lifecycle.md`, runbooks
@@ -102,7 +102,7 @@ T2-путь (docs/evidence-only, без изменения поведения). 
 
 ## 5. Контракты
 
-- `openspec/changes/08-order-lifecycle/specs/*/spec.md`; DoD;
+- `openspec/changes/archive/2026-12-18-08-order-lifecycle/specs/*/spec.md`; DoD;
   `docs/stack/adr/0008-order-lifecycle.md`;
   `docs/stack/runbooks/order-lifecycle-rollback.md`;
   `docs/quality/threat-model.md` раздел 08; reports D4/D4b/C6/C7/D5.

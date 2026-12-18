@@ -1,11 +1,11 @@
 # Спринт 5: MVP foundation
 
-> **Context:** `status: active` · `updated: 2026-12-02` · `owner: SM` ·
-> `sprint: 5` · `task: —` · `change: 08-order-lifecycle, 10-ai-agent` ·
+> **Context:** `status: active` · `updated: 2026-12-18` · `owner: SM` ·
+> `sprint: 5` · `task: —` · `change: 08-order-lifecycle (archived), 11-order-cancel-refund, 10-ai-agent` ·
 > links: [INDEX](INDEX.md) · [backlog](backlog.md) ·
 > [quality wave](quality-wave-1.md) · [legal context](../legal/context.md)
 
-Статус: **BUILDING**, cycle 4.
+Статус: **BUILDING**, cycle 5.
 Дата планирования: 30.11.2026.
 Команда владельца: цель — MVP, включая AI-агента и юрпакет.
 
@@ -26,8 +26,9 @@ Tier: T2 (статусы/деньги/authz).
   authz 404, идемпотентность.
 - Buyer confirm delivered — только после CDEK DELIVERED; manual —
   seller, с компенсацией/спором в 11.
-- OpenSpec change `08-order-lifecycle`; MODIFIED delta `payments`;
-  threat model для переходов.
+- OpenSpec change `08-order-lifecycle` — **archived 18.12.2026** as
+  `2026-12-18-08-order-lifecycle`; spec [order-lifecycle](../../openspec/specs/order-lifecycle/spec.md);
+  MODIFIED delta `payments`; threat model для переходов.
 - Gate: contract/property, API/DB e2e, browser e2e, axe; SLO/логи/runbook/rollback; mutation/SAST/alert/RUM — owner exception до Q1.0–Q1.6.
 
 ### S5-1b. Cancel/refund (`11-order-cancel-refund`)

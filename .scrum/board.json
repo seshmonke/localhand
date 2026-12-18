@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T18:14:00Z",
+  "updated_at": "2026-12-18T18:44:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -303,8 +303,8 @@
       "status": "in_progress",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
-      "pr": 126,
-      "note": "B1/B2/C-A/C-B1/C-B2a + #129/#131 + C1/C2a/C2b + D4 merged; archive 08 waits legal/owner"
+      "pr": null,
+      "note": "D4b/D6-D7 merged; archive PR #175 review pending; flags off; external gates (legal/AV/live/DPR) — backlog/owner"
     },
     {
       "id": "S5-2",
@@ -399,7 +399,7 @@
       "owner": "Architect",
       "change": "11-order-cancel-refund",
       "pr": null,
-      "note": "11 spec ready; PR after 08 archive"
+      "note": "08 archive PR #175 на ревью; spec/design PR next; код Sprint 6"
     },
     {
       "id": "S5-PLAN",
@@ -671,7 +671,27 @@
       "change": "08-order-lifecycle",
       "pr": 173,
       "branch": "task/S5-1a-d4b-browser",
-      "note": "PR #173: route-stub 6 tests — CDEK confirm, in_transit guard, buyer/seller 404, DOM history, evidence retry; verify 0; review APPROVE; merge pending"
+      "note": "PR #173 merged 5b833de; route-stub 6 tests — CDEK confirm, in_transit guard, buyer/seller 404, DOM history, evidence retry; verify 0; review APPROVE"
+    },
+    {
+      "id": "S5-1a-d6-d7",
+      "title": "D6 verify-change/docs and D7 preview smoke",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 174,
+      "branch": "task/S5-1a-d6-d7-closure",
+      "note": "PR #174 merged d2582c4; 100/100 verify-change, D7 local preview smoke LCP 632/856/1008/748 ms enforced, drift fixes; verify 0; review APPROVE"
+    },
+    {
+      "id": "S5-1a-archive",
+      "title": "OpenSpec archive 08-order-lifecycle",
+      "status": "in_review",
+      "owner": "SM",
+      "change": "08-order-lifecycle",
+      "pr": 175,
+      "branch": "task/S5-archive-08",
+      "note": "PR #175 review pending: archive as 2026-12-18-08-order-lifecycle; spec order-lifecycle; validate --all --strict 12/12; D6/D7 checked; links fixed"
     }
   ]
 }

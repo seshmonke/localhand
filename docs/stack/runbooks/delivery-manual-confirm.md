@@ -10,7 +10,7 @@ draft-политики офертой.
 Связанные документы: `docs/stack/runbooks/delivery-manual-track.md`,
 `docs/stack/runbooks/manual-evidence-storage.md`,
 `docs/quality/threat-model.md` (L4/L4c/L8),
-`openspec/changes/08-order-lifecycle/design.md` (Rollback).
+`openspec/changes/archive/2026-12-18-08-order-lifecycle/design.md` (Rollback).
 
 ## Что закрывает флаг
 

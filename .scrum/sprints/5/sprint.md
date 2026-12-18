@@ -1,6 +1,6 @@
 # Sprint 5: MVP foundation
 
-> **Context:** `status: active` · `updated: 2026-12-02` · `owner: SM` ·
+> **Context:** `status: active` · `updated: 2026-12-18` · `owner: SM` ·
 > `sprint: 5` · `task: —` · `change: 08-order-lifecycle, 10-ai-agent` ·
 > links: [plan](../../../docs/tasks/05-mvp-foundation.md) ·
 > [quality wave](../../../docs/tasks/quality-wave-1.md) ·
@@ -16,7 +16,7 @@ and legal kickoff without prod risk.
 
 | Task | Change | Owner | PR | Status |
 |---|---|---|---|---|
-| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131, #133, #135, #138, #139, #159, #162, #164, #165, #166, #167, #168, #169, #170, #171, #172, #173 | server floor + policies + C1/C2a/C2b + D4 + B6 + C5 + A7a + A7 + B5c/D2 + C4 + D1/D3 + C1 + D5 + A2b + C6/C7 + D4 merged; archive 08 waits D6/D7; flags off |
+| S5-1a Order lifecycle | 08-order-lifecycle | scrum-worker | #116, #119, #121, #122, #126, #129, #131, #133, #135, #138, #139, #159, #162, #164, #165, #166, #167, #168, #169, #170, #171, #172, #173, #174, #175 | server floor + policies + C1/C2a/C2b + D4 + B6 + C5 + A7a + A7 + B5c/D2 + C4 + D1/D3 + C1 + D5 + A2b + C6/C7 + D4 + D6/D7 merged; archive PR #175 (review pending) as [2026-12-18-08](../../../openspec/changes/archive/2026-12-18-08-order-lifecycle/); spec [order-lifecycle](../../../openspec/specs/order-lifecycle/spec.md); flags off; external gates — backlog |
 | S5-c-a Lifecycle UI read | 08-order-lifecycle | scrum-worker | #123 | merged |
 | S5-c-b1 Buyer actions | 08-order-lifecycle | scrum-worker | #124 | merged (flags off) |
 | S5-c-b2a Seller ship | 08-order-lifecycle | scrum-worker | #126 | merged |
@@ -38,11 +38,13 @@ and legal kickoff without prod risk.
 | S5-1a D5 [Threat links + legal backlog](tasks/S5-1a-d5/brief.md) | 08-order-lifecycle | scrum-worker | [#170](https://github.com/seshmonke/localhand/pull/170) | merged `0093c43`; threat-model 08 links audit, legal backlog owner 18.12.2026, [audit](tasks/S5-1a-d5/evidence/d5-audit.md); link-check bad=0; verify 0; review APPROVE |
 | S5-1a A2b [Files gate + AV contour](tasks/S5-1a-a2b/brief.md) | 08-order-lifecycle | scrum-worker | [#171](https://github.com/seshmonke/localhand/pull/171) | merged `09adefb`; scan action, infected delete/log, files env gate; verify 0 (API 549); AV/live S3 owner debt; [report](tasks/S5-1a-a2b/report.md); review APPROVE |
 | S5-1a C6+C7 [A11y + preview smoke](tasks/S5-1a-c6-c7/brief.md) | 08-order-lifecycle | scrum-worker | [#172](https://github.com/seshmonke/localhand/pull/172) | merged `1535864`; 40 axe scans 0 violations, order detail typography 60/60 + break-words, local preview smoke; verify 0 (web 433/API 549); [C6 audit](tasks/S5-1a-c6-c7/evidence/c6-audit.md); review APPROVE |
-| S5-1a D4b [Browser residual](tasks/S5-1a-d4b/brief.md) | 08-order-lifecycle | scrum-worker | [#173](https://github.com/seshmonke/localhand/pull/173) | route-stub 6 tests: CDEK confirm, in_transit, 404, DOM history, evidence retry; verify 0; [report](tasks/S5-1a-d4b/report.md); review APPROVE |
+| S5-1a D4b [Browser residual](tasks/S5-1a-d4b/brief.md) | 08-order-lifecycle | scrum-worker | [#173](https://github.com/seshmonke/localhand/pull/173) | merged `5b833de`; route-stub 6 tests: CDEK confirm, in_transit, 404, DOM history, evidence retry; verify 0; [report](tasks/S5-1a-d4b/report.md); review APPROVE |
+| S5-1a D6+D7 [Verify-change + preview smoke](tasks/S5-1a-d6-d7/brief.md) | 08-order-lifecycle | scrum-worker | [#174](https://github.com/seshmonke/localhand/pull/174) | merged `d2582c4`; 100/100 сценариев verify-change, D7 local preview smoke LCP 632/856/1008/748 ms enforced, drift fixes; verify 0; [report](tasks/S5-1a-d6-d7/report.md); review APPROVE |
+| S5-1a Archive [OpenSpec archive 08](tasks/S5-1a-d6-d7/report.md) | 08-order-lifecycle | SM | [#175](https://github.com/seshmonke/localhand/pull/175) | review pending; archive as [2026-12-18-08](../../../openspec/changes/archive/2026-12-18-08-order-lifecycle/); spec [order-lifecycle](../../../openspec/specs/order-lifecycle/spec.md); strict 12/12; D6/D7 checked; [archive log](tasks/S5-1a-d6-d7/evidence/archive-08.txt), [archive verify](tasks/S5-1a-d6-d7/evidence/archive-verify.txt) |
 | S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged `5c577ee` |
 | S5-COUNCIL Midpoint council | No spec change | SM | #128 | [протокол](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-COUNCIL/report.md); не приёмка |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
-| S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | spec ready; waits 08 archive |
+| S5-1b Cancel/refund | 11-order-cancel-refund | Architect | — | 08 archive PR #175 на ревью; spec/design PR в `main` — следующий шаг; код — Sprint 6 |
 | S5-DOCS-size Size policy | No spec change | SM | #120 | merged |
 | S5-2 Orders pagination | 09-orders-pagination | scrum-worker | [#137](https://github.com/seshmonke/localhand/pull/137), [#140](https://github.com/seshmonke/localhand/pull/140), [#141](https://github.com/seshmonke/localhand/pull/141), [#147](https://github.com/seshmonke/localhand/pull/147) | **archived 02.12.2026** as [2026-12-02-09](../../../openspec/changes/archive/2026-12-02-09-orders-pagination/); spec [orders-list](../../../openspec/specs/orders-list/spec.md); D8 plan PBI-09-plan; filters PBI |
 | [S5-2-gates](tasks/S5-2-gates/brief.md) | 09-orders-pagination | QA | [#143](https://github.com/seshmonke/localhand/pull/143) | merged `0c1b691`; [post-merge verify](tasks/S5-2-gates/evidence/post-merge-verify-0c1b691.txt) · [review](../../reviews/05-S5-2-gates-round1.md) · [ledger](tasks/S5-2-gates/progress.md) |
