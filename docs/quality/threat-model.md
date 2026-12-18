@@ -298,6 +298,19 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
 - A2: `payments.flow.db.test.ts`: retryFailedPlan/saveProviderResult на
   shipped/delivered → 409 `order_already_paid`, provider not called,
   failed/payment/status/events unchanged, race create→shipped.
+- B6: `apps/api/src/payments/payments.flow.db.test.ts` (`B6:`-тесты) —
+  поздний/повторный `succeeded` и поздний `canceled` после
+  `shipped`/`delivered` — 200 no-op с полным снимком
+  `orders`/`order_deliveries`/`order_status_events`/
+  `order_manual_evidence`/`order_terms_acknowledgments`/`payments`;
+  `canceled` не возвращает `paid`/`shipped`/`delivered` в `new`; новый
+  `Idempotency-Key` на `shipped`/`delivered` — 409 `order_already_paid`
+  без вызова провайдера и новой строки `payments`; reconcile пропускает
+  provider-backed `pending` на `shipped`/`delivered`, переводит orphan в
+  `manual_review`, не трогает `manual_review`; mismatch-вебхук
+  (`amount`/`currency`/`order`) — `manual_review` без изменения lifecycle
+  (L6/P2 payments). RED-негативный контроль — в
+  `.scrum/sprints/5/tasks/S5-1a-b6/report.md` и `evidence/` задачи.
 - B (кандидат `983b408`): `apps/api/src/env.test.ts` — unset/`""`/
   `"false"` → false, `"true"` → true, `yes` → ошибка старта; files gate
   отдельно и требует private S3.

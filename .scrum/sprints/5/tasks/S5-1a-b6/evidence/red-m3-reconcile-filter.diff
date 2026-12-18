@@ -1,0 +1,12 @@
+diff --git a/apps/api/src/payments/payments.reconcile.ts b/apps/api/src/payments/payments.reconcile.ts
+index 0003b89..7897776 100644
+--- a/apps/api/src/payments/payments.reconcile.ts
++++ b/apps/api/src/payments/payments.reconcile.ts
+@@ -67,7 +67,6 @@ export async function runPaymentReconcile(
+           eq(payments.status, "pending"),
+           isNotNull(payments.providerPaymentId),
+           lt(payments.createdAt, providerCutoff),
+-          eq(orders.status, "payment_pending"),
+         ),
+       )
+       .limit(RECONCILE_BATCH_SIZE),

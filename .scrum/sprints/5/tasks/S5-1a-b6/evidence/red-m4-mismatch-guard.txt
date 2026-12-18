@@ -1,0 +1,42 @@
+$ DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_test pnpm --filter @localhand/api exec vitest run src/payments/payments.flow.db.test.ts -t "B6: amount mismatch webhook"
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/payments/payments.flow.db.test.ts (53 tests | 2 failed | 51 skipped) 1191ms
+   ❯ payments flow API (53)
+     × B6: amount mismatch webhook quarantines a payment on shipped without touching lifecycle 129ms
+     × B6: amount mismatch webhook quarantines a payment on delivered without touching lifecycle 96ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > B6: amount mismatch webhook quarantines a payment on shipped without touching lifecycle
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > B6: amount mismatch webhook quarantines a payment on delivered without touching lifecycle
+AssertionError: expected 'pending' to be 'manual_review' // Object.is equality
+
+Expected: "manual_review"
+Received: "pending"
+
+ ❯ expectOnlyPaymentChanged src/payments/payments.flow.db.test.ts:646:31
+    644|   }
+    645|   expect(afterPayment.id).toBe(beforePayment.id);
+    646|   expect(afterPayment.status).toBe(expected.status);
+       |                               ^
+    647|   expect(omitFields(afterPayment, expected.changedFields)).toStrictEqu…
+    648|     omitFields(beforePayment, expected.changedFields),
+ ❯ src/payments/payments.flow.db.test.ts:1850:11
+ ❯ withControlledApp src/payments/payments.flow.db.test.ts:428:5
+ ❯ src/payments/payments.flow.db.test.ts:1841:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 51 skipped (53)
+   Start at  17:00:06
+   Duration  1.37s (tests 96%, import 2%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+exit=1

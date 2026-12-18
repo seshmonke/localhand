@@ -1,0 +1,31 @@
+$ grep -RInE "/home[/]|/tmp[/]|frozen[p]unk" .scrum/sprints/5/tasks/S5-1a-b6 docs/quality/threat-model.md apps/api/src/payments/payments.flow.db.test.ts
+exit=1 (1 = no matches)
+
+$ pnpm exec prettier --check apps/api/src/payments/payments.flow.db.test.ts docs/quality/threat-model.md .scrum/sprints/5/tasks/S5-1a-b6/report.md .scrum/sprints/5/tasks/S5-1a-b6/handoff.md .scrum/sprints/5/tasks/S5-1a-b6/evidence/red-negative-control.md
+Checking formatting...
+All matched files use Prettier code style!
+exit=0
+
+$ git diff --check
+exit=0
+
+$ git add -A && node scripts/check-public-repo.mjs; rc=$?; git reset -q
+Public repo check: 1727 tracked files, no secrets/PII patterns found
+check_public_exit=0
+
+$ git diff --exit-code main -- apps/api/src/payments/payments.transitions.ts apps/api/src/payments/payments.webhook.service.ts apps/api/src/payments/payments.reconcile.ts
+exit=0
+
+$ git diff --numstat main -- apps/api/src/payments/payments.flow.db.test.ts
+543	0	apps/api/src/payments/payments.flow.db.test.ts
+
+$ git diff --stat main -- apps/api/src/payments/payments.flow.db.test.ts docs/quality/threat-model.md
+ apps/api/src/payments/payments.flow.db.test.ts | 543 +++++++++++++++++++++++++
+ docs/quality/threat-model.md                   |  13 +
+ 2 files changed, 556 insertions(+)
+
+$ git status --short
+ M apps/api/src/payments/payments.flow.db.test.ts
+ M docs/quality/threat-model.md
+?? .scrum/reviews/S5-1a-b6.md
+?? .scrum/sprints/5/tasks/S5-1a-b6/

@@ -1,0 +1,23 @@
+diff --git a/apps/api/src/payments/payments.transitions.ts b/apps/api/src/payments/payments.transitions.ts
+index 966c12c..69c6ea9 100644
+--- a/apps/api/src/payments/payments.transitions.ts
++++ b/apps/api/src/payments/payments.transitions.ts
+@@ -23,15 +23,10 @@ export type PaymentMatchSubject = Pick<
+  * order or reopening a terminal attempt.
+  */
+ export function providerPaymentMatches(
+-  payment: PaymentMatchSubject,
+-  providerPayment: ProviderPayment,
++  _payment: PaymentMatchSubject,
++  _providerPayment: ProviderPayment,
+ ): boolean {
+-  return (
+-    providerPayment.providerPaymentId === payment.providerPaymentId &&
+-    providerPayment.amountKopecks === payment.amountKopecks &&
+-    providerPayment.currency === payment.currency &&
+-    providerPayment.orderId === payment.orderId
+-  );
++  return true;
+ }
+ 
+ /**

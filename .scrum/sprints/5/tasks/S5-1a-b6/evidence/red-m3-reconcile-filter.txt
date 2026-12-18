@@ -1,0 +1,44 @@
+$ DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_test pnpm --filter @localhand/api exec vitest run src/payments/payments.flow.db.test.ts -t "B6: reconcile skips a provider-backed pending payment"
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/payments/payments.flow.db.test.ts (53 tests | 2 failed | 51 skipped) 1457ms
+   ❯ payments flow API (53)
+     × B6: reconcile skips a provider-backed pending payment on shipped without calling the provider 198ms
+     × B6: reconcile skips a provider-backed pending payment on delivered without calling the provider 109ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > B6: reconcile skips a provider-backed pending payment on shipped without calling the provider
+ FAIL  src/payments/payments.flow.db.test.ts > payments flow API > B6: reconcile skips a provider-backed pending payment on delivered without calling the provider
+AssertionError: expected [ Array(1) ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/payments/payments.flow.db.test.ts:1731:43
+    1729|         await reconcileModule.runPaymentReconcile(paymentsRuntime(targ…
+    1730|
+    1731|         expect(provider.getPaymentTokens).toHaveLength(0);
+       |                                           ^
+    1732|         expect((await paymentRow(fixture.paymentId)).status).toBe("pen…
+    1733|         expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictE…
+ ❯ withControlledApp src/payments/payments.flow.db.test.ts:428:5
+ ❯ src/payments/payments.flow.db.test.ts:1722:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 51 skipped (53)
+   Start at  16:59:59
+   Duration  1.69s (tests 95%, import 3%, transform 1%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+exit=1

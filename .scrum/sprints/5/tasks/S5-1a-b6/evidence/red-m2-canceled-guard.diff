@@ -1,0 +1,18 @@
+diff --git a/apps/api/src/payments/payments.transitions.ts b/apps/api/src/payments/payments.transitions.ts
+index 966c12c..62337ab 100644
+--- a/apps/api/src/payments/payments.transitions.ts
++++ b/apps/api/src/payments/payments.transitions.ts
+@@ -110,11 +110,11 @@ export async function applyProviderPayment(
+       .limit(1);
+ 
+     let orderStatus = order.status;
+-    if (!other && order.status === "payment_pending") {
++    if (!other) {
+       await tx
+         .update(orders)
+         .set({ status: "new", updatedAt: now })
+-        .where(and(eq(orders.id, order.id), eq(orders.status, "payment_pending")));
++        .where(eq(orders.id, order.id));
+       orderStatus = "new";
+     }
+ 
