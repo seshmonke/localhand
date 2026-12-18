@@ -1,0 +1,13 @@
+# Command: pnpm exec prettier --check apps/api/src/orders/order-lifecycle.service.ts apps/api/src/orders/order-lifecycle.route.db.test.ts apps/api/src/env.test.ts docs/stack/runbooks/manual-evidence-storage.md docs/quality/threat-model.md docs/stack/adr/0008-order-lifecycle.md
+Checking formatting...
+All matched files use Prettier code style!
+prettier EXIT:0
+
+# Command: git diff --check
+diff-check EXIT:0
+
+# Size (code+tests additions/deletions, docs excluded)
+37	4	apps/api/src/env.test.ts
+198	3	apps/api/src/orders/order-lifecycle.route.db.test.ts
+14	2	apps/api/src/orders/order-lifecycle.service.ts
+total additions: 249 deletions: 9

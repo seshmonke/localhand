@@ -123,7 +123,13 @@ legal backlog — D5, 18.12.2026).
     без PII, presigned PUT TTL 10 мин, GET TTL 5 мин только buyer/own
     seller, public URL нет, `storage_key`/sha256/actor наружу не
     отдаются; sha256/size/content-type валидируются; files/manual gates
-    по умолчанию off; AV/scan checkout — отдельный A2b;
+    по умолчанию off;
+  - A2b files gate/AV: внешний сканер пишет `scan-status`; при files on
+    manual deliver `clean` принимается, `pending` → 409 без удаления,
+    `infected` → best-effort удаление объекта и 409 без мутаций
+    lifecycle (ошибка удаления → `evidence_delete_failed`/`manual_review`);
+    внешний AV-сканер и live S3 smoke — owner/DevSecOps debt до
+    включения `MANUAL_EVIDENCE_FILES_ENABLED`, не выполнены;
   - retention evidence = политика заказа (в MVP бессрочно), удаление
     S3-объектов — только после export и подтверждения owner/legal по
     `docs/stack/runbooks/manual-evidence-storage.md`; строки
@@ -172,6 +178,12 @@ legal backlog — D5, 18.12.2026).
   зафиксированы; формальный legal review и числовой срок хранения
   остаются внешними гейтами до live/public; DPA/публикация — отдельный
   допуск.
+- A2b: API-контур infected delete/pending/clean и files gate покрыты
+  `apps/api/src/orders/order-lifecycle.route.db.test.ts` (`A2B-*`,
+  `MG-PREVIEW-*`, `MG-UPLOAD-*`), `manual-evidence.files.test.ts`,
+  `env.test.ts`; внешний AV-сканер и live S3 smoke остаются
+  owner/DevSecOps debt до включения `MANUAL_EVIDENCE_FILES_ENABLED`
+  (флаги default off).
 - Проверки: `apps/api/src/orders/order-lifecycle.retention.db.test.ts`
   (RED до `0008` — CASCADE/удаление проходит; GREEN после — FK
   `RESTRICT`, delete отклоняется, anonymize PII сохраняет
