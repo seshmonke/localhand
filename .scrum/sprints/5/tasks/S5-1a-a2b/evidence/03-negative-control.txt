@@ -1,0 +1,50 @@
+# Negative control mutation: infected branch skips storage.delete
+# Command: DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_test pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.route.db.test.ts -t A2B
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (70 tests | 2 failed | 67 skipped) 996ms
+   ❯ order lifecycle API core (70)
+     × A2B-FILES-PENDING-AND-INFECTED rejects pending without delete and deletes infected with no lifecycle mutation 95ms
+     × A2B-FILES-DELETE-FAIL logs evidence_delete_failed and keeps the snapshot on infected delete failure 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > A2B-FILES-PENDING-AND-INFECTED rejects pending without delete and deletes infected with no lifecycle mutation
+AssertionError: expected "delete" to be called 1 times, but got 0 times
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1734:28
+    1732|     expect(infected.json()).toEqual({ error: "manual_evidence_files_di…
+    1733|     expect(await lifecycleSnapshot(infectedOrderId)).toStrictEqual(bef…
+    1734|     expect(storage.remove).toHaveBeenCalledTimes(1);
+       |                            ^
+    1735|     expect(storage.remove).toHaveBeenCalledWith(infectedKey);
+    1736|     expect(objects.has(infectedKey)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > A2B-FILES-DELETE-FAIL logs evidence_delete_failed and keeps the snapshot on infected delete failure
+AssertionError: expected "delete" to be called with arguments: [ Array(1) ]
+
+Number of calls: 0
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1768:28
+    1766|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    1767|     expect(objects.has(key)).toBe(true);
+    1768|     expect(storage.remove).toHaveBeenCalledWith(key);
+       |                            ^
+    1769|     const deleteFailedLog = warn.mock.calls.find(
+    1770|       ([entry]) => (entry as Record<string, unknown>).code === "eviden…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 67 skipped (70)
+   Start at  20:31:24
+   Duration  1.25s (tests 88%, import 9%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+EXIT:1

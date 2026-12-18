@@ -3,6 +3,7 @@ import {
   isForbiddenSecret,
   parseEnv,
   resolveDeliverySettings,
+  resolveEvidenceStorageSettings,
   resolvePaymentsSettings,
   resolveTrustProxy,
 } from "./env.js";
@@ -59,8 +60,8 @@ describe("parseEnv", () => {
     expect(parsed).toHaveProperty("MANUAL_DELIVERY_API_ENABLED", false);
   });
 
-  it("keeps manual evidence files disabled by default and requires private S3 to enable", () => {
-    const e = {
+  it("keeps manual evidence files disabled by default and requires minimal private S3 to enable", () => {
+    const e: Record<string, string | undefined> = {
       NODE_ENV: "test",
       MANUAL_EVIDENCE_FILES_ENABLED: "true",
       S3_ENDPOINT: "https://s3.example",
@@ -68,9 +69,41 @@ describe("parseEnv", () => {
       S3_EVIDENCE_BUCKET: "private-evidence",
       S3_ACCESS_KEY_ID: "key",
       S3_SECRET_ACCESS_KEY: "secret",
-    } as const;
+    };
     expect(parseEnv({ NODE_ENV: "test" }).MANUAL_EVIDENCE_FILES_ENABLED).toBe(false);
-    expect(parseEnv(e).MANUAL_EVIDENCE_FILES_ENABLED).toBe(true);
+    for (const raw of ["", "false"]) {
+      expect(
+        parseEnv({ NODE_ENV: "test", MANUAL_EVIDENCE_FILES_ENABLED: raw })
+          .MANUAL_EVIDENCE_FILES_ENABLED,
+      ).toBe(false);
+    }
+    const parsed = parseEnv(e);
+    expect(parsed.MANUAL_EVIDENCE_FILES_ENABLED).toBe(true);
+    expect(resolveEvidenceStorageSettings(parsed)).toEqual({
+      endpoint: "https://s3.example",
+      region: "ru-1",
+      bucket: "private-evidence",
+      accessKeyId: "key",
+      secretAccessKey: "secret",
+      forcePathStyle: false,
+    });
+    expect(parseEnv({ ...e, S3_BUCKET: "public-assets" }).MANUAL_EVIDENCE_FILES_ENABLED).toBe(true);
+    for (const field of [
+      "S3_ENDPOINT",
+      "S3_REGION",
+      "S3_EVIDENCE_BUCKET",
+      "S3_ACCESS_KEY_ID",
+      "S3_SECRET_ACCESS_KEY",
+    ] as const) {
+      const partial = { ...e, [field]: undefined };
+      expect(() => parseEnv(partial), field).toThrow(/private/);
+      expect(
+        resolveEvidenceStorageSettings(
+          parseEnv({ ...partial, MANUAL_EVIDENCE_FILES_ENABLED: "false" }),
+        ),
+        field,
+      ).toBeNull();
+    }
     expect(() => parseEnv({ NODE_ENV: "test", MANUAL_EVIDENCE_FILES_ENABLED: "true" })).toThrow();
     expect(() => parseEnv({ ...e, S3_BUCKET: e.S3_EVIDENCE_BUCKET })).toThrow(/private/);
     expect(() => parseEnv({ NODE_ENV: "test", MANUAL_EVIDENCE_FILES_ENABLED: "yes" })).toThrow();

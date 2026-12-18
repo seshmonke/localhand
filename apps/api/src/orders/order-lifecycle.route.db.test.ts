@@ -1596,12 +1596,34 @@ describeWithDb("order lifecycle API core", () => {
     }
   });
   it("fails closed when S3 storage is not configured", async () => {
-    const { seller, orderId } = await setup("paid", manualDelivery());
-    const enabled = await buildWithEvidence(true, null);
+    const { seller, buyer, orderId } = await setup("paid", manualDelivery());
+    const enabled = await buildWithEvidence(true, null, true);
     try {
       const response = await uploadEvidence(seller, orderId, enabled);
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({ error: "manual_evidence_files_disabled" });
+      const shippedOrderId = await createOrder(
+        buyer,
+        seller.shopId,
+        "shipped",
+        manualDelivery("seller_reported"),
+      );
+      await insertBuyerAcks(buyer, shippedOrderId);
+      const before = await lifecycleSnapshot(shippedOrderId);
+      const deliver = await call(
+        seller,
+        "POST",
+        `/seller/orders/${shippedOrderId}/deliver`,
+        sellerDeliverBody({
+          evidenceType: "receipt",
+          evidenceRef: `manual-evidence/${shippedOrderId}/${randomUUID()}`,
+          evidenceSha256: sha,
+        }),
+        enabled,
+      );
+      expect(deliver.statusCode).toBe(409);
+      expect(deliver.json()).toEqual({ error: "manual_evidence_files_disabled" });
+      expect(await lifecycleSnapshot(shippedOrderId)).toStrictEqual(before);
     } finally {
       await enabled.close();
     }
@@ -1655,6 +1677,171 @@ describeWithDb("order lifecycle API core", () => {
     } finally {
       await enabled.close();
     }
+  });
+  it("A2B-FILES-PENDING-AND-INFECTED rejects pending without delete and deletes infected with no lifecycle mutation", async ({
+    onTestFinished,
+  }) => {
+    const {
+      seller,
+      buyer,
+      orderId: pendingOrderId,
+    } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, pendingOrderId);
+    const enabled = await buildWithEvidence(true, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const storage = spyStorage();
+    onTestFinished(() => storage.restore());
+    const warn = vi.spyOn(enabled.log, "warn");
+    onTestFinished(() => warn.mockRestore());
+    const deliverReceipt = (orderId: number, key: string) =>
+      call(
+        seller,
+        "POST",
+        `/seller/orders/${orderId}/deliver`,
+        sellerDeliverBody({
+          evidenceType: "receipt",
+          evidenceRef: key,
+          evidenceSha256: sha,
+        }),
+        enabled,
+      );
+
+    const pendingKey = `manual-evidence/${pendingOrderId}/${randomUUID()}`;
+    objects.set(pendingKey, { contentType: "image/png", sizeBytes: 100, scanStatus: "pending" });
+    const beforePending = await lifecycleSnapshot(pendingOrderId);
+    const pending = await deliverReceipt(pendingOrderId, pendingKey);
+    expect(pending.statusCode).toBe(409);
+    expect(pending.json()).toEqual({ error: "manual_evidence_files_disabled" });
+    expect(await lifecycleSnapshot(pendingOrderId)).toStrictEqual(beforePending);
+    expect(objects.has(pendingKey)).toBe(true);
+    expect(storage.head).toHaveBeenCalledWith(pendingKey);
+    expect(storage.remove).not.toHaveBeenCalled();
+    expect(storage.createReadUrl).not.toHaveBeenCalled();
+
+    const infectedOrderId = await createOrder(
+      buyer,
+      seller.shopId,
+      "shipped",
+      manualDelivery("seller_reported"),
+    );
+    await insertBuyerAcks(buyer, infectedOrderId);
+    const infectedKey = `manual-evidence/${infectedOrderId}/${randomUUID()}`;
+    objects.set(infectedKey, { contentType: "image/png", sizeBytes: 100, scanStatus: "infected" });
+    const beforeInfected = await lifecycleSnapshot(infectedOrderId);
+    const infected = await deliverReceipt(infectedOrderId, infectedKey);
+    expect(infected.statusCode).toBe(409);
+    expect(infected.json()).toEqual({ error: "manual_evidence_files_disabled" });
+    expect(await lifecycleSnapshot(infectedOrderId)).toStrictEqual(beforeInfected);
+    expect(storage.remove).toHaveBeenCalledTimes(1);
+    expect(storage.remove).toHaveBeenCalledWith(infectedKey);
+    expect(objects.has(infectedKey)).toBe(false);
+    expect(storage.createReadUrl).not.toHaveBeenCalled();
+    expect(JSON.stringify(warn.mock.calls)).not.toMatch(
+      new RegExp(`${infectedKey}|${sha}|https?:`, "i"),
+    );
+  });
+  it("A2B-FILES-DELETE-FAIL logs evidence_delete_failed and keeps the snapshot on infected delete failure", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, orderId);
+    const enabled = await buildWithEvidence(true, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const storage = spyStorage();
+    onTestFinished(() => storage.restore());
+    const warn = vi.spyOn(enabled.log, "warn");
+    onTestFinished(() => warn.mockRestore());
+    const key = `manual-evidence/${orderId}/${randomUUID()}`;
+    objects.set(key, { contentType: "image/png", sizeBytes: 100, scanStatus: "infected" });
+    storage.remove.mockRejectedValueOnce(new Error("delete failed"));
+    const before = await lifecycleSnapshot(orderId);
+    const response = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody({ evidenceType: "receipt", evidenceRef: key, evidenceSha256: sha }),
+      enabled,
+    );
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: "manual_evidence_files_disabled" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    expect(objects.has(key)).toBe(true);
+    expect(storage.remove).toHaveBeenCalledWith(key);
+    const deleteFailedLog = warn.mock.calls.find(
+      ([entry]) => (entry as Record<string, unknown>).code === "evidence_delete_failed",
+    );
+    expect(deleteFailedLog).toBeDefined();
+    expect(Object.keys(deleteFailedLog?.[0] as Record<string, unknown>).sort()).toEqual([
+      "code",
+      "order_id",
+    ]);
+    expect(deleteFailedLog?.[0]).toEqual({ code: "evidence_delete_failed", order_id: orderId });
+    expect(Object.keys(warn.mock.calls.at(-1)?.[0] as Record<string, unknown>).sort()).toEqual([
+      "actor_role",
+      "code",
+      "from_status",
+      "order_id",
+      "to_status",
+    ]);
+    expect(warn.mock.calls.at(-1)?.[0]).toMatchObject({
+      actor_role: "seller",
+      code: "manual_evidence_files_disabled",
+      from_status: "shipped",
+      order_id: orderId,
+      to_status: "delivered",
+    });
+    expect(JSON.stringify(warn.mock.calls)).not.toMatch(new RegExp(`${key}|${sha}`, "i"));
+  });
+  it("A2B-HANDOVER-FILES-OFF accepts handover_code with files off and still enforces the manual gate", async ({
+    onTestFinished,
+  }) => {
+    const {
+      seller,
+      buyer,
+      orderId: deniedOrderId,
+    } = await setup("shipped", manualDelivery("seller_reported"));
+    await insertBuyerAcks(buyer, deniedOrderId);
+    const storage = spyStorage();
+    onTestFinished(() => storage.restore());
+    const manualOff = await buildWithEvidence(false, fakeStorage, false);
+    onTestFinished(() => manualOff.close());
+    const beforeDenied = await lifecycleSnapshot(deniedOrderId);
+    const denied = await call(
+      seller,
+      "POST",
+      `/seller/orders/${deniedOrderId}/deliver`,
+      sellerDeliverBody({ evidenceType: "handover_code", evidenceRef: "HANDOVER-1" }),
+      manualOff,
+    );
+    expect(denied.statusCode).toBe(409);
+    expect(denied.json()).toEqual({ error: "manual_delivery_disabled" });
+    expect(await lifecycleSnapshot(deniedOrderId)).toStrictEqual(beforeDenied);
+    expect(storage.head).not.toHaveBeenCalled();
+    expect(storage.remove).not.toHaveBeenCalled();
+
+    const acceptedOrderId = await createOrder(
+      buyer,
+      seller.shopId,
+      "shipped",
+      manualDelivery("seller_reported"),
+    );
+    await insertBuyerAcks(buyer, acceptedOrderId);
+    const manualOn = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => manualOn.close());
+    const accepted = await call(
+      seller,
+      "POST",
+      `/seller/orders/${acceptedOrderId}/deliver`,
+      sellerDeliverBody({ evidenceType: "handover_code", evidenceRef: "HANDOVER-1" }),
+      manualOn,
+    );
+    expect(accepted.statusCode).toBe(200);
+    expect(accepted.json().order.status).toBe("delivered");
+    expect(await count("order_manual_evidence", acceptedOrderId)).toBe(1);
+    expect(await count("order_status_events", acceptedOrderId)).toBe(1);
+    expect(storage.head).not.toHaveBeenCalled();
+    expect(storage.remove).not.toHaveBeenCalled();
+    expect(storage.createUploadUrl).not.toHaveBeenCalled();
   });
   it("RB-SHIP-NO-CLEANUP rejects a stale event with 409 without mutation and cleanup re-ship creates one event", async () => {
     const { seller, orderId } = await setup("paid", manualDelivery());
@@ -2623,9 +2810,11 @@ describeWithDb("order lifecycle API core", () => {
     );
     const head = vi.spyOn(fakeStorage, "head");
     const readUrl = vi.spyOn(fakeStorage, "createReadUrl");
+    const remove = vi.spyOn(fakeStorage, "delete");
     onTestFinished(() => {
       head.mockRestore();
       readUrl.mockRestore();
+      remove.mockRestore();
     });
     for (const manualEnabled of [false, true]) {
       const filesOff = await buildWithEvidence(false, fakeStorage, manualEnabled);
@@ -2654,11 +2843,16 @@ describeWithDb("order lifecycle API core", () => {
     const scanCases: Array<
       [
         string,
-        { contentType: string; sizeBytes: number; scanStatus: "clean" | "infected" } | null,
+        {
+          contentType: string;
+          sizeBytes: number;
+          scanStatus: "pending" | "clean" | "infected";
+        } | null,
         boolean,
       ]
     > = [
       ["clean", { contentType: "image/png", sizeBytes: 100, scanStatus: "clean" }, true],
+      ["pending", { contentType: "image/png", sizeBytes: 100, scanStatus: "pending" }, false],
       ["infected", { contentType: "image/png", sizeBytes: 100, scanStatus: "infected" }, false],
       ["missing", null, false],
       [
@@ -2703,6 +2897,7 @@ describeWithDb("order lifecycle API core", () => {
         }
       }
     }
+    expect(remove).not.toHaveBeenCalled();
   });
   it("D1-SELF-PURCHASE keeps roles by endpoint without extra rights", async ({
     onTestFinished,

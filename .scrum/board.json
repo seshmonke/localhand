@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T17:26:00Z",
+  "updated_at": "2026-12-18T17:38:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -641,7 +641,17 @@
       "change": "08-order-lifecycle",
       "pr": 170,
       "branch": "task/S5-1a-d5-threat-links",
-      "note": "PR #170: threat-model 08 links audit, legal backlog owner decision, ADR/copy-decisions update; link-check bad=0; verify 0; review APPROVE; merge pending"
+      "note": "PR #170 merged 0093c43; threat-model 08 links audit, legal backlog owner decision, ADR/copy-decisions update; link-check bad=0; verify 0; review APPROVE"
+    },
+    {
+      "id": "S5-1a-a2b",
+      "title": "Files gate, infected delete and AV contour (A2b)",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 171,
+      "branch": "task/S5-1a-a2b-av",
+      "note": "PR #171: scan action path, infected delete/log, files env gate tests; verify 0 (API 549); AV/live S3 owner debt; review APPROVE; merge pending"
     }
   ]
 }

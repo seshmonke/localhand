@@ -223,9 +223,9 @@
 Раздел обязателен для change `08-order-lifecycle` (критические переходы
 заказов, authz, аудит). Tier T2. A1 foundation реализован: схема `0007`,
 контракты, read-path timestamps. A2 runtime реализован: state machine,
-audit, files gate, payments gates; API/UI — PR B/C в main. Ниже — доказанные
-A1/A2/B/C/D1–D3-проверки, browser D4-срез и решение владельца
-18.12.2026 по legal backlog (D5).
+audit, files gate, quarantined/infected delete, payments gates; API/UI —
+PR B/C в main. Ниже — доказанные A1/A2/A2b/B/C/D1–D3-проверки, browser
+D4-срез и решение владельца 18.12.2026 по legal backlog (D5).
 
 Связанные документы:
 `openspec/changes/08-order-lifecycle/design.md`,
@@ -316,6 +316,22 @@ A1/A2/B/C/D1–D3-проверки, browser D4-срез и решение вла
   conflict abort, reset→re-ship; `_test` DB guard.
 - A2: `manual-evidence.files.test.ts`: allowlist track/handover, files gate,
   unknown type deny, AV scan scaffold (S3/AV runtime — B).
+- A2b files gate/AV: `apps/api/src/orders/order-lifecycle.route.db.test.ts` —
+  `A2B-FILES-PENDING-AND-INFECTED` (files on manual deliver: pending →
+  409 `manual_evidence_files_disabled` без удаления; infected →
+  best-effort `storage.delete` и 409 без мутаций lifecycle; L4/L8),
+  `A2B-FILES-DELETE-FAIL` (ошибка удаления → `deleteFailed` и
+  структурный лог `evidence_delete_failed` без PII/ключа, снимок без
+  мутаций; L8), `A2B-HANDOVER-FILES-OFF` (handover_code при files off
+  принимается и не обходит manual gate),
+  `MG-PREVIEW-OFF`/`MG-PREVIEW-ON` (scoped read без побочных эффектов:
+  pending/infected/missing/oversized → `previewUrl: null`, metadata
+  остаётся, storage delete/head/readUrl не вызываются при off/не-clean;
+  L4/L8), `MG-UPLOAD-OFF`/`MG-UPLOAD-ON` (receipt/photo 409 без PUT URL
+  независимо от manual gate), `fails closed when S3 storage is not
+  configured`; `apps/api/src/env.test.ts` — files default off, минимальный
+  private S3 fail-closed; `manual-evidence.files.test.ts` — allowlist/scan
+  actions.
 - A2: `payments.flow.db.test.ts`: retryFailedPlan/saveProviderResult на
   shipped/delivered → 409 `order_already_paid`, provider not called,
   failed/payment/status/events unchanged, race create→shipped.
@@ -544,6 +560,14 @@ A1/A2/B/C/D1–D3-проверки, browser D4-срез и решение вла
 - S3 `head`/`delete` вызываются внутри DB-транзакции и последовательно
   по evidence rows: latency S3 может держать order-lock/read; p95/лок
   residual, owner DevSecOps, до live.
+- A2b AV/live S3 debt: внешний AV-сканер, который пишет `scan-status`, и
+  live S3 smoke на реальном Selectel bucket не реализованы и не
+  выполнялись (unit/API tests используют fake storage) — owner/DevSecOps
+  debt до включения `MANUAL_EVIDENCE_FILES_ENABLED`; флаги остаются
+  `false`. API при files on отклоняет pending/infected и best-effort
+  удаляет infected при попытке manual deliver; ошибка удаления →
+  `evidence_delete_failed`, объект остаётся на ручной разбор ops
+  (`manual_review`). Сканер и live smoke не считать выполненными.
 - Аудит доступен DBA/ops; второго approver в v1 нет.
 - События lifecycle не заменяют платёжную/доставочную историю; три
   журнала остаются раздельными.

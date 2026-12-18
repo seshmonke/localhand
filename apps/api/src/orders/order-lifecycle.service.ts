@@ -37,7 +37,11 @@ import {
   shops,
 } from "../db/schema.js";
 import { markManualDelivered, markManualSellerReported } from "../delivery/shipment.service.js";
-import { canReadManualEvidence, canRequestManualEvidenceUpload } from "./manual-evidence.files.js";
+import {
+  canReadManualEvidence,
+  canRequestManualEvidenceUpload,
+  nextManualEvidenceScanAction,
+} from "./manual-evidence.files.js";
 import { createManualEvidenceStorageKey, type EvidenceStorage } from "./manual-evidence.storage.js";
 import { recordOrderStatusEvent, type OrderDbTransaction } from "./order-lifecycle.audit.js";
 import { guardManualDelivery } from "./order-lifecycle.manual-gate.js";
@@ -247,7 +251,15 @@ async function resolveEvidence(
     });
     return fail("manual_evidence_invalid", failed ? { deleteFailed: true } : {});
   }
-  if (!canReadManualEvidence(type, filesEnabled, object.scanStatus)) {
+  const scanAction = nextManualEvidenceScanAction(object.scanStatus);
+  if (scanAction === "delete_and_manual_review") {
+    let deleteFailed = false;
+    await storage.delete(input.evidenceRef).catch(() => {
+      deleteFailed = true;
+    });
+    return fail("manual_evidence_files_disabled", deleteFailed ? { deleteFailed: true } : {});
+  }
+  if (scanAction !== "keep") {
     return fail("manual_evidence_files_disabled");
   }
   return {

@@ -1,0 +1,46 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (70 tests | 2 failed) 5049ms
+   ❯ order lifecycle API core (70)
+     × A2B-FILES-PENDING-AND-INFECTED rejects pending without delete and deletes infected with no lifecycle mutation 50ms
+     × A2B-FILES-DELETE-FAIL logs evidence_delete_failed and keeps the snapshot on infected delete failure 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > A2B-FILES-PENDING-AND-INFECTED rejects pending without delete and deletes infected with no lifecycle mutation
+AssertionError: expected "delete" to be called 1 times, but got 0 times
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1734:28
+    1732|     expect(infected.json()).toEqual({ error: "manual_evidence_files_di…
+    1733|     expect(await lifecycleSnapshot(infectedOrderId)).toStrictEqual(bef…
+    1734|     expect(storage.remove).toHaveBeenCalledTimes(1);
+       |                            ^
+    1735|     expect(storage.remove).toHaveBeenCalledWith(infectedKey);
+    1736|     expect(objects.has(infectedKey)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > A2B-FILES-DELETE-FAIL logs evidence_delete_failed and keeps the snapshot on infected delete failure
+AssertionError: expected "delete" to be called with arguments: [ Array(1) ]
+
+Number of calls: 0
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1768:28
+    1766|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    1767|     expect(objects.has(key)).toBe(true);
+    1768|     expect(storage.remove).toHaveBeenCalledWith(key);
+       |                            ^
+    1769|     const deleteFailedLog = warn.mock.calls.find(
+    1770|       ([entry]) => (entry as Record<string, unknown>).code === "eviden…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 125 passed (127)
+   Start at  20:31:04
+   Duration  5.90s (tests 91%, import 4%, transform 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
