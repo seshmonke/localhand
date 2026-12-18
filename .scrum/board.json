@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T19:55:00Z",
+  "updated_at": "2026-12-19T10:00:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -862,6 +862,374 @@
       "note": "PR #178 merged 007d287; review APPROVE round 2; Sprint 5 review ACCEPT, retro, close packet; state CLOSED/sprint null в bookkeeping PR",
       "sprint": 5,
       "brief": ".scrum/sprints/5/tasks/S5-closeout/brief.md"
+    },
+    {
+      "id": "S6-11-A1",
+      "title": "11 A: схема, миграция 0009, PG18 migration test, runbooks/down SQL",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-A1/brief.md",
+      "depends_on": []
+    },
+    {
+      "id": "S6-11-A2",
+      "title": "11 A: shared contracts, state machines, property-тесты",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-A2/brief.md",
+      "depends_on": [
+        "S6-11-A1"
+      ]
+    },
+    {
+      "id": "S6-11-A3",
+      "title": "11 A: ledger/compensation, audit helper, feature flag",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-A3/brief.md",
+      "depends_on": [
+        "S6-11-A2"
+      ]
+    },
+    {
+      "id": "S6-11-B1",
+      "title": "11 B: cancel endpoints buyer/seller, case create, authz/rate/no-store",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-B1/brief.md",
+      "depends_on": [
+        "S6-11-A3"
+      ]
+    },
+    {
+      "id": "S6-11-B2",
+      "title": "11 B: case read, seller decision/received, guards/idempotency",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-B2/brief.md",
+      "depends_on": [
+        "S6-11-B1"
+      ]
+    },
+    {
+      "id": "S6-11-B3",
+      "title": "11 B: auto timers/reminders и auto-cancel SLA",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-B3/brief.md",
+      "depends_on": [
+        "S6-11-B1"
+      ]
+    },
+    {
+      "id": "S6-11-B4",
+      "title": "11 B: payment/cancel race и closed-order gate",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-B4/brief.md",
+      "depends_on": [
+        "S6-11-B1"
+      ]
+    },
+    {
+      "id": "S6-11-C1",
+      "title": "11 C: YooKassa provider createRefund/getRefund + fixtures",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-C1/brief.md",
+      "depends_on": [
+        "S6-11-A2"
+      ]
+    },
+    {
+      "id": "S6-11-C2",
+      "title": "11 C: refund service, ledger/auto/manual, 54-ФЗ receipt",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-C2/brief.md",
+      "depends_on": [
+        "S6-11-C1",
+        "S6-11-B1"
+      ]
+    },
+    {
+      "id": "S6-11-C3",
+      "title": "11 C: refund webhook/reconcile",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-C3/brief.md",
+      "depends_on": [
+        "S6-11-C2"
+      ]
+    },
+    {
+      "id": "S6-11-C4",
+      "title": "11 C: CDEK delete/refusal/clientReturn и webhook mapping",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-C4/brief.md",
+      "depends_on": [
+        "S6-11-B1"
+      ]
+    },
+    {
+      "id": "S6-11-C5",
+      "title": "11 C: manual delivery return flow, terms/ack/evidence/dispute",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-C5/brief.md",
+      "depends_on": [
+        "S6-11-B2"
+      ]
+    },
+    {
+      "id": "S6-12-0",
+      "title": "12 0: threat model seller.localhand.store и T2-план проверок",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "12-buyer-seller-accounts",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-0/brief.md",
+      "depends_on": []
+    },
+    {
+      "id": "S6-12-1",
+      "title": "12 1: API общая cookie, CORS allowlist, env",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "12-buyer-seller-accounts",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-1/brief.md",
+      "depends_on": [
+        "S6-12-0"
+      ]
+    },
+    {
+      "id": "S6-12-2a",
+      "title": "12 2: resolveSurface, safeNext, URL helpers + property-тесты",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "12-buyer-seller-accounts",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-2a/brief.md",
+      "depends_on": [
+        "S6-12-0"
+      ]
+    },
+    {
+      "id": "S6-12-2b",
+      "title": "12 2: LoginPage по поверхности и безопасный next",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "12-buyer-seller-accounts",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-2b/brief.md",
+      "depends_on": [
+        "S6-12-2a"
+      ]
+    },
+    {
+      "id": "S6-12-3a",
+      "title": "12 3: /account — кабинет покупателя",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "12-buyer-seller-accounts",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-3a/brief.md",
+      "depends_on": [
+        "S6-12-2a"
+      ]
+    },
+    {
+      "id": "S6-12-3b",
+      "title": "12 3: /sellers, шапка/подвал «Продавцам», i18n",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "12-buyer-seller-accounts",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-3b/brief.md",
+      "depends_on": [
+        "S6-12-2a",
+        "S6-12-2b"
+      ]
+    },
+    {
+      "id": "S6-12-2c",
+      "title": "12 2: host-aware App, guards, seller-маршруты, /seller redirect",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "12-buyer-seller-accounts",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-2c/brief.md",
+      "depends_on": [
+        "S6-12-2b",
+        "S6-12-3a",
+        "S6-12-3b"
+      ]
+    },
+    {
+      "id": "S6-11-D1",
+      "title": "11 D: buyer cancel/return/case/refund UI",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-D1/brief.md",
+      "depends_on": [
+        "S6-11-B4",
+        "S6-11-C2",
+        "S6-11-C5"
+      ]
+    },
+    {
+      "id": "S6-11-D2",
+      "title": "11 D: seller cancel/decision/received/return UI на seller-поверхности",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-D2/brief.md",
+      "depends_on": [
+        "S6-11-D1",
+        "S6-12-2c"
+      ]
+    },
+    {
+      "id": "S6-11-D3",
+      "title": "11 D: списки/карточки статусов, Copywriter review, a11y/typography/preview",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-D3/brief.md",
+      "depends_on": [
+        "S6-11-D1",
+        "S6-11-D2"
+      ]
+    },
+    {
+      "id": "S6-12-3c",
+      "title": "12 3: Copywriter review, типографика и a11y кабинетов",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": null,
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-3c/brief.md",
+      "depends_on": [
+        "S6-12-2c",
+        "S6-12-3a",
+        "S6-12-3b"
+      ]
+    },
+    {
+      "id": "S6-12-4",
+      "title": "12 4: Caddy seller-поддомен, compose/deploy, runbooks",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "12-buyer-seller-accounts",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-4/brief.md",
+      "depends_on": [
+        "S6-12-1",
+        "S6-12-2c"
+      ]
+    },
+    {
+      "id": "S6-11-E-docs",
+      "title": "11 E: ADR/runbooks/legal wording/integration docs, threat links, verify-change",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "11-order-cancel-refund",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-11-E-docs/brief.md",
+      "depends_on": [
+        "S6-11-D3"
+      ]
+    },
+    {
+      "id": "S6-12-5-docs",
+      "title": "12 5: security/perf evidence, docs/ADR/backlog, финальная приёмка",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": "12-buyer-seller-accounts",
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-12-5-docs/brief.md",
+      "depends_on": [
+        "S6-12-3c",
+        "S6-12-4"
+      ]
+    },
+    {
+      "id": "S6-DEBT-01",
+      "title": "Postmortem 01: log redaction hardening и security-чеклист",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": null,
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-DEBT-01/brief.md",
+      "depends_on": []
+    },
+    {
+      "id": "S6-DEBT-02",
+      "title": "Postmortem 01: rate limit на /orders/mine и /seller/orders",
+      "status": "ready",
+      "owner": "scrum-worker",
+      "change": null,
+      "pr": null,
+      "sprint": 6,
+      "brief": ".scrum/sprints/06/tasks/S6-DEBT-02/brief.md",
+      "depends_on": []
     }
   ]
 }
