@@ -1,0 +1,100 @@
+
+Running 6 tests using 1 worker
+
+  ✘  1 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:175:3 › buyer carrier confirm (flags on) › CDEK delivered: two-step confirm posts an empty body, refetches and turns read-only (11.7s)
+  ✘  2 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:267:3 › buyer carrier confirm (flags on) › CDEK in_transit: shows the waiting hint and no confirm button (11.4s)
+  ✓  3 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:288:3 › order detail lifecycle residual (route stubs) › DOM history uses an ordered ol/li/time list with actor roles (1.2s)
+  ✓  4 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:322:3 › order detail lifecycle residual (route stubs) › foreign buyer order 404 shows not-found without data or actions (1.0s)
+  ✓  5 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:354:3 › order detail lifecycle residual (route stubs) › foreign seller order 404 shows not-found without lifecycle actions (950ms)
+  ✓  6 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:381:3 › order detail lifecycle residual (route stubs) › manual evidence retry after 500 shows clean preview without storage key or PII (1.2s)
+
+
+  1) [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:175:3 › buyer carrier confirm (flags on) › CDEK delivered: two-step confirm posts an empty body, refetches and turns read-only
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Получение' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Получение' }) with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Получение' })
+
+
+      221 |
+      222 |     const actions = page.getByRole("region", { name: "Получение" });
+    > 223 |     await expect(actions).toBeVisible();
+          |                           ^
+      224 |     await expect(
+      225 |       actions.getByText(
+      226 |         "Подтверждение получения недоступно: после передачи товара заказ завершает продавец.",
+        at <worktree>/apps/web/e2e/order-detail-lifecycle-residual.spec.ts:223:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/order-detail-lifecycle-res-0ee63-fetches-and-turns-read-only-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/order-detail-lifecycle-res-0ee63-fetches-and-turns-read-only-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/order-detail-lifecycle-res-0ee63-fetches-and-turns-read-only-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/order-detail-lifecycle-res-0ee63-fetches-and-turns-read-only-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/order-detail-lifecycle-res-0ee63-fetches-and-turns-read-only-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:267:3 › buyer carrier confirm (flags on) › CDEK in_transit: shows the waiting hint and no confirm button
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Получение' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Получение' }) with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Получение' })
+
+
+      274 |
+      275 |     const actions = page.getByRole("region", { name: "Получение" });
+    > 276 |     await expect(actions).toBeVisible();
+          |                           ^
+      277 |     const hint = actions.getByText("Подтверждение появится, когда перевозчик сообщит о доставке.");
+      278 |     await expect(hint).toBeVisible();
+      279 |     await expect(hint).toHaveAttribute("aria-live", "polite");
+        at <worktree>/apps/web/e2e/order-detail-lifecycle-residual.spec.ts:276:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/order-detail-lifecycle-res-43dbf--hint-and-no-confirm-button-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/order-detail-lifecycle-res-43dbf--hint-and-no-confirm-button-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/order-detail-lifecycle-res-43dbf--hint-and-no-confirm-button-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/order-detail-lifecycle-res-43dbf--hint-and-no-confirm-button-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/order-detail-lifecycle-res-43dbf--hint-and-no-confirm-button-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:175:3 › buyer carrier confirm (flags on) › CDEK delivered: two-step confirm posts an empty body, refetches and turns read-only
+    [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:267:3 › buyer carrier confirm (flags on) › CDEK in_transit: shows the waiting hint and no confirm button
+  4 passed (29.4s)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/web

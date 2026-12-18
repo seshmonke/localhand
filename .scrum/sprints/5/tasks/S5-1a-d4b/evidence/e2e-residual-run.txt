@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:175:3 › buyer carrier confirm (flags on) › CDEK delivered: two-step confirm posts an empty body, refetches and turns read-only (1.9s)
+  ✓  2 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:267:3 › buyer carrier confirm (flags on) › CDEK in_transit: shows the waiting hint and no confirm button (1.3s)
+  ✓  3 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:288:3 › order detail lifecycle residual (route stubs) › DOM history uses an ordered ol/li/time list with actor roles (1.4s)
+  ✓  4 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:322:3 › order detail lifecycle residual (route stubs) › foreign buyer order 404 shows not-found without data or actions (1.2s)
+  ✓  5 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:354:3 › order detail lifecycle residual (route stubs) › foreign seller order 404 shows not-found without lifecycle actions (1.1s)
+  ✓  6 [chromium] › e2e/order-detail-lifecycle-residual.spec.ts:381:3 › order detail lifecycle residual (route stubs) › manual evidence retry after 500 shows clean preview without storage key or PII (1.3s)
+
+  6 passed (9.5s)
