@@ -1,7 +1,7 @@
 # Sprint 5: MVP foundation
 
-> **Context:** `status: active` · `updated: 2026-12-18` · `owner: SM` ·
-> `sprint: 5` · `task: —` · `change: 08-order-lifecycle, 10-ai-agent` ·
+> **Context:** `status: review` · `updated: 2026-12-18` · `owner: SM` ·
+> `sprint: 5` · `task: S5-closeout` · `change: 08-order-lifecycle (archived), 09-orders-pagination (archived), 11-order-cancel-refund, 10-ai-agent, 12-buyer-seller-accounts (plan)` ·
 > links: [plan](../../../docs/tasks/05-mvp-foundation.md) ·
 > [quality wave](../../../docs/tasks/quality-wave-1.md) ·
 > [legal](../../../docs/legal/context.md) · [review](review.md) · [retro](retro.md)
@@ -41,19 +41,21 @@ and legal kickoff without prod risk.
 | S5-1a D4b [Browser residual](tasks/S5-1a-d4b/brief.md) | 08-order-lifecycle | scrum-worker | [#173](https://github.com/seshmonke/localhand/pull/173) | merged `5b833de`; route-stub 6 tests: CDEK confirm, in_transit, 404, DOM history, evidence retry; verify 0; [report](tasks/S5-1a-d4b/report.md); review APPROVE |
 | S5-1a D6+D7 [Verify-change + preview smoke](tasks/S5-1a-d6-d7/brief.md) | 08-order-lifecycle | scrum-worker | [#174](https://github.com/seshmonke/localhand/pull/174) | merged `d2582c4`; 100/100 сценариев verify-change, D7 local preview smoke LCP 632/856/1008/748 ms enforced, drift fixes; verify 0; [report](tasks/S5-1a-d6-d7/report.md); review APPROVE |
 | S5-1a Archive [OpenSpec archive 08](tasks/S5-1a-d6-d7/report.md) | 08-order-lifecycle | SM | [#175](https://github.com/seshmonke/localhand/pull/175) | merged `306175a`; archive as [2026-12-18-08](../../../openspec/changes/archive/2026-12-18-08-order-lifecycle/); spec [order-lifecycle](../../../openspec/specs/order-lifecycle/spec.md); strict 12/12; D6/D7 checked; review APPROVE; [archive log](tasks/S5-1a-d6-d7/evidence/archive-08.txt), [archive verify](tasks/S5-1a-d6-d7/evidence/archive-verify.txt) |
+| [S5-cleanup-18-12](tasks/S5-cleanup-18-12/brief.md) | No spec change | SM | [#177](https://github.com/seshmonke/localhand/pull/177) | merged `8fd3d9b`; 18.12 docs/legal/deploy/change 12/S5-6/reviews; strict 14/14; verify 0; review APPROVE |
+| S5-closeout [Review/retro/close](tasks/S5-closeout/brief.md) | No spec change | SM | [#178](https://github.com/seshmonke/localhand/pull/178) | review/retro/close packet; review pending |
 | S5-checkpoint Checkpoint docs | No spec change | SM | #127 | merged `5c577ee` |
 | S5-COUNCIL Midpoint council | No spec change | SM | #128 | [протокол](https://github.com/seshmonke/localhand/blob/1e42db547622d0b81bc87ed69d58be27883cd04e/.scrum/sprints/5/tasks/S5-COUNCIL/report.md); не приёмка |
 | S5-RESEARCH-entities Entity lifecycles | No spec change | SM | #125 | merged (post-close council) |
-| S5-1b Cancel/refund | 11-order-cancel-refund | Architect | [#176](https://github.com/seshmonke/localhand/pull/176) | review pending; 08 archived; spec/design; код — Sprint 6 |
+| S5-1b Cancel/refund | 11-order-cancel-refund | Architect | [#176](https://github.com/seshmonke/localhand/pull/176) | merged `df00693`; review APPROVE round 2; spec/design; legal basis owner-approved 18.12.2026; код — Sprint 6 |
 | S5-DOCS-size Size policy | No spec change | SM | #120 | merged |
 | S5-2 Orders pagination | 09-orders-pagination | scrum-worker | [#137](https://github.com/seshmonke/localhand/pull/137), [#140](https://github.com/seshmonke/localhand/pull/140), [#141](https://github.com/seshmonke/localhand/pull/141), [#147](https://github.com/seshmonke/localhand/pull/147) | **archived 02.12.2026** as [2026-12-02-09](../../../openspec/changes/archive/2026-12-02-09-orders-pagination/); spec [orders-list](../../../openspec/specs/orders-list/spec.md); D8 plan PBI-09-plan; filters PBI |
 | [S5-2-gates](tasks/S5-2-gates/brief.md) | 09-orders-pagination | QA | [#143](https://github.com/seshmonke/localhand/pull/143) | merged `0c1b691`; [post-merge verify](tasks/S5-2-gates/evidence/post-merge-verify-0c1b691.txt) · [review](../../reviews/05-S5-2-gates-round1.md) · [ledger](tasks/S5-2-gates/progress.md) |
 | [S5-2-fixes-api](tasks/S5-2-fixes-api/brief.md) | 09-orders-pagination | Backend | [#145](https://github.com/seshmonke/localhand/pull/145) | merged `dccb3ff`; [post-merge verify](tasks/S5-2-fixes-api/evidence/post-merge-verify-dccb3ff.txt) · P1 log redaction fixed |
 | [S5-2-fixes-web](tasks/S5-2-fixes-web/brief.md) | 09-orders-pagination | Frontend | [#146](https://github.com/seshmonke/localhand/pull/146) | merged `5c03639`; axe 8/8 0 serious; [post-merge verify](tasks/S5-2-fixes-web/evidence/post-merge-verify-5c03639.txt) · [review](../../reviews/S5-2-fixes-web.md) |
 | S5-3 Q1.1 TDD/ATDD | No spec change | QA (SM consultant) | — | deferred: после текущих целей 08/09/11/legal (owner 01.12.2026) |
-| [S5-4 Q1.2 Contract tests](tasks/S5-4/brief.md) | No spec change | Backend (Frontend consultant) | [#149](https://github.com/seshmonke/localhand/pull/149) | top-level contract surface gate merged; Q1.2b nested/optionality P2 |
+| [S5-4 Q1.2 Contract tests](tasks/S5-4/brief.md) | No spec change | Backend (Frontend consultant) | [#149](https://github.com/seshmonke/localhand/pull/149) | top-level contract surface gate merged; Q1.2b nested/optionality P2 (бэклог) |
 | S5-5 AI agent discovery | 10-ai-agent (proposal) | Architect (roles consultants) | #110 | merged |
-| S5-6 Legal kickoff | No spec change | SM (Legal consultant) | — | pending |
+| S5-6 Legal kickoff | No spec change | SM (Legal consultant) | — | done: package/handoff; owner-approved 18.12.2026 без fake lawyer; публикация/live — внешний гейт; [report](tasks/S5-6/report.md) |
 | [S5-7 Text review W3](tasks/S5-7/brief.md) | No spec change | Copywriter | [#151](https://github.com/seshmonke/localhand/pull/151) | reviewed 54/54; P1 owner/legal B+C; P2/P3 backlog |
 | [S5-8 Hardening debt](tasks/S5-8/brief.md) | No spec change | QA (Architect consultant) | [#150](https://github.com/seshmonke/localhand/pull/150) | merged: CheckoutPage replay, i18n scanner policy, 57P01; 20/20 web+migration; verify 0 |
 
@@ -76,3 +78,23 @@ Tier: S5-1a T2, S5-1b T2, S5-2 T1, S5-3 T0, S5-4 T1, S5-5 T0, S5-6 T0, S5-7 T0, 
 - AI: no prod code/PII; adapter/audit/confirmations; DPA before live.
 - Legal: no publication without lawyer/owner.
 - ADR: 0007 — AI agent; 08/11 lifecycle — 0008 или in-change design.
+
+## Итоги и ретро
+
+- **S5-1a `08-order-lifecycle`** — archived 18.12.2026 (`306175a`), spec
+  [order-lifecycle](../../../openspec/specs/order-lifecycle/spec.md), 45/45;
+  verify-change 100/100 записей; D7 preview smoke LCP 632/856/1008/748 ms
+  (local built preview, не prod/CI); флаги off.
+- **S5-1b `11-order-cancel-refund`** — spec/design в `main` (`df00693`),
+  код — Sprint 6; **S5-2 `09-orders-pagination`** — archived 02.12.2026;
+  **S5-5 `10-ai-agent`** — план, live блокируется DPA/legal.
+- **S5-6** — owner-approved 18.12.2026, публикация/live — внешний гейт;
+  **S5-4** — top-level merged, Q1.2b в бэклоге; **S5-3** — Q1.1 отложен
+  владельцем 01.12.2026; **S5-7** W3 reviewed; **S5-8** merged.
+- **Внешние гейты (не Done):** формальный legal review/DPA/публикация,
+  AV-сканер и live S3 smoke, числовой срок хранения, field RUM, live
+  ключи ЮKassa/СДЭК/SMS, `MVP-INFRA-SEC` (`default` group), P1
+  postmortem 01 actions.
+- Итог и вердикт: [review.md](review.md), [retro.md](retro.md).
+- Закрытие: state → `CLOSED`, `sprint: null` — bookkeeping PR после merge
+  #178.
