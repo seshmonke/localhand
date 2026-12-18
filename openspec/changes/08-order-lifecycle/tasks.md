@@ -243,10 +243,13 @@ worker-PR после review этой спеки; в spec-PR ни один код
       no CDEK; payment webhook no delivery; abuse manual-трека.
       [S5-1a-d1-d3 report](../../../.scrum/sprints/5/tasks/S5-1a-d1-d3/report.md);
       carrier confirm e2e, legacy/abuse manual track; PR #168.
-- [ ] D4 Browser e2e: seller ship, buyer confirm только после CDEK
+- [x] D4 Browser e2e: seller ship, buyer confirm только после CDEK
       delivered, manual seller confirm с evidence/ack, seller_reported,
       history semantics, 409/429 refetch, 404/401, disabled actions a11y,
       axe 320/1440 light/dark; preview LCP < 2500 ms.
+      [S5-1a-d4b report](../../../.scrum/sprints/5/tasks/S5-1a-d4b/report.md);
+      residual route-stub спек: carrier confirm, in_transit, buyer/seller
+      404, DOM history, evidence retry; preview LCP — D4-срез; PR #173.
 - [x] D5 Проверки threat model: IDOR, replay, status confusion,
       manual evidence/ack abuse/storage access (L4), buyer confirm guard
       (L4b), payment/delivery race, log redaction, `no-store`, rate

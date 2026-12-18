@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T18:00:00Z",
+  "updated_at": "2026-12-18T18:14:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -661,7 +661,17 @@
       "change": "08-order-lifecycle",
       "pr": 172,
       "branch": "task/S5-1a-c6-c7-a11y",
-      "note": "PR #172: 40 axe scans, order detail typography 60/60 + break-words RED->GREEN, local preview smoke; verify 0 (web 433/API 549); review APPROVE; merge pending"
+      "note": "PR #172 merged 1535864; 40 axe scans, order detail typography 60/60 + break-words RED->GREEN, local preview smoke; verify 0 (web 433/API 549); review APPROVE"
+    },
+    {
+      "id": "S5-1a-d4b",
+      "title": "D4 browser residual: carrier confirm, 404, history, evidence retry",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 173,
+      "branch": "task/S5-1a-d4b-browser",
+      "note": "PR #173: route-stub 6 tests — CDEK confirm, in_transit guard, buyer/seller 404, DOM history, evidence retry; verify 0; review APPROVE; merge pending"
     }
   ]
 }

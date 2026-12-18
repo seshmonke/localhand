@@ -6,7 +6,7 @@
 > `change: 08-order-lifecycle` (D4 residual) ·
 > `branch: task/S5-1a-d4b-browser` · `base: 1535864` ·
 > `head: рабочее дерево без коммитов (local only)` ·
-> `PR: none pre-PR` ·
+> `PR: #173` ·
 > links: [brief](../sprints/5/tasks/S5-1a-d4b/brief.md) ·
 > [report](../sprints/5/tasks/S5-1a-d4b/report.md) ·
 > [handoff](../sprints/5/tasks/S5-1a-d4b/handoff.md) ·
