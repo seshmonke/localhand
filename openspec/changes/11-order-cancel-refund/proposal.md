@@ -1,5 +1,9 @@
 # Proposal: order cancel, return and refund
 
+> **Status: active** · `change: 11-order-cancel-refund` ·
+> links: [README](README.md) · [design](design.md) ·
+> [tasks](tasks.md) · [spec](specs/order-cancel-refund/spec.md).
+
 ## Why
 
 В MVP нет отмены и возврата денег: покупатель может оплатить заказ,

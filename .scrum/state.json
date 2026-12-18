@@ -4,7 +4,7 @@
   "init_closed": true,
   "sprint": 6,
   "cycle": 1,
-  "updated_at": "2026-12-19T10:00:00Z",
+  "updated_at": "2026-12-19T10:20:00Z",
   "stop": false,
   "human_gate": null,
   "notes": "Sprint 6 READY 19.12.2026 (owner command: «начинай шестой спринт»). Scope из Sprint 5 retro/review: 11-order-cancel-refund (код PR A–E, T2, flag false), 12-buyer-seller-accounts (MVP-ACCOUNT, T2), долг postmortem 01 (4 actions) + внешние гейты owner/DevSecOps (MVP-INFRA-SEC default, DNS seller, legal review/DPA, live-ключи, RUM). 10-ai-agent — plan, не sprint backlog (milestones 18.12.2026); Q1.1/Q1.2b/PBI-10 — backlog. Runtime prerequisites: PostgreSQL 18 test DB (_test), JWT_SECRET/OTP_SECRET, gh auth, метка reviewed."

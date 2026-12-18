@@ -1,0 +1,31 @@
+# Planning gates — Sprint 6 (2026-12-19)
+
+base: 61eca39
+
+$ openspec validate --all --strict
+✓ change/10-ai-agent
+✓ change/11-order-cancel-refund
+✓ change/12-buyer-seller-accounts
+✓ spec/cart
+✓ spec/catalog-discovery
+✓ spec/checkout-orders
+✓ spec/delivery
+✓ spec/order-lifecycle
+✓ spec/orders-list
+✓ spec/payments
+✓ spec/phone-auth
+✓ spec/product-management
+✓ spec/seller-shop
+✓ spec/storefront
+Totals: 14 passed, 0 failed (14 items)
+exit=0
+
+$ node .opencode/skills/scrum-crew/runtime/src/cli.ts validate
+crew-loop validate: FAILED
+  - working tree is not clean: .scrum/sprints/06/sprint.md, .scrum/sprints/06/tasks/S6-12-0/brief.md, .scrum/sprints/06/tasks/S6-12-1/brief.md, .scrum/sprints/06/tasks/S6-12-2a/brief.md, .scrum/sprints/06/tasks/S6-12-2b/brief.md, .scrum/sprints/06/tasks/S6-12-2c/brief.md, .scrum/sprints/06/tasks/S6-12-3a/brief.md, .scrum/sprints/06/tasks/S6-12-3b/brief.md, .scrum/sprints/06/tasks/S6-12-3c/brief.md, .scrum/sprints/06/tasks/S6-12-4/brief.md ...
+exit=3
+
+$ node .opencode/skills/scrum-crew/runtime/src/cli.ts run --sprint 6 --dry-run
+crew-loop validate: FAILED
+  - working tree is not clean: .scrum/sprints/06/sprint.md, .scrum/sprints/06/tasks/S6-12-0/brief.md, .scrum/sprints/06/tasks/S6-12-1/brief.md, .scrum/sprints/06/tasks/S6-12-2a/brief.md, .scrum/sprints/06/tasks/S6-12-2b/brief.md, .scrum/sprints/06/tasks/S6-12-2c/brief.md, .scrum/sprints/06/tasks/S6-12-3a/brief.md, .scrum/sprints/06/tasks/S6-12-3b/brief.md, .scrum/sprints/06/tasks/S6-12-3c/brief.md, .scrum/sprints/06/tasks/S6-12-4/brief.md ...
+exit=3

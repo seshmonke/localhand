@@ -6,6 +6,9 @@ tier: T0
 change: "No spec change: Copywriter review/typography/a11y evidence for 12-buyer-seller-accounts; поведение не меняется"
 owns:
   - "packages/i18n/src/resources/ru.ts"
+  - "apps/web/src/pages/AccountPage.test.tsx"
+  - "apps/web/src/pages/SellersPage.test.tsx"
+  - "apps/web/src/App.test.tsx"
   - "packages/i18n/src/i18n.test.ts"
   - "apps/web/src/pages/AccountPage.tsx"
   - "apps/web/src/pages/SellersPage.tsx"
@@ -48,6 +51,7 @@ human_gates: []
 - `apps/web/src/index.css` — разрешено менять в рамках задачи.
 - `docs/design/copy-decisions.md` — разрешено менять в рамках задачи.
 - `apps/web/e2e/` — разрешено менять в рамках задачи.
+- Обновить чекбоксы 3.4/3.5 в `openspec/changes/12-buyer-seller-accounts/tasks.md` после проверки.
 - Не трогать: чужие пути вне `owns:`, `openspec/specs/`, `.scrum/` control-файлы и review-артефакты; task-артефакты `.scrum/sprints/06/tasks/S6-12-3c/**` разрешены всегда.
 
 ## 5. Контракты

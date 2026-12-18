@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-19T10:00:00Z",
+  "updated_at": "2026-12-19T10:20:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -1015,7 +1015,8 @@
       "sprint": 6,
       "brief": ".scrum/sprints/06/tasks/S6-11-C5/brief.md",
       "depends_on": [
-        "S6-11-B2"
+        "S6-11-B2",
+        "S6-11-C2"
       ]
     },
     {
@@ -1206,7 +1207,8 @@
       "brief": ".scrum/sprints/06/tasks/S6-12-5-docs/brief.md",
       "depends_on": [
         "S6-12-3c",
-        "S6-12-4"
+        "S6-12-4",
+        "S6-11-E-docs"
       ]
     },
     {

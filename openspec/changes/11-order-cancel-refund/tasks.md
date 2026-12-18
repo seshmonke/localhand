@@ -41,7 +41,7 @@ E tests/e2e/threat.
 
 - [ ] A1 RED: contract/state-тесты падают на `canceled`/`refund_pending`/
       `refunded`, case/refund DTO, timestamp checks, partial/compensation.
-- [ ] A2 Миграции после `0007`:
+- [ ] A2 Миграции после `0008` (новая `0009_*`):
       `order_status += canceled|refund_pending|refunded`;
       `orders.canceled_at/refund_requested_at/refunded_at`;
       drop/recreate `orders_lifecycle_timestamps_check` из 08;
@@ -144,7 +144,7 @@ E tests/e2e/threat.
       reason select, confirmation, case/refund/partial/digital/after-
       delivered/manual card, return cost/payer, safe wording, buyer
       acknowledgment, no promise date, 401/404/409, `aria-live`.
-- [ ] D3 Seller `/admin/orders/:id`: cancel safe states, approve/reject
+- [ ] D3 Seller `/orders/:id` на `seller.localhand.store` (change 12, бывший `/admin/orders/:id`): cancel safe states, approve/reject
       return, confirm manual received, return track/cost/payer/
       returnless, partial/compensation, manual terms/ack/evidence,
       refund read-only.

@@ -20,7 +20,7 @@ human_gates: []
 
 > **Context:** `status: active` · `updated: 2026-12-19` · `owner: scrum-worker` ·
 > `sprint: 06` · `task: S6-12-4` · `change: `12-buyer-seller-accounts`` ·
-> links: [sprint](../../sprint.md) · [board](../../../../board.json) · [change](../../../../../openspec/changes/12-buyer-seller-accounts/README.md) · [DoD](../../../../../docs/quality/dod.md)
+> links: [sprint](../../sprint.md) · [board](../../../../board.json) · [change](../../../../../openspec/changes/12-buyer-seller-accounts/proposal.md) · [DoD](../../../../../docs/quality/dod.md)
 
 ## 1. Objective
 
