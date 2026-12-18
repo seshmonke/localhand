@@ -5,12 +5,15 @@ import {
   type OrderPayment,
   type OrderSummary,
 } from "@localhand/shared";
-import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installFetchMock } from "../test/mock-api.js";
 import { renderApp } from "../test/render-app.js";
 import { BUYER_TERMS_HASH, BUYER_TERMS_VERSION } from "../lib/terms.js";
+import { OrderPage } from "./OrderPage.js";
 import { formatOrderDate, formatOrderPhone } from "./OrdersPage.js";
 
 vi.mock("../lib/navigation.js", () => ({
@@ -238,6 +241,117 @@ describe("OrderPage", () => {
 
     expect(screen.queryByRole("button", { name: /Оплатить/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Подтвердить получение/ })).not.toBeInTheDocument();
+  });
+
+  it("renders both manual shipped sections with unique keys and no duplicate-key warning", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const shippedManualOrder: OrderSummary = {
+        ...order,
+        status: "shipped",
+        shippedAt: createdAt,
+        delivery: {
+          ...deliveredDelivery,
+          provider: "manual",
+          status: "seller_reported",
+          carrier: "Почта России",
+          trackNumber: "RA123456789RU",
+          lastStatusCode: "seller_reported",
+        },
+      };
+      installFetchMock({
+        "GET /auth/me": { body: { user: demoUser } },
+        "GET /orders/42": { body: { order: shippedManualOrder } },
+        "GET /orders/42/payment": { body: { payment: null } },
+        "GET /orders/42/events": { body: { events: [] } },
+        "GET /orders/42/manual-evidence": { body: { evidence: [] } },
+      });
+
+      renderApp(["/orders/42"]);
+
+      expect(await screen.findByRole("region", { name: "Получение" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("region", { name: "Условия доставки продавцом" }),
+      ).toBeInTheDocument();
+      const duplicateKeyWarnings = errorSpy.mock.calls.filter((call) =>
+        call.some(
+          (part) =>
+            typeof part === "string" &&
+            /Encountered two children with the same key|same key/i.test(part),
+        ),
+      );
+      expect(duplicateKeyWarnings).toEqual([]);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("resets manual ack state when switching to another order id", async () => {
+    const manualDelivery: DeliverySnapshot = {
+      ...deliveredDelivery,
+      provider: "manual",
+      status: "seller_reported",
+      carrier: "Почта России",
+      trackNumber: "RA123456789RU",
+      lastStatusCode: "seller_reported",
+    };
+    const firstManualOrder: OrderSummary = {
+      ...order,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: manualDelivery,
+    };
+    const secondManualOrder: OrderSummary = { ...firstManualOrder, id: 43 };
+    installFetchMock({
+      "GET /orders/42": { body: { order: firstManualOrder } },
+      "GET /orders/43": { body: { order: secondManualOrder } },
+      "GET /orders/42/payment": { body: { payment: null } },
+      "GET /orders/43/payment": { body: { payment: null } },
+      "GET /orders/42/events": { body: { events: [] } },
+      "GET /orders/43/events": { body: { events: [] } },
+      "GET /orders/42/manual-evidence": { body: { evidence: [] } },
+      "GET /orders/43/manual-evidence": { body: { evidence: [] } },
+    });
+    function Harness() {
+      const navigate = useNavigate();
+      return (
+        <>
+          <button type="button" onClick={() => navigate("/orders/43")}>
+            Следующий заказ
+          </button>
+          <Routes>
+            <Route path="/orders/:id" element={<OrderPage />} />
+          </Routes>
+        </>
+      );
+    }
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 0 } },
+    });
+    const browser = userEvent.setup();
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={["/orders/42"]}>
+          <Harness />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    const ack = await screen.findByRole("region", { name: "Условия доставки продавцом" });
+    const checkbox = within(ack).getByLabelText(
+      "Я понимаю, что доставку организует продавец. Он — сторона договора доставки, а Local Hand не перевозчик и не сторона этого договора.",
+    );
+    await browser.click(checkbox);
+    expect(checkbox).toBeChecked();
+
+    await browser.click(screen.getByRole("button", { name: "Следующий заказ" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Заказ №43" })).toBeInTheDocument();
+    const nextAck = await screen.findByRole("region", { name: "Условия доставки продавцом" });
+    expect(
+      within(nextAck).getByLabelText(
+        "Я понимаю, что доставку организует продавец. Он — сторона договора доставки, а Local Hand не перевозчик и не сторона этого договора.",
+      ),
+    ).not.toBeChecked();
   });
 
   it("shows delivered status and the full lifecycle history without actions", async () => {
@@ -873,6 +987,60 @@ describe("OrderPage", () => {
     expect(within(actions).getByText("Подтвердите, что получили заказ.")).toBeInTheDocument();
     await browser.click(within(actions).getByRole("button", { name: "Да, получил" }));
     await waitFor(() => expect(attempts).toBe(2));
+  });
+
+  it("shows a 429 payment read hint and retry on the buyer order", async () => {
+    let reads = 0;
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order } },
+      "GET /orders/42/payment": () => {
+        reads += 1;
+        return reads === 1
+          ? { status: 429, body: { error: "rate_limited" } }
+          : { body: { payment: null } };
+      },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/orders/42"]);
+
+    const paymentSection = await screen.findByRole("region", { name: "Оплата" });
+    expect(
+      await within(paymentSection).findByText(
+        "Статус оплаты временно недоступен. Подождите минуту и повторите.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(paymentSection).queryByText("Не удалось загрузить статус оплаты."),
+    ).not.toBeInTheDocument();
+    await browser.click(within(paymentSection).getByRole("button", { name: "Повторить" }));
+    expect(await within(paymentSection).findByText("Оплата не начата")).toBeInTheDocument();
+    expect(reads).toBeGreaterThanOrEqual(2);
+  });
+
+  it("keeps the generic payment read error and retry for non-429 failures", async () => {
+    let fail = true;
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /orders/42": { body: { order } },
+      "GET /orders/42/payment": () =>
+        fail ? { status: 500, body: { error: "internal_error" } } : { body: { payment: null } },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/orders/42"]);
+
+    const paymentSection = await screen.findByRole("region", { name: "Оплата" });
+    expect(
+      await within(paymentSection).findByText("Не удалось загрузить статус оплаты."),
+    ).toBeInTheDocument();
+    expect(
+      within(paymentSection).queryByText(
+        "Статус оплаты временно недоступен. Подождите минуту и повторите.",
+      ),
+    ).not.toBeInTheDocument();
+    fail = false;
+    await browser.click(within(paymentSection).getByRole("button", { name: "Повторить" }));
+    expect(await within(paymentSection).findByText("Оплата не начата")).toBeInTheDocument();
   });
 
   it("creates a payment with an idempotency key and opens the confirmation page", async () => {

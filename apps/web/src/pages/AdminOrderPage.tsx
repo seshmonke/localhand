@@ -190,6 +190,9 @@ export function AdminOrderPage() {
                 payment={paymentQuery.data?.payment ?? null}
                 loading={paymentQuery.isPending}
                 error={paymentQuery.isError}
+                rateLimited={
+                  paymentQuery.error instanceof ApiError && paymentQuery.error.status === 429
+                }
                 onRetry={() => void paymentQuery.refetch()}
               />
 
@@ -233,12 +236,14 @@ function AdminOrderPaymentCard({
   payment,
   loading,
   error,
+  rateLimited,
   onRetry,
 }: {
   orderStatus: OrderSummary["status"];
   payment: OrderPayment | null;
   loading: boolean;
   error: boolean;
+  rateLimited: boolean;
   onRetry: () => void;
 }) {
   const { t } = useTranslation();
@@ -259,7 +264,7 @@ function AdminOrderPaymentCard({
 
       {error ? (
         <p className="mt-4 text-sm leading-relaxed">
-          {t("payment.read.error")}.{" "}
+          {rateLimited ? t("payment.read.rateLimited") : `${t("payment.read.error")}.`}{" "}
           <button
             type="button"
             className="underline decoration-[3px] underline-offset-4"

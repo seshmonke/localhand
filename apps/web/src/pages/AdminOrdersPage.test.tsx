@@ -687,6 +687,34 @@ describe("AdminOrderPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows a 429 hint and retry for the seller order payment read", async () => {
+    let reads = 0;
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/orders/42": { body: { order: firstOrder } },
+      "GET /seller/orders/42/payment": () => {
+        reads += 1;
+        return reads === 1
+          ? { status: 429, body: { error: "rate_limited" } }
+          : { body: { payment: null } };
+      },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/admin/orders/42"]);
+
+    const paymentSection = await screen.findByRole("region", { name: "Оплата" });
+    expect(
+      await within(paymentSection).findByText(
+        "Статус оплаты временно недоступен. Подождите минуту и повторите.",
+      ),
+    ).toBeInTheDocument();
+    await browser.click(within(paymentSection).getByRole("button", { name: "Повторить" }));
+    expect(
+      await within(paymentSection).findByText(/Покупатель ещё не оплатил заказ/),
+    ).toBeInTheDocument();
+    expect(reads).toBeGreaterThanOrEqual(2);
+  });
+
   it("shows the paid order status when no payment row exists", async () => {
     installFetchMock({
       "GET /auth/me": { body: { user: demoUser } },
