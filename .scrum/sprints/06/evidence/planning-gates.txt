@@ -1,6 +1,7 @@
 # Planning gates — Sprint 6 (2026-12-19)
 
-head: 8c8e652
+head: 201a71d
+note: gates re-run after planning review round 3 APPROVE; only docs/brief/evidence changes after implementation-affecting commits
 
 $ openspec validate --all --strict
 ✓ change/10-ai-agent
