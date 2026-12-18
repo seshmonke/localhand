@@ -1,2 +1,4 @@
+crew-loop validate (head a89003e, clean tree)
 crew-loop validate: FAILED
-  - working tree is not clean: .scrum/evidence/crew-loop-activation/
+  - working tree is not clean: .scrum/evidence/crew-loop-activation/validate.txt
+exit=3
