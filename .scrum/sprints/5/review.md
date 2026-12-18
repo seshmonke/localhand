@@ -202,4 +202,7 @@ owner-approved 18.12.2026 без подтверждения юриста, пуб
   команды владельца; поддомен/TLS/cookie/CORS.
 - [ ] P2. Внешние гейты 08 — owner/legal/DevSecOps до live/public.
 - [ ] P2/P3. PBI-10 320@200%, `order.error.title` NBSP, Q1.2b,
-  mobile entry/badge, `MVP-INFRA-SEC` `default` group.
+  mobile entry/badge.
+- [ ] P0. `MVP-INFRA-SEC`: заменить группу безопасности Selectel
+  `default` на `localhand-web`, закрыть лишние порты/публичный SSH — до
+  реальных данных/live (owner/DevSecOps, Sprint 6).

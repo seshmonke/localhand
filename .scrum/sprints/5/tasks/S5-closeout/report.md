@@ -9,9 +9,9 @@
 - Review: **ACCEPT** по инкременту Sprint 5 с внешними гейтами; Sprint
   Goal выполнен в согласованном объёме (Q1.1 отложен владельцем
   01.12.2026; legal owner-approved 18.12.2026 без fake lawyer).
-- Retro: 2 действия — внешние гейты 08 до live/public; Sprint 6
+- Retro: 3 действия — внешние гейты 08 до live/public; Sprint 6
   (11 PR A–E, 12/MVP-ACCOUNT) после команды владельца; просроченные
-  postmortem 01 actions → P1-долг.
+  postmortem 01 actions → P1-долг; не держать уникальные материалы вне git.
 - Дрейф-правки cleanup-review: HANDOFF помечен историческим снимком,
   S5-6 handoff — публичная структура в main, change 12 design — раздел
   threat-model добавляет задача 0.1.

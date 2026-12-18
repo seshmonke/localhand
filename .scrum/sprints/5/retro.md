@@ -94,12 +94,13 @@
 - Sprint Goal: достигнут в согласованном объёме; Q1.1 отложен
   владельцем 01.12.2026, внешние гейты — backlog/owner.
 - Merged PR в периоде 30.11–18.12.2026: 55+ (включая docs/state);
-  ключевые — #110–#176; cleanup #177; close #178.
+  ключевые — #110–#176; cleanup #177 merged; closeout #178 — этот PR.
 - Tests на close: web 433, API 549, shared 219, i18n 4; OpenSpec
   `--all --strict` 14/14 (после change 12-плана); `pnpm verify` exit 0.
 - Change 08: 45/45, verify-change 100/100 записей; preview LCP
   632/856/1008/748 ms; axe C6 40/0, D4 28/0.
 - Change fail rate: 1 P1 (log redaction, fix #145), 0 P0; CI verify
   зелёный на всех merge PR.
+- Cycle time: не измерялся (нет данных по задачам); WIP не превышал 1–2.
 - Ceremony % / cost per merged task: не измерялись (бюджет
   `budget.json` = null); цикл закрыт без превышения WIP.
