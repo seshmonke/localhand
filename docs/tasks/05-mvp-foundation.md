@@ -1,7 +1,7 @@
 # Спринт 5: MVP foundation
 
 > **Context:** `status: done` · `updated: 2026-12-18` · `owner: SM` ·
-> `sprint: 5` · `task: —` · `change: 08-order-lifecycle (archived), 09-orders-pagination (archived), 11-order-cancel-refund, 10-ai-agent, 12-buyer-seller-accounts (plan)` ·
+> `sprint: 5` · `task: —` · `change: 08-order-lifecycle (archived), 09-orders-pagination (archived), 11-order-cancel-refund, 10-ai-agent (plan), 12-buyer-seller-accounts (plan)` ·
 > links: [INDEX](INDEX.md) · [backlog](backlog.md) ·
 > [quality wave](quality-wave-1.md) · [legal context](../legal/context.md)
 
