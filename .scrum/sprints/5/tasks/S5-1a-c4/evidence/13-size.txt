@@ -1,0 +1,13 @@
+--- git diff --numstat ---
+2	2	apps/api/src/orders/order-lifecycle.route.db.test.ts
+11	2	apps/web/src/components/admin/AdminDeliveryCard.test.tsx
+3	1	apps/web/src/pages/AdminOrdersPage.test.tsx
+8	1	docs/design/copy-decisions.md
+1	1	packages/i18n/src/resources/ru.ts
+2	2	packages/shared/src/contracts/order.test.ts
+32	4	packages/shared/src/terms-policy.test.ts
+6	5	packages/shared/src/terms-policy.ts
+--- additions total (all tracked diff) ---
+additions=65 deletions=18
+--- code+tests only (ru.ts, terms-policy*, contracts/order.test, api db test, web tests) ---
+additions=57 deletions=17

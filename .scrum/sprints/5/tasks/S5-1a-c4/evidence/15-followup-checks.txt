@@ -1,0 +1,19 @@
+--- prettier --check docs/evidence ---
+Checking formatting...
+All matched files use Prettier code style!
+PRETTIER_EXIT:0
+--- git diff --check ---
+DIFF_CHECK_EXIT:0
+--- git status --short ---
+ M .scrum/sprints/5/tasks/S5-1a-c4/evidence/c4-audit.md
+ M .scrum/sprints/5/tasks/S5-1a-c4/handoff.md
+ M .scrum/sprints/5/tasks/S5-1a-c4/report.md
+?? .scrum/reviews/S5-1a-c4-copy.md
+?? .scrum/reviews/S5-1a-c4.md
+?? .scrum/sprints/5/tasks/S5-1a-c4/evidence/14-head-targeted-api-db.txt
+?? .scrum/sprints/5/tasks/S5-1a-c4/evidence/15-followup-checks.txt
+?? .scrum/sprints/5/tasks/S5-1a-c4/evidence/orchestrator-verify.txt
+--- git diff --name-only ---
+.scrum/sprints/5/tasks/S5-1a-c4/evidence/c4-audit.md
+.scrum/sprints/5/tasks/S5-1a-c4/handoff.md
+.scrum/sprints/5/tasks/S5-1a-c4/report.md

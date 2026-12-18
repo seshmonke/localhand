@@ -145,8 +145,8 @@ const BUYER_POLICY = {
   hash: "020817b9e5c196fdcb36965af0577b9a5c8e9fb0d3e8e6182179240e485c7bd8",
 } as const;
 const SELLER_POLICY = {
-  version: "2026-12-01-synthetic-seller-ack-draft",
-  hash: "0".repeat(64),
+  version: "2026-12-18-seller-ack",
+  hash: "20c02673d2fba4f9be35737189e051591ab6a3e9de5896791e279ada17de8ae1",
 } as const;
 const LEGACY_BUYER_POLICY = {
   version: "2025-01-01-draft",

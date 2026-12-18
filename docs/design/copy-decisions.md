@@ -1,6 +1,6 @@
 # Журнал текстовых решений
 
-> **Context:** `status: active` · `updated: 2026-12-02` · `owner: Copywriter` ·
+> **Context:** `status: active` · `updated: 2026-12-18` · `owner: Copywriter` ·
 > `tier: T0` · `change: No spec change: voice/glossary` ·
 > links: [copywriting](copywriting.md) · [typography](typography.md) ·
 > [content](content.md) · [motifs](motifs.md) ·
@@ -128,3 +128,10 @@ legal/trust принят владельцем. В T1 строка не меня�
 | Manual ack показывается только с `paid`/`shipped`, не `new`/`payment_pending`; обязательные чекбоксы `aria-required`; optional `return_policy` не блокирует submit | C-B1 review P3: не показывать условия до оплаты и не путать обязательное с необязательным | Frontend | `applied` |
 | Buyer confirm оставлен только для CDEK `delivered`; для manual — hint; флаги default off до решения research/council | Owner decision: CDEK сам отдаёт `DELIVERED`, продавец уже получил деньги; подтверждение может дублировать перевозчика | Владелец | `accepted`, research/council |
 | `termsVersion/termsHash` — draft, hash не финальный; legal gate до включения ack в production | Legal OPEN: Local Hand не сторона договора доставки; опубликованной оферты нет | Legal + Copywriter | `pending`, legal gate |
+
+## C4 seller acknowledgment — 2026-12-18
+
+| Решение | Причина / источник | Owner | Статус |
+| --- | --- | --- | --- |
+| `admin.deliver.manual.ackLabel` → «Подтверждаю: данные о заказе и доставке верны; срок отправки, указанный в условиях продавца, соблюдён; с памяткой о возврате ознакомлен; персональные данные получателя использую только для выполнения этого заказа; права покупателя по ЗоЗПП сохраняются.» | Owner-approved формулировка владельца 18.12.2026 (S5-1a-c4, change 08-order-lifecycle): данные о заказе и доставке, срок отправки по условиям продавца, памятка о возврате, ПДн только для заказа, права покупателя по ЗоЗПП; legal review остаётся в бэклоге D5, оферта не опубликована | Copywriter | `applied` |
+| `SELLER_ACK_POLICY`: version `2026-12-18-seller-ack`, hash `20c02673d2fba4f9be35737189e051591ab6a3e9de5896791e279ada17de8ae1` (sha256 UTF-8 строки, 252 символа); draft, не опубликованная оферта | Ротация draft-пары после согласования текста; тесты 1:1; legal review D5 | Copywriter | `applied` |

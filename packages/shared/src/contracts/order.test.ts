@@ -436,8 +436,8 @@ describe("seller deliver wire contract", () => {
     evidenceRef: "TRACK-1",
     evidenceSha256: sha256,
     sellerAcknowledged: true,
-    termsVersion: "2026-12-01-synthetic-seller-ack-draft",
-    termsHash: "0".repeat(64),
+    termsVersion: "2026-12-18-seller-ack",
+    termsHash: "20c02673d2fba4f9be35737189e051591ab6a3e9de5896791e279ada17de8ae1",
   };
 
   it("accepts the strict manual body without buyer terms fields", () => {
