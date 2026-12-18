@@ -294,6 +294,23 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function withDeadline<T>(promise: Promise<T>, label: string, timeoutMs = 5_000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`${label} did not finish before timeout`)),
+          timeoutMs,
+        );
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 async function backdatePayment(paymentId: number, minutes: number): Promise<void> {
   await pool().query(
     `UPDATE payments SET created_at = now() - ($2 || ' minutes')::interval WHERE id = $1`,
@@ -2514,6 +2531,130 @@ describeWithDb("payments flow API", () => {
     } finally {
       await target.close();
     }
+  });
+
+  it("D2-PAYMENT-WEBHOOK-RACE leaves lifecycle, delivery and evidence intact when racing buyer deliver", async () => {
+    await withControlledApp(async (target, provider) => {
+      const fixture = await setupPendingPaymentOnStatus(target, "shipped");
+      await pool().query(
+        `UPDATE order_deliveries
+            SET provider = 'cdek', status = 'delivered', track_number = 'CDEK-RACE',
+                last_status_code = 'DELIVERED'
+          WHERE order_id = $1`,
+        [fixture.orderId],
+      );
+      await completeFakePayment(target, fixture.providerPaymentId);
+      const before = await fullLifecycleSnapshot(fixture.orderId);
+      expectPopulatedLifecycleFixture(before);
+      const [webhook, deliver] = await withDeadline(
+        Promise.all([
+          sendWebhook(target, fixture.providerPaymentId),
+          request(target, fixture.buyer, "POST", `/orders/${fixture.orderId}/deliver`),
+        ]),
+        "payment webhook + buyer deliver race",
+      );
+      expect(webhook.statusCode).toBe(200);
+      expect(webhook.json()).toEqual({ ok: true });
+      expect(deliver.statusCode).toBe(200);
+      expect(deliver.json().order.status).toBe("delivered");
+      const after = await fullLifecycleSnapshot(fixture.orderId);
+      expect(after.order.status).toBe("delivered");
+      expect(after.order.shipped_at).toBe(before.order.shipped_at);
+      expect(typeof after.order.delivered_at).toBe("string");
+      expect(Date.parse(String(after.order.delivered_at))).toBeGreaterThanOrEqual(
+        Date.parse(String(after.order.shipped_at)),
+      );
+      expect(after.deliveries).toStrictEqual(before.deliveries);
+      expect(after.deliveryEvents).toStrictEqual(before.deliveryEvents);
+      expect(after.evidence).toStrictEqual(before.evidence);
+      expect(after.acknowledgments).toStrictEqual(before.acknowledgments);
+      expect(after.statusEvents).toHaveLength(before.statusEvents.length + 1);
+      expect(after.statusEvents.slice(0, before.statusEvents.length)).toStrictEqual(
+        before.statusEvents,
+      );
+      expect(after.statusEvents.at(-1)).toMatchObject({
+        from_status: "shipped",
+        to_status: "delivered",
+        actor_role: "buyer",
+      });
+      expect(after.payments).toHaveLength(1);
+      expect(after.payments[0]?.status).toBe("succeeded");
+
+      const repeated = await sendWebhook(target, fixture.providerPaymentId);
+      expect(repeated.statusCode).toBe(200);
+      expect(repeated.json()).toEqual({ ok: true });
+      expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictEqual(after);
+
+      provider.statusOverride = "canceled";
+      const lateCanceled = await sendWebhook(target, fixture.providerPaymentId, {
+        type: "notification",
+        event: "payment.canceled",
+        object: { id: fixture.providerPaymentId, status: "canceled" },
+      });
+      expect(lateCanceled.statusCode).toBe(200);
+      expect(lateCanceled.json()).toEqual({ ok: true });
+      expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictEqual(after);
+    });
+  });
+
+  it("D2-PAYMENT-WEBHOOK-RACE keeps ship and webhook serialized without duplicate lifecycle events", async () => {
+    await withControlledApp(async (target) => {
+      const fixture = await setupOrderWithPendingPayment(target);
+      await pool().query(
+        `INSERT INTO order_deliveries
+           (order_id, provider, status, city_code, city_name, point_code, point_address,
+            recipient_name, recipient_phone, price_kopecks, carrier, track_number,
+            last_status_code, last_status_at)
+         VALUES ($1, 'manual', 'manual', 0, '—', 'manual', '—', 'Иван Тестов', $2,
+                 0, 'Почта', 'TRACK-RACE', 'MANUAL', now())`,
+        [fixture.orderId, fixture.buyer.phone],
+      );
+      await completeFakePayment(target, fixture.providerPaymentId);
+      const before = await fullLifecycleSnapshot(fixture.orderId);
+      const [webhook, ship] = await withDeadline(
+        Promise.all([
+          sendWebhook(target, fixture.providerPaymentId),
+          request(target, fixture.seller, "POST", `/seller/orders/${fixture.orderId}/ship`, {
+            trackNumber: "TRACK-RACE",
+          }),
+        ]),
+        "payment webhook + seller ship race",
+      );
+      expect(webhook.statusCode).toBe(200);
+      expect(webhook.json()).toEqual({ ok: true });
+      expect([200, 409]).toContain(ship.statusCode);
+      const after = await fullLifecycleSnapshot(fixture.orderId);
+      expect(after.payments).toHaveLength(1);
+      expect(after.payments[0]?.status).toBe("succeeded");
+      expect(after.evidence).toHaveLength(0);
+      expect(after.acknowledgments).toHaveLength(0);
+      expect(after.statusEvents.length).toBeLessThanOrEqual(1);
+      expect(after.deliveryEvents.length).toBeLessThanOrEqual(1);
+      if (ship.statusCode === 200) {
+        expect(ship.json().order.status).toBe("shipped");
+        expect(after.order.status).toBe("shipped");
+        expect(after.deliveries).toHaveLength(1);
+        expect(after.deliveries[0]?.status).toBe("seller_reported");
+        expect(after.statusEvents).toHaveLength(1);
+        expect(after.statusEvents[0]).toMatchObject({
+          from_status: "paid",
+          to_status: "shipped",
+          actor_role: "seller",
+        });
+        expect(after.deliveryEvents).toHaveLength(1);
+        expect(after.deliveryEvents[0]).toMatchObject({ status_code: "seller_reported" });
+      } else {
+        expect(ship.json()).toEqual({ error: "order_not_paid" });
+        expect(after.order.status).toBe("paid");
+        expect(after.deliveries).toStrictEqual(before.deliveries);
+        expect(after.deliveryEvents).toStrictEqual(before.deliveryEvents);
+        expect(after.statusEvents).toStrictEqual(before.statusEvents);
+      }
+      const repeated = await sendWebhook(target, fixture.providerPaymentId);
+      expect(repeated.statusCode).toBe(200);
+      expect(repeated.json()).toEqual({ ok: true });
+      expect(await fullLifecycleSnapshot(fixture.orderId)).toStrictEqual(after);
+    });
   });
 
   it("validates webhook body and enforces the body limit", async () => {

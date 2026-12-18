@@ -6,6 +6,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { SESSION_COOKIE_NAME } from "../auth/session.js";
 const testDatabaseUrl = process.env.DATABASE_URL_TEST;
 const describeWithDb = testDatabaseUrl ? describe : describe.skip;
+const previousDeliveryEnv = {
+  provider: process.env.DELIVERY_PROVIDER,
+  quoteSecret: process.env.DELIVERY_QUOTE_SECRET,
+};
 const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
 type AppModule = typeof import("../app.js");
 type DbClientModule = typeof import("../db/client.js");
@@ -44,6 +48,14 @@ function nextPhone(): string {
 function cookieFor(id: number): string {
   return `${SESSION_COOKIE_NAME}=${app.jwt.sign({ sub: id })}`;
 }
+async function createBareSellerId(): Promise<number> {
+  const user = await createUser();
+  const result = await pool().query<{ id: number }>(
+    "INSERT INTO sellers (display_name, user_id) VALUES ('Другой продавец', $1) RETURNING id",
+    [user.id],
+  );
+  return result.rows[0]?.id as number;
+}
 async function createUser(): Promise<Session> {
   const phone = nextPhone();
   const result = await pool().query<{ id: number }>(
@@ -53,7 +65,7 @@ async function createUser(): Promise<Session> {
   const id = result.rows[0]?.id as number;
   return { id, phone, cookie: cookieFor(id) };
 }
-type Seller = Session & { shopId: number };
+type Seller = Session & { sellerId: number; shopId: number };
 async function createSeller(): Promise<Seller> {
   const user = await createUser();
   const seller = await pool().query<{ id: number }>(
@@ -64,7 +76,11 @@ async function createSeller(): Promise<Seller> {
     "INSERT INTO shops (seller_id, slug, name, status) VALUES ($1, $2, 'Тестовый магазин', 'published') RETURNING id",
     [seller.rows[0]?.id, `shop-${randomUUID().slice(0, 8)}`],
   );
-  return { ...user, shopId: shop.rows[0]?.id as number };
+  return {
+    ...user,
+    sellerId: seller.rows[0]?.id as number,
+    shopId: shop.rows[0]?.id as number,
+  };
 }
 type DeliveryFixture = { provider: string; status: string; trackNumber?: string | null };
 function manualDelivery(
@@ -170,6 +186,21 @@ const readEvidence = (user: Session, orderId: number, seller = false, target: Te
     undefined,
     target,
   );
+async function insertSucceededPayment(sellerId: number, orderId: number): Promise<void> {
+  const account = await pool().query<{ id: number }>(
+    `INSERT INTO seller_payment_accounts
+       (seller_id, provider, provider_account_id, token_ciphertext, token_key_version, status)
+     VALUES ($1, 'fake', $2, decode('00', 'hex'), 1, 'active')
+     RETURNING id`,
+    [sellerId, `acct-${randomUUID().slice(0, 8)}`],
+  );
+  await pool().query(
+    `INSERT INTO payments
+       (order_id, seller_account_id, provider, status, amount_kopecks, currency, idempotency_key, paid_at)
+     VALUES ($1, $2, 'fake', 'succeeded', 100000, 'RUB', $3, now())`,
+    [orderId, account.rows[0]?.id as number, randomUUID()],
+  );
+}
 async function insertBuyerAcks(
   buyer: Session,
   orderId: number,
@@ -271,8 +302,22 @@ const deliveryRow = (orderId: number) =>
     "SELECT status, track_number FROM order_deliveries WHERE order_id = $1",
     orderId,
   );
+type LifecycleSnapshot = {
+  order: {
+    status: string;
+    shipped_at: string | null;
+    delivered_at: string | null;
+    updated_at: string | null;
+  };
+  delivery: Array<Record<string, unknown>>;
+  acknowledgments: Array<Record<string, unknown>>;
+  evidence: Array<Record<string, unknown>>;
+  order_events: Array<Record<string, unknown>>;
+  delivery_events: Array<Record<string, unknown>>;
+  payments: Array<Record<string, unknown>>;
+};
 const lifecycleSnapshot = (orderId: number) =>
-  queryRow(
+  queryRow<LifecycleSnapshot>(
     `SELECT
        (SELECT to_jsonb(o) FROM orders o WHERE o.id = $1) AS "order",
        ARRAY(SELECT to_jsonb(d) FROM order_deliveries d WHERE d.order_id = $1 ORDER BY d.id) AS delivery,
@@ -280,7 +325,8 @@ const lifecycleSnapshot = (orderId: number) =>
        ARRAY(SELECT to_jsonb(e) FROM order_manual_evidence e WHERE e.order_id = $1 ORDER BY e.id) AS evidence,
        ARRAY(SELECT to_jsonb(e) FROM order_status_events e WHERE e.order_id = $1 ORDER BY e.id) AS order_events,
        ARRAY(SELECT to_jsonb(e) FROM delivery_events e JOIN order_deliveries d ON d.id = e.delivery_id
-             WHERE d.order_id = $1 ORDER BY e.id) AS delivery_events`,
+             WHERE d.order_id = $1 ORDER BY e.id) AS delivery_events,
+       ARRAY(SELECT to_jsonb(p) FROM payments p WHERE p.order_id = $1 ORDER BY p.id) AS payments`,
     orderId,
   );
 const count = (table: string, orderId: number, extra = "") =>
@@ -364,12 +410,116 @@ async function waitFor(predicate: () => Promise<boolean>, timeoutMs = 2_000): Pr
   }
   throw new Error("condition was not met before timeout");
 }
+function queryText(statement: unknown): string {
+  return typeof statement === "string" ? statement : ((statement as { text?: string }).text ?? "");
+}
+function lifecycleLookupQueries(spy: { mock: { calls: unknown[][] } }): number {
+  return spy.mock.calls.filter(([statement]) =>
+    /from "(?:orders|order_deliveries|order_terms_acknowledgments|order_status_events|order_manual_evidence)"/.test(
+      queryText(statement),
+    ),
+  ).length;
+}
+async function withDeadline<T>(promise: Promise<T>, label: string, timeoutMs = 3_000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`${label} did not finish before timeout`)),
+          timeoutMs,
+        );
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+function spyStorage() {
+  const head = vi.spyOn(fakeStorage, "head");
+  const remove = vi.spyOn(fakeStorage, "delete");
+  const createUploadUrl = vi.spyOn(fakeStorage, "createUploadUrl");
+  const createReadUrl = vi.spyOn(fakeStorage, "createReadUrl");
+  return {
+    head,
+    remove,
+    createUploadUrl,
+    createReadUrl,
+    restore() {
+      head.mockRestore();
+      remove.mockRestore();
+      createUploadUrl.mockRestore();
+      createReadUrl.mockRestore();
+    },
+  };
+}
+async function assertScopeLost(input: {
+  orderId: number;
+  shopId: number;
+  newSellerId: number;
+  route: string;
+  payload?: unknown;
+  user: Session;
+}): Promise<void> {
+  const { orderId, shopId, newSellerId, route, payload, user } = input;
+  const before = await lifecycleSnapshot(orderId);
+  const storage = spyStorage();
+  const warn = vi.spyOn(app.log, "warn");
+  const blocker = await pool().connect();
+  try {
+    await blocker.query("SELECT pg_advisory_lock(hashtextextended($1, 0))", [`order:${orderId}`]);
+    await blocker.query("BEGIN");
+    // If the retry read delivery with FOR UPDATE, it would block here after the
+    // advisory lock is released; the asserted 404 must come before that read.
+    await blocker.query("SELECT id FROM order_deliveries WHERE order_id = $1 FOR UPDATE", [
+      orderId,
+    ]);
+    const pending = call(user, "POST", route, payload);
+    pending.catch(() => undefined);
+    await waitFor(async () => (await countOrderAdvisoryLocks(orderId)) > 0);
+    await pool().query("UPDATE shops SET seller_id = $2 WHERE id = $1", [shopId, newSellerId]);
+    await blocker.query("SELECT pg_advisory_unlock(hashtextextended($1, 0))", [`order:${orderId}`]);
+    const response = await withDeadline(pending, `scope-lost ${route}`);
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toEqual({ error: "not_found" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    expect(storage.head).not.toHaveBeenCalled();
+    expect(storage.remove).not.toHaveBeenCalled();
+    expect(storage.createUploadUrl).not.toHaveBeenCalled();
+    expect(storage.createReadUrl).not.toHaveBeenCalled();
+    const logged = warn.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    expect(Object.keys(logged).sort()).toEqual([
+      "actor_role",
+      "code",
+      "from_status",
+      "order_id",
+      "to_status",
+    ]);
+    expect(logged).toMatchObject({ code: "not_found", order_id: orderId });
+    expect(JSON.stringify(warn.mock.calls)).not.toMatch(
+      /TRACK-1|a{64}|https?:|manual-evidence|phone/i,
+    );
+  } finally {
+    await blocker.query("ROLLBACK").catch(() => undefined);
+    await blocker
+      .query("SELECT pg_advisory_unlock(hashtextextended($1, 0))", [`order:${orderId}`])
+      .catch(() => undefined);
+    blocker.release();
+    warn.mockRestore();
+    storage.restore();
+  }
+}
 describeWithDb("order lifecycle API core", () => {
   beforeAll(async () => {
     if (!testDatabaseUrl) {
       return;
     }
     process.env.DATABASE_URL = testDatabaseUrl;
+    // Configure the real module-level provider so D2-CDEK-MOCK-NOT-CALLED can
+    // spy on every provider method instead of testing a null provider.
+    process.env.DELIVERY_PROVIDER = "fake";
+    process.env.DELIVERY_QUOTE_SECRET = "q7Zr3mB9xK2pL5wN8cV1tY4hJ6sD0fGz";
     dbClient = await import("../db/client.js");
     const { migrate } = await import("drizzle-orm/node-postgres/migrator");
     await migrate(dbClient.requireDb(), { migrationsFolder });
@@ -386,6 +536,16 @@ describeWithDb("order lifecycle API core", () => {
   afterAll(async () => {
     await app?.close();
     await dbClient?.requirePool().end();
+    if (previousDeliveryEnv.provider === undefined) {
+      delete process.env.DELIVERY_PROVIDER;
+    } else {
+      process.env.DELIVERY_PROVIDER = previousDeliveryEnv.provider;
+    }
+    if (previousDeliveryEnv.quoteSecret === undefined) {
+      delete process.env.DELIVERY_QUOTE_SECRET;
+    } else {
+      process.env.DELIVERY_QUOTE_SECRET = previousDeliveryEnv.quoteSecret;
+    }
   });
   beforeEach(async () => {
     objects.clear();
@@ -1751,5 +1911,741 @@ describeWithDb("order lifecycle API core", () => {
       "to_status",
     ]);
     warnSpy.mockRestore();
+  });
+  it("MG-SELLER-SCOPE-LOST returns 404 before delivery/storage/writes when shop ownership changes under lock", async () => {
+    const seller = await createSeller();
+    const buyer = await createUser();
+    const newSellerId = await createBareSellerId();
+    const orderId = await createOrder(
+      buyer,
+      seller.shopId,
+      "shipped",
+      manualDelivery("seller_reported"),
+    );
+    await insertBuyerAcks(buyer, orderId);
+    await assertScopeLost({
+      orderId,
+      shopId: seller.shopId,
+      newSellerId,
+      route: `/seller/orders/${orderId}/deliver`,
+      payload: sellerDeliverBody(),
+      user: seller,
+    });
+  });
+  it("MG-SELLER-SCOPE-LOST-SHIP returns 404 before delivery/storage/writes when shop ownership changes under lock", async () => {
+    const seller = await createSeller();
+    const buyer = await createUser();
+    const newSellerId = await createBareSellerId();
+    const orderId = await createOrder(
+      buyer,
+      seller.shopId,
+      "paid",
+      manualDelivery("manual", "TRACK-1"),
+    );
+    await assertScopeLost({
+      orderId,
+      shopId: seller.shopId,
+      newSellerId,
+      route: `/seller/orders/${orderId}/ship`,
+      payload: { trackNumber: "TRACK-1" },
+      user: seller,
+    });
+  });
+  it("D2-BUYER-SELLER-DELIVER serializes concurrent buyer and seller confirm into one event", async () => {
+    const { seller, buyer, orderId } = await setup("shipped", cdekDelivery("delivered"));
+    await insertBuyerAcks(buyer, orderId);
+    await insertSucceededPayment(seller.sellerId, orderId);
+    const before = await lifecycleSnapshot(orderId);
+    const storage = spyStorage();
+    try {
+      const [buyerResponse, sellerResponse] = await withDeadline(
+        Promise.all([
+          call(buyer, "POST", `/orders/${orderId}/deliver`),
+          call(seller, "POST", `/seller/orders/${orderId}/deliver`),
+        ]),
+        "buyer+seller deliver race",
+      );
+      expect(buyerResponse.statusCode).toBe(200);
+      expect(sellerResponse.statusCode).toBe(200);
+      expect(buyerResponse.json().order.status).toBe("delivered");
+      expect(sellerResponse.json().order.status).toBe("delivered");
+      expect(sellerResponse.json().order.deliveredAt).toBe(buyerResponse.json().order.deliveredAt);
+      const after = await lifecycleSnapshot(orderId);
+      expect(after?.order.status).toBe("delivered");
+      expect(after?.order.delivered_at).toEqual(expect.any(String));
+      expect(after?.order.shipped_at).toBe(before?.order.shipped_at);
+      expect(after?.order_events).toHaveLength((before?.order_events.length ?? 0) + 1);
+      expect(after?.delivery).toStrictEqual(before?.delivery);
+      expect(after?.delivery_events).toStrictEqual(before?.delivery_events);
+      expect(after?.acknowledgments).toStrictEqual(before?.acknowledgments);
+      expect(after?.evidence).toStrictEqual(before?.evidence);
+      expect(after?.payments).toStrictEqual(before?.payments);
+      const events = await pool().query<{
+        from_status: string;
+        to_status: string;
+        actor_role: string;
+      }>("SELECT from_status, to_status, actor_role FROM order_status_events WHERE order_id = $1", [
+        orderId,
+      ]);
+      expect(events.rows).toHaveLength(1);
+      expect(events.rows[0]).toMatchObject({ from_status: "shipped", to_status: "delivered" });
+      expect(["buyer", "seller"]).toContain(events.rows[0]?.actor_role);
+      expect(new Date(after?.order.delivered_at ?? 0).getTime()).toBeGreaterThanOrEqual(
+        new Date(after?.order.shipped_at ?? 0).getTime(),
+      );
+      expect(storage.head).not.toHaveBeenCalled();
+      expect(storage.remove).not.toHaveBeenCalled();
+    } finally {
+      storage.restore();
+    }
+  });
+  it("D2-SHIP-DELIVER-RACE serializes ship and deliver without duplicate events or deadlock", async () => {
+    for (const actor of ["buyer", "seller"] as const) {
+      const { seller, buyer, orderId } = await setup("paid", cdekDelivery("delivered"));
+      const deliverUrl =
+        actor === "buyer" ? `/orders/${orderId}/deliver` : `/seller/orders/${orderId}/deliver`;
+      const deliverUser = actor === "buyer" ? buyer : seller;
+      const [shipResponse, deliverResponse] = await withDeadline(
+        Promise.all([
+          call(seller, "POST", `/seller/orders/${orderId}/ship`),
+          call(deliverUser, "POST", deliverUrl),
+        ]),
+        `ship+${actor} deliver race`,
+      );
+      expect(shipResponse.statusCode, actor).toBe(200);
+      expect(shipResponse.json().order.status, actor).toMatch(/^(shipped|delivered)$/);
+      expect([200, 409], actor).toContain(deliverResponse.statusCode);
+      const after = await lifecycleSnapshot(orderId);
+      const events = await pool().query<{
+        from_status: string;
+        to_status: string;
+        actor_role: string;
+      }>(
+        "SELECT from_status, to_status, actor_role FROM order_status_events WHERE order_id = $1 ORDER BY id",
+        [orderId],
+      );
+      if (deliverResponse.statusCode === 200) {
+        expect(after?.order.status, actor).toBe("delivered");
+        expect(events.rows, actor).toEqual([
+          { from_status: "paid", to_status: "shipped", actor_role: "seller" },
+          { from_status: "shipped", to_status: "delivered", actor_role: actor },
+        ]);
+        expect(after?.order.shipped_at, actor).toEqual(expect.any(String));
+        expect(after?.order.delivered_at, actor).toEqual(expect.any(String));
+        expect(new Date(after?.order.delivered_at ?? 0).getTime(), actor).toBeGreaterThanOrEqual(
+          new Date(after?.order.shipped_at ?? 0).getTime(),
+        );
+      } else {
+        expect(deliverResponse.json(), actor).toEqual({ error: "order_not_shipped" });
+        expect(after?.order.status, actor).toBe("shipped");
+        expect(events.rows, actor).toEqual([
+          { from_status: "paid", to_status: "shipped", actor_role: "seller" },
+        ]);
+        expect(after?.order.delivered_at, actor).toBeNull();
+      }
+      expect(await countDeliveryEvents(orderId), actor).toBe(0);
+    }
+  });
+  it("D2-CDEK-MOCK-NOT-CALLED never calls the delivery provider for manual ship and deliver", async ({
+    onTestFinished,
+  }) => {
+    const { getDeliveryProvider } = await import("../delivery/provider-factory.js");
+    const provider = getDeliveryProvider();
+    if (!provider) {
+      throw new Error("fake delivery provider is required for this control");
+    }
+    expect(provider.name).toBe("fake");
+    const spies = [
+      vi.spyOn(provider, "listCities"),
+      vi.spyOn(provider, "listPoints"),
+      vi.spyOn(provider, "quote"),
+      vi.spyOn(provider, "listTariffs"),
+      vi.spyOn(provider, "createShipment"),
+      vi.spyOn(provider, "getShipment"),
+      vi.spyOn(provider, "findShipmentByNumber"),
+      vi.spyOn(provider, "ensureOrderStatusWebhook"),
+    ];
+    onTestFinished(() => {
+      for (const spy of spies) spy.mockRestore();
+    });
+    const { seller, buyer, orderId } = await setup("paid", manualDelivery("manual", "TRACK-1"));
+    const shipped = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
+      trackNumber: "TRACK-1",
+    });
+    expect(shipped.statusCode).toBe(200);
+    await insertBuyerAcks(buyer, orderId);
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const delivered = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      sellerDeliverBody(),
+      enabled,
+    );
+    expect(delivered.statusCode).toBe(200);
+    expect(delivered.json().order.status).toBe("delivered");
+    expect(await count("order_status_events", orderId)).toBe(2);
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+  });
+  it("MG-BUYER-409 does not depend on provider or order status", async () => {
+    const { buyer, orderId } = await setup("paid", cdekDelivery("created"));
+    await insertBuyerAcks(buyer, orderId, ["platform_role"]);
+    const before = await lifecycleSnapshot(orderId);
+    const response = await call(
+      buyer,
+      "POST",
+      `/orders/${orderId}/acknowledge`,
+      buyerAckBody("platform_role"),
+    );
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: "manual_delivery_disabled" });
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+  });
+  it("MG-AUTH-FIRST returns 401 before the limiter for buyer ack and seller deliver", async () => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const ackBody = buyerAckBody("platform_role");
+    const deliverBody = sellerDeliverBody();
+    const before = await lifecycleSnapshot(orderId);
+    const querySpy = vi.spyOn(pool(), "query");
+    try {
+      for (let index = 0; index < 11; index += 1) {
+        const response = await call(null, "POST", `/orders/${orderId}/acknowledge`, ackBody);
+        expect(response.statusCode).toBe(401);
+        expect(response.json()).toEqual({ error: "unauthorized" });
+      }
+      for (let index = 0; index < 31; index += 1) {
+        const response = await call(null, "POST", `/seller/orders/${orderId}/deliver`, deliverBody);
+        expect(response.statusCode).toBe(401);
+        expect(response.json()).toEqual({ error: "unauthorized" });
+      }
+      expect(lifecycleLookupQueries(querySpy)).toBe(0);
+    } finally {
+      querySpy.mockRestore();
+    }
+    await repeat(10, async () => {
+      expect(
+        (await call(buyer, "POST", `/orders/${orderId}/acknowledge`, ackBody)).statusCode,
+      ).toBe(409);
+    });
+    const buyerLimited = await call(buyer, "POST", `/orders/${orderId}/acknowledge`, ackBody);
+    expect(buyerLimited.statusCode).toBe(429);
+    expect(buyerLimited.json()).toEqual({ error: "rate_limited" });
+    expect((await call(null, "POST", `/orders/${orderId}/acknowledge`, ackBody)).statusCode).toBe(
+      401,
+    );
+    await repeat(30, async () => {
+      expect(
+        (await call(seller, "POST", `/seller/orders/${orderId}/deliver`, deliverBody)).statusCode,
+      ).toBe(409);
+    });
+    const sellerLimited = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      deliverBody,
+    );
+    expect(sellerLimited.statusCode).toBe(429);
+    expect(sellerLimited.json()).toEqual({ error: "rate_limited" });
+    expect(
+      (await call(null, "POST", `/seller/orders/${orderId}/deliver`, deliverBody)).statusCode,
+    ).toBe(401);
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+  });
+  it("MG-TRANSPORT-FIRST keeps malformed JSON, invalid params and 413 ahead of 429", async () => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await repeat(10, async () => {
+      expect(
+        (await call(buyer, "POST", `/orders/${orderId}/acknowledge`, buyerAckBody("platform_role")))
+          .statusCode,
+      ).toBe(409);
+    });
+    expect(
+      (await call(buyer, "POST", `/orders/${orderId}/acknowledge`, buyerAckBody("platform_role")))
+        .statusCode,
+    ).toBe(429);
+    await repeat(30, async () => {
+      expect(
+        (await call(seller, "POST", `/seller/orders/${orderId}/deliver`, sellerDeliverBody()))
+          .statusCode,
+      ).toBe(409);
+    });
+    expect(
+      (await call(seller, "POST", `/seller/orders/${orderId}/deliver`, sellerDeliverBody()))
+        .statusCode,
+    ).toBe(429);
+    const cases: Array<[Session, string, unknown, number]> = [
+      [buyer, `/orders/${orderId}/acknowledge`, "{", 400],
+      [buyer, "/orders/not-a-number/acknowledge", buyerAckBody("platform_role"), 400],
+      [buyer, `/orders/${orderId}/acknowledge`, { padding: "x".repeat(20_000) }, 413],
+      [seller, `/seller/orders/${orderId}/deliver`, "{", 400],
+      [seller, "/seller/orders/0/deliver", sellerDeliverBody(), 400],
+      [
+        seller,
+        `/seller/orders/${orderId}/deliver`,
+        { ...sellerDeliverBody(), padding: "x".repeat(20_000) },
+        413,
+      ],
+    ];
+    const querySpy = vi.spyOn(pool(), "query");
+    try {
+      for (const [user, url, payload, status] of cases) {
+        const response = await call(user, "POST", url, payload);
+        expect(response.statusCode, `${url} ${typeof payload}`).toBe(status);
+        expect(response.json(), url).toEqual({ error: "invalid_request" });
+      }
+      expect(lifecycleLookupQueries(querySpy)).toBe(0);
+    } finally {
+      querySpy.mockRestore();
+    }
+  });
+  it("MG-LIMIT-FIRST returns 429 before strict DTO and lookup when the bucket is exhausted", async () => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    await repeat(10, async () => {
+      expect(
+        (await call(buyer, "POST", `/orders/${orderId}/acknowledge`, buyerAckBody("platform_role")))
+          .statusCode,
+      ).toBe(409);
+    });
+    await repeat(30, async () => {
+      expect(
+        (await call(seller, "POST", `/seller/orders/${orderId}/deliver`, sellerDeliverBody()))
+          .statusCode,
+      ).toBe(409);
+    });
+    const querySpy = vi.spyOn(pool(), "query");
+    try {
+      const buyerLimited = await call(buyer, "POST", "/orders/2147483647/acknowledge", {
+        status: "delivered",
+      });
+      expect(buyerLimited.statusCode).toBe(429);
+      expect(buyerLimited.json()).toEqual({ error: "rate_limited" });
+      const sellerLimited = await call(seller, "POST", "/seller/orders/2147483647/deliver", {
+        status: "delivered",
+      });
+      expect(sellerLimited.statusCode).toBe(429);
+      expect(sellerLimited.json()).toEqual({ error: "rate_limited" });
+      expect(lifecycleLookupQueries(querySpy)).toBe(0);
+    } finally {
+      querySpy.mockRestore();
+    }
+  });
+  it("MG-STRICT-BEFORE-SCOPE returns 400 for strict-invalid DTO before any scoped lookup", async () => {
+    const { seller, buyer, orderId } = await setup("paid", manualDelivery());
+    const otherBuyer = await createUser();
+    const otherSeller = await createSeller();
+    const before = await lifecycleSnapshot(orderId);
+    const cases: Array<[Session, string, unknown]> = [
+      [buyer, `/orders/${orderId}/acknowledge`, { status: "delivered" }],
+      [buyer, `/orders/${orderId}/acknowledge`, buyerAckBody("manual_delivery")],
+      [otherBuyer, `/orders/${orderId}/acknowledge`, { status: "delivered" }],
+      [otherBuyer, `/orders/${orderId}/deliver`, { status: "delivered" }],
+      [seller, `/seller/orders/${orderId}/deliver`, { status: "delivered" }],
+      [
+        otherSeller,
+        `/seller/orders/${orderId}/deliver`,
+        sellerDeliverBody({ buyerAcknowledged: true }),
+      ],
+      [otherSeller, "/seller/orders/2147483647/deliver", { status: "delivered" }],
+    ];
+    const querySpy = vi.spyOn(pool(), "query");
+    try {
+      for (const [user, url, payload] of cases) {
+        const response = await call(user, "POST", url, payload);
+        expect(response.statusCode, url).toBe(400);
+        expect(response.json(), url).toEqual({ error: "invalid_request" });
+      }
+      expect(lifecycleLookupQueries(querySpy)).toBe(0);
+    } finally {
+      querySpy.mockRestore();
+    }
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+  });
+  it("MG-BUYER-FOREIGN and MG-SELLER-FOREIGN return 404 without waiting on the order lock", async () => {
+    const { orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const intruderBuyer = await createUser();
+    const intruderSeller = await createSeller();
+    const blocker = await pool().connect();
+    try {
+      await blocker.query("SELECT pg_advisory_lock(hashtextextended($1, 0))", [`order:${orderId}`]);
+      const cases: Array<[Session, string, unknown]> = [
+        [intruderBuyer, `/orders/${orderId}/deliver`, undefined],
+        [intruderBuyer, `/orders/${orderId}/acknowledge`, buyerAckBody("platform_role")],
+        [intruderSeller, `/seller/orders/${orderId}/deliver`, sellerDeliverBody()],
+      ];
+      for (const [user, url, payload] of cases) {
+        const response = await withDeadline(call(user, "POST", url, payload), `foreign ${url}`);
+        expect(response.statusCode, url).toBe(404);
+        expect(response.json(), url).toEqual({ error: "not_found" });
+      }
+      expect(await countOrderAdvisoryLocks(orderId)).toBe(0);
+      const missing = await call(intruderSeller, "POST", "/seller/orders/2147483647/deliver", {
+        status: "delivered",
+      });
+      expect(missing.statusCode).toBe(400);
+      const missingValid = await call(intruderSeller, "POST", "/seller/orders/2147483647/deliver");
+      expect(missingValid.statusCode).toBe(404);
+      expect(missingValid.json()).toEqual({ error: "not_found" });
+    } finally {
+      await blocker
+        .query("SELECT pg_advisory_unlock(hashtextextended($1, 0))", [`order:${orderId}`])
+        .catch(() => undefined);
+      blocker.release();
+    }
+  });
+  it("MG-SELLER-NOT-SHIPPED leaves the full snapshot untouched without storage calls", async () => {
+    const { seller, buyer, orderId } = await setup("paid", cdekDelivery("delivered"));
+    await insertBuyerAcks(buyer, orderId);
+    const before = await lifecycleSnapshot(orderId);
+    const storage = spyStorage();
+    try {
+      const response = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({ error: "order_not_shipped" });
+      expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+      expect(storage.head).not.toHaveBeenCalled();
+      expect(storage.remove).not.toHaveBeenCalled();
+    } finally {
+      storage.restore();
+    }
+  });
+  it("MG-REPLAY-STRICT-SCOPE keeps delivered replay strict and scoped with both flags off", async () => {
+    const { seller, buyer, orderId } = await setup("delivered", manualDelivery("delivered"));
+    await insertBuyerAcks(buyer, orderId);
+    const before = await lifecycleSnapshot(orderId);
+    const storage = spyStorage();
+    try {
+      const replayCases: Array<[Session, string, unknown, number, string]> = [
+        [buyer, `/orders/${orderId}/deliver`, { status: "delivered" }, 400, "invalid_request"],
+        [
+          seller,
+          `/seller/orders/${orderId}/deliver`,
+          { status: "delivered" },
+          400,
+          "invalid_request",
+        ],
+        [
+          seller,
+          `/seller/orders/${orderId}/deliver`,
+          { buyerAcknowledged: true },
+          400,
+          "invalid_request",
+        ],
+        [
+          buyer,
+          `/orders/${orderId}/acknowledge`,
+          buyerAckBody("platform_role"),
+          409,
+          "manual_delivery_disabled",
+        ],
+      ];
+      for (const [user, url, payload, status, code] of replayCases) {
+        const response = await call(user, "POST", url, payload);
+        expect(response.statusCode, `${url} ${JSON.stringify(payload)}`).toBe(status);
+        expect(response.json(), url).toEqual({ error: code });
+      }
+      expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+      const buyerReplay = await call(buyer, "POST", `/orders/${orderId}/deliver`);
+      const sellerReplay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`);
+      expect(buyerReplay.statusCode).toBe(200);
+      expect(sellerReplay.statusCode).toBe(200);
+      expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+      const otherBuyer = await createUser();
+      const otherSeller = await createSeller();
+      for (const [user, url] of [
+        [otherBuyer, `/orders/${orderId}/deliver`],
+        [otherSeller, `/seller/orders/${orderId}/deliver`],
+        [buyer, "/orders/2147483647/deliver"],
+        [seller, "/seller/orders/2147483647/deliver"],
+      ] as const) {
+        const response = await call(user, "POST", url);
+        expect(response.statusCode, url).toBe(404);
+        expect(response.json(), url).toEqual({ error: "not_found" });
+      }
+      expect(storage.head).not.toHaveBeenCalled();
+      expect(storage.remove).not.toHaveBeenCalled();
+      expect(storage.createReadUrl).not.toHaveBeenCalled();
+    } finally {
+      storage.restore();
+    }
+  });
+  it("MG-CDEK-BUYER and MG-CDEK-SELLER keep carrier delivery, ack and evidence unchanged", async () => {
+    const storage = spyStorage();
+    try {
+      for (const actor of ["buyer", "seller"] as const) {
+        const seller = await createSeller();
+        const buyer = await createUser();
+        const orderId = await createOrder(
+          buyer,
+          seller.shopId,
+          "shipped",
+          cdekDelivery("delivered"),
+        );
+        await insertBuyerAcks(buyer, orderId);
+        await insertSucceededPayment(seller.sellerId, orderId);
+        const deliveryId = (
+          await pool().query<{ id: number }>(
+            "SELECT id FROM order_deliveries WHERE order_id = $1",
+            [orderId],
+          )
+        ).rows[0]?.id as number;
+        await pool().query(
+          `INSERT INTO order_manual_evidence (order_id, delivery_id, type, sha256, actor_user_id)
+           VALUES ($1, $2, 'track', $3, $4)`,
+          [orderId, deliveryId, sha, seller.id],
+        );
+        const before = await lifecycleSnapshot(orderId);
+        const url =
+          actor === "buyer" ? `/orders/${orderId}/deliver` : `/seller/orders/${orderId}/deliver`;
+        const response = await call(actor === "buyer" ? buyer : seller, "POST", url);
+        expect(response.statusCode, actor).toBe(200);
+        expect(response.json().order.status, actor).toBe("delivered");
+        const after = await lifecycleSnapshot(orderId);
+        expect(after?.order.status, actor).toBe("delivered");
+        expect(after?.order.shipped_at, actor).toBe(before?.order.shipped_at);
+        expect(after?.order.delivered_at, actor).toEqual(expect.any(String));
+        expect(after?.delivery, actor).toStrictEqual(before?.delivery);
+        expect(after?.delivery_events, actor).toStrictEqual(before?.delivery_events);
+        expect(after?.acknowledgments, actor).toStrictEqual(before?.acknowledgments);
+        expect(after?.evidence, actor).toStrictEqual(before?.evidence);
+        expect(after?.payments, actor).toStrictEqual(before?.payments);
+        const events = await pool().query<{
+          from_status: string;
+          to_status: string;
+          actor_role: string;
+        }>(
+          "SELECT from_status, to_status, actor_role FROM order_status_events WHERE order_id = $1",
+          [orderId],
+        );
+        expect(events.rows, actor).toEqual([
+          { from_status: "shipped", to_status: "delivered", actor_role: actor },
+        ]);
+        for (const status of ["created", "in_transit"] as const) {
+          const earlyOrder = await createOrder(
+            buyer,
+            seller.shopId,
+            "shipped",
+            cdekDelivery(status),
+          );
+          const earlyBefore = await lifecycleSnapshot(earlyOrder);
+          const earlyUrl =
+            actor === "buyer"
+              ? `/orders/${earlyOrder}/deliver`
+              : `/seller/orders/${earlyOrder}/deliver`;
+          const early = await call(actor === "buyer" ? buyer : seller, "POST", earlyUrl);
+          expect(early.statusCode, `${actor} ${status}`).toBe(409);
+          expect(early.json(), `${actor} ${status}`).toEqual({
+            error: "delivery_not_delivered",
+          });
+          expect(await lifecycleSnapshot(earlyOrder), `${actor} ${status}`).toStrictEqual(
+            earlyBefore,
+          );
+        }
+      }
+      expect(storage.head).not.toHaveBeenCalled();
+      expect(storage.remove).not.toHaveBeenCalled();
+    } finally {
+      storage.restore();
+    }
+  });
+  it("MG-CDEK-SELLER-OPTIONAL accepts schema-valid optional fields on carrier deliver without manual side effects", async () => {
+    const { seller, orderId } = await setup("shipped", cdekDelivery("delivered"));
+    const before = await lifecycleSnapshot(orderId);
+    const storage = spyStorage();
+    const warn = vi.spyOn(app.log, "warn");
+    try {
+      const response = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, {
+        evidenceType: "receipt",
+        evidenceRef: `manual-evidence/${orderId}/${randomUUID()}`,
+        evidenceSha256: sha,
+        sellerAcknowledged: true,
+        termsVersion: SELLER_POLICY.version,
+        termsHash: SELLER_POLICY.hash,
+        returnPolicyVersion: "return-1",
+      });
+      expect(response.statusCode).toBe(200);
+      expect(response.json().order.status).toBe("delivered");
+      const after = await lifecycleSnapshot(orderId);
+      expect(after?.acknowledgments).toStrictEqual(before?.acknowledgments);
+      expect(after?.evidence).toStrictEqual(before?.evidence);
+      expect(after?.delivery).toStrictEqual(before?.delivery);
+      expect(after?.order_events).toHaveLength((before?.order_events.length ?? 0) + 1);
+      const events = await pool().query<{ actor_role: string }>(
+        "SELECT actor_role FROM order_status_events WHERE order_id = $1",
+        [orderId],
+      );
+      expect(events.rows).toEqual([{ actor_role: "seller" }]);
+      expect(storage.head).not.toHaveBeenCalled();
+      expect(storage.remove).not.toHaveBeenCalled();
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      storage.restore();
+      warn.mockRestore();
+    }
+  });
+  it("MG-UPLOAD-OFF and MG-UPLOAD-ON ignore the manual gate independently", async ({
+    onTestFinished,
+  }) => {
+    const { seller, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const upload = vi.spyOn(fakeStorage, "createUploadUrl");
+    onTestFinished(() => upload.mockRestore());
+    for (const manualEnabled of [false, true]) {
+      upload.mockClear();
+      const filesOff = await buildWithEvidence(false, fakeStorage, manualEnabled);
+      onTestFinished(() => filesOff.close());
+      const offWarn = vi.spyOn(filesOff.log, "warn");
+      onTestFinished(() => offWarn.mockRestore());
+      for (const type of ["receipt", "photo"] as const) {
+        const response = await call(
+          seller,
+          "POST",
+          `/seller/orders/${orderId}/manual-evidence/upload-url`,
+          { type, contentType: "image/png", sizeBytes: 100 },
+          filesOff,
+        );
+        expect(response.statusCode).toBe(409);
+        expect(response.json()).toEqual({ error: "manual_evidence_files_disabled" });
+      }
+      expect(upload).not.toHaveBeenCalled();
+      const logged = offWarn.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+      expect(Object.keys(logged).sort()).toEqual([
+        "actor_role",
+        "code",
+        "from_status",
+        "order_id",
+        "to_status",
+      ]);
+      expect(logged).toMatchObject({
+        code: "manual_evidence_files_disabled",
+        order_id: orderId,
+      });
+      expect(JSON.stringify(offWarn.mock.calls)).not.toMatch(/https?:|manual-evidence|phone/i);
+      const filesOn = await buildWithEvidence(true, fakeStorage, manualEnabled);
+      onTestFinished(() => filesOn.close());
+      upload.mockClear();
+      for (const type of ["receipt", "photo"] as const) {
+        const response = await call(
+          seller,
+          "POST",
+          `/seller/orders/${orderId}/manual-evidence/upload-url`,
+          { type, contentType: "image/png", sizeBytes: 100 },
+          filesOn,
+        );
+        expect(response.statusCode).toBe(200);
+        const body = response.json<{
+          storageKey: string;
+          uploadUrl: string;
+          expiresAt: string;
+        }>();
+        expect(body.storageKey).toMatch(new RegExp(`^manual-evidence/${orderId}/`));
+        expect(body.uploadUrl).toContain("x-amz-sig=put");
+        expect(body.expiresAt).toEqual(expect.any(String));
+      }
+      expect(upload).toHaveBeenCalledTimes(2);
+      const unknown = await call(
+        seller,
+        "POST",
+        "/seller/orders/2147483647/manual-evidence/upload-url",
+        evidenceUploadBody,
+        filesOn,
+      );
+      expect(unknown.statusCode).toBe(404);
+      expect(unknown.json()).toEqual({ error: "not_found" });
+    }
+  });
+  it("MG-PREVIEW-OFF and MG-PREVIEW-ON keep metadata while gating preview by files, manual and scan state", async ({
+    onTestFinished,
+  }) => {
+    const { seller, buyer, orderId } = await setup("shipped", manualDelivery("seller_reported"));
+    const storageKey = `manual-evidence/${orderId}/${randomUUID()}`;
+    await pool().query(
+      `INSERT INTO order_manual_evidence
+         (order_id, delivery_id, type, storage_key, content_type, size_bytes, sha256, actor_user_id)
+       VALUES ($1, (SELECT id FROM order_deliveries WHERE order_id = $1), 'receipt', $2,
+               'image/png', 100, $3, $4)`,
+      [orderId, storageKey, sha, seller.id],
+    );
+    const head = vi.spyOn(fakeStorage, "head");
+    const readUrl = vi.spyOn(fakeStorage, "createReadUrl");
+    onTestFinished(() => {
+      head.mockRestore();
+      readUrl.mockRestore();
+    });
+    for (const manualEnabled of [false, true]) {
+      const filesOff = await buildWithEvidence(false, fakeStorage, manualEnabled);
+      onTestFinished(() => filesOff.close());
+      head.mockClear();
+      readUrl.mockClear();
+      for (const [user, asSeller] of [
+        [buyer, false],
+        [seller, true],
+      ] as const) {
+        const response = await readEvidence(user, orderId, asSeller, filesOff);
+        expect(response.statusCode).toBe(200);
+        const evidence = response.json<{
+          evidence: Array<{ type: string; previewUrl: string | null }>;
+        }>().evidence;
+        expect(evidence).toHaveLength(1);
+        expect(evidence[0]).toMatchObject({ type: "receipt", previewUrl: null });
+        expect(JSON.stringify(response.json())).not.toContain(storageKey);
+      }
+      expect(head).not.toHaveBeenCalled();
+      expect(readUrl).not.toHaveBeenCalled();
+      const missingScope = await readEvidence(buyer, 2147483647, false, filesOff);
+      expect(missingScope.statusCode).toBe(404);
+      expect(missingScope.json()).toEqual({ error: "not_found" });
+    }
+    const scanCases: Array<
+      [
+        string,
+        { contentType: string; sizeBytes: number; scanStatus: "clean" | "infected" } | null,
+        boolean,
+      ]
+    > = [
+      ["clean", { contentType: "image/png", sizeBytes: 100, scanStatus: "clean" }, true],
+      ["infected", { contentType: "image/png", sizeBytes: 100, scanStatus: "infected" }, false],
+      ["missing", null, false],
+      [
+        "oversized",
+        { contentType: "image/png", sizeBytes: 10 * 1024 * 1024 + 1, scanStatus: "clean" },
+        false,
+      ],
+    ];
+    for (const manualEnabled of [false, true]) {
+      const filesOn = await buildWithEvidence(true, fakeStorage, manualEnabled);
+      onTestFinished(() => filesOn.close());
+      for (const [label, object, expectPreview] of scanCases) {
+        if (object) {
+          objects.set(storageKey, object);
+        } else {
+          objects.delete(storageKey);
+        }
+        head.mockClear();
+        readUrl.mockClear();
+        for (const [user, asSeller] of [
+          [buyer, false],
+          [seller, true],
+        ] as const) {
+          const response = await readEvidence(user, orderId, asSeller, filesOn);
+          expect(response.statusCode, label).toBe(200);
+          const evidence = response.json<{
+            evidence: Array<{ type: string; previewUrl: string | null }>;
+          }>().evidence;
+          expect(evidence, label).toHaveLength(1);
+          expect(evidence[0]?.type, label).toBe("receipt");
+          if (expectPreview) {
+            expect(evidence[0]?.previewUrl, label).toContain("x-amz-sig=get");
+          } else {
+            expect(evidence[0]?.previewUrl, label).toBeNull();
+          }
+        }
+        expect(head, label).toHaveBeenCalledTimes(2);
+        if (expectPreview) {
+          expect(readUrl, label).toHaveBeenCalledTimes(2);
+        } else {
+          expect(readUrl, label).not.toHaveBeenCalled();
+        }
+      }
+    }
   });
 });

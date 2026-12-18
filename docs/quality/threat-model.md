@@ -365,6 +365,37 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
   order/delivery/ack/evidence/журналов сравнивается для policy
   mismatch/legacy/actor/rotation и no-op; `ACK-CONCURRENT` conflict
   проверяет ack-строки/время.
+- B5c/D2 controls: `apps/api/src/orders/order-lifecycle.route.db.test.ts` —
+  `MG-SELLER-SCOPE-LOST`/`MG-SELLER-SCOPE-LOST-SHIP` (детерминированная
+  потеря seller scope под advisory lock через `pg_locks`/`waitFor`: смена
+  владельца магазина, `404 not_found` до чтения delivery/storage и без
+  записей; L4/L4c/L8), `MG-BUYER-FOREIGN`/`MG-SELLER-FOREIGN` (404 без
+  ожидания lock), `MG-AUTH-FIRST`/`MG-TRANSPORT-FIRST`/`MG-LIMIT-FIRST`/
+  `MG-STRICT-BEFORE-SCOPE` (порядок 401/400/413/429/strict/lookup; L8/L10),
+  `MG-REPLAY-STRICT-SCOPE` (replay delivered 200 no-op, strict-invalid 400,
+  foreign/unknown 404; L4/L8), `MG-CDEK-BUYER`/`MG-CDEK-SELLER`/
+  `MG-CDEK-SELLER-OPTIONAL` (`order_status_events` +1 событие
+  `shipped→delivered` нужной роли; delivery, delivery_events, payment, ack и
+  evidence неизменны; L4b/L8), `MG-UPLOAD-OFF`/`MG-UPLOAD-ON`/
+  `MG-PREVIEW-OFF`/`MG-PREVIEW-ON` (files matrix независимо от manual gate,
+  clean-only preview, metadata без обращения к storage; L4/L8); deny-логи
+  проверяют `MG-BUYER-409`/`MG-SELLER-409` (точный структурный
+  `toStrictEqual`), `MG-SELLER-SCOPE-LOST*` и `MG-UPLOAD-OFF` (только 5
+  ключей, без PII/URL/хеша/трека/ключа), `MG-SELLER-SHIPMENT` (частично,
+  `code`) и существующий `rejects strict bodies...` (L8).
+- D2 concurrency: `order-lifecycle.route.db.test.ts` —
+  `D2-BUYER-SELLER-DELIVER` (одно событие `shipped→delivered`, оба 200,
+  одинаковый `deliveredAt`), `D2-SHIP-DELIVER-RACE` (ship vs deliver без
+  дублей/битого статуса/deadlock, bounded timeout),
+  `D2-CDEK-MOCK-NOT-CALLED` (spy на fake delivery provider: manual
+  ship/deliver не вызывают перевозчика; L4c); `payments.flow.db.test.ts` —
+  `D2-PAYMENT-WEBHOOK-RACE` (webhook одновременно с deliver/ship не меняет
+  lifecycle/delivery/evidence и не создаёт дублей; повторный/поздний
+  webhook после delivered — 200 no-op с полным снимком; L4c/L6/L8).
+- B5c controls matrix задачи S5-1a-b5c-d2 —
+  [b5c-controls.md](../../.scrum/sprints/5/tasks/S5-1a-b5c-d2/evidence/b5c-controls.md):
+  AC → test → file:line → статус; RED/negative controls и полный
+  `pnpm verify` — в `evidence/` задачи.
 - C (plan): web pages/history/a11y, browser e2e.
 - D1/D5 (plan): reset→re-ship full e2e; API/UI ссылки.
 - D5 owner QA: обновить ссылки на API/UI-тесты после C, до close 08.

@@ -1,0 +1,13 @@
+=== fix round 1 (P3 docs) ===
+=== prettier --check ===
+Checking formatting...
+All matched files use Prettier code style!
+prettier_exit=0
+=== git diff --check ===
+diff_check_exit=0
+=== git status --short ===
+ M apps/api/src/orders/order-lifecycle.route.db.test.ts
+ M apps/api/src/payments/payments.flow.db.test.ts
+ M docs/quality/threat-model.md
+?? .scrum/reviews/S5-1a-b5c-d2.md
+?? .scrum/sprints/5/tasks/S5-1a-b5c-d2/
