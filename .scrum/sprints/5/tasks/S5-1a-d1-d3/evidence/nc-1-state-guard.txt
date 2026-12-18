@@ -1,0 +1,127 @@
+# NC-1: manual buyer confirm guard mutation (temporary, reverted)
+date: 2026-12-18T16:44:19Z
+mutation: order-lifecycle.state.ts decideBuyerDeliver manual -> transition delivered
+--- mutation diff ---
+diff --git a/apps/api/src/orders/order-lifecycle.state.ts b/apps/api/src/orders/order-lifecycle.state.ts
+index cf22880..86713e1 100644
+--- a/apps/api/src/orders/order-lifecycle.state.ts
++++ b/apps/api/src/orders/order-lifecycle.state.ts
+@@ -129,7 +129,7 @@ function decideBuyerDeliver(command: DeliverCommand): LifecycleDecision {
+     return fail("delivery_not_delivered");
+   }
+   if (command.delivery.provider === "manual") {
+-    return fail("buyer_confirm_unavailable");
++    return transition("delivered");
+   }
+   if (command.delivery.status !== "delivered") {
+     return fail("delivery_not_delivered");
+--- RED run: state + property ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.state.test.ts (9 tests | 1 failed) 17ms
+   ❯ deliver transition (3)
+     × lets the buyer confirm only a tracked delivery marked delivered 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.state.test.ts > deliver transition > lets the buyer confirm only a tracked delivery marked delivered
+AssertionError: expected { ok: true, …(3) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "buyer_confirm_unavailable",
+-   "ok": false,
++   "ok": true,
++   "outcome": "transition",
++   "timestampField": "deliveredAt",
++   "toStatus": "delivered",
+  }
+
+ ❯ src/orders/order-lifecycle.state.test.ts:88:30
+     86|     expect(decide(cdek("created"))).toEqual({ ok: false, code: "delive…
+     87|     expect(decide(cdek("in_transit"))).toEqual({ ok: false, code: "del…
+     88|     expect(decide(manual())).toEqual({ ok: false, code: "buyer_confirm…
+       |                              ^
+     89|     expect(decide(cdek("delivered"), "paid")).toEqual({ ok: false, cod…
+     90|     expect(decide(cdek("delivered"), "delivered")).toEqual({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 12 passed (13)
+   Start at  19:44:20
+   Duration  511ms (import 58%, tests 21%, transform 16%, worker 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+EXIT:1
+--- RED run: D1-SELF-PURCHASE ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (67 tests | 1 failed | 66 skipped) 1087ms
+   ❯ order lifecycle API core (67)
+     × D1-SELF-PURCHASE keeps roles by endpoint without extra rights 112ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > D1-SELF-PURCHASE keeps roles by endpoint without extra rights
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:2723:36
+    2721|     expect(shipped.json().order.status).toBe("shipped");
+    2722|     const buyerManual = await call(owner, "POST", `/orders/${manualOrd…
+    2723|     expect(buyerManual.statusCode).toBe(409);
+       |                                    ^
+    2724|     expect(buyerManual.json()).toEqual({ error: "buyer_confirm_unavail…
+    2725|     expect(await count("order_status_events", manualOrderId)).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 66 skipped (67)
+   Start at  19:44:21
+   Duration  1.39s (tests 87%, import 9%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+EXIT:1
+--- rollback ---
+production diff after rollback: 0 files
+--- GREEN run: state + property ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  19:44:22
+   Duration  495ms (import 57%, tests 21%, transform 17%, worker 5%)
+
+EXIT:0
+--- GREEN run: D1-SELF-PURCHASE ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 66 skipped (67)
+   Start at  19:44:23
+   Duration  1.51s (tests 88%, import 9%, transform 3%)
+
+EXIT:0

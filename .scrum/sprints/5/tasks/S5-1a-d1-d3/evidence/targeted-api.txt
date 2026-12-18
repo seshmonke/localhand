@@ -1,0 +1,13 @@
+# Targeted API tests (owned files)
+date: 2026-12-18T17:00:24Z
+command: DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_test pnpm --filter @localhand/api exec vitest run src/orders/order-lifecycle.route.db.test.ts src/orders/order-lifecycle.audit.db.test.ts src/orders/order-lifecycle.state.property.test.ts src/orders/order-lifecycle.state.test.ts src/delivery/delivery.e2e.db.test.ts src/payments/payments.flow.db.test.ts
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+
+ Test Files  6 passed (6)
+      Tests  146 passed (146)
+   Start at  20:00:24
+   Duration  14.36s (tests 95%, import 5%)
+
+EXIT:0

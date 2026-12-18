@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T16:36:00Z",
+  "updated_at": "2026-12-18T17:09:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -611,7 +611,17 @@
       "change": "08-order-lifecycle",
       "pr": 167,
       "branch": "task/S5-1a-c4-ack",
-      "note": "PR #167: approved seller ack wording, SELLER_ACK_POLICY 2026-12-18-seller-ack, C4 audit; shared 219/web 405/API 538; Copywriter+code APPROVE; merge pending"
+      "note": "PR #167 merged cbb566c; approved seller ack wording, SELLER_ACK_POLICY 2026-12-18-seller-ack, C4 audit; Copywriter+code APPROVE"
+    },
+    {
+      "id": "S5-1a-d1-d3",
+      "title": "D1 invariants and D3 API/DB e2e",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 168,
+      "branch": "task/S5-1a-d1-d3-tests",
+      "note": "PR #168: D1 property/DB invariants, self-purchase, money snapshot, D3 carrier e2e/legacy/abuse; targeted 146/146, verify 0 (API 546); review APPROVE; merge pending"
     }
   ]
 }

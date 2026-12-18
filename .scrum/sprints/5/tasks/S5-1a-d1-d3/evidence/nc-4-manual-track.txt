@@ -1,0 +1,70 @@
+# NC-4: replay manual track mismatch guard mutation (temporary, reverted)
+date: 2026-12-18T16:44:58Z
+mutation: order-lifecycle.service.ts applyShip replay track mismatch returns ok
+--- mutation diff ---
+diff --git a/apps/api/src/orders/order-lifecycle.service.ts b/apps/api/src/orders/order-lifecycle.service.ts
+index 2a932e0..3d8157f 100644
+--- a/apps/api/src/orders/order-lifecycle.service.ts
++++ b/apps/api/src/orders/order-lifecycle.service.ts
+@@ -288,7 +288,7 @@ async function applyShip(
+     if (trackNumber !== undefined) {
+       if (delivery?.provider === "manual") {
+         if (trackNumber !== delivery.trackNumber) {
+-          return fail("track_mismatch", context);
++          return { ok: true };
+         }
+       } else {
+         return fail("invalid_request", context);
+--- RED run: D3-LEGACY-MANUAL ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (67 tests | 1 failed | 66 skipped) 1339ms
+   ❯ order lifecycle API core (67)
+     × D3-LEGACY-MANUAL creates a manual track from a legacy paid order and rejects track abuse 219ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > D3-LEGACY-MANUAL creates a manual track from a legacy paid order and rejects track abuse
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:2929:39
+    2927|       trackNumber: "OTHER",
+    2928|     });
+    2929|     expect(replayMismatch.statusCode).toBe(400);
+       |                                       ^
+    2930|     expect(replayMismatch.json()).toEqual({ error: "track_mismatch" });
+    2931|     expect((await orderRow(orderId))?.shipped_at?.toISOString()).toBe(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 66 skipped (67)
+   Start at  19:44:58
+   Duration  1.70s (tests 87%, import 10%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+EXIT:1
+--- rollback ---
+production diff after rollback: 0 files
+--- GREEN run: D3-LEGACY-MANUAL ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 66 skipped (67)
+   Start at  19:45:00
+   Duration  1.59s (tests 87%, import 10%, transform 3%)
+
+EXIT:0

@@ -71,6 +71,7 @@ describe("order lifecycle state machine (property-based)", () => {
         if (decision.ok && decision.outcome === "replay") {
           expect(decision.status).toBe(orderStatus);
           expect(RANK[decision.status]).toBe(RANK[orderStatus]);
+          expect("timestampField" in decision).toBe(false);
         } else if (decision.ok) {
           expect(RANK[decision.toStatus]).toBe(RANK[orderStatus] + 1);
           expect(decision.timestampField).toBe(
@@ -100,6 +101,88 @@ describe("order lifecycle state machine (property-based)", () => {
           throw new Error("delivered must never transition again");
         }
       }),
+      { numRuns: 100 },
+    );
+  });
+
+  it("never delivers a manual seller_reported order without evidence and both acknowledgments", () => {
+    const evidence = {
+      type: "track" as const,
+      ref: "TRACK-1",
+      sha256: "a".repeat(64),
+      storageKey: null,
+    };
+    fc.assert(
+      fc.property(
+        fc.boolean(),
+        fc.boolean(),
+        fc.boolean(),
+        (hasEvidence, buyerAcknowledged, sellerAcknowledged) => {
+          const decision = canTransition({
+            action: "seller_deliver",
+            orderStatus: "shipped",
+            delivery: { provider: "manual", status: "seller_reported", trackNumber: "TRACK-1" },
+            evidence: hasEvidence ? evidence : null,
+            buyerAcknowledged,
+            sellerAcknowledged,
+          });
+          if (hasEvidence && buyerAcknowledged && sellerAcknowledged) {
+            expect(decision).toMatchObject({
+              ok: true,
+              outcome: "transition",
+              toStatus: "delivered",
+            });
+            return;
+          }
+          expect(decision.ok).toBe(false);
+          if (!decision.ok) {
+            expect(decision.code).toBe(
+              hasEvidence ? "acknowledgment_required" : "manual_evidence_required",
+            );
+          }
+        },
+      ),
+      { numRuns: 50 },
+    );
+  });
+
+  it("binds manual ship to the stored track and rejects any CDEK body", () => {
+    fc.assert(
+      fc.property(
+        fc.string({ minLength: 1, maxLength: 16 }),
+        fc.option(fc.string({ maxLength: 16 }), { nil: undefined }),
+        fc.boolean(),
+        (storedTrack, bodyTrack, isCdek) => {
+          const delivery = isCdek
+            ? { provider: "cdek" as const, status: "in_transit" as const, trackNumber: "CDEK-1" }
+            : { provider: "manual" as const, status: "manual" as const, trackNumber: storedTrack };
+          const decision = canTransition({
+            action: "ship",
+            orderStatus: "paid",
+            delivery,
+            trackNumber: bodyTrack,
+          });
+          if (isCdek) {
+            if (bodyTrack === undefined) {
+              expect(decision).toMatchObject({
+                ok: true,
+                outcome: "transition",
+                toStatus: "shipped",
+              });
+            } else {
+              expect(decision).toEqual({ ok: false, code: "invalid_request" });
+            }
+          } else if (bodyTrack === undefined || bodyTrack === storedTrack) {
+            expect(decision).toMatchObject({
+              ok: true,
+              outcome: "transition",
+              toStatus: "shipped",
+            });
+          } else {
+            expect(decision).toEqual({ ok: false, code: "track_mismatch" });
+          }
+        },
+      ),
       { numRuns: 100 },
     );
   });

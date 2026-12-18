@@ -351,7 +351,7 @@ describeWithDb("delivery API/DB e2e", () => {
     await dbClient
       .requirePool()
       .query(
-        "TRUNCATE TABLE delivery_events, order_deliveries, order_items, orders, products, shops, sellers, users, otp_codes CASCADE",
+        "TRUNCATE TABLE order_terms_acknowledgments, order_manual_evidence, order_status_events, delivery_events, order_deliveries, order_items, orders, products, shops, sellers, users, otp_codes CASCADE",
       );
   });
 
@@ -448,6 +448,132 @@ describeWithDb("delivery API/DB e2e", () => {
       status: "delivered",
       provider_number: `order-${order.orderId}`,
     });
+  });
+
+  it("runs a carrier order from ship to buyer confirm only after DELIVERED", async () => {
+    const order = await createCheckedOutOrder(app, 13, 14, "e2e-lifecycle-shop");
+    await markOrderPaid(order.orderId);
+    const initial = await dbClient
+      .requirePool()
+      .query<{ total_kopecks: string; delivery_kopecks: string }>(
+        "SELECT total_kopecks, delivery_kopecks FROM orders WHERE id = $1",
+        [order.orderId],
+      );
+    expect(initial.rows[0]).toEqual({
+      total_kopecks: String(TOTAL_KOPECKS),
+      delivery_kopecks: String(DELIVERY_KOPECKS),
+    });
+    const created = await postShipment(app, order);
+    expect(created.statusCode).toBe(201);
+    expect((await deliveryRow(order.orderId)).status).toBe("created");
+
+    const earlyShip = await request(
+      app,
+      order.seller,
+      "POST",
+      `/seller/orders/${order.orderId}/ship`,
+    );
+    expect(earlyShip.statusCode).toBe(409);
+    expect(earlyShip.json()).toEqual({ error: "delivery_not_in_transit" });
+    const earlyBuyer = await request(app, order.buyer, "POST", `/orders/${order.orderId}/deliver`);
+    expect(earlyBuyer.statusCode).toBe(409);
+    expect(earlyBuyer.json()).toEqual({ error: "order_not_shipped" });
+    expect((await deliveryRow(order.orderId)).status).toBe("created");
+
+    fakeProvider.setShipmentStatus(`fake-${order.orderId}`, "IN_TRANSIT", "В пути");
+    expect((await postWebhook(app, order.orderId)).statusCode).toBe(200);
+    expect((await deliveryRow(order.orderId)).status).toBe("in_transit");
+
+    const shipped = await request(
+      app,
+      order.seller,
+      "POST",
+      `/seller/orders/${order.orderId}/ship`,
+    );
+    expect(shipped.statusCode).toBe(200);
+    expect(shipped.json().order.status).toBe("shipped");
+    const shippedAt = shipped.json<{ order: { shippedAt: string } }>().order.shippedAt;
+    expect(shippedAt).toEqual(expect.any(String));
+
+    const earlyConfirm = await request(
+      app,
+      order.buyer,
+      "POST",
+      `/orders/${order.orderId}/deliver`,
+    );
+    expect(earlyConfirm.statusCode).toBe(409);
+    expect(earlyConfirm.json()).toEqual({ error: "delivery_not_delivered" });
+
+    fakeProvider.setShipmentStatus(`fake-${order.orderId}`, "DELIVERED", "Вручён");
+    expect((await postWebhook(app, order.orderId)).statusCode).toBe(200);
+    expect((await deliveryRow(order.orderId)).status).toBe("delivered");
+    const beforeConfirm = await deliveryRow(order.orderId);
+    const stillShipped = await dbClient
+      .requirePool()
+      .query<{ status: string; delivered_at: Date | null }>(
+        "SELECT status, delivered_at FROM orders WHERE id = $1",
+        [order.orderId],
+      );
+    expect(stillShipped.rows[0]).toEqual({ status: "shipped", delivered_at: null });
+    const eventsBefore = await dbClient
+      .requirePool()
+      .query<{ count: number }>(
+        "SELECT count(*)::int AS count FROM order_status_events WHERE order_id = $1",
+        [order.orderId],
+      );
+    expect(eventsBefore.rows[0]?.count).toBe(1);
+
+    const confirmed = await request(app, order.buyer, "POST", `/orders/${order.orderId}/deliver`);
+    expect(confirmed.statusCode).toBe(200);
+    expect(confirmed.json().order.status).toBe("delivered");
+    const deliveredAt = confirmed.json<{ order: { deliveredAt: string } }>().order.deliveredAt;
+    expect(new Date(deliveredAt).getTime()).toBeGreaterThanOrEqual(new Date(shippedAt).getTime());
+    expect(await deliveryRow(order.orderId)).toStrictEqual(beforeConfirm);
+    const afterConfirm = await dbClient.requirePool().query<{
+      status: string;
+      total_kopecks: string;
+      delivery_kopecks: string;
+    }>("SELECT status, total_kopecks, delivery_kopecks FROM orders WHERE id = $1", [order.orderId]);
+    expect(afterConfirm.rows[0]).toEqual({
+      status: "delivered",
+      total_kopecks: String(TOTAL_KOPECKS),
+      delivery_kopecks: String(DELIVERY_KOPECKS),
+    });
+    const events = await dbClient
+      .requirePool()
+      .query<{ from_status: string; to_status: string; actor_role: string }>(
+        "SELECT from_status, to_status, actor_role FROM order_status_events WHERE order_id = $1 ORDER BY occurred_at, id",
+        [order.orderId],
+      );
+    expect(events.rows).toEqual([
+      { from_status: "paid", to_status: "shipped", actor_role: "seller" },
+      { from_status: "shipped", to_status: "delivered", actor_role: "buyer" },
+    ]);
+    const sideTables = await dbClient.requirePool().query<{
+      evidence: number;
+      acknowledgments: number;
+      delivery_events: number;
+    }>(
+      `SELECT
+         (SELECT count(*)::int FROM order_manual_evidence e WHERE e.order_id = $1) AS evidence,
+         (SELECT count(*)::int FROM order_terms_acknowledgments a WHERE a.order_id = $1) AS acknowledgments,
+         (SELECT count(*)::int FROM delivery_events e JOIN order_deliveries d ON d.id = e.delivery_id WHERE d.order_id = $1) AS delivery_events`,
+      [order.orderId],
+    );
+    expect(sideTables.rows[0]).toEqual({ evidence: 0, acknowledgments: 0, delivery_events: 3 });
+
+    const replay = await request(app, order.buyer, "POST", `/orders/${order.orderId}/deliver`);
+    expect(replay.statusCode).toBe(200);
+    expect(replay.json<{ order: { deliveredAt: string } }>().order.deliveredAt).toBe(deliveredAt);
+    expect((await postWebhook(app, order.orderId)).statusCode).toBe(200);
+    const eventsAfterReplay = await dbClient
+      .requirePool()
+      .query<{ count: number }>(
+        "SELECT count(*)::int AS count FROM order_status_events WHERE order_id = $1",
+        [order.orderId],
+      );
+    expect(eventsAfterReplay.rows[0]?.count).toBe(2);
+    expect(await countRows("delivery_events", order.orderId)).toBe(3);
   });
 
   it("allows manual after a definitive create failure when the remote lookup is explicitly null", async () => {
