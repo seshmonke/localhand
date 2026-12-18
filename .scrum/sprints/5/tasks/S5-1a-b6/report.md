@@ -1,6 +1,6 @@
 # Report: Task S5-1a-b6 — payment integration lifecycle controls (B6)
 
-> **Context:** `status: active` · `updated: 2026-12-18` · `owner: Backend` ·
+> **Context:** `status: done` · `updated: 2026-12-18` · `owner: Backend` ·
 > `sprint: 5` · `task: S5-1a-b6` · `change: 08-order-lifecycle` ·
 > links: [brief](brief.md) · [handoff](handoff.md) · [evidence](evidence/)
 
@@ -10,13 +10,15 @@
 - Что сделано: добавлены 19 B6 DB-тестов и snapshot-хелперы в
   `payments.flow.db.test.ts`; в `docs/quality/threat-model.md` добавлена
   ссылка на B6-проверки; evidence RED-мутаций и GREEN/verify собраны.
-- PR/commit: PR не создавал, коммитов не делал (worker; ветка
-  `task/S5-1a-b6-payments`).
-- Evidence: [evidence/](evidence/).
+- PR/commit: worker commit `ac0ad02`; PR #159 merged `3ee91ce` (closeout
+  #160 `ed4c01d`).
+- Evidence: [evidence/](evidence/); post-merge verify:
+  [post-merge-verify-3ee91ce.txt](evidence/post-merge-verify-3ee91ce.txt).
 - Блокеры/риски: нет; targeted exit 0 (53/53), полный `pnpm verify` exit 0.
 - Doc change: `docs/quality/threat-model.md` (B6 в списке проверок L6/P2
-  payments). OpenSpec: `No spec change: поведение уже в main; добавлены
-  только verification-тесты и ссылки на них`.
+  payments). OpenSpec: B6 `[x]` в
+  `openspec/changes/08-order-lifecycle/tasks.md` (PR #159); `No spec change:
+  поведение уже в main; добавлены только verification-тесты и ссылки на них`.
 
 ## AC и evidence
 
@@ -103,8 +105,9 @@ Review fixes (P2/P3): `evidence/orchestrator-verify.txt` очищен от аб�
 
 ## Handoff
 
-- Что осталось: review не-автора и процессный PR/merge оркестратора;
-  чекбокс B6 в `tasks.md` выставит оркестратор.
+- Что осталось: B6 закрыт. Следующие шаги по 08: B5c, A7, C1, C4–C6,
+  D1–D4, D6; owner/legal — A7a, D5. Review: APPROVE
+  (`.scrum/reviews/S5-1a-b6.md`, `.scrum/reviews/S5-1a-b6-closeout.md`).
 - Грабли: в свежем worktree перед targeted-тестом нужно собрать
   `@localhand/shared` и `@localhand/i18n` (`dist`); `check:public` запрещает
   литеральный телефон в tracked-файле — фикстура передаёт `phone()`.

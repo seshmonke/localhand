@@ -1,6 +1,6 @@
 # Handoff: Task S5-1a-b6 — payment integration lifecycle controls (B6)
 
-> **Context:** `status: active` · `updated: 2026-12-18` · `owner: Backend` ·
+> **Context:** `status: done` · `updated: 2026-12-18` · `owner: Backend` ·
 > `sprint: 5` · `task: S5-1a-b6` · `change: 08-order-lifecycle` ·
 > links: [brief](brief.md) · [report](report.md) · [evidence](evidence/)
 
@@ -37,28 +37,29 @@ UI/web, `packages/shared`, миграции, зависимости; не мер
   - `docs/quality/threat-model.md` — один B6-пункт в списке проверок 08
     (L6/P2 payments).
   - `.scrum/sprints/5/tasks/S5-1a-b6/{report.md,handoff.md,evidence/}`.
-- Коммит: не делался (worker; изменения в рабочем дереве ветки
-  `task/S5-1a-b6-payments`).
-- PR: не создавался (worker не мержит и не пушит).
+- Коммит: `ac0ad02`.
+- PR: #159 merged `3ee91ce`; closeout #160 `ed4c01d`.
+- Обновлено: merged `3ee91ce` (closeout `ed4c01d`).
 - Evidence: [evidence/](evidence/) — `red-negative-control.md` (4 мутации,
   exit 1, откат; M2 — 3 failed на `paid`/`shipped`/`delivered`),
   `green-targeted.txt` (53/53, exit 0), `verify.txt` (`pnpm verify` exit 0),
   `checks.txt` (grep без абсолютных путей, prettier, diff-check,
-  check:public, size, prod diff). `orchestrator-verify.txt` очищен от
-  абсолютных путей (`<worktree>`).
+  check:public, size, prod diff),
+  [post-merge-verify-3ee91ce.txt](evidence/post-merge-verify-3ee91ce.txt).
+  `orchestrator-verify.txt` очищен от абсолютных путей (`<worktree>`).
 - Existing control: `blocks a new payment after shipped/delivered and
   ignores a late webhook` и happy path `canceled → new` не изменены и
   зелёные.
 
 ## Осталось
 
-- Следующий шаг: review не-автора и PR/merge по процессу оркестратора;
-  чекбокс B6 в `openspec/changes/08-order-lifecycle/tasks.md` выставит
-  оркестратор.
-- Что не делать: не менять production-код payments.* без RED-дефекта; не
-  менять `openspec/specs/`; не дублировать B6-сценарии; не архивировать
-  change 08; не трогать D1–D4/D5 owner QA.
-- Зависимости/блокеры: нет; targeted и `pnpm verify` зелёные.
+- Следующий шаг: остальные инженерные пункты 08 (B5c, A7, C1, C4–C6,
+  D1–D4, D6) и owner/legal (A7a, D5); B6 не повторять — закрыт.
+- Что не делать: не повторять B6 и не менять его тесты без нового дефекта;
+  не менять production-код payments.* без RED-дефекта; не менять
+  `openspec/specs/`; не архивировать change 08 до закрытия остальных
+  пунктов.
+- Зависимости/блокеры: нет; B6 merged `3ee91ce`, post-merge verify есть.
 
 ## Грабли
 
@@ -87,13 +88,15 @@ UI/web, `packages/shared`, миграции, зависимости; не мер
 
 - `#task-S5-1a-b6`: нет.
 - `#spec`: нет.
-- Review: ожидает review не-автора/координатора.
+- Review: APPROVE (`.scrum/reviews/S5-1a-b6.md`,
+  `.scrum/reviews/S5-1a-b6-closeout.md`).
 
 ## Doc change
 
 - Host-файл: `docs/quality/threat-model.md` обновлён (B6 в списке проверок
-  08, L6/P2 payments). OpenSpec: `No spec change: поведение уже в main;
-  добавлены только verification-тесты и ссылки на них`.
+  08, L6/P2 payments). OpenSpec: B6 `[x]` в
+  `openspec/changes/08-order-lifecycle/tasks.md` (PR #159); `No spec change:
+  поведение уже в main; добавлены только verification-тесты и ссылки на них`.
 
 ## Read-back получателя
 
