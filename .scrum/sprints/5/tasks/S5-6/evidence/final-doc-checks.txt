@@ -1,0 +1,20 @@
+$ git diff --cached --check
+exit=0
+
+$ pnpm check:public (candidate public files, temporary index)
+$ node scripts/check-public-repo.mjs
+Public repo check: 1722 tracked files, no secrets/PII patterns found
+exit=0
+
+$ python3: final local links, private ignore and append-only events
+235 local links, 4 ignored handoff files, events append-only; phase BUILDING
+exit=0
+
+$ git diff --cached --exit-code (code, CI, current specs and official AI claims unchanged)
+exit=0
+
+$ slop-check.sh / motif-check.sh (latest eval changes)
+OK: slop not found
+exit=0
+OK: motif not found
+exit=0

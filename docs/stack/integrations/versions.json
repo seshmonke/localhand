@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "retrieved_at": "2026-11-27",
+  "retrieved_at": "2026-12-17",
   "integrations": {
     "yookassa": {
       "name": "ЮKassa API",
       "api": "v3",
       "openapi": "3.0.2",
       "spec_url": "https://yookassa.ru/developers/api/yookassa-openapi-specification.yaml",
-      "spec_sha256": "9b3db11fad0884207880da6aff75aa31258aece455f77af384c3c4773505fb99",
+      "spec_sha256": "00e19fe3d23bccb762636a63fc3a48965b31c70f62e1aedef0f35ad2f9230a29",
       "docs_url": "https://yookassa.ru/developers/api",
       "oauth_url": "https://yookassa.ru/oauth/v2/",
       "notes": "Partner OAuth; API v3; OpenAPI spec is YAML."
@@ -18,7 +18,7 @@
       "openapi": "3.0.1",
       "protocol_version": "1.0.0",
       "spec_url": "https://gateway.cdek.ru/api-cdek-docs/web/docs/merged?sectionId=api_v2_integration",
-      "spec_sha256": "14ef63a9517d6102bbc69312b4eecd8e51127a1e89160bd99a361359380e7d2f",
+      "spec_sha256": "5166d7eca01ee44b6b5c4f8d06a3b0a6ff550e87c82d743a9f24dcf6ae82ac49",
       "docs_url": "https://apidoc.cdek.ru/",
       "test_url": "https://api.edu.cdek.ru",
       "prod_url": "https://api.cdek.ru",

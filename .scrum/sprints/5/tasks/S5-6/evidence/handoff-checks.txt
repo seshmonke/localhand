@@ -1,0 +1,39 @@
+base=58552c4
+
+$ python3: local links, gate IDs, branch evidence, B+C, phase and code boundaries
+local links checked: 229, markdown files: 21
+OL unique rows: 34
+ENG unique rows: 20
+ignored handoff files: 4
+phase, board and 08 checklist agree; 11 sources present on unmerged 46f2336
+B+C consistent; no runtime/CI/main spec/official claim edits
+exit=0
+
+$ openspec list
+Changes:
+  10-ai-agent            0/46 tasks    1m ago
+  08-order-lifecycle     28/45 tasks   10m ago
+exit=0
+
+$ openspec validate 08-order-lifecycle --strict
+Change '08-order-lifecycle' is valid
+exit=0
+
+$ openspec validate --all --strict
+✓ change/08-order-lifecycle
+✓ change/10-ai-agent
+✓ spec/cart
+✓ spec/catalog-discovery
+✓ spec/checkout-orders
+✓ spec/delivery
+✓ spec/orders-list
+✓ spec/payments
+✓ spec/phone-auth
+✓ spec/product-management
+✓ spec/seller-shop
+✓ spec/storefront
+Totals: 12 passed, 0 failed (12 items)
+exit=0
+
+$ git diff --check
+exit=0

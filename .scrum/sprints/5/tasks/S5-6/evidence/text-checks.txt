@@ -1,0 +1,24 @@
+$ slop-check.sh (new or changed lines of public docs)
+OK: slop not found
+exit=0
+
+$ motif-check.sh (new or changed lines of public docs, design glossary corpus)
+REPEAT: "delivery" — 15 раз в одном тексте
+REPEAT: "live" — 13 раз в одном тексте
+REPEAT: "legal" — 11 раз в одном тексте
+REPEAT: "tasks" — 8 раз в одном тексте
+REPEAT: "scrum" — 8 раз в одном тексте
+REPEAT: "fake" — 7 раз в одном тексте
+REPEAT: "условия" — 6 раз в одном тексте
+REPEAT: "проверки" — 6 раз в одном тексте
+REPEAT: "openspec" — 6 раз в одном тексте
+REPEAT: "юkassa" — 5 раз в одном тексте
+REPEAT: "тестовый" — 5 раз в одном тексте
+REPEAT: "решение" — 5 раз в одном тексте
+REPEAT: "права" — 5 раз в одном тексте
+REPEAT: "sprints" — 5 раз в одном тексте
+REPEAT: "sprint" — 5 раз в одном тексте
+REPEAT: "provider" — 5 раз в одном тексте
+REPEAT: "package" — 5 раз в одном тексте
+REPEAT: "changes" — 5 раз в одном тексте
+exit=1

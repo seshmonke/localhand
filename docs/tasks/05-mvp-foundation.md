@@ -30,6 +30,8 @@ Tier: T2 (статусы/деньги/authz).
   `2026-12-18-08-order-lifecycle`; spec [order-lifecycle](../../openspec/specs/order-lifecycle/spec.md);
   MODIFIED delta `payments`; threat model для переходов.
 - Gate: contract/property, API/DB e2e, browser e2e, axe; SLO/логи/runbook/rollback; mutation/SAST/alert/RUM — owner exception до Q1.0–Q1.6.
+- Схема, API, UI, D6/D7 и архив влиты; 45/45; [D6/D7 report](../../.scrum/sprints/5/tasks/S5-1a-d6-d7/report.md);
+  внешние гейты (legal review, live S3/AV, retention-срок, field RUM) — backlog/owner.
 
 ### S5-1b. Cancel/refund (`11-order-cancel-refund`)
 
@@ -42,6 +44,8 @@ Tier: T2.
   аудит, идемпотентность; edge cases (lost/damaged/returned/race/retry).
 - Sprint 5: spec/design + owner decisions; код — Sprint 6 (T2, отдельный
   change); gate: threat model, contract/property, e2e.
+- Spec/design в `main` (PR #176, 18.12.2026); решения 30.11 и legal basis
+  owner-approved 18.12.2026; формальный legal review — backlog до live/public.
 
 ### S5-2. Orders pagination (`09-orders-pagination`, archived 02.12.2026)
 
@@ -64,6 +68,8 @@ Tier: T1.
 
 - Shared-схемы, negative/edge, CI gate; изменение контракта без теста
   валит CI.
+- Top-level gate влит в #149; nested/optionality и consumer/provider
+  — отдельный открытый Q1.2b в [бэклоге](backlog.md).
 
 ### S5-5. AI agent discovery
 
@@ -74,15 +80,20 @@ Tier: T0 research/design (no prod code).
 - Council: PO, Architect, Designer, Copywriter, QA, Security,
   Backend/Frontend, Legal, Growth/Support.
 - Выход: `docs/stack/adr/0007-ai-agent.md`, OpenSpec proposal `10-ai-agent`,
-  threat model, evaluation plan. Прод-код — Sprint 6.
+  threat model, evaluation plan. Discovery влито. Это не реализация
+  AI; первый срез `10` — покупатель, read-only, без draft; live ждёт
+  письменного DPA/legal.
 
 ### S5-6. Legal package kickoff
 
 Tier: T0 docs/legal.
 
-- eztgshop как источник-основа; чек-лист: оферта, ПДн, правила
-  платформы, РКН, согласия, возвраты, цифровые лицензии, claims.
-- Выход: `docs/legal/package.md`, вопросы юристу; публикация — owner/lawyer.
+- [Структура юрпакета](../legal/package.md): решение о трёх офертах и
+  онлайн-акцепте, условия согласования и порядок выпуска.
+- [Передача владельцу](../../.scrum/sprints/5/tasks/S5-6/handoff.md):
+  подготовка чистовиков в отдельной сессии; решение владельца 18.12.2026 —
+  текущие тексты/политики owner-approved, формальный legal review —
+  backlog/изолированная сессия до live/public; публикация — отдельный допуск.
 
 ### S5-8. Hardening debt
 
@@ -91,6 +102,8 @@ Tier: T1.
 - Deflake `CheckoutPage` replay-навигации (Sprint 4 retro), i18n scanner
   known limitations (`<Trans>`, dynamic `t`, type-only) — PBI Sprint 4.
 - Gate: 20 full web-suite + CI, scanner tests; no test weakening.
+- Влито в #150: checkout replay, i18n scanner policy, cleanup
+  миграционного теста на 57P01. [Evidence](../../.scrum/sprints/5/tasks/S5-8/report.md).
 
 ### S5-7. Text review W3
 
@@ -124,7 +137,8 @@ Tier: T0 docs.
 ## Non-goals
 
 - Прод-код AI-агента, цифровые товары, админ-модерация — Sprint 6/7.
-- Live YooKassa/CDEK, SMS, deploy/domain — owner-гейты.
+- Live YooKassa/CDEK, SMS — owner-гейты; deploy/domain выполнены 18.12.2026
+  (`localhand.store`, ручной `scripts/deploy.sh`).
 - Field RUM/SLO — Q1.5–Q1.6.
 
 ## Owner inputs
@@ -136,3 +150,10 @@ Tier: T0 docs.
   безопасно.
 - 30.11.2026: eztgshop — источник-основа юрпакета.
 - 30.11.2026: PR limit 1000±200 code+tests (до 1200 additions — допуск).
+- 18.12.2026: приоритет — сначала закрыть Sprint 5; change
+  `12-buyer-seller-accounts` / `MVP-ACCOUNT` перенесён в план Sprint 6.
+  Состав Sprint 6 отдельно не утверждён; `10-ai-agent` остаётся планом,
+  а не sprint backlog.
+- 18.12.2026: текущие юридические тексты/политики считаются актуальными
+  и owner-approved; формальный legal review — backlog/изолированная
+  сессия до live/public (подтверждение юриста не заявляется).
