@@ -138,3 +138,54 @@ Sandbox ревьюера не давал доступа к `<worktree>` (externa
 файлам ветки (`git show`). Гейты (verify exit 0: web 433/API 549/shared
 219/i18n 4; strict 14/14; check:public 2128; prettier/diff-check) приняты по
 данным PR/оркестратора и требуют независимого подтверждения оркестратором.
+## Раунд 2 — проверка исправлений (base bb8666c, head 61c1403)
+
+Проверены коммиты 57b9bcb, a89003e, 3cb9a32, 61c1403.
+
+Вердикт: **REQUEST_CHANGES** — 1 блокирующий P2; P1 закрыты.
+
+### P1 — закрыты
+
+- `scripts/red-probe.mjs` в temp worktree ставит зависимости, собирает
+  `@localhand/shared`/`@localhand/i18n` перед vitest, проверяет наличие
+  vitest, не запускает e2e, различает infra-ошибки (exit 2/3 без маркера)
+  и падение тестов (exit 1 + `RED_PROBE_TEST_FAILURE`). Evidence:
+  `.scrum/evidence/crew-loop-activation/red-probe.txt`.
+- `.scrum/loop.json:107` `redProbeExpectedPattern: "RED_PROBE_TEST_FAILURE"`;
+  runtime `gates.ts:194-210` не примет install/unsupported/e2e-only non-zero
+  без маркера как RED.
+
+### P2 (blocking) — 20 путей `brief` не резолвятся runtime
+
+- `.scrum/board.json:13,23,33,43,53,63,85,96,131,284,295,307,318,329,340,351,362,431,454,488`
+  записывают `brief` без префикса `.scrum/` (`docs/...`, `openspec/...`).
+- `runtime/src/store.ts:253-257`: `resolveBoardBrief` для путей без
+  `.scrum/` делает `join(this.scrumDir, brief)`, т.е. ищет
+  `.scrum/docs/...` и `.scrum/openspec/...`, которых нет. Целевые файлы
+  существуют в корне репозитория, поэтому `os.path.exists(root/brief)` это
+  не поймал; `Store.loadBrief`/`crew-loop approve` для этих 20 задач
+  по-прежнему падают.
+- Действие: использовать `.scrum/`-относимые пути (`../docs/...`,
+  `../openspec/...` или существующие `.scrum/...`) и проверять через
+  `resolveBoardBrief`, а не `os.path.exists(root/brief)`.
+
+### Прочее — закрыто / P3 non-blocking
+
+- `S5-1a-c1-web` → `.scrum/sprints/5/tasks/S5-1a-c1/brief.md` (существует),
+  `S5-1a` → `S5-1-spec/brief.md`, `S5-c-b2b` → `brief-r2.md`,
+  `S5-1a-archive` → `S5-1a-d6-d7/report.md`; дубль снят, пометка в
+  `sprint.md:37`. Legacy briefs без YAML frontmatter не читаются только
+  для `ready` — для historical done приемлемо (P3).
+- README ссылается на существующий `runtime/README.md`; env-доки
+  (PostgreSQL 18/`_test`, `JWT_SECRET`/`OTP_SECRET`, `gh auth`,
+  `reviewed`) в README/AGENTS; событие `activation` добавлено;
+  evidence `validate.txt` (root `<worktree>`), `verify.txt`
+  (433/549/219/4, strict 14/14, exit 0), `red-probe.txt` добавлены;
+  абсолютных путей/PII/секретов нет.
+- P3: маркер `RED_PROBE_TEST_FAILURE` печатается при любом non-zero
+  vitest/node (включая config/transform/collection errors); ожидаемый
+  паттерн отсекает только обработанные infra-ошибки.
+- P3: `packages/ui` не маппится, `node --test`/typecheck runtime всё ещё
+  вне `verify`/CI.
+- Ограничение ревьюера: запуск `node`/`pnpm` и доступ в worktree
+  недоступны в sandbox; выводы по diff/коду/evidence ветки.

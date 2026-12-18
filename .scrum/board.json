@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T19:46:00Z",
+  "updated_at": "2026-12-18T19:55:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -10,7 +10,7 @@
       "change": "03-catalog-discovery",
       "pr": 26,
       "sprint": 2,
-      "brief": "docs/tasks/S2-1-catalog.md"
+      "brief": "../docs/tasks/S2-1-catalog.md"
     },
     {
       "id": "S2-2",
@@ -20,7 +20,7 @@
       "change": "04-cart",
       "pr": 28,
       "sprint": 2,
-      "brief": "docs/tasks/S2-2-cart.md"
+      "brief": "../docs/tasks/S2-2-cart.md"
     },
     {
       "id": "S2-3",
@@ -30,7 +30,7 @@
       "change": "05-checkout-orders",
       "pr": 31,
       "sprint": 2,
-      "brief": "docs/tasks/S2-3-checkout.md"
+      "brief": "../docs/tasks/S2-3-checkout.md"
     },
     {
       "id": "S2-4",
@@ -40,7 +40,7 @@
       "change": null,
       "pr": 33,
       "sprint": 2,
-      "brief": "docs/tasks/S2-4-security.md"
+      "brief": "../docs/tasks/S2-4-security.md"
     },
     {
       "id": "LAYOUT-1",
@@ -50,7 +50,7 @@
       "change": null,
       "pr": 35,
       "sprint": 2,
-      "brief": "docs/tasks/S3-0-layout-system.md"
+      "brief": "../docs/tasks/S3-0-layout-system.md"
     },
     {
       "id": "S3-1",
@@ -60,7 +60,7 @@
       "change": "06-payments",
       "pr": 45,
       "sprint": 3,
-      "brief": "docs/tasks/S3-1-payments.md"
+      "brief": "../docs/tasks/S3-1-payments.md"
     },
     {
       "id": "S3-2",
@@ -82,7 +82,7 @@
       "pr": null,
       "note": "Deferred to Sprint 5 by owner 28.11.2026",
       "sprint": 3,
-      "brief": "docs/tasks/03-money-path.md"
+      "brief": "../docs/tasks/03-money-path.md"
     },
     {
       "id": "S3-4",
@@ -93,7 +93,7 @@
       "pr": null,
       "note": "Pagination covered by 09 cursor (owner 02.12.2026); mobile entry remains backlog",
       "sprint": 3,
-      "brief": "docs/tasks/03-money-path.md"
+      "brief": "../docs/tasks/03-money-path.md"
     },
     {
       "id": "S4-1",
@@ -128,7 +128,7 @@
       "pr": 99,
       "note": "migration #93–#97 + copy #99; baseline 0",
       "sprint": 4,
-      "brief": "docs/tasks/04-i18n.md"
+      "brief": "../docs/tasks/04-i18n.md"
     },
     {
       "id": "S4-4",
@@ -281,7 +281,7 @@
       "pr": 102,
       "note": "copywriting system/decisions merged",
       "sprint": 4,
-      "brief": "docs/tasks/text-review.md"
+      "brief": "../docs/tasks/text-review.md"
     },
     {
       "id": "TEXT-102-T0",
@@ -292,7 +292,7 @@
       "pr": 103,
       "note": "9 P2 + 60 P3 + title merged",
       "sprint": 4,
-      "brief": "docs/tasks/text-review.md"
+      "brief": "../docs/tasks/text-review.md"
     },
     {
       "id": "TEXT-102-P1",
@@ -304,7 +304,7 @@
       "note": "CTA enabled; commission PBI-8/open; merged",
       "branch": "task/TEXT-102-p1",
       "sprint": 4,
-      "brief": "docs/tasks/text-review.md"
+      "brief": "../docs/tasks/text-review.md"
     },
     {
       "id": "TEXT-105-H1",
@@ -315,7 +315,7 @@
       "pr": 106,
       "note": "H1 1024 48/3, 1440 60/3; merged",
       "sprint": 4,
-      "brief": "docs/design/typography.md"
+      "brief": "../docs/design/typography.md"
     },
     {
       "id": "TEXT-105-GATE",
@@ -326,7 +326,7 @@
       "pr": 105,
       "note": "merged; no role",
       "sprint": 4,
-      "brief": "docs/design/typography.md"
+      "brief": "../docs/design/typography.md"
     },
     {
       "id": "PROC-107",
@@ -337,7 +337,7 @@
       "pr": 107,
       "note": "limit 1000 code+tests merged",
       "sprint": 4,
-      "brief": "docs/tasks/quality-wave-1.md"
+      "brief": "../docs/tasks/quality-wave-1.md"
     },
     {
       "id": "LEGAL-108",
@@ -348,7 +348,7 @@
       "pr": 108,
       "note": "eztgshop source recorded; lawyer/rights caveat",
       "sprint": 4,
-      "brief": "docs/legal/package.md"
+      "brief": "../docs/legal/package.md"
     },
     {
       "id": "TEXT-109-PBI",
@@ -359,7 +359,7 @@
       "pr": 109,
       "note": "PBI-9 done; PBI-8/10 pending Sprint 5",
       "sprint": 4,
-      "brief": "docs/tasks/backlog.md"
+      "brief": "../docs/tasks/backlog.md"
     },
     {
       "id": "S5-1a",
@@ -428,7 +428,7 @@
       "pr": null,
       "note": "Owner 01.12.2026: после текущих целей спринта (08/09/11/legal), не сейчас; TDD enforcement — отдельный PBI после Sprint 5 goals",
       "sprint": 5,
-      "brief": "docs/tasks/quality-wave-1.md"
+      "brief": "../docs/tasks/quality-wave-1.md"
     },
     {
       "id": "S5-4",
@@ -451,7 +451,7 @@
       "pr": 110,
       "note": "ADR 0007 + OpenSpec 10 + threat/eval merged",
       "sprint": 5,
-      "brief": "openspec/changes/10-ai-agent/proposal.md"
+      "brief": "../openspec/changes/10-ai-agent/proposal.md"
     },
     {
       "id": "S5-6",
@@ -485,7 +485,7 @@
       "pr": 176,
       "note": "PR #176 merged df00693; review APPROVE round 2; 11-order-cancel-refund spec/design in main; 08 archived; legal basis owner-approved 18.12.2026; код — Sprint 6",
       "sprint": 5,
-      "brief": "openspec/changes/11-order-cancel-refund/README.md"
+      "brief": "../openspec/changes/11-order-cancel-refund/README.md"
     },
     {
       "id": "S5-PLAN",
