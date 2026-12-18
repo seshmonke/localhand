@@ -322,7 +322,7 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   если оба заданы.
 - `order_actor_role` enum: `buyer`, `seller`.
 - `order_status_events`:
-  - `id serial pk`, `order_id FK orders cascade`,
+  - `id serial pk`, `order_id FK orders restrict` (миграция `0008`),
     `from_status order_status`, `to_status order_status`,
     `actor_role order_actor_role`, `actor_user_id FK users restrict`,
     `occurred_at timestamptz not null default now()`;
@@ -335,15 +335,17 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   подтверждённого evidence; не «в пути/доставлено». `delivered` — только
   после evidence+ack. Check через `delivery.status::text`.
 - `manual_evidence_type` enum: `track|receipt|photo|handover_code`.
-- `order_manual_evidence`: `id`, `order_id FK orders cascade`,
-  `delivery_id FK order_deliveries cascade`, `type manual_evidence_type`,
+- `order_manual_evidence`: `id`, `order_id FK orders restrict`
+  (миграция `0008`), `delivery_id FK order_deliveries cascade`,
+  `type manual_evidence_type`,
   `storage_key text null` (private S3, только receipt/photo),
   `content_type text null`, `size_bytes int null`, `sha256 text not null`
   (64 hex), `actor_user_id FK users restrict`, `created_at`,
   `retention_until`, `deleted_at`; check storage_key для receipt/photo;
   unique `(order_id,type,sha256)`, index `(order_id,created_at)`.
-- `order_terms_acknowledgments`: `id`, `order_id FK orders cascade`,
-  `party` (`buyer|seller`), `user_id FK users restrict`, `scope`
+- `order_terms_acknowledgments`: `id`, `order_id FK orders restrict`
+  (миграция `0008`), `party` (`buyer|seller`),
+  `user_id FK users restrict`, `scope`
   (`platform_role|seller_terms|pii_transfer|return_policy|manual_delivery`),
   `terms_version`, `terms_hash` (sha256), `return_policy_version null`,
   `acknowledged_at`; unique `(order_id,party,scope,terms_version)`; без
@@ -354,13 +356,16 @@ deadlock с payments, который берёт advisory lock и затем `FOR
   public URL, `no-store`; retention = order policy, delete runbook;
   sha256/size/content-type валидируются; virus-scan — отдельный gate.
 - `actor_user_id` хранится для аудита и не отдаётся API; наружу —
-  только `actorRole`. FK `users` — `ON DELETE RESTRICT`; события не
-  содержат PII, отдельного delete API нет. Retention/erasure: срок
-  хранения audit/orders утверждает owner/legal; erasure/anonymize
-  затрагивает PII заказа, но не удаляет audit-события и не каскадит
-  `actor_user_id`; удаление пользователя при наличии audit
-  блокируется/анонимизируется по политике (owner). Это фиксируется в
-  runbook/ADR, не в коде сейчас.
+  только `actorRole`. FK `users` и `order_id` в lifecycle-таблицах —
+  `ON DELETE RESTRICT` (миграция `0008`); события не содержат PII,
+  отдельного delete API нет. Retention/erasure (решение владельца
+  18.12.2026): срок хранения audit/orders — бессрочно в MVP до
+  юридического подтверждения перед live/public; erasure/anonymize
+  затрагивает PII заказа, но не удаляет audit/evidence/ack и не
+  каскадит `actor_user_id`; hard delete заказа/пользователя при
+  наличии audit блокируется FK. Политика и процедура —
+  `docs/stack/adr/0008-order-lifecycle.md` и
+  `docs/stack/runbooks/order-lifecycle-retention.md`.
 - Backfill нет: старые `paid` заказы остаются `paid` с `null` временами
   и пустой историей. Они могут пройти lifecycle после ручного трека.
 - **PG18/Drizzle:** все pending-миграции идут одной транзакцией;

@@ -367,7 +367,7 @@ export const orderStatusEvents = pgTable(
     id: serial("id").primaryKey(),
     orderId: integer("order_id")
       .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
+      .references(() => orders.id, { onDelete: "restrict" }),
     fromStatus: orderStatusEnum("from_status").notNull(),
     toStatus: orderStatusEnum("to_status").notNull(),
     actorRole: orderActorRoleEnum("actor_role").notNull(),
@@ -399,7 +399,7 @@ export const orderManualEvidence = pgTable(
     id: serial("id").primaryKey(),
     orderId: integer("order_id")
       .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
+      .references(() => orders.id, { onDelete: "restrict" }),
     deliveryId: integer("delivery_id")
       .notNull()
       .references(() => orderDeliveries.id, { onDelete: "cascade" }),
@@ -455,7 +455,7 @@ export const orderTermsAcknowledgments = pgTable(
     id: serial("id").primaryKey(),
     orderId: integer("order_id")
       .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
+      .references(() => orders.id, { onDelete: "restrict" }),
     party: text("party").notNull(),
     userId: integer("user_id")
       .notNull()

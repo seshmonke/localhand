@@ -1,0 +1,12 @@
+$ pnpm exec prettier --check <changed docs + report/handoff>
+Checking formatting...
+All matched files use Prettier code style!
+PRETTIER_EXIT=0
+$ git diff --check (tracked + new docs via temporary index)
+GIT_DIFF_CHECK_EXIT=0
+$ git diff --stat -- docs/stack/runbooks/manual-evidence-storage.md openspec/changes/08-order-lifecycle/design.md docs/stack/runbooks/order-lifecycle-retention.md
+ docs/stack/runbooks/manual-evidence-storage.md   |   6 +-
+ docs/stack/runbooks/order-lifecycle-retention.md | 215 +++++++++++++++++++++++
+ openspec/changes/08-order-lifecycle/design.md    |  29 +--
+ 3 files changed, 236 insertions(+), 14 deletions(-)
+P3 scope: docs only; apps/api code/migration/test not modified in this follow-up.

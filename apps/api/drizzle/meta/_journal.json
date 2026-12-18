@@ -57,6 +57,13 @@
       "when": 1796045662925,
       "tag": "0007_dark_warpath",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797608411094,
+      "tag": "0008_order_lifecycle_retention",
+      "breakpoints": true
     }
   ]
 }

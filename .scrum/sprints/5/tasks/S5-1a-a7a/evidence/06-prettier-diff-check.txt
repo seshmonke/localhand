@@ -1,0 +1,7 @@
+$ pnpm exec prettier --check <owned files>
+Checking formatting...
+All matched files use Prettier code style!
+PRETTIER_EXIT=0
+
+$ git diff --check (tracked + new files via temporary index)
+GIT_DIFF_CHECK_EXIT=0
