@@ -1,16 +1,17 @@
 # Report: Task S5-1a-c5 — C5 UI statuses, payment cards, 429 и duplicate key
 
-> **Context:** `status: done (local worktree, no commit/PR)` ·
+> **Context:** `status: done` ·
 > `updated: 2026-12-18` · `owner: scrum-worker` · `sprint: 5` ·
 > `task: S5-1a-c5` · `change: 08-order-lifecycle` · `tier: T2-путь, UI` ·
-> `branch: task/S5-1a-c5-ui` · `base: origin/main cea818a` ·
+> `branch: task/S5-1a-c5-closeout` · `base: origin/main 7ba2028` ·
 > links: [brief](brief.md) · [handoff](handoff.md) ·
 > [evidence](evidence/) ·
 > [spec](../../../../../openspec/changes/08-order-lifecycle/specs/order-lifecycle/spec.md)
 
 ## Итог для координатора (≤ 10 строк)
 
-- Статус: **done локально** (без commit/push/PR/merge по правилам задачи).
+- Статус: **done** — PR #162 merged `7ba2028`; review APPROVE
+  (`.scrum/reviews/S5-1a-c5.md`).
 - Сделано: buyer `/orders/:id` и seller `/admin/orders/:id` показывают
   `payment.read.rateLimited` с retry на 429 чтения оплаты, non-429
   сохраняют прежние тексты; в `OrderPage` уникальные React keys
@@ -20,17 +21,17 @@
 - Аудит AC-4: все остальные требования C5 закрыты существующими тестами,
   таблица — [audit-c5.md](evidence/audit-c5.md); новые тесты только на
   реальные пробелы AC-1/AC-3.
-- PR/commit: не создавались (запрещено brief); изменения в рабочем дереве
-  worktree.
+- PR/commit: commit `ae9d92e`, PR #162 merged `7ba2028`.
 - Evidence: [evidence/](evidence/) — RED/GREEN/REFACTOR, targeted,
-  verify, prettier, diff-check, size, audit.
+  verify, prettier, diff-check, size, audit,
+  [post-merge verify](evidence/post-merge-verify-7ba2028.txt).
 - Проверки: targeted vitest 69/69 exit 0; `pnpm verify` exit 0 (с
   `DATABASE_URL_TEST`); prettier/diff-check exit 0; size 208/5 additions
   (≤1200).
 - Блокеры/риски: нет.
-- Doc change: `No doc change: UI использует существующие i18n-ключи
-  payment.read.rateLimited/order.payment.readError; C5 checkbox и trace
-  обновит оркестратор.`
+- Doc change / C5: C5 `[x]` в `tasks.md` (PR #162); `No doc change: UI
+  использует существующие i18n-ключи
+  payment.read.rateLimited/order.payment.readError.`
 
 ## AC и evidence
 
@@ -102,19 +103,22 @@
 |---|---:|---|
 | `pnpm --filter @localhand/web exec vitest run src/pages/OrderPage.test.tsx src/pages/AdminOrdersPage.test.tsx` | 0 | `Test Files 2 passed (2)`, `Tests 69 passed (69)` |
 | `DATABASE_URL_TEST=postgres://localhand@127.0.0.1:55482/localhand_test pnpm verify` | 0 | typecheck/lint/format/check:public/check:i18n/test/build/openspec; web 404 tests, api 511 tests, openspec 12 passed |
+| post-merge verify на `7ba2028` | 0 | exit=0; openspec 12 passed ([post-merge-verify-7ba2028.txt](evidence/post-merge-verify-7ba2028.txt)) |
 | `pnpm exec prettier --check` (4 owned files) | 0 | `All matched files use Prettier code style!` |
 | `git diff --check` | 0 | clean |
 | size (`git diff --numstat`) | — | 208 additions / 5 deletions (code+tests; ≤1200) |
 | `pnpm test:e2e` | N/A | не входит в C5/verify; lifecycle e2e уже покрыт D4 |
 
-Логи: [verify.txt](evidence/verify.txt), [prettier.txt](evidence/prettier.txt),
+Логи: [verify.txt](evidence/verify.txt),
+[post-merge-verify-7ba2028.txt](evidence/post-merge-verify-7ba2028.txt),
+[prettier.txt](evidence/prettier.txt),
 [diff-check.txt](evidence/diff-check.txt), [size.txt](evidence/size.txt).
 
 ## Doc change и drift
 
-- Host-файл: `No doc change: UI использует существующие i18n-ключи
-  payment.read.rateLimited/order.payment.readError; C5 checkbox и trace
-  обновит оркестратор.`
+- Host-файл: C5 `[x]` в `tasks.md` (PR #162); `No doc change: UI
+  использует существующие i18n-ключи
+  payment.read.rateLimited/order.payment.readError.`
 - Stale claims: none.
 - Обещание теста: AC-1 → `OrderPage.test.tsx:992`, `:1021`; AC-2 →
   `AdminOrdersPage.test.tsx:690`; AC-3 → `OrderPage.test.tsx:246`,
@@ -124,13 +128,15 @@
 
 ## Handoff
 
-- Что осталось: ревью не-автора, commit/PR/merge train и обновление C5
-  checkbox/trace — оркестратор; C6/C7 и D1–D6 вне скоупа.
+- Что осталось: C5 закрыт (PR #162 merged `7ba2028`); следующие шаги по
+  08: B5c, A7, C1, C4, C6, D1–D4, D6, D7 и owner/legal A7a/D5; review
+  APPROVE (`.scrum/reviews/S5-1a-c5.md`).
 - Грабли: свежий worktree требует `pnpm --filter @localhand/shared build
   && pnpm --filter @localhand/i18n build` до vitest; duplicate-key
   warning воспроизводится на manual shipped заказе при обоих флагах on.
 - Открытые треды: `#task-S5-1a-c5` — нет, `#spec` — нет.
-- Следующий шаг: code review по AC-1…AC-7 и [audit-c5.md](evidence/audit-c5.md).
+- Следующий шаг: продолжить change 08 по оставшимся пунктам (B5c, A7,
+  C1, C4, C6, D1–D4, D6, D7) и owner/legal A7a/D5.
 
 ## Блокеры
 
