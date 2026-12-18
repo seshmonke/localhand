@@ -16,7 +16,7 @@
 | Preview server | `pnpm --filter @localhand/web exec vite preview --host 127.0.0.1 --port 4173 --strictPort` | served until harness SIGTERM | `Local: http://127.0.0.1:4173/` ([c7-preview-server.log](c7-preview-server.log)). The stop trap makes pnpm log `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL` after checks finish; all HTTP/browser checks below exited 0 while the server was up. |
 | HTTP smoke | `curl -sS` `/` and `/orders` | 0 | both `HTTP/1.1 200 OK`, `Content-Type: text/html`, body 1197 bytes, `<div id="root">` present ([c7-preview-http.txt](c7-preview-http.txt)) |
 | Browser smoke | headless Chromium against `127.0.0.1:4173` with route stubs | 0 | `/` and `/orders` at 320 and 1440: status 200, h1 visible, `scrollWidth == clientWidth`, console/page errors `[]`; `/orders/4242` at 320@200% text zoom: `Состав` H2 `textRight=229 <= boxRight=253`, `overflow-wrap: break-word`, preview built bundle includes the C6 fix ([c7-preview-browser.json](c7-preview-browser.json)) |
-| Verify | `DATABASE_URL_TEST=<local isolated test DB> pnpm verify` | 0 | typecheck/lint/format/check:public/check:i18n/test/build/openspec: web 433, API 546, shared 219, i18n 4, openspec 12/12 strict ([c7-verify.txt](c7-verify.txt)) |
+| Verify | Orchestrator `pnpm verify` на head `5ca0d61` (`DATABASE_URL_TEST=<isolated orch test DB>`) | 0 | typecheck/lint/format/check:public/check:i18n/test/build/openspec: web 433, API 549, shared 219, i18n 4, openspec 12/12 strict ([orchestrator-verify.txt](orchestrator-verify.txt)); worker pre-rebase [c7-verify.txt](c7-verify.txt) — исторический лог, не head-гейт |
 
 ## Raw smoke numbers / known exception
 

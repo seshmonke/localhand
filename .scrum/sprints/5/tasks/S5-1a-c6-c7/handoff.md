@@ -1,9 +1,9 @@
 # Handoff: S5-1a-c6-c7 — C6 a11y/typography + C7 preview smoke
 
-> **Context:** `status: done (local branch, no commit/PR)` · `updated: 2026-12-18` ·
+> **Context:** `status: done (head 5ca0d61; review pending)` · `updated: 2026-12-18` ·
 > `owner: scrum-worker` · `sprint: 5` · `task: S5-1a-c6-c7` ·
 > `change: 08-order-lifecycle` · `branch: task/S5-1a-c6-c7-a11y` ·
-> `base: origin/main 0093c43` ·
+> `base: origin/main 09adefb` · `head: 5ca0d61` ·
 > links: [brief](brief.md) · [report](report.md) · [evidence](evidence/) ·
 > [C6 audit](evidence/c6-audit.md) · [C7 evidence](evidence/c7-evidence.md) ·
 > [preview smoke](evidence/c7-preview-smoke.md) ·
@@ -70,8 +70,10 @@ blocker/residual, не выдумываю; тест не падает по ож�
   `lifecycle-a11y.spec.ts` flags off 4 passed/8 skipped + flags on 8
   passed/24 scans; merged axe 28+12 scans = 40 scans, 0 violations,
   0 serious/critical.
-- C7: `pnpm verify` exit 0 (web 433, API 546, shared 219, i18n 4,
-  openspec 12/12), C-evidence [evidence/c7-evidence.md](evidence/c7-evidence.md),
+- C7: orchestrator verify на head `5ca0d61` exit 0 (web 433, API 549,
+  shared 219, i18n 4, openspec 12/12 strict;
+  [evidence/orchestrator-verify.txt](evidence/orchestrator-verify.txt)),
+  C-evidence [evidence/c7-evidence.md](evidence/c7-evidence.md),
   локальный preview smoke [evidence/c7-preview-smoke.md](evidence/c7-preview-smoke.md)
   (build exit 0, HTTP 200 `/` и `/orders`, browser smoke 320/1440 +
   `/orders/4242` 320@200%, **local preview, not prod/CI**).
@@ -80,7 +82,8 @@ blocker/residual, не выдумываю; тест не падает по ож�
 
 ## Что осталось
 
-- Ревью не-автора и PR/commit/merge — оркестратор (worker не коммитит).
+- Ревью не-автора и PR/merge — оркестратор; изменения уже в head
+  `5ca0d61` (commit оркестратора, worker не коммитил).
 - Координатору: отметить C6/C7 в
   `openspec/changes/08-order-lifecycle/tasks.md` (не редактировал по
   owns).

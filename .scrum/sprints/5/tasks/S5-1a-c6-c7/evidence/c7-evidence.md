@@ -2,8 +2,9 @@
 
 - Task: S5-1a-c6-c7 (change `08-order-lifecycle`, C7).
 - Date: 2026-12-18.
-- Branch: `task/S5-1a-c6-c7-a11y` (base `origin/main 0093c43`).
-- Local branch evidence only: no commit/push/PR/merge, no CI/prod claim.
+- Branch: `task/S5-1a-c6-c7-a11y` (base `origin/main 09adefb`, head `5ca0d61`).
+- Worker did not commit/push/PR/merge; orchestrator commit `5ca0d61`
+  contains the changes; no CI/prod claim.
 
 ## PR C evidence (existing merged slices + this task)
 
@@ -12,8 +13,8 @@
 | C1 RED web coverage | done, merged | [report](../../S5-1a-c1/report.md), [audit](../../S5-1a-c1/evidence/c1-audit.md), [coverage matrix](../../S5-1a-c1/evidence/c1-coverage-matrix.md) | PR #169, `dd45ab5` | 9 negative controls (`nc-01`…`nc-09`), 239 targeted web tests, verify exit 0, 721 additions; history `<ol>/<time>/aria-live`, 409 refetch, pay-button/payment states covered |
 | C4 seller actions / ack | done, merged | [report](../../S5-1a-c4/report.md), [audit](../../S5-1a-c4/evidence/c4-audit.md), [copy review](../../S5-1a-c4/evidence/copy-review-request.md) | PR #167, `cbb566c` | seller ack wording `2026-12-18-seller-ack` + hash, `aria-disabled`/`aria-describedby` hints, read-only delivery after shipped, seller history; C4 audit no gaps; copy review APPROVE |
 | C5 statuses / payment cards / 429 / keys | done, merged | [report](../../S5-1a-c5/report.md), [audit](../../S5-1a-c5/evidence/audit-c5.md) | PR #162, `7ba2028` | buyer/seller payment read 429 hint + retry, statuses shipped/delivered + «Оплачен» fallback, pay button only `new`, duplicate-key fix with unique order keys; 69 targeted tests, verify exit 0 |
-| C6 a11y / typography | done locally (this task) | [c6-audit.md](c6-audit.md) | not committed (worker rule) | 40 fresh axe scans (28 admin lifecycle + 12 buyer order detail) 0 violations; `orders-states-typography` 40/40; new `order-detail-typography` RED 4 failed → minimal `break-words` fix → GREEN 60/60; residuals documented (API-dependent specs not rerun, `order.error.title` NBSP needs ru.ts, 320@200% total-row reflow) |
-| C7 verify / preview smoke | done locally (this task) | this file, [c7-preview-smoke.md](c7-preview-smoke.md) | not committed (worker rule) | `pnpm verify` exit 0 ([c7-verify.txt](c7-verify.txt)); local preview build + HTTP/browser smoke `/` and `/orders` ([c7-preview-http.txt](c7-preview-http.txt), [c7-preview-browser.json](c7-preview-browser.json)) |
+| C6 a11y / typography | done (head `5ca0d61`, review pending) | [c6-audit.md](c6-audit.md) | `5ca0d61` (orchestrator commit; worker did not commit) | 40 fresh axe scans (28 admin lifecycle + 12 buyer order detail) 0 violations; `orders-states-typography` 40/40; new `order-detail-typography` RED 4 failed → minimal `break-words` fix → GREEN 60/60; residuals documented (API-dependent specs not rerun, `order.error.title` NBSP needs ru.ts, 320@200% total-row reflow) |
+| C7 verify / preview smoke | done (head `5ca0d61`) | this file, [c7-preview-smoke.md](c7-preview-smoke.md) | `5ca0d61` (orchestrator commit; worker did not commit) | orchestrator verify на head exit 0: web 433/API 549/shared 219/i18n 4/strict 12 ([orchestrator-verify.txt](orchestrator-verify.txt)); local preview build + HTTP/browser smoke `/` and `/orders` ([c7-preview-http.txt](c7-preview-http.txt), [c7-preview-browser.json](c7-preview-browser.json)); worker pre-rebase `c7-verify.txt` — исторический лог |
 
 ## C6 fresh evidence links
 

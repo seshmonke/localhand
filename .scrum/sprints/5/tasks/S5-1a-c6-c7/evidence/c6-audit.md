@@ -2,7 +2,7 @@
 
 - Task: S5-1a-c6-c7 (change `08-order-lifecycle`, C6).
 - Date: 2026-12-18.
-- Branch: `task/S5-1a-c6-c7-a11y` (base `origin/main 0093c43`).
+- Branch: `task/S5-1a-c6-c7-a11y` (base `origin/main 09adefb`, head `5ca0d61`).
 - Scope: order pages/lists (`/orders`, `/orders/:id`, `/admin/orders`,
   `/admin/orders/:id`) lifecycle surfaces; flags default off; production
   code changed only for a real RED defect (`break-words` on two H2).
