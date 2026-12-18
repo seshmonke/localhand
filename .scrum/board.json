@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T14:13:00Z",
+  "updated_at": "2026-12-18T14:30:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -562,6 +562,16 @@
       "pr": 159,
       "branch": "task/S5-1a-b6-payments",
       "note": "PR #159 merged 3ee91ce; 19 B6 DB tests, full snapshot, 4 RED mutations; post-merge verify 0 (API 511); review APPROVE"
+    },
+    {
+      "id": "S5-1a-c5",
+      "title": "UI statuses, payment cards, 429 and duplicate key (C5)",
+      "status": "done",
+      "owner": "scrum-worker",
+      "change": "08-order-lifecycle",
+      "pr": 162,
+      "branch": "task/S5-1a-c5-ui",
+      "note": "PR #162: 429 payment-read hints buyer/seller, unique order keys, C5 audit; verify 0 (web 404); review APPROVE; merge pending"
     }
   ]
 }

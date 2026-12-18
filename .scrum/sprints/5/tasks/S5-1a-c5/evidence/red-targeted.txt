@@ -1,0 +1,178 @@
+
+ RUN  v5.1.2 <worktree>/apps/web
+
+ ❯ src/pages/AdminOrdersPage.test.tsx (26 tests | 1 failed) 2664ms
+   ❯ AdminOrderPage (12)
+     × shows a 429 hint and retry for the seller order payment read 1023ms
+ ❯ src/pages/OrderPage.test.tsx (42 tests | 2 failed) 3117ms
+   ❯ OrderPage (42)
+     × renders both manual shipped sections with unique keys and no duplicate-key warning 47ms
+     × shows a 429 payment read hint and retry on the buyer order 1023ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/AdminOrdersPage.test.tsx > AdminOrderPage > shows a 429 hint and retry for the seller order payment read
+TestingLibraryElementError: Unable to find an element with the text: Статус оплаты временно недоступен. Подождите минуту и повторите.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"admin-order-payment-title"[39m
+  [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+[36m>[39m
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+    [33mid[39m=[32m"admin-order-payment-title"[39m
+  [36m>[39m
+    [0mОплата[0m
+  [36m</h2>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"mt-4 text-sm leading-relaxed"[39m
+  [36m>[39m
+    [0mСтатус оплаты недоступен[0m
+    [0m.[0m
+    [0m [0m
+    [36m<button[39m
+      [33mclass[39m=[32m"underline decoration-[3px] underline-offset-4"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mПовторить[0m
+    [36m</button>[39m
+  [36m</p>[39m
+[36m</section>[39m
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"admin-order-payment-title"[39m
+  [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+[36m>[39m
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+    [33mid[39m=[32m"admin-order-payment-title"[39m
+  [36m>[39m
+    [0mОплата[0m
+  [36m</h2>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"mt-4 text-sm leading-relaxed"[39m
+  [36m>[39m
+    [0mСтатус оплаты недоступен[0m
+    [0m.[0m
+    [0m [0m
+    [36m<button[39m
+      [33mclass[39m=[32m"underline decoration-[3px] underline-offset-4"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mПовторить[0m
+    [36m</button>[39m
+  [36m</p>[39m
+[36m</section>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/AdminOrdersPage.test.tsx:707:36
+    705|     const paymentSection = await screen.findByRole("region", { name: "…
+    706|     expect(
+    707|       await within(paymentSection).findByText(
+       |                                    ^
+    708|         "Статус оплаты временно недоступен. Подождите минуту и повтори…
+    709|       ),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/pages/OrderPage.test.tsx > OrderPage > renders both manual shipped sections with unique keys and no duplicate-key warning
+AssertionError: expected [ [ …(2) ] ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   [
++     "Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.",
++     "42",
++   ],
++ ]
+
+ ❯ src/pages/OrderPage.test.tsx:280:36
+    278|         ),
+    279|       );
+    280|       expect(duplicateKeyWarnings).toEqual([]);
+       |                                    ^
+    281|     } finally {
+    282|       errorSpy.mockRestore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows a 429 payment read hint and retry on the buyer order
+TestingLibraryElementError: Unable to find an element with the text: Статус оплаты временно недоступен. Подождите минуту и повторите.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"order-payment-title"[39m
+  [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+[36m>[39m
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+    [33mid[39m=[32m"order-payment-title"[39m
+  [36m>[39m
+    [0mОплата[0m
+  [36m</h2>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"mt-4 text-sm leading-relaxed"[39m
+  [36m>[39m
+    [0mНе удалось загрузить статус оплаты.[0m
+    [0m [0m
+    [36m<button[39m
+      [33mclass[39m=[32m"underline decoration-[3px] underline-offset-4"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mПовторить[0m
+    [36m</button>[39m
+  [36m</p>[39m
+[36m</section>[39m
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"order-payment-title"[39m
+  [33mclass[39m=[32m"border-[3px] border-ink bg-paper text-ink p-4 sm:p-6"[39m
+[36m>[39m
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-mono text-[10px] uppercase tracking-[0.2em]"[39m
+    [33mid[39m=[32m"order-payment-title"[39m
+  [36m>[39m
+    [0mОплата[0m
+  [36m</h2>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"mt-4 text-sm leading-relaxed"[39m
+  [36m>[39m
+    [0mНе удалось загрузить статус оплаты.[0m
+    [0m [0m
+    [36m<button[39m
+      [33mclass[39m=[32m"underline decoration-[3px] underline-offset-4"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mПовторить[0m
+    [36m</button>[39m
+  [36m</p>[39m
+[36m</section>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/OrderPage.test.tsx:938:36
+    936|     const paymentSection = await screen.findByRole("region", { name: "…
+    937|     expect(
+    938|       await within(paymentSection).findByText(
+       |                                    ^
+    939|         "Статус оплаты временно недоступен. Подождите минуту и повтори…
+    940|       ),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 65 passed (68)
+   Start at  18:18:13
+   Duration  5.25s (tests 59%, transform 15%, import 13%, environment 10%, setup 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/web
+
+EXIT:1

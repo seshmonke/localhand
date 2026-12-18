@@ -578,7 +578,9 @@ export function OrderPage() {
 
                 {paymentQuery.isError ? (
                   <p className="mt-4 text-sm leading-relaxed">
-                    {t("order.payment.readError")}{" "}
+                    {paymentQuery.error instanceof ApiError && paymentQuery.error.status === 429
+                      ? t("payment.read.rateLimited")
+                      : t("order.payment.readError")}{" "}
                     <button
                       type="button"
                       className="underline decoration-[3px] underline-offset-4"
@@ -651,11 +653,11 @@ export function OrderPage() {
               ) : null}
 
               {order.status === "shipped" ? (
-                <BuyerDeliveryActions key={order.id} order={order} />
+                <BuyerDeliveryActions key={`buyer-actions-${order.id}`} order={order} />
               ) : null}
 
               {order.delivery?.provider === "manual" ? (
-                <ManualDeliveryAck key={order.id} order={order} />
+                <ManualDeliveryAck key={`manual-ack-${order.id}`} order={order} />
               ) : null}
 
               {order.delivery?.provider === "manual" && isPaidOrderStatus(order.status) ? (
