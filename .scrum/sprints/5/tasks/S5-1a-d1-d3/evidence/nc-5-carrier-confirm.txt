@@ -1,0 +1,70 @@
+# NC-5: carrier delivered guard mutation for premature buyer confirm (temporary, reverted)
+date: 2026-12-18T16:45:06Z
+mutation: order-lifecycle.state.ts decideBuyerDeliver non-delivered -> transition delivered
+--- mutation diff ---
+diff --git a/apps/api/src/orders/order-lifecycle.state.ts b/apps/api/src/orders/order-lifecycle.state.ts
+index cf22880..05ba257 100644
+--- a/apps/api/src/orders/order-lifecycle.state.ts
++++ b/apps/api/src/orders/order-lifecycle.state.ts
+@@ -132,7 +132,7 @@ function decideBuyerDeliver(command: DeliverCommand): LifecycleDecision {
+     return fail("buyer_confirm_unavailable");
+   }
+   if (command.delivery.status !== "delivered") {
+-    return fail("delivery_not_delivered");
++    return transition("delivered");
+   }
+   return transition("delivered");
+ }
+--- RED run: carrier e2e lifecycle ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/delivery/delivery.e2e.db.test.ts (6 tests | 1 failed | 5 skipped) 1307ms
+   ❯ delivery API/DB e2e (5)
+     × runs a carrier order from ship to buyer confirm only after DELIVERED 225ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/delivery/delivery.e2e.db.test.ts > delivery API/DB e2e > runs a carrier order from ship to buyer confirm only after DELIVERED
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ src/delivery/delivery.e2e.db.test.ts:504:37
+    502|       `/orders/${order.orderId}/deliver`,
+    503|     );
+    504|     expect(earlyConfirm.statusCode).toBe(409);
+       |                                     ^
+    505|     expect(earlyConfirm.json()).toEqual({ error: "delivery_not_deliver…
+    506|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  19:45:06
+   Duration  1.62s (tests 89%, import 8%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+EXIT:1
+--- rollback ---
+production diff after rollback: 0 files
+--- GREEN run: carrier e2e lifecycle ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  19:45:08
+   Duration  1.61s (tests 87%, import 9%, transform 3%)
+
+EXIT:0

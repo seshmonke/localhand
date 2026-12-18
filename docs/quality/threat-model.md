@@ -223,8 +223,9 @@
 Раздел обязателен для change `08-order-lifecycle` (критические переходы
 заказов, authz, аудит). Tier T2. A1 foundation реализован: схема `0007`,
 контракты, read-path timestamps. A2 runtime реализован: state machine,
-audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки ниже
-доказанные; API/UI-ссылки добавляет D5 (owner QA) до close 08.
+audit, files gate, payments gates; API/UI — PR B/C. Ниже — доказанные
+A1/A2/B/D1/D2/D3-проверки; UI-ссылки, legal и owner-гейты добавляет D5
+до close 08.
 
 Связанные документы:
 `openspec/changes/08-order-lifecycle/design.md`,
@@ -397,8 +398,41 @@ audit, files gate, payments gates; API/UI — PR B/C. A1/A2-проверки н�
   AC → test → file:line → статус; RED/negative controls и полный
   `pnpm verify` — в `evidence/` задачи.
 - C (plan): web pages/history/a11y, browser e2e.
-- D1/D5 (plan): reset→re-ship full e2e; API/UI ссылки.
-- D5 owner QA: обновить ссылки на API/UI-тесты после C, до close 08.
+- D1 property: `apps/api/src/orders/order-lifecycle.state.property.test.ts`
+  (`:67`, `:92`, `:108`, `:149`) — монотонность статуса и запрет skip,
+  закрытый `delivered`, replay без `timestampField`, manual `seller_reported`
+  не становится `delivered` без evidence и buyer/seller ack, manual ship body
+  связан с сохранённым треком, CDEK body отклонён (L3/L4/L4b/L5).
+- D1 DB/API invariants: `apps/api/src/orders/order-lifecycle.audit.db.test.ts`
+  (`:84`, `:120`, `:167`, `:210`, `:263`) — одно событие на целевой статус,
+  abort транзакции при конфликте события, reset→re-ship, DB checks
+  статус↔timestamp и `shipped_at <= delivered_at`, evidence unique/hash,
+  ack unique/version; retention/FK — `order-lifecycle.retention.db.test.ts`
+  (`:194`, `:211`, `:226`, `:240`) и
+  `order-lifecycle.migration.db.test.ts:139` (L2/L4/L11/L12).
+- D1 API authz/money: `apps/api/src/orders/order-lifecycle.route.db.test.ts` —
+  `D1-SELF-PURCHASE` (`:2707`: роль по endpoint, self-purchase без особых
+  прав, buyer manual confirm 409, чужой 404; L1/L4b), `D1-MONEY-SNAPSHOT`
+  (`:2762`: payments/total/delivery_kopecks/items/delivery неизменны на
+  carrier и manual lifecycle, точная последовательность
+  `order_status_events` и `delivery_events` `seller_reported→delivered`,
+  replay no-op; L4c/L6/L12).
+- D3 API/DB e2e: `apps/api/src/delivery/delivery.e2e.db.test.ts`
+  (`:358`, `:453`) — checkout→paid fixture→CDEK create→`IN_TRANSIT`→ship→
+  `DELIVERED` webhook→buyer confirm: ранний confirm 409 до `DELIVERED`,
+  `DELIVERED` не завершает заказ, `shipped_at <= delivered_at`,
+  delivery и суммы неизменны; evidence/ack для carrier-заказа не создаются
+  (carrier e2e проверяет 0 строк, `D1-MONEY-SNAPSHOT` сравнивает снимок
+  evidence/ack до/после без мутаций), не шире проверки (L4b/L7/L12). Legacy/abuse:
+  `order-lifecycle.route.db.test.ts` `D3-LEGACY-MANUAL` (`:2854`) — legacy
+  `paid` + manual PATCH track, no-delivery ship 409, mismatch/битый track
+  400, чужой PATCH 404, повторный PATCH после ship 409, replay mismatch 400;
+  manual evidence/ack и carrier confirm — существующие `:657`, `:733`,
+  `:787`, `:815`, `:1231`, `:1820`; payment webhook не меняет
+  delivery/evidence/lifecycle — B6/D2 полные снимки в
+  `payments.flow.db.test.ts` (`:1564`, `:1609`, `:1660`, `:1690`, `:1716`,
+  `:1737`, `:1756`, `:1791`, `:1857`, `:2536`, `:2600`) (L4c/L5/L6).
+- D5 owner QA: обновить ссылки на UI-тесты после C, legal и owner-гейты, до close 08.
 - Evidence кандидата: `.scrum/sprints/5/tasks/S5-c-b2b-api/evidence/
   03-wiring-verify.txt` — verify exit 0, api 457/457; p95/error/
   availability остаются SLO-дизайном, runtime не измеряется.

@@ -1,0 +1,28 @@
+# Diff check, prettier, scope and size
+date: 2026-12-18T17:07:40Z
+--- git status --short ---
+ M apps/api/src/delivery/delivery.e2e.db.test.ts
+ M apps/api/src/orders/order-lifecycle.audit.db.test.ts
+ M apps/api/src/orders/order-lifecycle.route.db.test.ts
+ M apps/api/src/orders/order-lifecycle.state.property.test.ts
+ M docs/quality/threat-model.md
+?? .scrum/reviews/S5-1a-d1-d3.md
+?? .scrum/sprints/5/tasks/S5-1a-d1-d3/
+--- production diff (must be empty) ---
+--- changed files ---
+apps/api/src/delivery/delivery.e2e.db.test.ts
+apps/api/src/orders/order-lifecycle.audit.db.test.ts
+apps/api/src/orders/order-lifecycle.route.db.test.ts
+apps/api/src/orders/order-lifecycle.state.property.test.ts
+docs/quality/threat-model.md
+--- git diff --check ---
+EXIT:0
+--- prettier check owned files ---
+Checking formatting...
+All matched files use Prettier code style!
+EXIT:0
+--- additions/deletions (code+tests) ---
+127	1	apps/api/src/delivery/delivery.e2e.db.test.ts
+96	0	apps/api/src/orders/order-lifecycle.audit.db.test.ts
+289	1	apps/api/src/orders/order-lifecycle.route.db.test.ts
+83	0	apps/api/src/orders/order-lifecycle.state.property.test.ts

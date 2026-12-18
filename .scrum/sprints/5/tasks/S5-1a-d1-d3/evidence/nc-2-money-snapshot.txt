@@ -1,0 +1,77 @@
+# NC-2: money invariant mutation (temporary, reverted)
+date: 2026-12-18T16:44:30Z
+mutation: order-lifecycle.service.ts applyShip also sets totalKopecks: 0
+--- mutation diff ---
+diff --git a/apps/api/src/orders/order-lifecycle.service.ts b/apps/api/src/orders/order-lifecycle.service.ts
+index 2a932e0..d7c3cdc 100644
+--- a/apps/api/src/orders/order-lifecycle.service.ts
++++ b/apps/api/src/orders/order-lifecycle.service.ts
+@@ -302,7 +302,7 @@ async function applyShip(
+   const occurredAt = new Date();
+   const [updated] = await tx
+     .update(orders)
+-    .set({ status: "shipped", shippedAt: occurredAt, updatedAt: occurredAt })
++    .set({ status: "shipped", shippedAt: occurredAt, updatedAt: occurredAt, totalKopecks: 0 })
+     .where(and(eq(orders.id, orderId), eq(orders.status, "paid")))
+     .returning({ id: orders.id });
+   if (!updated) {
+--- RED run: D1-MONEY-SNAPSHOT ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (67 tests | 1 failed | 66 skipped) 1191ms
+   ❯ order lifecycle API core (67)
+     × D1-MONEY-SNAPSHOT keeps payments, totals, items and delivery immutable across lifecycle 134ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > D1-MONEY-SNAPSHOT keeps payments, totals, items and delivery immutable across lifecycle
+AssertionError: expected { id: 455, comment: null, …(7) } to strictly equal { id: 455, comment: null, …(7) }
+
+- Expected
++ Received
+
+@@ -5,7 +5,7 @@
+    "comment": null,
+    "created_at": "2026-12-18T19:44:32.42923+03:00",
+    "delivery_kopecks": 0,
+    "id": 455,
+    "shop_id": 380,
+-   "total_kopecks": 100000,
++   "total_kopecks": 0,
+  }
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:2786:29
+    2784|     expect(shipped.statusCode).toBe(200);
+    2785|     const afterShip = await moneySnapshot(orderId);
+    2786|     expect(afterShip.order).toStrictEqual(manualBefore.order);
+       |                             ^
+    2787|     expect(afterShip.payments).toStrictEqual(manualBefore.payments);
+    2788|     expect(afterShip.items).toStrictEqual(manualBefore.items);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 66 skipped (67)
+   Start at  19:44:30
+   Duration  1.55s (tests 86%, import 10%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api
+
+EXIT:1
+--- rollback ---
+production diff after rollback: 0 files
+--- GREEN run: D1-MONEY-SNAPSHOT ---
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 66 skipped (67)
+   Start at  19:44:32
+   Duration  1.53s (tests 89%, import 8%, transform 3%)
+
+EXIT:0

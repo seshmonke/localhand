@@ -255,7 +255,7 @@ async function setup(status = "paid", delivery?: DeliveryFixture) {
 }
 async function call(
   user: Session | null,
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PATCH",
   url: string,
   payload?: unknown,
   target: TestApp = app,
@@ -334,6 +334,62 @@ const count = (table: string, orderId: number, extra = "") =>
     `SELECT count(*)::int AS count FROM ${table} WHERE order_id = $1 ${extra}`,
     orderId,
   ).then((row) => row?.count ?? 0);
+type MoneySnapshot = {
+  order: Record<string, unknown>;
+  delivery: Array<Record<string, unknown>>;
+  payments: Array<Record<string, unknown>>;
+  items: Array<Record<string, unknown>>;
+  evidence: Array<Record<string, unknown>>;
+  acknowledgments: Array<Record<string, unknown>>;
+};
+const MONEY_ORDER_OMIT = ["status", "shipped_at", "delivered_at", "updated_at"] as const;
+const DELIVERY_DYNAMIC_OMIT = [
+  "status",
+  "last_status_code",
+  "last_status_at",
+  "updated_at",
+] as const;
+function omitFields<T extends Record<string, unknown>>(
+  row: T,
+  fields: readonly string[],
+): Record<string, unknown> {
+  const copy: Record<string, unknown> = { ...row };
+  for (const field of fields) {
+    delete copy[field];
+  }
+  return copy;
+}
+async function moneySnapshot(orderId: number): Promise<MoneySnapshot> {
+  const row = await queryRow<{
+    order: Record<string, unknown> | null;
+    delivery: Array<Record<string, unknown>>;
+    payments: Array<Record<string, unknown>>;
+    items: Array<Record<string, unknown>>;
+    evidence: Array<Record<string, unknown>>;
+    acknowledgments: Array<Record<string, unknown>>;
+  }>(
+    `SELECT
+       (SELECT to_jsonb(o) FROM orders o WHERE o.id = $1) AS "order",
+       COALESCE((SELECT jsonb_agg(to_jsonb(d) ORDER BY d.id) FROM order_deliveries d WHERE d.order_id = $1), '[]'::jsonb) AS delivery,
+       COALESCE((SELECT jsonb_agg(to_jsonb(p) ORDER BY p.id) FROM payments p WHERE p.order_id = $1), '[]'::jsonb) AS payments,
+       COALESCE((SELECT jsonb_agg(to_jsonb(i) ORDER BY i.id) FROM order_items i WHERE i.order_id = $1), '[]'::jsonb) AS items,
+       COALESCE((SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id) FROM order_manual_evidence e WHERE e.order_id = $1), '[]'::jsonb) AS evidence,
+       COALESCE((SELECT jsonb_agg(to_jsonb(a) ORDER BY a.id) FROM order_terms_acknowledgments a WHERE a.order_id = $1), '[]'::jsonb) AS acknowledgments`,
+    orderId,
+  );
+  const order = Object.assign({}, row?.order ?? {});
+  for (const field of MONEY_ORDER_OMIT) {
+    delete order[field];
+  }
+  return {
+    order,
+    delivery: row?.delivery ?? [],
+    payments: row?.payments ?? [],
+    items: row?.items ?? [],
+    evidence: row?.evidence ?? [],
+    acknowledgments: row?.acknowledgments ?? [],
+  };
+}
 const countDeliveryEvents = (orderId: number, extra = "") =>
   queryRow<{ count: number }>(
     `SELECT count(*)::int AS count
@@ -2647,5 +2703,237 @@ describeWithDb("order lifecycle API core", () => {
         }
       }
     }
+  });
+  it("D1-SELF-PURCHASE keeps roles by endpoint without extra rights", async ({
+    onTestFinished,
+  }) => {
+    const owner = await createSeller();
+    const manualOrderId = await createOrder(
+      owner,
+      owner.shopId,
+      "paid",
+      manualDelivery("manual", "TRACK-SELF"),
+    );
+    const shipped = await call(owner, "POST", `/seller/orders/${manualOrderId}/ship`, {
+      trackNumber: "TRACK-SELF",
+    });
+    expect(shipped.statusCode).toBe(200);
+    expect(shipped.json().order.status).toBe("shipped");
+    const buyerManual = await call(owner, "POST", `/orders/${manualOrderId}/deliver`);
+    expect(buyerManual.statusCode).toBe(409);
+    expect(buyerManual.json()).toEqual({ error: "buyer_confirm_unavailable" });
+    expect(await count("order_status_events", manualOrderId)).toBe(1);
+    expect(await count("order_status_events", manualOrderId, "AND actor_role = 'seller'")).toBe(1);
+
+    await insertBuyerAcks(owner, manualOrderId);
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const delivered = await call(
+      owner,
+      "POST",
+      `/seller/orders/${manualOrderId}/deliver`,
+      sellerDeliverBody({ evidenceRef: "TRACK-SELF" }),
+      enabled,
+    );
+    expect(delivered.statusCode).toBe(200);
+    expect(delivered.json().order.status).toBe("delivered");
+    expect(await count("order_status_events", manualOrderId)).toBe(2);
+    expect(await count("order_status_events", manualOrderId, "AND actor_role = 'seller'")).toBe(2);
+    const buyerReplay = await call(owner, "POST", `/orders/${manualOrderId}/deliver`);
+    expect(buyerReplay.statusCode).toBe(200);
+    expect(await count("order_status_events", manualOrderId)).toBe(2);
+
+    const carrierOrderId = await createOrder(
+      owner,
+      owner.shopId,
+      "shipped",
+      cdekDelivery("delivered"),
+    );
+    const buyerCarrier = await call(owner, "POST", `/orders/${carrierOrderId}/deliver`);
+    expect(buyerCarrier.statusCode).toBe(200);
+    expect(buyerCarrier.json().order.status).toBe("delivered");
+    expect(await count("order_status_events", carrierOrderId)).toBe(1);
+    expect(await count("order_status_events", carrierOrderId, "AND actor_role = 'buyer'")).toBe(1);
+    const stranger = await createUser();
+    const foreignCarrier = await call(stranger, "POST", `/orders/${carrierOrderId}/deliver`);
+    expect(foreignCarrier.statusCode).toBe(404);
+    expect(foreignCarrier.json()).toEqual({ error: "not_found" });
+  });
+  it("D1-MONEY-SNAPSHOT keeps payments, totals, items and delivery immutable across lifecycle", async ({
+    onTestFinished,
+  }) => {
+    const carrier = await setup("shipped", cdekDelivery("delivered"));
+    await insertSucceededPayment(carrier.seller.sellerId, carrier.orderId);
+    const carrierBefore = await moneySnapshot(carrier.orderId);
+    expect(carrierBefore.payments).toHaveLength(1);
+    const confirmed = await call(carrier.buyer, "POST", `/orders/${carrier.orderId}/deliver`);
+    expect(confirmed.statusCode).toBe(200);
+    expect(await moneySnapshot(carrier.orderId)).toStrictEqual(carrierBefore);
+    const confirmedReplay = await call(carrier.buyer, "POST", `/orders/${carrier.orderId}/deliver`);
+    expect(confirmedReplay.statusCode).toBe(200);
+    expect(await moneySnapshot(carrier.orderId)).toStrictEqual(carrierBefore);
+
+    const { seller, buyer, orderId } = await setup("paid", manualDelivery("manual", "TRACK-MONEY"));
+    await insertSucceededPayment(seller.sellerId, orderId);
+    await insertBuyerAcks(buyer, orderId);
+    const manualBefore = await moneySnapshot(orderId);
+    expect(manualBefore.payments).toHaveLength(1);
+    const shipped = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
+      trackNumber: "TRACK-MONEY",
+    });
+    expect(shipped.statusCode).toBe(200);
+    const afterShip = await moneySnapshot(orderId);
+    expect(afterShip.order).toStrictEqual(manualBefore.order);
+    expect(afterShip.payments).toStrictEqual(manualBefore.payments);
+    expect(afterShip.items).toStrictEqual(manualBefore.items);
+    expect(afterShip.evidence).toStrictEqual(manualBefore.evidence);
+    expect(afterShip.acknowledgments).toStrictEqual(manualBefore.acknowledgments);
+    expect(afterShip.delivery.map((row) => omitFields(row, DELIVERY_DYNAMIC_OMIT))).toStrictEqual(
+      manualBefore.delivery.map((row) => omitFields(row, DELIVERY_DYNAMIC_OMIT)),
+    );
+    expect(afterShip.delivery[0]?.status).toBe("seller_reported");
+
+    const enabled = await buildWithEvidence(false, fakeStorage, true);
+    onTestFinished(() => enabled.close());
+    const body = sellerDeliverBody({ evidenceRef: "TRACK-MONEY" });
+    const delivered = await call(
+      seller,
+      "POST",
+      `/seller/orders/${orderId}/deliver`,
+      body,
+      enabled,
+    );
+    expect(delivered.statusCode).toBe(200);
+    expect(delivered.json().order.status).toBe("delivered");
+    const afterDeliver = await moneySnapshot(orderId);
+    expect(afterDeliver.order).toStrictEqual(manualBefore.order);
+    expect(afterDeliver.payments).toStrictEqual(manualBefore.payments);
+    expect(afterDeliver.items).toStrictEqual(manualBefore.items);
+    expect(
+      afterDeliver.delivery.map((row) => omitFields(row, DELIVERY_DYNAMIC_OMIT)),
+    ).toStrictEqual(manualBefore.delivery.map((row) => omitFields(row, DELIVERY_DYNAMIC_OMIT)));
+    expect(afterDeliver.delivery[0]?.status).toBe("delivered");
+    expect(
+      afterDeliver.acknowledgments.slice(0, manualBefore.acknowledgments.length),
+    ).toStrictEqual(manualBefore.acknowledgments);
+    expect(afterDeliver.acknowledgments).toHaveLength(manualBefore.acknowledgments.length + 1);
+    expect(afterDeliver.evidence).toHaveLength(manualBefore.evidence.length + 1);
+
+    const deliveryEvents = await pool().query<{ status_code: string }>(
+      `SELECT event.status_code
+         FROM delivery_events event
+         JOIN order_deliveries delivery ON delivery.id = event.delivery_id
+        WHERE delivery.order_id = $1
+        ORDER BY event.occurred_at, event.id`,
+      [orderId],
+    );
+    expect(deliveryEvents.rows.map((row) => row.status_code)).toEqual([
+      "seller_reported",
+      "delivered",
+    ]);
+    const orderEvents = await pool().query<{
+      from_status: string;
+      to_status: string;
+      actor_role: string;
+    }>(
+      `SELECT from_status, to_status, actor_role
+         FROM order_status_events
+        WHERE order_id = $1
+        ORDER BY occurred_at, id`,
+      [orderId],
+    );
+    expect(orderEvents.rows).toEqual([
+      { from_status: "paid", to_status: "shipped", actor_role: "seller" },
+      { from_status: "shipped", to_status: "delivered", actor_role: "seller" },
+    ]);
+    const snapshotBeforeReplay = await lifecycleSnapshot(orderId);
+    const replay = await call(seller, "POST", `/seller/orders/${orderId}/deliver`, body, enabled);
+    expect(replay.statusCode).toBe(200);
+    expect(await lifecycleSnapshot(orderId)).toStrictEqual(snapshotBeforeReplay);
+  });
+  it("D3-LEGACY-MANUAL creates a manual track from a legacy paid order and rejects track abuse", async () => {
+    const { seller, buyer, orderId } = await setup("paid");
+    const trackBody = { trackNumber: "TRACK-LEGACY" };
+    const noDelivery = await call(seller, "POST", `/seller/orders/${orderId}/ship`, trackBody);
+    expect(noDelivery.statusCode).toBe(409);
+    expect(noDelivery.json()).toEqual({ error: "shipment_required" });
+    expect((await orderRow(orderId))?.status).toBe("paid");
+    expect(await deliveryRow(orderId)).toBeUndefined();
+    expect(await count("order_status_events", orderId)).toBe(0);
+
+    const invalidTrack = await call(seller, "PATCH", `/seller/orders/${orderId}/delivery`, {
+      carrier: "Почта России",
+      trackNumber: "bad track!!",
+    });
+    expect(invalidTrack.statusCode).toBe(400);
+    expect(invalidTrack.json()).toEqual({ error: "invalid_request" });
+    expect(await deliveryRow(orderId)).toBeUndefined();
+    expect(await countDeliveryEvents(orderId)).toBe(0);
+
+    const intruder = await createSeller();
+    for (const user of [buyer, intruder]) {
+      const foreign = await call(user, "PATCH", `/seller/orders/${orderId}/delivery`, {
+        carrier: "Почта России",
+        trackNumber: "TRACK-FOREIGN",
+      });
+      expect(foreign.statusCode).toBe(404);
+      expect(foreign.json()).toEqual({ error: "not_found" });
+    }
+    expect(await deliveryRow(orderId)).toBeUndefined();
+    expect(await countDeliveryEvents(orderId)).toBe(0);
+
+    const manual = await call(seller, "PATCH", `/seller/orders/${orderId}/delivery`, {
+      carrier: "Почта России",
+      trackNumber: "TRACK-LEGACY",
+    });
+    expect(manual.statusCode).toBe(200);
+    expect(manual.json().delivery).toMatchObject({
+      provider: "manual",
+      status: "manual",
+      carrier: "Почта России",
+      trackNumber: "TRACK-LEGACY",
+    });
+    expect((await deliveryRow(orderId))?.track_number).toBe("TRACK-LEGACY");
+    expect(await countDeliveryEvents(orderId, "AND event.status_code = 'MANUAL'")).toBe(1);
+
+    const mismatch = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
+      trackNumber: "OTHER",
+    });
+    expect(mismatch.statusCode).toBe(400);
+    expect(mismatch.json()).toEqual({ error: "track_mismatch" });
+    expect((await orderRow(orderId))?.status).toBe("paid");
+    expect((await deliveryRow(orderId))?.status).toBe("manual");
+    expect(await count("order_status_events", orderId)).toBe(0);
+
+    const shipped = await call(seller, "POST", `/seller/orders/${orderId}/ship`, trackBody);
+    expect(shipped.statusCode).toBe(200);
+    expect(shipped.json().order.status).toBe("shipped");
+    const shippedAt = shipped.json<{ order: { shippedAt: string } }>().order.shippedAt;
+    expect((await deliveryRow(orderId))?.status).toBe("seller_reported");
+    expect((await deliveryRow(orderId))?.track_number).toBe("TRACK-LEGACY");
+    expect(await count("order_status_events", orderId)).toBe(1);
+    expect(await countDeliveryEvents(orderId, "AND event.status_code = 'seller_reported'")).toBe(1);
+
+    const secondPatch = await call(seller, "PATCH", `/seller/orders/${orderId}/delivery`, {
+      carrier: "Почта России",
+      trackNumber: "TRACK-NEW",
+    });
+    expect(secondPatch.statusCode).toBe(409);
+    expect(secondPatch.json()).toEqual({ error: "delivery_not_paid" });
+    expect((await deliveryRow(orderId))?.track_number).toBe("TRACK-LEGACY");
+    expect(await countDeliveryEvents(orderId)).toBe(2);
+
+    const replayMismatch = await call(seller, "POST", `/seller/orders/${orderId}/ship`, {
+      trackNumber: "OTHER",
+    });
+    expect(replayMismatch.statusCode).toBe(400);
+    expect(replayMismatch.json()).toEqual({ error: "track_mismatch" });
+    expect((await orderRow(orderId))?.shipped_at?.toISOString()).toBe(shippedAt);
+    expect(await count("order_status_events", orderId)).toBe(1);
+
+    const replay = await call(seller, "POST", `/seller/orders/${orderId}/ship`, trackBody);
+    expect(replay.statusCode).toBe(200);
+    expect(replay.json<{ order: { shippedAt: string } }>().order.shippedAt).toBe(shippedAt);
+    expect(await count("order_status_events", orderId)).toBe(1);
   });
 });
