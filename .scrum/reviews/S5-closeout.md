@@ -8,7 +8,14 @@ Read-back: проверить review/retro/sprint против фактов, tra
 P2/P3 cleanup-review, границы PR и T0-гейты (`verify`, strict 14/14,
 ссылки/prettier/diff-check/check:public), drift. Код не правлю, не мержу.
 
-## Вердикт: REQUEST_CHANGES
+## Вердикт: APPROVE (раунд 2, `47af220`)
+
+**Раунд 1 (`c0c38f7`): REQUEST_CHANGES** — 3 блокирующих P2
+(P2-1 S5-6 handoff, P2-2 README, P2-3 P0 residual) и 4 P3.
+**Раунд 2 (`47af220`): APPROVE** — P2-1/P2-2/P2-3 закрыты,
+P3-1–P3-3 исправлены, P3-4 (evidence) принят; новых блокирующих нет.
+
+### Вердикт раунда 1: REQUEST_CHANGES
 
 Блокирующих — 2 (P2-1, P2-2) и 1 P2 на исправление в этом же PR
 (P2-3, список residual). AC-3 брифа не выполнен в части «исправлены
@@ -85,3 +92,25 @@ Task `S5-closeout` → `No spec change: Sprint close` (T0) → PR #178 → эт�
 review-артефакт → `evidence/{verify,checks}.txt` → `review.md`/`retro.md`/
 `sprint.md` → `board.json` `in_review`. После исправлений P2-1/P2-2/P2-3 —
 повторное ревью; merge #178 и bookkeeping CLOSED — отдельно.
+
+## Раунд 2 (47af220) — проверка исправлений
+
+| Находка | Статус | Доказательство |
+|---|---|---|
+| P2-1 S5-6 handoff | fixed | `.scrum/sprints/5/tasks/S5-6/handoff.md:11` — «публичная структура юрпакета — в `main` (`docs/legal/package.md`)»; `report.md:15-17` соответствует. |
+| P2-2 README | fixed | `.scrum/README.md:11` — `Phase: REVIEW`; `:16-22` — review/retro/close, `08`/`09` archived, `11` merged `df00693`; `:23-27` — WIP/S5-closeout, только внешние гейты + `MVP-INFRA-SEC`, деплой 18.12 выполнен. Согласовано с `state.json:3`. |
+| P2-3 P0 residual | fixed | `.scrum/sprints/5/review.md:206-208` — `MVP-INFRA-SEC` отдельным пунктом P0; строка `:204-205` P2/P3 без него. |
+| P3-1 proposal 12 | fixed | `openspec/changes/12-buyer-seller-accounts/proposal.md:160-161` — пометка «раздел добавит задача 0.1; в файле его пока нет». |
+| P3-2 HANDOFF «Как продолжить» | fixed | `.scrum/HANDOFF-2026-12-18.md:90` — заголовок помечен «историческая инструкция». |
+| P3-3 retro/report | fixed | `report.md:12-14` — 3 действия; `retro.md:97` — «closeout #178 — этот PR»; `retro.md:104` — cycle time «не измерялся». |
+| P3-4 evidence counts | accepted | Независимо: `check:public` на HEAD `47af220` — 2073 tracked, exit 0; `verify` evidence exit 0 (433/549/219/4), код/тесты не менялись. |
+
+**Повторные гейты (HEAD `47af220`):** `openspec validate --all --strict`
+14/14 exit 0; `git diff --check 8fd3d9b..HEAD` exit 0; `prettier --check .`
+exit 0; `check:public` 2073 tracked exit 0; локальные ссылки 12 изменённых
+md — bad=0. Изменения только `.scrum/*` и `openspec/changes/12-.../proposal.md`
+(docs); код/тесты/миграции/`openspec/specs/` не тронуты.
+
+**Вердикт раунда 2: APPROVE.** Merge #178 и bookkeeping CLOSED
+(state `CLOSED`, `sprint: null`, README `done`, пост-merge verify) —
+отдельно; ревьюер не коммитил и не мержил.
