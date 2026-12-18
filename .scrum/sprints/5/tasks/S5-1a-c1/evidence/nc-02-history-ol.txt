@@ -1,0 +1,51 @@
+Negative control: nc-02-history-ol
+Base: origin/main cbb566c
+Production file: apps/web/src/pages/OrderPage.tsx
+
+=== MUTATION DIFF ===
+diff --git a/apps/web/src/pages/OrderPage.tsx b/apps/web/src/pages/OrderPage.tsx
+index 40a40c7..6b04a34 100644
+--- a/apps/web/src/pages/OrderPage.tsx
++++ b/apps/web/src/pages/OrderPage.tsx
+@@ -328,7 +328,7 @@ function OrderHistory({ orderId, enabled }: { orderId: number; enabled: boolean
+             {t("order.lifecycle.empty")}
+           </p>
+         ) : (
+-          <ol className="mt-4 flex flex-col gap-3 text-sm" aria-live="polite">
++          <ul className="mt-4 flex flex-col gap-3 text-sm" aria-live="polite">
+             {eventsQuery.data.events.map((event, index) => (
+               <li
+                 key={`${event.toStatus}-${index}`}
+@@ -346,7 +346,7 @@ function OrderHistory({ orderId, enabled }: { orderId: number; enabled: boolean
+                 </p>
+               </li>
+             ))}
+-          </ol>
++          </ul>
+         )
+       ) : null}
+     </Card>
+
+=== COMMAND ===
+pnpm --filter @localhand/web exec vitest run src/pages/OrderPage.test.tsx -t 'shows shipped status, seller-managed delivery and order history read-only'
+
+=== EXIT CODE ===
+1
+
+=== EXPECTED FAILURE ===
+historyList.tagName expected 'OL', received 'UL'
+
+=== TEST OUTPUT (assertion/summary) ===
+ ❯ src/pages/OrderPage.test.tsx (58 tests | 1 failed | 57 skipped) 283ms
+     × shows shipped status, seller-managed delivery and order history read-only 280ms
+ FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows shipped status, seller-managed delivery and order history read-only
+AssertionError: expected 'UL' to be 'OL' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 57 skipped (58)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+  × "pnpm recursive exec" failed in <worktree>/apps/web
+
+=== ROLLBACK ===
+git checkout -- apps/web/src/pages/OrderPage.tsx
+git diff --quiet -- apps/web/src/pages/OrderPage.tsx (post-rollback)
+exit 0 (production file restored)

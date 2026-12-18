@@ -193,7 +193,11 @@ describe("AdminDeliveryCard", () => {
     ).not.toBeInTheDocument();
     const history = screen.getByRole("region", { name: "История заказа" });
     expect(await within(history).findByText("Оплачен → Отправлен")).toBeInTheDocument();
+    const historyList = within(history).getByRole("list");
+    expect(historyList.tagName).toBe("OL");
+    expect(historyList).toHaveAttribute("aria-live", "polite");
     expect(within(history).getByText(/Продавец/)).toBeInTheDocument();
+    expect(history.querySelector("time")).toHaveAttribute("dateTime", createdAt);
   });
 
   it("creates a shipment with the paid tariff only and shows track and events", async () => {
@@ -1083,6 +1087,118 @@ describe("AdminDeliveryCard", () => {
       }
     },
   );
+
+  it("keeps a delivered seller order read-only", () => {
+    const fetchMock = renderCard(
+      {},
+      { orderStatus: "delivered", delivery: { ...manual, status: "delivered" } },
+    );
+    const section = screen.getByRole("region", { name: "Доставка" });
+    expect(within(section).getByText("Доставлено")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Отправка" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Завершение доставки" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Сохранить трек" })).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("shows seller history loading until events resolve", async () => {
+    let resolveEvents!: (value: { body: { events: [] } }) => void;
+    const eventsPromise = new Promise<{ body: { events: [] } }>((resolve) => {
+      resolveEvents = resolve;
+    });
+    renderCard(
+      { "GET /seller/orders/42/events": () => eventsPromise },
+      { orderStatus: "shipped", delivery: { ...manual, status: "seller_reported" } },
+    );
+
+    const history = screen.getByRole("region", { name: "История заказа" });
+    const loading = await within(history).findByText("Загружаем историю заказа…");
+    expect(loading.tagName).toBe("OUTPUT");
+    expect(loading).toHaveAttribute("aria-live", "polite");
+    await act(async () => {
+      resolveEvents({ body: { events: [] } });
+    });
+    expect(
+      await within(history).findByText("История появится после отправки заказа."),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a 429 seller history hint and retries", async () => {
+    let eventsReads = 0;
+    renderCard(
+      {
+        "GET /seller/orders/42/events": () => {
+          eventsReads += 1;
+          return eventsReads === 1
+            ? { status: 429, body: { error: "rate_limited" } }
+            : {
+                body: {
+                  events: [
+                    {
+                      fromStatus: "paid",
+                      toStatus: "shipped",
+                      actorRole: "seller",
+                      occurredAt: createdAt,
+                    },
+                  ],
+                },
+              };
+        },
+      },
+      { orderStatus: "shipped", delivery: { ...manual, status: "seller_reported" } },
+    );
+    const browser = userEvent.setup();
+    const history = screen.getByRole("region", { name: "История заказа" });
+
+    expect(
+      await within(history).findByText(
+        "История временно недоступна. Подождите минуту и повторите.",
+      ),
+    ).toBeInTheDocument();
+    await browser.click(within(history).getByRole("button", { name: "Повторить" }));
+    expect(await within(history).findByText("Оплачен → Отправлен")).toBeInTheDocument();
+    expect(eventsReads).toBe(2);
+  });
+
+  it("shows a generic seller history error and retries", async () => {
+    let eventsReads = 0;
+    renderCard(
+      {
+        "GET /seller/orders/42/events": () => {
+          eventsReads += 1;
+          return eventsReads === 1
+            ? { status: 500, body: { error: "internal_error" } }
+            : { body: { events: [] } };
+        },
+      },
+      { orderStatus: "shipped", delivery: { ...manual, status: "seller_reported" } },
+    );
+    const browser = userEvent.setup();
+    const history = screen.getByRole("region", { name: "История заказа" });
+
+    expect(
+      await within(history).findByText("История заказа не загрузилась. Попробуйте ещё раз."),
+    ).toBeInTheDocument();
+    await browser.click(within(history).getByRole("button", { name: "Повторить" }));
+    expect(
+      await within(history).findByText("История появится после отправки заказа."),
+    ).toBeInTheDocument();
+    expect(eventsReads).toBe(2);
+  });
+
+  it("shows session expiry for a 401 seller history read", async () => {
+    renderCard(
+      { "GET /seller/orders/42/events": { status: 401, body: { error: "unauthorized" } } },
+      { orderStatus: "shipped", delivery: { ...manual, status: "seller_reported" } },
+    );
+    const history = screen.getByRole("region", { name: "История заказа" });
+
+    expect(
+      await within(history).findByRole("heading", { name: "Сессия истекла" }),
+    ).toBeInTheDocument();
+    expect(within(history).getByRole("button", { name: "Войти" })).toBeInTheDocument();
+    expect(within(history).queryByRole("button", { name: "Повторить" })).not.toBeInTheDocument();
+  });
 });
 
 describe("AdminDeliveryCard seller CDEK deliver", () => {

@@ -1,0 +1,42 @@
+Negative control: nc-06-409-deliver-refetch
+Base: origin/main cbb566c
+Production file: apps/web/src/components/orders/BuyerDeliveryActions.tsx
+
+=== MUTATION DIFF ===
+diff --git a/apps/web/src/components/orders/BuyerDeliveryActions.tsx b/apps/web/src/components/orders/BuyerDeliveryActions.tsx
+index 62d95d4..6eae185 100644
+--- a/apps/web/src/components/orders/BuyerDeliveryActions.tsx
++++ b/apps/web/src/components/orders/BuyerDeliveryActions.tsx
+@@ -52,7 +52,7 @@ function BuyerDeliveryActionsInner({ order }: { order: OrderSummary }) {
+     onError: async (caught) => {
+       setError(confirmError(caught, t));
+       setConfirming(false);
+-      if (caught instanceof ApiError && (caught.status === 409 || caught.status === 429)) {
++      if (caught instanceof ApiError && caught.status === 429) {
+         await Promise.all([
+           queryClient.invalidateQueries({ queryKey: orderKeys.detail(order.id) }),
+           queryClient.invalidateQueries({ queryKey: orderKeys.events(order.id) }),
+
+=== COMMAND ===
+pnpm --filter @localhand/web exec vitest run src/pages/OrderPage.test.tsx -t 'shows a 409 conflict and refetches the delivery confirm order and history'
+
+=== EXIT CODE ===
+1
+
+=== EXPECTED FAILURE ===
+409 no longer triggers detail/events refetch; orderReads and eventReads stay 1; orderReads assertion fails
+
+=== TEST OUTPUT (assertion/summary) ===
+ ❯ src/pages/OrderPage.test.tsx (58 tests | 1 failed | 57 skipped) 347ms
+     × shows a 409 conflict and refetches the delivery confirm order and history 345ms
+ FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows a 409 conflict and refetches the delivery confirm order and history
+AssertionError: expected 1 to be greater than 1
+ Test Files  1 failed (1)
+      Tests  1 failed | 57 skipped (58)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+  × "pnpm recursive exec" failed in <worktree>/apps/web
+
+=== ROLLBACK ===
+git checkout -- apps/web/src/components/orders/BuyerDeliveryActions.tsx
+git diff --quiet -- apps/web/src/components/orders/BuyerDeliveryActions.tsx (post-rollback)
+exit 0 (production file restored)

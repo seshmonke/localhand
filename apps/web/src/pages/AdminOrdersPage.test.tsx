@@ -6,7 +6,7 @@ import {
   type OrderPayment,
   type OrderSummary,
 } from "@localhand/shared";
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installFetchMock } from "../test/mock-api.js";
@@ -1025,5 +1025,176 @@ describe("AdminOrderPage", () => {
       "href",
       "/admin/orders",
     );
+  });
+
+  it("refetches the seller order and delivery after a ship 409 and keeps the action", async () => {
+    const manualDelivery: DeliverySnapshot = {
+      provider: "manual",
+      status: "manual",
+      cityCode: 0,
+      cityName: "Не указан",
+      pointCode: "manual",
+      pointAddress: "Не указан",
+      recipientName: "Не указан",
+      tariffCode: null,
+      tariffName: null,
+      priceKopecks: 0,
+      periodMin: null,
+      periodMax: null,
+      providerOrderId: null,
+      providerNumber: null,
+      carrier: "Почта России",
+      trackNumber: "RA123456789RU",
+      lastStatusCode: "MANUAL",
+      lastStatusAt: createdAt,
+    };
+    const paidOrder: OrderSummary = { ...firstOrder, status: "paid", delivery: manualDelivery };
+    let orderReads = 0;
+    let deliveryReads = 0;
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/orders/42": () => {
+        orderReads += 1;
+        return { body: { order: paidOrder } };
+      },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+      "GET /seller/orders/42/delivery": () => {
+        deliveryReads += 1;
+        return { body: { delivery: manualDelivery, events: [] } };
+      },
+      "POST /seller/orders/42/ship": {
+        status: 409,
+        body: { error: "shipment_required" },
+      },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/admin/orders/42"]);
+
+    const ship = await screen.findByRole("region", { name: "Отправка" });
+    await browser.click(within(ship).getByRole("button", { name: "Отметить отправленным" }));
+
+    expect(
+      await within(ship).findByText("Сохраните трек или дождитесь, пока СДЭК примет заказ."),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(orderReads).toBeGreaterThan(1));
+    await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
+    expect(screen.getByRole("region", { name: "Отправка" })).toBeInTheDocument();
+    const delivery = screen.getByRole("region", { name: "Доставка" });
+    expect(within(delivery).getByText("Почта России · RA123456789RU")).toBeInTheDocument();
+  });
+
+  it("refetches seller order, events and delivery after a deliver 409 and keeps the action", async () => {
+    vi.stubEnv("VITE_SELLER_DELIVER_ACTIONS_ENABLED", "true");
+    const cdekDelivery: DeliverySnapshot = {
+      provider: "cdek",
+      status: "delivered",
+      cityCode: 44,
+      cityName: "Москва",
+      pointCode: "MSK001",
+      pointAddress: "ул. Тестовая, 1, ПВЗ «Тестовый»",
+      recipientName: "Иван Тестов",
+      tariffCode: "136",
+      tariffName: "Посылка склад-ПВЗ",
+      priceKopecks: 45_000,
+      periodMin: 2,
+      periodMax: 5,
+      providerOrderId: "cdek-order-42",
+      providerNumber: "1234567890",
+      carrier: null,
+      trackNumber: "1234567890",
+      lastStatusCode: "DELIVERED",
+      lastStatusAt: createdAt,
+    };
+    const shippedOrder: OrderSummary = {
+      ...firstOrder,
+      status: "shipped",
+      shippedAt: createdAt,
+      delivery: cdekDelivery,
+    };
+    let orderReads = 0;
+    let eventReads = 0;
+    let deliveryReads = 0;
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/orders/42": () => {
+        orderReads += 1;
+        return { body: { order: shippedOrder } };
+      },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+      "GET /seller/orders/42/delivery": () => {
+        deliveryReads += 1;
+        return { body: { delivery: cdekDelivery, events: [] } };
+      },
+      "GET /seller/orders/42/events": () => {
+        eventReads += 1;
+        return { body: { events: [] } };
+      },
+      "POST /seller/orders/42/deliver": {
+        status: 409,
+        body: { error: "delivery_not_delivered" },
+      },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/admin/orders/42"]);
+
+    const section = await screen.findByRole("region", { name: "Завершение доставки" });
+    await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));
+
+    expect(
+      await within(section).findByText(
+        "СДЭК ещё не сообщил о доставке. Повторите, когда статус обновится.",
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(orderReads).toBeGreaterThan(1));
+    await waitFor(() => expect(eventReads).toBeGreaterThan(1));
+    await waitFor(() => expect(deliveryReads).toBeGreaterThan(1));
+    expect(
+      within(section).getByRole("button", { name: "Отметить доставленным" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Заказ отмечен доставленным.")).not.toBeInTheDocument();
+  });
+
+  it("shows seller order loading, a retryable error and then the order", async () => {
+    let attempts = 0;
+    let resolveFirst!: (value: { status: number; body: { error: string } }) => void;
+    const firstRead = new Promise<{ status: number; body: { error: string } }>((resolve) => {
+      resolveFirst = resolve;
+    });
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/orders/42": () => {
+        attempts += 1;
+        return attempts === 1 ? firstRead : { body: { order: firstOrder } };
+      },
+      "GET /seller/orders/42/payment": { body: { payment: null } },
+    });
+    const browser = userEvent.setup();
+    renderApp(["/admin/orders/42"]);
+
+    expect(await screen.findByText("Загружаем заказ")).toBeInTheDocument();
+    await act(async () => {
+      resolveFirst({ status: 500, body: { error: "internal_error" } });
+    });
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Заказ не загрузился" }),
+    ).toBeInTheDocument();
+    await browser.click(screen.getByRole("button", { name: "Повторить" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Заказ №42" })).toBeInTheDocument();
+    expect(attempts).toBe(2);
+  });
+
+  it("shows session expiry for a 401 seller order read", async () => {
+    installFetchMock({
+      "GET /auth/me": { body: { user: demoUser } },
+      "GET /seller/orders/42": { status: 401, body: { error: "unauthorized" } },
+    });
+
+    renderApp(["/admin/orders/42"]);
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Сессия истекла" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Войти" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Повторить" })).not.toBeInTheDocument();
   });
 });

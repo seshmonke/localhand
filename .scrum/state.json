@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 4,
-  "updated_at": "2026-12-18T17:09:00Z",
+  "updated_at": "2026-12-18T17:15:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-d1-d3 D1/D3 review: PR #168 (D1 property/DB invariants, self-purchase, money snapshot, D3 carrier e2e/legacy/abuse; targeted 146/146, verify 0 API 546; review APPROVE; merge pending). S5-1a-c4 merged PR #167 -> cbb566c; S5-1a-b5c-d2 PR #166 -> acb00cf; S5-1a-a7 PR #165 -> 4231bb2; S5-1a-a7a PR #164 -> c5b638b; S5-1a-c5 PR #162 -> 7ba2028; S5-1a-b6 PR #159 -> 3ee91ce. WIP 2: D1/D3, C1. 08 — остаются A2b/C1/C6/C7/D4/D5/D6/D7; flags off."
+  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-c1 C1 review: PR #169 (audit, 9 negative controls, 239 web tests, coverage matrix fallback; verify 0 web 433/API 546; review APPROVE; merge pending). S5-1a-d1-d3 merged PR #168 -> 5342f6c; S5-1a-c4 PR #167 -> cbb566c; S5-1a-b5c-d2 PR #166 -> acb00cf; S5-1a-a7 PR #165 -> 4231bb2; S5-1a-a7a PR #164 -> c5b638b; S5-1a-c5 PR #162 -> 7ba2028; S5-1a-b6 PR #159 -> 3ee91ce. WIP 1: C1. 08 — остаются A2b/C6/C7/D4/D5/D6/D7; flags off."
 }

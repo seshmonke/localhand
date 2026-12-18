@@ -1,0 +1,35 @@
+Command: git diff --numstat origin/main -- apps packages scripts infra (code+tests additions, evidence excluded)
+116	0	apps/web/src/components/admin/AdminDeliveryCard.test.tsx
+172	1	apps/web/src/pages/AdminOrdersPage.test.tsx
+433	4	apps/web/src/pages/OrderPage.test.tsx
+
+TOTAL additions=721 deletions=5 (limit 1200 additions)
+
+Changed files (all, including task artifacts):
+ M .scrum/sprints/5/tasks/S5-1a-c1/brief.md
+ M .scrum/sprints/5/tasks/S5-1a-c1/handoff.md
+ M .scrum/sprints/5/tasks/S5-1a-c1/report.md
+ M apps/web/src/components/admin/AdminDeliveryCard.test.tsx
+ M apps/web/src/pages/AdminOrdersPage.test.tsx
+ M apps/web/src/pages/OrderPage.test.tsx
+?? .scrum/reviews/S5-1a-c1.md
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-audit.md
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-coverage-matrix.md
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-diff-check.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-prettier-check.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-size.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-targeted-fix.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-targeted-green.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-verify-fix.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-verify.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/coverage-attempt.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/nc-01-statuses.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/nc-02-history-ol.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/nc-03-pay-button.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/nc-04-409-payment.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/nc-05-buyer-confirm-guard.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/nc-06-409-deliver-refetch.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/nc-07-409-ship-refetch.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/nc-08-409-seller-deliver-refetch.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/nc-09-seller-history-429.txt
+?? .scrum/sprints/5/tasks/S5-1a-c1/evidence/orchestrator-verify.txt

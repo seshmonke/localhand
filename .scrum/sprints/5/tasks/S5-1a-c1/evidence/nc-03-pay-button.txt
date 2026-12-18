@@ -1,0 +1,43 @@
+Negative control: nc-03-pay-button
+Base: origin/main cbb566c
+Production file: apps/web/src/pages/OrderPage.tsx
+
+=== MUTATION DIFF ===
+diff --git a/apps/web/src/pages/OrderPage.tsx b/apps/web/src/pages/OrderPage.tsx
+index 40a40c7..a175e47 100644
+--- a/apps/web/src/pages/OrderPage.tsx
++++ b/apps/web/src/pages/OrderPage.tsx
+@@ -500,7 +500,7 @@ export function OrderPage() {
+   const order = orderQuery.data.order;
+   const showUnavailable = paymentUnavailable && payment === null;
+   const canPay =
+-    order.status === "new" &&
++    (order.status === "new" || order.status === "paid") &&
+     !showUnavailable &&
+     (payment === null ||
+       payment.status === "canceled" ||
+
+=== COMMAND ===
+pnpm --filter @localhand/web exec vitest run src/pages/OrderPage.test.tsx -t 'shows the paid fallback and no pay button for a paid order without a payment row'
+
+=== EXIT CODE ===
+1
+
+=== EXPECTED FAILURE ===
+queryByRole('button', { name: /Оплатить/ }) not.toBeInTheDocument fails for status=paid, payment=null
+
+=== TEST OUTPUT (assertion/summary) ===
+ ❯ src/pages/OrderPage.test.tsx (58 tests | 1 failed | 57 skipped) 229ms
+     × shows the paid fallback and no pay button for a paid order without a payment row 227ms
+ FAIL  src/pages/OrderPage.test.tsx > OrderPage > shows the paid fallback and no pay button for a paid order without a payment row
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <button
+ Test Files  1 failed (1)
+      Tests  1 failed | 57 skipped (58)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+  × "pnpm recursive exec" failed in <worktree>/apps/web
+
+=== ROLLBACK ===
+git checkout -- apps/web/src/pages/OrderPage.tsx
+git diff --quiet -- apps/web/src/pages/OrderPage.tsx (post-rollback)
+exit 0 (production file restored)
