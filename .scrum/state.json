@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": 5,
   "cycle": 4,
-  "updated_at": "2026-12-18T16:36:00Z",
+  "updated_at": "2026-12-18T17:09:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-c4 C4 review: PR #167 (owner-approved ack wording, SELLER_ACK_POLICY 2026-12-18-seller-ack + SHA-256, C4 audit; Copywriter+code APPROVE; verify 0 shared 219/web 405/API 538; merge pending). S5-1a-b5c-d2 merged PR #166 -> acb00cf; S5-1a-a7 PR #165 -> 4231bb2; S5-1a-a7a PR #164 -> c5b638b; S5-1a-c5 PR #162 -> 7ba2028; S5-1a-b6 PR #159 -> 3ee91ce. WIP 1: C4. 08 — остаются A2b/C1/C6/C7/D1/D3-D7; flags off."
+  "notes": "Sprint 5, cycle 4, BUILDING. S5-1a-d1-d3 D1/D3 review: PR #168 (D1 property/DB invariants, self-purchase, money snapshot, D3 carrier e2e/legacy/abuse; targeted 146/146, verify 0 API 546; review APPROVE; merge pending). S5-1a-c4 merged PR #167 -> cbb566c; S5-1a-b5c-d2 PR #166 -> acb00cf; S5-1a-a7 PR #165 -> 4231bb2; S5-1a-a7a PR #164 -> c5b638b; S5-1a-c5 PR #162 -> 7ba2028; S5-1a-b6 PR #159 -> 3ee91ce. WIP 2: D1/D3, C1. 08 — остаются A2b/C1/C6/C7/D4/D5/D6/D7; flags off."
 }

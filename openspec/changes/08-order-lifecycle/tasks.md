@@ -206,12 +206,15 @@ worker-PR после review этой спеки; в spec-PR ни один код
 
 ## D. Tests/e2e (PR D)
 
-- [ ] D1 Property/invariant: статус только вперёд; ≤ 1 события на
+- [x] D1 Property/invariant: статус только вперёд; ≤ 1 события на
       целевой статус; replay не меняет timestamp; `delivered` не
       откатывается; `shipped_at <= delivered_at`; lifecycle не меняет
       `payments`/`total`/`delivery`; reset→re-ship создаёт ровно одно
       новое событие; self-purchase/authz; evidence unique/hash/retention;
       ack unique/version; seller_reported не delivered.
+      [S5-1a-d1-d3 report](../../../.scrum/sprints/5/tasks/S5-1a-d1-d3/report.md);
+      [audit](../../../.scrum/sprints/5/tasks/S5-1a-d1-d3/evidence/d1-d3-audit.md);
+      PR #168.
 - [x] D2 DB-concurrency/authz: два ship; buyer+seller deliver; ship vs
       deliver; payment webhook vs ship/deliver; lock не даёт deadlock;
       payment webhook не меняет delivery/evidence; CDEK mock не
@@ -219,7 +222,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       [S5-1a-b5c-d2 report](../../../.scrum/sprints/5/tasks/S5-1a-b5c-d2/report.md);
       scope-lost через `pg_locks`/`waitFor`, concurrency pairs,
       webhook race; PR #166.
-- [ ] D3 API/DB e2e: checkout → pay → ship (CDEK/manual) → buyer
+- [x] D3 API/DB e2e: checkout → pay → ship (CDEK/manual) → buyer
       confirm только после CDEK delivered; manual deliver продавцом с
       evidence/ack; seller_reported без evidence; seller deliver после
       CDEK delivered; legacy paid + manual track; paid auto-deliver 409;
@@ -227,6 +230,8 @@ worker-PR после review этой спеки; в spec-PR ни один код
       `manual→seller_reported→delivered`/delivery_events; manual
       match/no delivery 409/mismatch 400; CDEK body 400; legacy PATCH;
       no CDEK; payment webhook no delivery; abuse manual-трека.
+      [S5-1a-d1-d3 report](../../../.scrum/sprints/5/tasks/S5-1a-d1-d3/report.md);
+      carrier confirm e2e, legacy/abuse manual track; PR #168.
 - [ ] D4 Browser e2e: seller ship, buyer confirm только после CDEK
       delivered, manual seller confirm с evidence/ack, seller_reported,
       history semantics, 409/429 refetch, 404/401, disabled actions a11y,
