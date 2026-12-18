@@ -1,0 +1,12 @@
+# Red-probe verification (crew-loop activation)
+
+- Fresh temp worktree at branch head, without node_modules:
+  `node scripts/red-probe.mjs packages/shared/src/terms-policy.test.ts`
+  → exit 0, 8 passed; script installed deps, built @localhand/shared/i18n,
+  ran vitest.
+- Negative control in same temp worktree: added a failing test
+  `expect(1).toBe(2)`;
+  `node scripts/red-probe.mjs packages/shared/src/red-probe-probe.test.ts`
+  → exit 1, output contains `RED_PROBE_TEST_FAILURE`
+  (matches `gates.redProbeExpectedPattern`).
+- unsupported/e2e-only/nonexistent file → exit 2 without marker (fail closed).

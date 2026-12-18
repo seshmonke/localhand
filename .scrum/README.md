@@ -1,5 +1,7 @@
 # Карта спринта
 
+<!-- crew-loop:map {"phase":"CLOSED","sprint":null,"active_tasks":[]} -->
+
 > **Context:** `status: done` · `updated: 2026-12-18` · `owner: SM` ·
 > `sprint: 5` · `task: —` · `change: 08-order-lifecycle (archived), 09-orders-pagination (archived), 11-order-cancel-refund, 10-ai-agent, 12-buyer-seller-accounts (plan)` ·
 > links: [state](state.json) · [board](board.json) ·
@@ -23,8 +25,15 @@
   `MVP-INFRA-SEC` (`default` group) — owner/legal/DevSecOps.
   Деплой `localhand.store` выполнен 18.12.2026 вручную
   (`scripts/deploy.sh`; OTP/payments/CDEK off); продовые флаги off.
-- Инструменты: `scrum-crew` v0.7.0 установлен (PR #180); рантайм
-  `crew-loop` не активирован (ручной режим, `.scrum/loop.json` нет).
+- Инструменты: `scrum-crew` v0.7.0; `crew-loop` **активирован**
+  (`.scrum/loop.json`, GitHub merge train, red-probe `scripts/red-probe.mjs`).
+  Sprint 6 запускается `crew-loop run --sprint 6`; его файлы —
+  `.scrum/sprints/06/sprint.md` и задачи `ready` в `board.json` с YAML
+  frontmatter в brief (см. [runtime README](../.opencode/skills/scrum-crew/runtime/README.md) и upstream `docs/runtime/CONTRACTS.md`); ручной режим — fallback.
+  Перед `crew-loop run` нужны: PostgreSQL 18 с тестовой БД
+  (`DATABASE_URL_TEST` на `_test`), `JWT_SECRET`, `OTP_SECRET` в окружении
+  (как в CI), `gh auth` и метка `reviewed` (для PR-режима): рантайм
+  передаёт env в worker и `verify`.
 - Size policy: 1000 ± 200 code+tests (owner 30.11.2026) —
   [methodologies](../docs/quality/methodologies.md) §2.
 

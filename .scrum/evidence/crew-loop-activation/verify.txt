@@ -1,0 +1,11 @@
+Activation verify (round 2) at 57b9bcb; isolated PostgreSQL 18 C.utf8
+
+Totals: 14 passed, 0 failed (14 items)
+validate_all_exit=0
+Public repo check: 2129 tracked files, no secrets/PII patterns found
+packages/i18n test:       Tests  4 passed (4)
+packages/shared test:       Tests  219 passed (219)
+apps/web test:       Tests  433 passed (433)
+apps/api test:       Tests  549 passed (549)
+Totals: 14 passed, 0 failed (14 items)
+verify_exit=0

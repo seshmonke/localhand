@@ -1,0 +1,8 @@
+crew-loop validate (head 3cb9a32, clean tree)
+crew-loop validate: OK
+  root: <worktree>
+  node: 26.13.1
+  adapter: opencode
+  github: enabled
+  openspec: enabled
+exit=0

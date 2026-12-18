@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-18T19:17:00Z",
+  "updated_at": "2026-12-18T19:55:00Z",
   "tasks": [
     {
       "id": "S2-1",
@@ -8,7 +8,9 @@
       "status": "done",
       "owner": "scrum-worker",
       "change": "03-catalog-discovery",
-      "pr": 26
+      "pr": 26,
+      "sprint": 2,
+      "brief": "../docs/tasks/S2-1-catalog.md"
     },
     {
       "id": "S2-2",
@@ -16,7 +18,9 @@
       "status": "done",
       "owner": "scrum-worker",
       "change": "04-cart",
-      "pr": 28
+      "pr": 28,
+      "sprint": 2,
+      "brief": "../docs/tasks/S2-2-cart.md"
     },
     {
       "id": "S2-3",
@@ -24,7 +28,9 @@
       "status": "done",
       "owner": "scrum-worker",
       "change": "05-checkout-orders",
-      "pr": 31
+      "pr": 31,
+      "sprint": 2,
+      "brief": "../docs/tasks/S2-3-checkout.md"
     },
     {
       "id": "S2-4",
@@ -32,7 +38,9 @@
       "status": "done",
       "owner": "scrum-worker",
       "change": null,
-      "pr": 33
+      "pr": 33,
+      "sprint": 2,
+      "brief": "../docs/tasks/S2-4-security.md"
     },
     {
       "id": "LAYOUT-1",
@@ -40,7 +48,9 @@
       "status": "done",
       "owner": "scrum-worker",
       "change": null,
-      "pr": 35
+      "pr": 35,
+      "sprint": 2,
+      "brief": "../docs/tasks/S3-0-layout-system.md"
     },
     {
       "id": "S3-1",
@@ -48,7 +58,9 @@
       "status": "done",
       "owner": "scrum-worker",
       "change": "06-payments",
-      "pr": 45
+      "pr": 45,
+      "sprint": 3,
+      "brief": "../docs/tasks/S3-1-payments.md"
     },
     {
       "id": "S3-2",
@@ -57,7 +69,9 @@
       "owner": "scrum-worker",
       "change": "07-delivery",
       "pr": 79,
-      "note": "CLOSED 28.11.2026; 07-delivery archived; live CDEK/legal/prod external"
+      "note": "CLOSED 28.11.2026; 07-delivery archived; live CDEK/legal/prod external",
+      "sprint": 3,
+      "brief": ".scrum/sprints/3/tasks/S3-2/brief.md"
     },
     {
       "id": "S3-3",
@@ -66,7 +80,9 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": null,
-      "note": "Deferred to Sprint 5 by owner 28.11.2026"
+      "note": "Deferred to Sprint 5 by owner 28.11.2026",
+      "sprint": 3,
+      "brief": "../docs/tasks/03-money-path.md"
     },
     {
       "id": "S3-4",
@@ -75,7 +91,9 @@
       "owner": "scrum-worker",
       "change": "09-orders-pagination",
       "pr": null,
-      "note": "Pagination covered by 09 cursor (owner 02.12.2026); mobile entry remains backlog"
+      "note": "Pagination covered by 09 cursor (owner 02.12.2026); mobile entry remains backlog",
+      "sprint": 3,
+      "brief": "../docs/tasks/03-money-path.md"
     },
     {
       "id": "S4-1",
@@ -85,7 +103,9 @@
       "change": null,
       "pr": 88,
       "branch": null,
-      "note": "A #87 package/init; B #88 scanner/gate; C absorbed into B"
+      "note": "A #87 package/init; B #88 scanner/gate; C absorbed into B",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-1/brief.md"
     },
     {
       "id": "S4-2",
@@ -95,7 +115,9 @@
       "change": null,
       "pr": 92,
       "note": "A1 #89, A2 #90, B1 #91, B2 #92; baseline 752→424",
-      "branch": "task/S4-2-w1-catalog"
+      "branch": "task/S4-2-w1-catalog",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-2/brief.md"
     },
     {
       "id": "S4-3",
@@ -104,7 +126,9 @@
       "owner": "scrum-worker",
       "change": null,
       "pr": 99,
-      "note": "migration #93–#97 + copy #99; baseline 0"
+      "note": "migration #93–#97 + copy #99; baseline 0",
+      "sprint": 4,
+      "brief": "../docs/tasks/04-i18n.md"
     },
     {
       "id": "S4-4",
@@ -114,7 +138,9 @@
       "change": null,
       "pr": 98,
       "note": "baseline 5→0; strict probe; merged",
-      "branch": "task/S4-4-shared-sms-meta"
+      "branch": "task/S4-4-shared-sms-meta",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-4/brief.md"
     },
     {
       "id": "S4-5",
@@ -124,7 +150,9 @@
       "change": null,
       "pr": 100,
       "note": "axe 88/0; LCP 544/720/888; 100%; merged",
-      "branch": "task/S4-5-close"
+      "branch": "task/S4-5-close",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-5/brief.md"
     },
     {
       "id": "S4-2a1",
@@ -133,7 +161,9 @@
       "owner": "scrum-worker",
       "pr": 89,
       "change": null,
-      "note": "baseline 752→685"
+      "note": "baseline 752→685",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-2a1/brief.md"
     },
     {
       "id": "S4-2a2",
@@ -142,7 +172,9 @@
       "owner": "scrum-worker",
       "pr": 90,
       "change": null,
-      "note": "baseline 685→583"
+      "note": "baseline 685→583",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-2a2/brief.md"
     },
     {
       "id": "S4-2b1",
@@ -152,7 +184,9 @@
       "change": null,
       "branch": "task/S4-2b1-orders-catalog",
       "note": "baseline 583→502",
-      "pr": 91
+      "pr": 91,
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-2b1/brief.md"
     },
     {
       "id": "S4-2b2",
@@ -162,7 +196,9 @@
       "change": null,
       "note": "baseline 502→424; delivery.* namespace",
       "branch": "task/S4-2b2-delivery-catalog",
-      "pr": 92
+      "pr": 92,
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-2b2/brief.md"
     },
     {
       "id": "S4-3a",
@@ -172,7 +208,9 @@
       "change": null,
       "branch": "task/S4-3a-storefront-catalog",
       "note": "baseline 424→334; APPROVE; merged",
-      "pr": 93
+      "pr": 93,
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-3a/brief.md"
     },
     {
       "id": "S4-3b",
@@ -182,7 +220,9 @@
       "change": null,
       "pr": 94,
       "note": "baseline 334→239; APPROVE; merged",
-      "branch": "task/S4-3b-cart-auth-catalog"
+      "branch": "task/S4-3b-cart-auth-catalog",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-3b/brief.md"
     },
     {
       "id": "S4-3c",
@@ -192,7 +232,9 @@
       "change": null,
       "pr": 95,
       "note": "baseline 239→125; APPROVE; merged",
-      "branch": "task/S4-3c-admin-shop-catalog"
+      "branch": "task/S4-3c-admin-shop-catalog",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-3c/brief.md"
     },
     {
       "id": "S4-3d1",
@@ -202,7 +244,9 @@
       "change": null,
       "pr": 96,
       "note": "baseline 125→35; APPROVE; merged",
-      "branch": "task/S4-3d1-product-form-catalog"
+      "branch": "task/S4-3d1-product-form-catalog",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-3d1/brief.md"
     },
     {
       "id": "S4-3d2",
@@ -212,7 +256,9 @@
       "change": null,
       "pr": 97,
       "note": "baseline 35→5; APPROVE; merged",
-      "branch": "task/S4-3d2-products-list-catalog"
+      "branch": "task/S4-3d2-products-list-catalog",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-3d2/brief.md"
     },
     {
       "id": "S4-3e",
@@ -222,7 +268,9 @@
       "change": null,
       "pr": 99,
       "note": "82 values; buyer/admin APPROVE; merged",
-      "branch": "task/S4-3e-copy-edits"
+      "branch": "task/S4-3e-copy-edits",
+      "sprint": 4,
+      "brief": ".scrum/sprints/4/tasks/S4-3e/brief.md"
     },
     {
       "id": "TEXT-102-DOCS",
@@ -231,7 +279,9 @@
       "owner": "Copywriter",
       "change": null,
       "pr": 102,
-      "note": "copywriting system/decisions merged"
+      "note": "copywriting system/decisions merged",
+      "sprint": 4,
+      "brief": "../docs/tasks/text-review.md"
     },
     {
       "id": "TEXT-102-T0",
@@ -240,7 +290,9 @@
       "owner": "scrum-worker",
       "change": null,
       "pr": 103,
-      "note": "9 P2 + 60 P3 + title merged"
+      "note": "9 P2 + 60 P3 + title merged",
+      "sprint": 4,
+      "brief": "../docs/tasks/text-review.md"
     },
     {
       "id": "TEXT-102-P1",
@@ -250,7 +302,9 @@
       "change": null,
       "pr": 104,
       "note": "CTA enabled; commission PBI-8/open; merged",
-      "branch": "task/TEXT-102-p1"
+      "branch": "task/TEXT-102-p1",
+      "sprint": 4,
+      "brief": "../docs/tasks/text-review.md"
     },
     {
       "id": "TEXT-105-H1",
@@ -259,7 +313,9 @@
       "owner": "scrum-worker",
       "change": null,
       "pr": 106,
-      "note": "H1 1024 48/3, 1440 60/3; merged"
+      "note": "H1 1024 48/3, 1440 60/3; merged",
+      "sprint": 4,
+      "brief": "../docs/design/typography.md"
     },
     {
       "id": "TEXT-105-GATE",
@@ -268,7 +324,9 @@
       "owner": "Designer+Copywriter",
       "change": null,
       "pr": 105,
-      "note": "merged; no role"
+      "note": "merged; no role",
+      "sprint": 4,
+      "brief": "../docs/design/typography.md"
     },
     {
       "id": "PROC-107",
@@ -277,7 +335,9 @@
       "owner": "SM",
       "change": null,
       "pr": 107,
-      "note": "limit 1000 code+tests merged"
+      "note": "limit 1000 code+tests merged",
+      "sprint": 4,
+      "brief": "../docs/tasks/quality-wave-1.md"
     },
     {
       "id": "LEGAL-108",
@@ -286,7 +346,9 @@
       "owner": "SM",
       "change": null,
       "pr": 108,
-      "note": "eztgshop source recorded; lawyer/rights caveat"
+      "note": "eztgshop source recorded; lawyer/rights caveat",
+      "sprint": 4,
+      "brief": "../docs/legal/package.md"
     },
     {
       "id": "TEXT-109-PBI",
@@ -295,7 +357,9 @@
       "owner": "SM",
       "change": null,
       "pr": 109,
-      "note": "PBI-9 done; PBI-8/10 pending Sprint 5"
+      "note": "PBI-9 done; PBI-8/10 pending Sprint 5",
+      "sprint": 4,
+      "brief": "../docs/tasks/backlog.md"
     },
     {
       "id": "S5-1a",
@@ -304,7 +368,9 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 175,
-      "note": "08-order-lifecycle archived 18.12.2026 as 2026-12-18-08-order-lifecycle (PR #175 merged 306175a); spec order-lifecycle; 45/45; flags off; external gates — backlog/owner"
+      "note": "08-order-lifecycle archived 18.12.2026 as 2026-12-18-08-order-lifecycle (PR #175 merged 306175a); spec order-lifecycle; 45/45; flags off; external gates — backlog/owner",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1-spec/brief.md"
     },
     {
       "id": "S5-2",
@@ -313,7 +379,9 @@
       "owner": "scrum-worker",
       "change": "09-orders-pagination",
       "pr": 141,
-      "note": "09 archived 2026-12-02 as 2026-12-02-09-orders-pagination; spec orders-list; D8 plan PBI-09-plan; filters PBI; browser 20-to-20 P3"
+      "note": "09 archived 2026-12-02 as 2026-12-02-09-orders-pagination; spec orders-list; D8 plan PBI-09-plan; filters PBI; browser 20-to-20 P3",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-2/brief.md"
     },
     {
       "id": "S5-2-gates",
@@ -323,7 +391,9 @@
       "change": "09-orders-pagination",
       "pr": 143,
       "branch": "task/S5-2-pagination-gates",
-      "note": "PR #143 merged 0c1b691; #144 state f0aebc9; D4/D7 complete; D5 fixed in #146; D8 plan PBI-09-plan"
+      "note": "PR #143 merged 0c1b691; #144 state f0aebc9; D4/D7 complete; D5 fixed in #146; D8 plan PBI-09-plan",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-2-gates/brief.md"
     },
     {
       "id": "S5-2-fixes-api",
@@ -333,7 +403,9 @@
       "change": "09-orders-pagination",
       "pr": 145,
       "branch": "task/S5-2-fixes-api",
-      "note": "PR #145 merged dccb3ff; post-merge verify 0; P1 encoded-path log redaction fixed; P3 in backlog"
+      "note": "PR #145 merged dccb3ff; post-merge verify 0; P1 encoded-path log redaction fixed; P3 in backlog",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-2-fixes-api/brief.md"
     },
     {
       "id": "S5-2-fixes-web",
@@ -343,7 +415,9 @@
       "change": "09-orders-pagination",
       "pr": 146,
       "branch": "task/S5-2-fixes-web",
-      "note": "PR #146 merged 5c03639; post-merge verify 0; axe 8/8 0 serious; a11y APPROVE; browser 20-to-20 P3"
+      "note": "PR #146 merged 5c03639; post-merge verify 0; axe 8/8 0 serious; a11y APPROVE; browser 20-to-20 P3",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-2-fixes-web/brief.md"
     },
     {
       "id": "S5-3",
@@ -352,7 +426,9 @@
       "owner": "QA+SM",
       "change": null,
       "pr": null,
-      "note": "Owner 01.12.2026: после текущих целей спринта (08/09/11/legal), не сейчас; TDD enforcement — отдельный PBI после Sprint 5 goals"
+      "note": "Owner 01.12.2026: после текущих целей спринта (08/09/11/legal), не сейчас; TDD enforcement — отдельный PBI после Sprint 5 goals",
+      "sprint": 5,
+      "brief": "../docs/tasks/quality-wave-1.md"
     },
     {
       "id": "S5-4",
@@ -362,7 +438,9 @@
       "change": "No spec change",
       "pr": 149,
       "note": "Top-level contract surface gate; 31 schema cases, 29 coverage; Q1.2b nested/optionality P2 pending",
-      "branch": "task/S5-4-contract-surface"
+      "branch": "task/S5-4-contract-surface",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-4/brief.md"
     },
     {
       "id": "S5-5",
@@ -371,7 +449,9 @@
       "owner": "Architect+roles",
       "change": "10-ai-agent",
       "pr": 110,
-      "note": "ADR 0007 + OpenSpec 10 + threat/eval merged"
+      "note": "ADR 0007 + OpenSpec 10 + threat/eval merged",
+      "sprint": 5,
+      "brief": "../openspec/changes/10-ai-agent/proposal.md"
     },
     {
       "id": "S5-6",
@@ -380,7 +460,9 @@
       "owner": "SM+Legal",
       "change": null,
       "pr": null,
-      "note": "package/handoff/review; owner-approved 18.12.2026 без fake lawyer; публикация/live — внешний гейт; report/handoff в main (PR #177)"
+      "note": "package/handoff/review; owner-approved 18.12.2026 без fake lawyer; публикация/live — внешний гейт; report/handoff в main (PR #177)",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-6/brief.md"
     },
     {
       "id": "S5-7",
@@ -390,7 +472,9 @@
       "change": "No spec change",
       "pr": 151,
       "note": "W3 reviewed 54/54, 7648 lines; P1 owner/legal B+C; P2/P3 host owners",
-      "branch": "task/S5-7-w3-review"
+      "branch": "task/S5-7-w3-review",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-7/brief.md"
     },
     {
       "id": "S5-1b",
@@ -399,7 +483,9 @@
       "owner": "Architect",
       "change": "11-order-cancel-refund",
       "pr": 176,
-      "note": "PR #176 merged df00693; review APPROVE round 2; 11-order-cancel-refund spec/design in main; 08 archived; legal basis owner-approved 18.12.2026; код — Sprint 6"
+      "note": "PR #176 merged df00693; review APPROVE round 2; 11-order-cancel-refund spec/design in main; 08 archived; legal basis owner-approved 18.12.2026; код — Sprint 6",
+      "sprint": 5,
+      "brief": "../openspec/changes/11-order-cancel-refund/README.md"
     },
     {
       "id": "S5-PLAN",
@@ -408,7 +494,9 @@
       "owner": "SM",
       "change": null,
       "pr": 113,
-      "note": "Sprint 5 plan merged"
+      "note": "Sprint 5 plan merged",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/sprint.md"
     },
     {
       "id": "S5-8",
@@ -418,7 +506,9 @@
       "change": "No spec change",
       "pr": 150,
       "note": "CheckoutPage replay, i18n scanner policy, migration 57P01 cleanup; 20/20 web+migration; verify 0",
-      "branch": "task/S5-8-hardening"
+      "branch": "task/S5-8-hardening",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-8/brief.md"
     },
     {
       "id": "S5-DOCS-size",
@@ -427,7 +517,9 @@
       "owner": "SM",
       "change": "no spec change",
       "pr": 120,
-      "note": "size tolerance 1000±200; merged"
+      "note": "size tolerance 1000±200; merged",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-DOCS-size/brief.md"
     },
     {
       "id": "S5-c-a",
@@ -436,7 +528,9 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 123,
-      "note": "read path merged"
+      "note": "read path merged",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-c-a/brief.md"
     },
     {
       "id": "S5-RESEARCH-entities",
@@ -445,7 +539,9 @@
       "owner": "SM",
       "change": "no spec change",
       "pr": 125,
-      "note": "research merged; council post-Sprint 5"
+      "note": "research merged; council post-Sprint 5",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-RESEARCH-entities/brief.md"
     },
     {
       "id": "S5-c-b1",
@@ -454,7 +550,9 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 124,
-      "note": "buyer actions merged behind flags"
+      "note": "buyer actions merged behind flags",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-c-b1/brief.md"
     },
     {
       "id": "S5-c-b2a",
@@ -463,17 +561,21 @@
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 126,
-      "note": "seller ship merged"
+      "note": "seller ship merged",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-c-b2a/brief.md"
     },
     {
       "id": "S5-c-b2b",
       "title": "Seller deliver/evidence/ack",
-      "status": "changes_requested",
+      "status": "deferred",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 128,
       "branch": "task/S5-c-b2b-seller-deliver",
-      "note": "draft 1e42db5; Scrum R2 и security/a11y REQUEST_CHANGES. Не мержить; выделен test-first срез S5-c-b2b-api"
+      "note": "draft 1e42db5; Scrum R2 и security/a11y REQUEST_CHANGES. Не мержить; выделен test-first срез S5-c-b2b-api | superseded by S5-c-b2b-api (#129); draft #128 not merged",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-c-b2b/brief-r2.md"
     },
     {
       "id": "S5-c-b2b-api",
@@ -483,7 +585,9 @@
       "change": "08-order-lifecycle",
       "pr": 129,
       "branch": "task/S5-c-b2b-api-floor",
-      "note": "merged 9f8b300; 334 additions; reviews APPROVE; B5c scope-lost долг D2 открыт"
+      "note": "merged 9f8b300; 334 additions; reviews APPROVE; B5c scope-lost долг D2 открыт",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-c-b2b-api/brief.md"
     },
     {
       "id": "S5-checkpoint",
@@ -492,7 +596,9 @@
       "owner": "SM",
       "change": "no spec change",
       "pr": 127,
-      "note": "checkpoint влит в 5c577ee; исторический снимок"
+      "note": "checkpoint влит в 5c577ee; исторический снимок",
+      "sprint": 5,
+      "brief": ".scrum/CHECKPOINT.md"
     },
     {
       "id": "S5-COUNCIL",
@@ -501,7 +607,9 @@
       "owner": "SM",
       "change": "no spec change",
       "pr": null,
-      "note": "консилиум завершён; протокол в #128; не формальная приёмка"
+      "note": "консилиум завершён; протокол в #128; не формальная приёмка",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/sprint.md"
     },
     {
       "id": "S5-1a-task2",
@@ -511,7 +619,9 @@
       "change": "08-order-lifecycle",
       "pr": 131,
       "branch": "task/S5-1a-task2",
-      "note": "merged d9787b4; 801 additions; reviews APPROVE; B4a closed; P3 debts in report"
+      "note": "merged d9787b4; 801 additions; reviews APPROVE; B4a closed; P3 debts in report",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-task2/brief.md"
     },
     {
       "id": "S5-1a-c1",
@@ -521,7 +631,9 @@
       "change": "08-order-lifecycle",
       "pr": 133,
       "branch": "task/S5-1a-c1-cdek-ui",
-      "note": "merged 286a066; flag off; 401/keyboard/copy P3 -> C2; D4 #139 done"
+      "note": "merged 286a066; flag off; 401/keyboard/copy P3 -> C2; D4 #139 done",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-c1/brief.md"
     },
     {
       "id": "S5-1a-c2a",
@@ -531,7 +643,9 @@
       "change": "08-order-lifecycle",
       "pr": 135,
       "branch": "task/S5-1a-c2a-manual",
-      "note": "merged 95049ac; flag off; D4 #139 done; copy P3 -> C2b"
+      "note": "merged 95049ac; flag off; D4 #139 done; copy P3 -> C2b",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-c2a/brief.md"
     },
     {
       "id": "S5-1a-c2b",
@@ -541,7 +655,9 @@
       "change": "08-order-lifecycle",
       "pr": 138,
       "branch": "task/S5-1a-c2b-files",
-      "note": "merged fb0af19; files flag off; retention/orphan server PBI; D4 #139 done"
+      "note": "merged fb0af19; files flag off; retention/orphan server PBI; D4 #139 done",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-c2b/brief.md"
     },
     {
       "id": "S5-1a-d4",
@@ -551,7 +667,9 @@
       "change": "08-order-lifecycle",
       "pr": 139,
       "branch": "task/S5-1a-d4-e2e",
-      "note": "merged eb2c36f; 28 axe scans; LCP 576/740/924/672; CDEK carrier/IDOR residual"
+      "note": "merged eb2c36f; 28 axe scans; LCP 576/740/924/672; CDEK carrier/IDOR residual",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-d4/brief.md"
     },
     {
       "id": "S5-1a-b6",
@@ -561,7 +679,9 @@
       "change": "08-order-lifecycle",
       "pr": 159,
       "branch": "task/S5-1a-b6-payments",
-      "note": "PR #159 merged 3ee91ce; 19 B6 DB tests, full snapshot, 4 RED mutations; post-merge verify 0 (API 511); review APPROVE"
+      "note": "PR #159 merged 3ee91ce; 19 B6 DB tests, full snapshot, 4 RED mutations; post-merge verify 0 (API 511); review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-b6/brief.md"
     },
     {
       "id": "S5-1a-c5",
@@ -571,7 +691,9 @@
       "change": "08-order-lifecycle",
       "pr": 162,
       "branch": "task/S5-1a-c5-ui",
-      "note": "PR #162 merged 7ba2028; 429 payment-read hints buyer/seller, unique order keys, C5 audit; post-merge verify 0 (web 404); review APPROVE"
+      "note": "PR #162 merged 7ba2028; 429 payment-read hints buyer/seller, unique order keys, C5 audit; post-merge verify 0 (web 404); review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-c5/brief.md"
     },
     {
       "id": "S5-1a-a7a",
@@ -581,7 +703,9 @@
       "change": "08-order-lifecycle",
       "pr": 164,
       "branch": "task/S5-1a-a7a-retention",
-      "note": "PR #164 merged c5b638b; migration 0008 order_id FK RESTRICT, retention DB test, ADR 0008/runbook; review APPROVE"
+      "note": "PR #164 merged c5b638b; migration 0008 order_id FK RESTRICT, retention DB test, ADR 0008/runbook; review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-a7a/brief.md"
     },
     {
       "id": "S5-1a-a7",
@@ -591,7 +715,9 @@
       "change": "08-order-lifecycle",
       "pr": 165,
       "branch": "task/S5-1a-a7-rollback",
-      "note": "PR #165 merged 4231bb2; rollback runbook, stale-event 409 mapping, rollback/orphan route tests; verify 0 (API 519); review APPROVE"
+      "note": "PR #165 merged 4231bb2; rollback runbook, stale-event 409 mapping, rollback/orphan route tests; verify 0 (API 519); review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-a7/brief.md"
     },
     {
       "id": "S5-1a-b5c-d2",
@@ -601,7 +727,9 @@
       "change": "08-order-lifecycle",
       "pr": 166,
       "branch": "task/S5-1a-b5c-d2",
-      "note": "PR #166 merged acb00cf; B5c control matrix + D2 scope-lost/concurrency/webhook race; targeted 125/125; verify 0 (API 538); review APPROVE"
+      "note": "PR #166 merged acb00cf; B5c control matrix + D2 scope-lost/concurrency/webhook race; targeted 125/125; verify 0 (API 538); review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-b5c-d2/brief.md"
     },
     {
       "id": "S5-1a-c4",
@@ -611,7 +739,9 @@
       "change": "08-order-lifecycle",
       "pr": 167,
       "branch": "task/S5-1a-c4-ack",
-      "note": "PR #167 merged cbb566c; approved seller ack wording, SELLER_ACK_POLICY 2026-12-18-seller-ack, C4 audit; Copywriter+code APPROVE"
+      "note": "PR #167 merged cbb566c; approved seller ack wording, SELLER_ACK_POLICY 2026-12-18-seller-ack, C4 audit; Copywriter+code APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-c4/brief.md"
     },
     {
       "id": "S5-1a-d1-d3",
@@ -621,17 +751,21 @@
       "change": "08-order-lifecycle",
       "pr": 168,
       "branch": "task/S5-1a-d1-d3-tests",
-      "note": "PR #168 merged 5342f6c; D1 property/DB invariants, self-purchase, money snapshot, D3 carrier e2e/legacy/abuse; targeted 146/146, verify 0 (API 546); review APPROVE"
+      "note": "PR #168 merged 5342f6c; D1 property/DB invariants, self-purchase, money snapshot, D3 carrier e2e/legacy/abuse; targeted 146/146, verify 0 (API 546); review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-d1-d3/brief.md"
     },
     {
-      "id": "S5-1a-c1",
+      "id": "S5-1a-c1-web",
       "title": "C1 web RED and quality coverage",
       "status": "done",
       "owner": "scrum-worker",
       "change": "08-order-lifecycle",
       "pr": 169,
       "branch": "task/S5-1a-c1-red",
-      "note": "PR #169 merged dd45ab5; C1 audit, 9 negative controls, 239 web tests, coverage matrix fallback; verify 0 (web 433/API 546); review APPROVE"
+      "note": "PR #169 merged dd45ab5; C1 audit, 9 negative controls, 239 web tests, coverage matrix fallback; verify 0 (web 433/API 546); review APPROVE | board id S5-1a-c1-web; brief/folder S5-1a-c1 shared with #133",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-c1/brief.md"
     },
     {
       "id": "S5-1a-d5",
@@ -641,7 +775,9 @@
       "change": "08-order-lifecycle",
       "pr": 170,
       "branch": "task/S5-1a-d5-threat-links",
-      "note": "PR #170 merged 0093c43; threat-model 08 links audit, legal backlog owner decision, ADR/copy-decisions update; link-check bad=0; verify 0; review APPROVE"
+      "note": "PR #170 merged 0093c43; threat-model 08 links audit, legal backlog owner decision, ADR/copy-decisions update; link-check bad=0; verify 0; review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-d5/brief.md"
     },
     {
       "id": "S5-1a-a2b",
@@ -651,7 +787,9 @@
       "change": "08-order-lifecycle",
       "pr": 171,
       "branch": "task/S5-1a-a2b-av",
-      "note": "PR #171 merged 09adefb; scan action path, infected delete/log, files env gate tests; verify 0 (API 549); AV/live S3 owner debt; review APPROVE"
+      "note": "PR #171 merged 09adefb; scan action path, infected delete/log, files env gate tests; verify 0 (API 549); AV/live S3 owner debt; review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-a2b/brief.md"
     },
     {
       "id": "S5-1a-c6-c7",
@@ -661,7 +799,9 @@
       "change": "08-order-lifecycle",
       "pr": 172,
       "branch": "task/S5-1a-c6-c7-a11y",
-      "note": "PR #172 merged 1535864; 40 axe scans, order detail typography 60/60 + break-words RED->GREEN, local preview smoke; verify 0 (web 433/API 549); review APPROVE"
+      "note": "PR #172 merged 1535864; 40 axe scans, order detail typography 60/60 + break-words RED->GREEN, local preview smoke; verify 0 (web 433/API 549); review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-c6-c7/brief.md"
     },
     {
       "id": "S5-1a-d4b",
@@ -671,7 +811,9 @@
       "change": "08-order-lifecycle",
       "pr": 173,
       "branch": "task/S5-1a-d4b-browser",
-      "note": "PR #173 merged 5b833de; route-stub 6 tests — CDEK confirm, in_transit guard, buyer/seller 404, DOM history, evidence retry; verify 0; review APPROVE"
+      "note": "PR #173 merged 5b833de; route-stub 6 tests — CDEK confirm, in_transit guard, buyer/seller 404, DOM history, evidence retry; verify 0; review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-d4b/brief.md"
     },
     {
       "id": "S5-1a-d6-d7",
@@ -681,7 +823,9 @@
       "change": "08-order-lifecycle",
       "pr": 174,
       "branch": "task/S5-1a-d6-d7-closure",
-      "note": "PR #174 merged d2582c4; 100/100 verify-change, D7 local preview smoke LCP 632/856/1008/748 ms enforced, drift fixes; verify 0; review APPROVE"
+      "note": "PR #174 merged d2582c4; 100/100 verify-change, D7 local preview smoke LCP 632/856/1008/748 ms enforced, drift fixes; verify 0; review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-d6-d7/brief.md"
     },
     {
       "id": "S5-1a-archive",
@@ -691,7 +835,9 @@
       "change": "08-order-lifecycle",
       "pr": 175,
       "branch": "task/S5-archive-08",
-      "note": "PR #175 merged 306175a; archive as 2026-12-18-08-order-lifecycle; spec order-lifecycle; validate --all --strict 12/12; D6/D7 checked"
+      "note": "PR #175 merged 306175a; archive as 2026-12-18-08-order-lifecycle; spec order-lifecycle; validate --all --strict 12/12; D6/D7 checked",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-1a-d6-d7/report.md"
     },
     {
       "id": "S5-cleanup-18-12",
@@ -701,7 +847,9 @@
       "change": null,
       "pr": 177,
       "branch": "task/S5-cleanup-18-12",
-      "note": "PR #177 merged 8fd3d9b; 18.12 docs/legal/deploy/change 12/S5-6/reviews; strict 14/14; verify 0; review APPROVE"
+      "note": "PR #177 merged 8fd3d9b; 18.12 docs/legal/deploy/change 12/S5-6/reviews; strict 14/14; verify 0; review APPROVE",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-cleanup-18-12/brief.md"
     },
     {
       "id": "S5-closeout",
@@ -711,7 +859,9 @@
       "change": null,
       "pr": 178,
       "branch": "task/S5-closeout",
-      "note": "PR #178 merged 007d287; review APPROVE round 2; Sprint 5 review ACCEPT, retro, close packet; state CLOSED/sprint null в bookkeeping PR"
+      "note": "PR #178 merged 007d287; review APPROVE round 2; Sprint 5 review ACCEPT, retro, close packet; state CLOSED/sprint null в bookkeeping PR",
+      "sprint": 5,
+      "brief": ".scrum/sprints/5/tasks/S5-closeout/brief.md"
     }
   ]
 }
