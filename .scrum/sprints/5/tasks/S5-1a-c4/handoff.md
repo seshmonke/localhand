@@ -58,12 +58,16 @@ events, чужие task-папки, `.scrum/reviews/` (артефакт созд
 - Коммит: нет (по правилам задачи).
 - PR: нет (по правилам задачи).
 - Evidence: [evidence/](evidence/), [report.md](report.md).
+- Повторный проход по ревью (evidence-only): `evidence/c4-audit.md` —
+  API DB ссылки пересчитаны на head `3444a34`; добавлены head числа и
+  `evidence/14-head-targeted-api-db.txt`; T2 evidence contract записан.
 
 ## Осталось
 
-- Следующий шаг: отдельный reviewer-субагент создаёт
-  `.scrum/reviews/S5-1a-c4-copy.md` (Copywriter review не-автора);
-  оркестратор независимо прогоняет `pnpm verify`; далее review PR/merge.
+- Следующий шаг: повторная проверка reviewer после исправления P2
+  (`c4-audit.md`); Copywriter review не-автора —
+  `.scrum/reviews/S5-1a-c4-copy.md` (APPROVE); оркестратор независимо
+  прогоняет `pnpm verify`; далее review PR/merge.
 - Что не делать: не менять другие тексты/ключи `ru.ts`, не трогать
   `LEGACY_*`, `openspec/specs/`, `tasks.md`, state/board/README/sprint/
   events, чужие task-папки; не архивировать change 08; не публиковать
@@ -79,14 +83,22 @@ events, чужие task-папки, `.scrum/reviews/` (артефакт созд
   в e2e не было, правки не потребовались.
 - `LEGACY_SELLER_POLICY` в API DB-тесте оставлен исторической фикстурой.
 
+## T2 evidence contract
+
+- Threat model не менялся — новых ручек/данных нет; contract/property-тесты
+  обновлены (`terms-policy.test.ts`, `contracts/order.test.ts`); SLO/логи не
+  меняются; mutation/SAST/alert/RUM — действующее owner-исключение до
+  Q1.0–Q1.6, field RUM — до публичного запуска
+  (`docs/quality/methodologies.md:194-203`).
+
 ## Проверки
 
 | Команда | Exit | Результат |
 |---|---:|---|
 | Shared targeted (`terms-policy.test.ts`, `contracts/order.test.ts`) | 0 | 55 passed ([04](evidence/04-green-shared.txt)) |
 | Web targeted (`AdminDeliveryCard.test.tsx`, `AdminOrdersPage.test.tsx`) | 0 | 133 passed ([05](evidence/05-green-web.txt)) |
-| API route DB (`order-lifecycle.route.db.test.ts`) | 0 | 47 passed ([06](evidence/06-green-api-db.txt)) |
-| `DATABASE_URL_TEST=… pnpm verify` | 0 | full verify pass, 12 openspec items ([10](evidence/10-verify.txt)) |
+| API route DB (`order-lifecycle.route.db.test.ts`, head `3444a34`) | 0 | 64 passed ([14](evidence/14-head-targeted-api-db.txt)); pre-rebase GREEN 47/47 ([06](evidence/06-green-api-db.txt)) |
+| `DATABASE_URL_TEST=… pnpm verify` (head `3444a34`) | 0 | exit 0; shared 219, i18n 4, web 405, API 538, openspec 12/12 strict ([orchestrator-verify.txt](evidence/orchestrator-verify.txt)); worker pre-rebase [10](evidence/10-verify.txt) |
 | `prettier --check` (8 files) | 0 | pass ([11](evidence/11-prettier-check.txt)) |
 | `git diff --check` | 0 | clean ([12](evidence/12-diff-check.txt)) |
 
@@ -94,8 +106,9 @@ events, чужие task-папки, `.scrum/reviews/` (артефакт созд
 
 - `#task-5`: нет.
 - `#spec`: нет (No spec change).
-- Review: `.scrum/reviews/S5-1a-c4-copy.md` — ожидается отдельный
-  reviewer-субагент; запрос — [copy-review-request.md](evidence/copy-review-request.md).
+- Review: `.scrum/reviews/S5-1a-c4-copy.md` (APPROVE); `.scrum/reviews/S5-1a-c4.md`
+  — P2 evidence-only исправлен, ожидается re-check; запрос —
+  [copy-review-request.md](evidence/copy-review-request.md).
 
 ## Doc change
 
