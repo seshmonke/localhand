@@ -4,8 +4,8 @@
   "init_closed": true,
   "sprint": null,
   "cycle": 0,
-  "updated_at": "2026-12-18T20:09:00Z",
+  "updated_at": "2026-12-18T21:22:00Z",
   "stop": false,
   "human_gate": null,
-  "notes": "Sprint 5 CLOSED 18.12.2026 (#178 merged 007d287). 08-order-lifecycle archived 18.12.2026 as 2026-12-18-08-order-lifecycle (306175a; spec order-lifecycle; 45/45); 09-orders-pagination archived 02.12.2026 (spec orders-list); 11-order-cancel-refund spec/design merged df00693 (PR #176; код — Sprint 6); 12-buyer-seller-accounts — planning in main (Sprint 6, 0/27, код не начат); S5-6 owner-approved 18.12.2026 без fake lawyer; deploy localhand.store выполнен 18.12.2026 вручную (OTP/payments/CDEK off). Next: Sprint 6 только по команде владельца; scrum-crew upgraded to v0.8.0 18.12.2026 (PR #183 -> b867491; breaking: ручной оркестратор в legacy/0.7.0, сборка только crew-loop; runtime активирован: .scrum/loop.json — GitHub merge train, red-probe scripts/red-probe.mjs, OpenCode agents; legacy не читать). External gates: формальный legal review/DPA/публикация, AV/live S3, числовой retention, field RUM, live-ключи, MVP-INFRA-SEC — backlog/owner. Флаги off."
+  "notes": "Sprint 5 CLOSED 18.12.2026 (#178 merged 007d287). 08-order-lifecycle archived 18.12.2026 as 2026-12-18-08-order-lifecycle (306175a; spec order-lifecycle; 45/45); 09-orders-pagination archived 02.12.2026 (spec orders-list); 11-order-cancel-refund spec/design merged df00693 (PR #176; код — Sprint 6); 12-buyer-seller-accounts — planning in main (Sprint 6, 0/27, код не начат); S5-6 owner-approved 18.12.2026 без fake lawyer; deploy localhand.store выполнен 18.12.2026 вручную (OTP/payments/CDEK off). Next: Sprint 6 только по команде владельца; scrum-crew upgraded to v0.9.0 18.12.2026 (PR #185 -> 0aa7651; breaking нет: добавлены локальный офис crew-loop ui на 127.0.0.1:4780, потоковые логи/activity; сборка только crew-loop; runtime активирован: .scrum/loop.json — GitHub merge train, red-probe scripts/red-probe.mjs, OpenCode agents; legacy не читать). External gates: формальный legal review/DPA/публикация, AV/live S3, числовой retention, field RUM, live-ключи, MVP-INFRA-SEC — backlog/owner. Флаги off."
 }

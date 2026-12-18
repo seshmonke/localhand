@@ -25,13 +25,14 @@
   `MVP-INFRA-SEC` (`default` group) — owner/legal/DevSecOps.
   Деплой `localhand.store` выполнен 18.12.2026 вручную
   (`scripts/deploy.sh`; OTP/payments/CDEK off); продовые флаги off.
-- Инструменты: `scrum-crew` v0.8.0; `crew-loop` **активирован**
+- Инструменты: `scrum-crew` v0.9.0; `crew-loop` **активирован**
   (`.scrum/loop.json`, GitHub merge train, red-probe `scripts/red-probe.mjs`).
   Сборка — только `crew-loop run --sprint 6` (ручной диспатч/merge не
   используется, `legacy/` не читать); его файлы — `.scrum/sprints/06/sprint.md`
   и задачи `ready` в `board.json` с YAML frontmatter в brief (см.
   [runtime README](../.opencode/skills/scrum-crew/runtime/README.md) и upstream
-  `docs/runtime/CONTRACTS.md`).
+  `docs/runtime/CONTRACTS.md`). Наблюдение: `crew-loop ui` (локальный офис
+  `http://127.0.0.1:4780`, только читает `.scrum`) или `crew-loop status`.
   Перед `crew-loop run` нужны: PostgreSQL 18 с тестовой БД
   (`DATABASE_URL_TEST` на `_test`), `JWT_SECRET`, `OTP_SECRET` в окружении
   (как в CI), `gh auth` и метка `reviewed` (для PR-режима): рантайм
