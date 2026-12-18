@@ -1,0 +1,119 @@
+
+ RUN  v5.1.2 <worktree>/apps/api
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts (47 tests | 5 failed) 4665ms
+   ❯ order lifecycle API core (47)
+     × requires evidence and ack for manual seller deliver in one transaction 136ms
+     × SELLER-POLICY accepts the current seller pair and stores it with the transition 48ms
+     × SELLER-POLICY-ORDER keeps state, evidence and seller ack ahead of policy 80ms
+     × RB-DELIVER-NO-CLEANUP rejects a stale delivered event for manual seller deliver and rolls back evidence/ack 45ms
+     × RB-ORPHAN-S3 keeps an un-deleted object orphaned after cleanup and allows a new evidence flow 48ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > requires evidence and ack for manual seller deliver in one transaction
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1093:34
+    1091|     }
+    1092|     const delivered = await deliverManual(body);
+    1093|     expect(delivered.statusCode).toBe(200);
+       |                                  ^
+    1094|     expect(delivered.json().order.status).toBe("delivered");
+    1095|     expect((await deliveryRow(orderId))?.status).toBe("delivered");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > SELLER-POLICY accepts the current seller pair and stores it with the transition
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1119:33
+    1117|       enabled,
+    1118|     );
+    1119|     expect(response.statusCode).toBe(200);
+       |                                 ^
+    1120|     expect(response.json().order.status).toBe("delivered");
+    1121|     const sellerAck = await pool().query<{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > SELLER-POLICY-ORDER keeps state, evidence and seller ack ahead of policy
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1288:34
+    1286|     await insertBuyerAcks(buyer, orderId);
+    1287|     const delivered = await deliver(sellerDeliverBody());
+    1288|     expect(delivered.statusCode).toBe(200);
+       |                                  ^
+    1289|     expect(delivered.json().order.status).toBe("delivered");
+    1290|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > RB-DELIVER-NO-CLEANUP rejects a stale delivered event for manual seller deliver and rolls back evidence/ack
+AssertionError: expected { error: 'acknowledgment_required' } to deeply equal { error: 'invalid_order_transition' }
+
+- Expected
++ Received
+
+  {
+-   "error": "invalid_order_transition",
++   "error": "acknowledgment_required",
+  }
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1490:28
+    1488|     );
+    1489|     expect(blocked.statusCode).toBe(409);
+    1490|     expect(blocked.json()).toEqual({ error: "invalid_order_transition"…
+       |                            ^
+    1491|     expect(await lifecycleSnapshot(orderId)).toStrictEqual(before);
+    1492|     expect((await orderRow(orderId))?.status).toBe("shipped");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/orders/order-lifecycle.route.db.test.ts > order lifecycle API core > RB-ORPHAN-S3 keeps an un-deleted object orphaned after cleanup and allows a new evidence flow
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ src/orders/order-lifecycle.route.db.test.ts:1530:34
+    1528|       enabled,
+    1529|     );
+    1530|     expect(delivered.statusCode).toBe(200);
+       |                                  ^
+    1531|     expect(delivered.json().order.status).toBe("delivered");
+    1532|     expect(await count("order_manual_evidence", orderId)).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 42 passed (47)
+   Start at  19:20:52
+   Duration  5.34s (tests 91%, transform 6%, import 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/apps/api

@@ -1337,8 +1337,17 @@ describe("AdminDeliveryCard seller manual deliver", () => {
     delivery: manualDelivered,
   };
   const ackLabel =
-    "Подтверждаю: данные о заказе и доставке верны, срок доставки соблюдён, персональные данные получателя обрабатываются по закону, права покупателя по ЗоЗПП сохраняются.";
+    "Подтверждаю: данные о заказе и доставке верны; срок отправки, указанный в условиях продавца, соблюдён; с памяткой о возврате ознакомлен; персональные данные получателя использую только для выполнения этого заказа; права покупателя по ЗоЗПП сохраняются.";
   const trackSha = "2aafad1dda8666b0ebe09b289807f8ccdab63efd3ede7ae641cd386d887bc75b";
+
+  it("pins the seller acknowledgment wording length and SHA-256 to the policy pair", async () => {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ackLabel));
+    const hash = [...new Uint8Array(digest)]
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+    expect(ackLabel).toHaveLength(252);
+    expect(hash).toBe(SELLER_ACK_POLICY.hash);
+  });
 
   it("hides manual deliver actions and sends no deliver requests while the flag is off", async () => {
     const fetchMock = renderCard(eventsRoute, {
@@ -1544,7 +1553,7 @@ describe("AdminDeliveryCard seller manual deliver files", () => {
     delivery: manualDelivered,
   };
   const ackLabel =
-    "Подтверждаю: данные о заказе и доставке верны, срок доставки соблюдён, персональные данные получателя обрабатываются по закону, права покупателя по ЗоЗПП сохраняются.";
+    "Подтверждаю: данные о заказе и доставке верны; срок отправки, указанный в условиях продавца, соблюдён; с памяткой о возврате ознакомлен; персональные данные получателя использую только для выполнения этого заказа; права покупателя по ЗоЗПП сохраняются.";
   const trackSha = "2aafad1dda8666b0ebe09b289807f8ccdab63efd3ede7ae641cd386d887bc75b";
   const storageKey = "manual-evidence/42/evidence-1";
   const uploadUrl = "https://s3.example/manual-evidence/42/evidence-1";

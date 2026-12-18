@@ -18,13 +18,14 @@ export const BUYER_TERMS_POLICY = {
 } as const satisfies TermsPolicy;
 
 /**
- * Seller deliver acknowledgment pair. SYNTHETIC DRAFT PLACEHOLDER only: the
- * all-zero hash is not a digest of any document. Seller terms, the final
- * source and legal review are OPEN; never present this pair as an offer.
+ * Seller deliver acknowledgment pair. Owner-approved wording of 2026-12-18;
+ * the hash is the SHA-256 of the agreed acknowledgment string. Legal review
+ * is tracked in backlog D5 and the final document/source is OPEN. This is not
+ * a published offer; never present this pair as an offer.
  */
 export const SELLER_ACK_POLICY = {
-  version: "2026-12-01-synthetic-seller-ack-draft",
-  hash: "0000000000000000000000000000000000000000000000000000000000000000",
+  version: "2026-12-18-seller-ack",
+  hash: "20c02673d2fba4f9be35737189e051591ab6a3e9de5896791e279ada17de8ae1",
 } as const satisfies TermsPolicy;
 
 /** Compatibility names for the existing web imports. */

@@ -973,13 +973,15 @@ describe("AdminOrderPage", () => {
       },
     });
     const browser = userEvent.setup();
+    const ackLabel =
+      "Подтверждаю: данные о заказе и доставке верны; срок отправки, указанный в условиях продавца, соблюдён; с памяткой о возврате ознакомлен; персональные данные получателя использую только для выполнения этого заказа; права покупателя по ЗоЗПП сохраняются.";
 
     renderApp(["/admin/orders/42"]);
 
     const section = await screen.findByRole("region", { name: "Завершение доставки" });
     await browser.click(
       within(section).getByRole("checkbox", {
-        name: /Подтверждаю: данные о заказе и доставке/,
+        name: ackLabel,
       }),
     );
     await browser.click(within(section).getByRole("button", { name: "Отметить доставленным" }));

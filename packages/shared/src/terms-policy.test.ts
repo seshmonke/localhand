@@ -11,14 +11,19 @@ import {
 
 /**
  * Independent literals: the policy module must stay pinned to the draft pair
- * that already ships in the web and to the explicit synthetic seller pair.
- * Changing either value is a policy rotation, not a refactor.
+ * that already ships in the web and to the owner-approved seller pair
+ * (wording agreed 2026-12-18; legal review remains in backlog D5). Changing
+ * either value is a policy rotation, not a refactor.
  */
 const BUYER_POLICY_LITERAL = {
   version: "2026-11-30-draft",
   hash: "020817b9e5c196fdcb36965af0577b9a5c8e9fb0d3e8e6182179240e485c7bd8",
 };
 const SELLER_POLICY_LITERAL = {
+  version: "2026-12-18-seller-ack",
+  hash: "20c02673d2fba4f9be35737189e051591ab6a3e9de5896791e279ada17de8ae1",
+};
+const PREVIOUS_SELLER_POLICY_LITERAL = {
   version: "2026-12-01-synthetic-seller-ack-draft",
   hash: "0".repeat(64),
 };
@@ -30,9 +35,32 @@ describe("terms policies", () => {
     expect(BUYER_TERMS_HASH).toBe(BUYER_POLICY_LITERAL.hash);
   });
 
-  it("pins the seller acknowledgment as an explicit synthetic draft", () => {
+  it("pins the owner-approved seller acknowledgment pair", () => {
     expect(SELLER_ACK_POLICY).toStrictEqual(SELLER_POLICY_LITERAL);
-    expect(SELLER_ACK_POLICY.hash).toBe("0".repeat(64));
+  });
+
+  it("does not accept the previous synthetic seller pair as current", () => {
+    expect(
+      matchesTermsPolicy(
+        SELLER_ACK_POLICY,
+        PREVIOUS_SELLER_POLICY_LITERAL.version,
+        PREVIOUS_SELLER_POLICY_LITERAL.hash,
+      ),
+    ).toBe(false);
+    expect(
+      matchesTermsPolicy(
+        SELLER_ACK_POLICY,
+        PREVIOUS_SELLER_POLICY_LITERAL.version,
+        SELLER_ACK_POLICY.hash,
+      ),
+    ).toBe(false);
+    expect(
+      matchesTermsPolicy(
+        SELLER_ACK_POLICY,
+        SELLER_ACK_POLICY.version,
+        PREVIOUS_SELLER_POLICY_LITERAL.hash,
+      ),
+    ).toBe(false);
   });
 
   it("keeps the buyer and seller policies independent", () => {

@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 <worktree>/packages/shared
+
+ ❯ src/terms-policy.test.ts (8 tests | 2 failed) 59ms
+   ❯ terms policies (8)
+     × pins the owner-approved seller acknowledgment pair 11ms
+     × does not accept the previous synthetic seller pair as current 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/terms-policy.test.ts > terms policies > pins the owner-approved seller acknowledgment pair
+AssertionError: expected { …(2) } to strictly equal { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "hash": "20c02673d2fba4f9be35737189e051591ab6a3e9de5896791e279ada17de8ae1",
+-   "version": "2026-12-18-seller-ack",
++   "hash": "0000000000000000000000000000000000000000000000000000000000000000",
++   "version": "2026-12-01-synthetic-seller-ack-draft",
+  }
+
+ ❯ src/terms-policy.test.ts:39:31
+     37|
+     38|   it("pins the owner-approved seller acknowledgment pair", () => {
+     39|     expect(SELLER_ACK_POLICY).toStrictEqual(SELLER_POLICY_LITERAL);
+       |                               ^
+     40|   });
+     41|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/terms-policy.test.ts > terms policies > does not accept the previous synthetic seller pair as current
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/terms-policy.test.ts:49:7
+     47|         PREVIOUS_SELLER_POLICY_LITERAL.hash,
+     48|       ),
+     49|     ).toBe(false);
+       |       ^
+     50|     expect(
+     51|       matchesTermsPolicy(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 53 passed (55)
+   Start at  19:20:52
+   Duration  573ms (transform 47%, import 30%, tests 20%, worker 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <worktree>/packages/shared

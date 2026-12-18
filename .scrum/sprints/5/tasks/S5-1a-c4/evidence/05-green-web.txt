@@ -1,0 +1,8 @@
+
+ RUN  v5.1.2 <worktree>/apps/web
+
+
+ Test Files  2 passed (2)
+      Tests  133 passed (133)
+   Start at  19:23:03
+   Duration  6.11s (tests 70%, environment 14%, import 9%, transform 4%, setup 3%)
