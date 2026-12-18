@@ -471,9 +471,9 @@ export const ru = {
   "admin.ship.error.notPaid": "Заказ ещё не оплачен. Отметить его отправленным можно после оплаты.",
   "admin.ship.error.notInTransit": "СДЭК ещё не принял заказ. Передайте его и повторите позже.",
   "admin.ship.error.rateLimited": "Слишком много попыток. Подождите минуту и повторите.",
-  // copy: C1 approved 2026-12-01; P3 applied in C2. New manual strings are
-  // drafts: seller terms, receipt/photo upload and legal review are OPEN,
-  // not an offer.
+  // copy: C1 approved 2026-12-01; P3 applied in C2. Manual delivery
+  // strings/policies are owner-approved 2026-12-18 (D5); formal legal
+  // review is backlog/isolated session, not a published offer.
   "admin.deliver.title": "Завершение доставки",
   "admin.deliver.action": "Отметить доставленным",
   "admin.deliver.pending": "Отмечаем…",

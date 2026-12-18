@@ -1,0 +1,2 @@
+Change '08-order-lifecycle' is valid
+validate_08_exit=0

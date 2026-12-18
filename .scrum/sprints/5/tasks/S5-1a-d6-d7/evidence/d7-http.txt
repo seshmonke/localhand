@@ -1,0 +1,4 @@
+# HTTP smoke: preview http://127.0.0.1:4173 (local built preview, not prod/CI/deploy)
+GET / -> HTTP 200; content-type=text/html; bytes=1197; root_div=1
+GET /orders -> HTTP 200; content-type=text/html; bytes=1197; root_div=1
+http_exit=0

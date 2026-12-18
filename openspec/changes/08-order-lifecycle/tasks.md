@@ -83,7 +83,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       удаляются. Тест reset→re-ship: ровно одно новое событие; без
       cleanup — abort/409, не silent; orphan S3/evidence test.
       [S5-1a-a7 report](../../../.scrum/sprints/5/tasks/S5-1a-a7/report.md);
-      [runbook](../../../../../docs/stack/runbooks/order-lifecycle-rollback.md);
+      [runbook](../../../docs/stack/runbooks/order-lifecycle-rollback.md);
       без cleanup — 409 `invalid_order_transition`; PR #165.
 - [x] A7a Retention/erasure/audit FK policy: срок audit/orders —
       owner/legal; erasure PII не удаляет audit; `actor_user_id`
@@ -92,7 +92,7 @@ worker-PR после review этой спеки; в spec-PR ни один код
       PII анонимизируется, FK `order_id` → `RESTRICT` (миграция 0008);
       срок бессрочно в MVP до подтверждения юриста перед live/public.
       [S5-1a-a7a report](../../../.scrum/sprints/5/tasks/S5-1a-a7a/report.md);
-      [ADR 0008](../../../../../docs/stack/adr/0008-order-lifecycle.md); PR #164.
+      [ADR 0008](../../../docs/stack/adr/0008-order-lifecycle.md); PR #164.
 - [x] A8 `pnpm verify`; PR A evidence; размер code+tests ≤ 1200
       (1000±200) или split.
 
@@ -177,16 +177,26 @@ worker-PR после review этой спеки; в spec-PR ни один код
       [S5-1a-c1 report](../../../.scrum/sprints/5/tasks/S5-1a-c1/report.md);
       [C1 audit](../../../.scrum/sprints/5/tasks/S5-1a-c1/evidence/c1-audit.md);
       9 negative controls + 239 web tests; PR #169.
-- [ ] C2 Ключи `order.status.shipped/delivered` и
+- [x] C2 Ключи `order.status.shipped/delivered` и
       `order.lifecycle.*`; Copywriter review не-автора, `slop-check`,
       `motif-check`; черновые строки из design.
-- [ ] C3 Buyer `/orders/:id`: badge заказа для shipped/delivered,
+      [S5-c-a report](../../../.scrum/sprints/5/tasks/S5-c-a/report.md);
+      [S5-c-b1 report](../../../.scrum/sprints/5/tasks/S5-c-b1/report.md);
+      copy reviews [133](../../../.scrum/reviews/133-c1-copy.md),
+      [135](../../../.scrum/reviews/135-c2a-copy.md),
+      [137](../../../.scrum/reviews/137-c2b-copy.md); PR #123/#124/#167.
+- [x] C3 Buyer `/orders/:id`: badge заказа для shipped/delivered,
       трек, «Подтвердить получение» только при carrier delivered и не
       manual; manual — hint «подтверждает продавец», «Доставка
       продавцом», safe wording, buyer acknowledgment (3 чекбокса,
       version/hash/timestamp через `POST /orders/:id/acknowledge`),
       evidence read/signed URL; история `<ol>/<time>`, 401/404/409/429/
       loading/error, `aria-live`.
+      [S5-c-a report](../../../.scrum/sprints/5/tasks/S5-c-a/report.md);
+      [S5-c-b1 report](../../../.scrum/sprints/5/tasks/S5-c-b1/report.md);
+      [S5-1a-c2b report](../../../.scrum/sprints/5/tasks/S5-1a-c2b/report.md);
+      [C6 audit](../../../.scrum/sprints/5/tasks/S5-1a-c6-c7/evidence/c6-audit.md);
+      PR #123/#124/#135/#137/#172.
 - [x] C4 Seller `/admin/orders/:id`: «Отметить отправленным»
       (`aria-disabled` + `aria-describedby` hint без трека), «Отметить
       доставленным» (то же до carrier delivered; manual — track+
@@ -253,7 +263,9 @@ worker-PR после review этой спеки; в spec-PR ни один код
 - [x] D5 Проверки threat model: IDOR, replay, status confusion,
       manual evidence/ack abuse/storage access (L4), buyer confirm guard
       (L4b), payment/delivery race, log redaction, `no-store`, rate
-      limit; legal source/review OPEN; ссылки на тесты в threat model.
+      limit; legal backlog — решение владельца 18.12.2026 (owner-approved
+      тексты/политики; формальный legal review — backlog/isolated session);
+      ссылки на тесты в threat model.
       [S5-1a-d5 report](../../../.scrum/sprints/5/tasks/S5-1a-d5/report.md);
       [audit](../../../.scrum/sprints/5/tasks/S5-1a-d5/evidence/d5-audit.md);
       legal review вынесен в backlog/изолированную сессию (owner 18.12.2026);

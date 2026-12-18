@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/perf.spec.ts:124:1 › lab LCP smoke on catalog, checkout and lifecycle order pages (24.0s)
+
+  1 passed (25.7s)
+perf_exit=0

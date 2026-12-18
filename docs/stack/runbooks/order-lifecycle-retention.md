@@ -200,9 +200,12 @@ audit/evidence/ack),
 - До live/public владелец/юрист фиксируют срок хранения audit/orders/
   evidence и порядок удаления; после — обновить ADR 0008 и этот
   runbook, при необходимости отдельный PBI/миграция.
-- Manual delivery terms/ack — legal review OPEN (research 114 не
-  финальная оферта); blanket disclaimer запрещён; флаги manual/files
-  остаются off до решения владельца.
+- Manual delivery terms/ack — текущие тексты/политики owner-approved
+  18.12.2026 (`admin.deliver.manual.ackLabel`, `SELLER_ACK_POLICY`
+  `2026-12-18-seller-ack`, `BUYER_TERMS_POLICY`); формальный legal review —
+  бэклог/изолированная сессия (внешний гейт, см. ADR 0008); research 114
+  не финальная оферта; blanket disclaimer запрещён; флаги manual/files
+  остаются off до отдельного допуска live/public.
 
 ## Ссылки
 
